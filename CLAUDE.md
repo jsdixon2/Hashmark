@@ -672,6 +672,10 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   your leagues) fed live projections; the league being viewed (S.L, set by withLeague) now uses its own matchup points;
   (3) "N of M starters finished" now includes K and D/ST with their points (24 pts were missing). Test qa/v179.js
   (PORT=8766 serves the previous build from scratchpad/old).
+- p182 (owner: Wire said "sends WR Kyle Williams ... for nothing" and "wins the deal by 100%" for a Williams-for-$11-FAAB
+  trade): history trades carry FAAB in t.fb ([{from,to,amt}]) and live L.tx in waiver_budget; the Wire trade story now
+  lists "$N FAAB" with picks (lead, gets rows, a detail line) and treats FAAB like picks (no market-value verdict);
+  League > Transactions trade rows list picks and FAAB per receiving team. Test qa/p182.js with MOCK_DIR=scratchpad/mockfb.
 
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
