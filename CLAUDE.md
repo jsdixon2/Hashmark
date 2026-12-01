@@ -676,6 +676,13 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   trade): history trades carry FAAB in t.fb ([{from,to,amt}]) and live L.tx in waiver_budget; the Wire trade story now
   lists "$N FAAB" with picks (lead, gets rows, a detail line) and treats FAAB like picks (no market-value verdict);
   League > Transactions trade rows list picks and FAAB per receiving team. Test qa/p182.js with MOCK_DIR=scratchpad/mockfb.
+- v180 (owner: look at past/future weekly lineups on the roster page, like Sleeper): Roster tab "Lineup" card above the
+  depth chart with a week switcher (data-rw180 -1/+1, S.rw180 {L,w}, weeks 1-18). Past weeks: Sleeper matchups/<w>
+  (starters by L.allSlots, players_points, bench in <details>, final score + W/L vs that week's opponent by matchup_id).
+  This week: myMatchup (live points or wkProj/kdPts + "proj") + Open matchup. Future weeks: Sleeper projections/<season>/<w>
+  scored in L.scoring (fallback rosPPG when Sleeper has < 50 projections for that week), best lineup from the current
+  roster (startIds, greedy by slot restrictiveness, byes from NFLS/SCHALL = 0, IR = 0), opponent's best lineup the same
+  way, winProb. Fetched on demand into RW180 (memory only). Test qa/v180.js (fake Sleeper has no future projections).
 
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
