@@ -8923,6 +8923,27 @@ document.head.insertAdjacentHTML("beforeend",`<style id="v181css">
 #view .pr[data-go],#view .lrow[data-go]{min-height:44px}
 </style>`);
 
+/* ===== v182: shared data from Hashmark's edge (data.hashmarkff.com) ===== */
+/* Data every user needs (Sleeper season state, player list, trending, weekly stats/projections; ESPN scoreboard) is copied
+   once a minute by the edge Worker (edge/worker.js) into Cloudflare storage. Phones read that copy, so traffic to Sleeper
+   and ESPN no longer grows with users. If the copy is missing, slow or stale, the app asks Sleeper/ESPN directly. */
+const EDGE182="https://data.hashmarkff.com";
+const ED182_SL=/^\/(state\/nfl|players\/nfl|players\/nfl\/trending\/add|stats\/nfl\/regular\/\d{4}(?:\/\d+)?|projections\/nfl\/regular\/\d{4}\/\d+)$/;
+const ED182_ST={players:48*3600e3,stats:6*3600e3,def:3*3600e3};
+function ed182Map(u){try{const x=new URL(u);
+  if(x.hostname==="api.sleeper.app"&&x.pathname.startsWith("/v1/")){const p=x.pathname.slice(3);if(ED182_SL.test(p))return {u:EDGE182+"/sleeper"+p,k:p.startsWith("/players/nfl")&&!/trending/.test(p)?"players":/^\/stats\/nfl\/regular\/\d{4}\/\d+$/.test(p)?"stats":"def"};}
+  if(x.hostname==="site.api.espn.com"&&x.pathname==="/apis/site/v2/sports/football/nfl/scoreboard"){const w=x.searchParams.get("week");return {u:EDGE182+"/espn/scoreboard"+(w?"?week="+encodeURIComponent(w):""),k:"espn"};}
+ }catch(e){}return null;}
+const ED182={hit:0,miss:0,last:null};
+window.fetch=(function(prev){return async function(input,init){const u=typeof input==="string"?input:(input&&input.url)||"";const m=u&&ed182Map(u);
+  if(!m)return prev.apply(this,arguments);
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),m.k==="players"?30000:8000);
+  try{const r=await prev(m.u,{signal:c.signal,cache:(init&&init.cache)==="no-store"?"no-cache":(init&&init.cache)||"default"});clearTimeout(t);
+    const f=Date.parse(r.headers.get("x-fetched")||""),age=isFinite(f)?Date.now()-f:0,max=m.k==="espn"?10*60e3:(ED182_ST[m.k]||ED182_ST.def);
+    if(r.ok&&age<max){ED182.hit++;return r;}ED182.last=m.u+" "+r.status+" age "+Math.round(age/1000)+"s";}
+  catch(e){clearTimeout(t);ED182.last=m.u+" "+(e&&e.name);}
+  ED182.miss++;return prev.apply(this,arguments);};})(window.fetch);
+
 /* ===== boot ===== */
 function boot(){Object.keys(AGE).forEach(k=>delete AGE[k]);Object.assign(AGE,JSON.parse(JSON.stringify(AGE0)));S.ageSrc="standard age-curve priors";S.mode="snapshot";S.week=8;S.season=2026;buildSnapshot();buildOpp();S.fmt={type:"dynasty",qb:"sf"};S.leagues=[buildDemo()];selectLeague("demo");}
 setInterval(()=>{if(route()!=="home"||!$("#newsH")||!$("#sheet").hidden||!$("#pal").hidden)return;S.newsI=(S.newsI+1)%NEWS.length;const n=NEWS[S.newsI];const h=$("#newsH");h.classList.remove("fadein");void h.offsetWidth;h.classList.add("fadein");h.textContent=n.h;$("#newsS").textContent=n.src;$("#newsD").textContent=n.d;$("#newsDots").innerHTML=NEWS.map((_,i)=>`<i class="${i===S.newsI?"on":""}"></i>`).join("");},6500);

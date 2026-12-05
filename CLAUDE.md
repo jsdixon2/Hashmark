@@ -699,6 +699,20 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   Removed dead first copies of heroCard/homeBoxes, the On3 staging URL, msf-probe.yml and the November inactives-log
   schedule. Demo Transactions explains what appears there. Test scripts: scratchpad au/crawl.js, t181.js, xss.js, tiny.js.
 
+- Phase 1 hosting (2026-12-05): Cloudflare account (owner), secrets CLOUDFLARE_API_TOKEN (template "Edit Cloudflare Workers":
+  Workers/KV/R2/Pages edit, zones: Workers Routes edit; NO DNS edit) + CLOUDFLARE_ACCOUNT_ID. Domain hashmarkff.com (Cloudflare
+  Registrar). cf-deploy.yml publishes ONLY public files (index.html, sw.js, manifest, icons, data/*.json minus cfbd_cache,
+  bt/calib.json, bt/hv.json.gz, bt/sleeper_proj.json.gz, bt/idp/ecr.json; _headers) to Pages project "hashmark"
+  (hashmark-em1.pages.dev; custom domains hashmarkff.com + www via scripts/cf/domain.sh) on app pushes and after
+  refresh-data / refresh-news / nflverse-pull, then smoke-tests (private paths must not be served). If the app fetches a
+  NEW file, add it to the dist list in cf-deploy.yml. edge/ = Worker "hashmark-edge" (edge-deploy.yml): cron every
+  minute copies Sleeper state, players/nfl (6 h), trending (10 min), stats this week (1 min in game windows, else 30 min),
+  last week, season, projections this week +3 (15 min), older weeks once, ESPN scoreboard (+ ?week=) into R2 bucket
+  hashmark-data; serves them at https://data.hashmarkff.com/<sleeper|espn>/... with CORS + x-fetched; _status.json = last
+  run. v182 (app): window.fetch wrapper maps those Sleeper/ESPN URLs to the edge, falls back to the original URL on
+  error/404/timeout (8 s, players 30 s) or stale copies (players 48 h, stats 6 h, ESPN 10 min, others 3 h). ED182
+  counts hit/miss. Per-league Sleeper calls stay direct.
+
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
 experience and not have started in a lineup that season; no keeper pick cost. Co-manages one team with another owner.

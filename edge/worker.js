@@ -53,7 +53,7 @@ async function run(env) {
   return out;
 }
 
-const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS", "Access-Control-Max-Age": "86400" };
+const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS", "Access-Control-Max-Age": "86400", "Access-Control-Expose-Headers": "x-fetched" };
 export default {
   async scheduled(event, env, ctx) {
     ctx.waitUntil(run(env).catch(e => env.DATA.put("_status.json", JSON.stringify({ at: new Date().toISOString(), error: String(e && e.stack || e) }), { httpMetadata: { contentType: "application/json", cacheControl: "no-cache" } })));
