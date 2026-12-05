@@ -65,7 +65,7 @@ async function power(){const T=await data('teams.json');const L=Object.entries(T
 function feature(i){const dir=path.join(ROOT,'marketing','instagram');const files=fs.readdirSync(dir).filter(f=>/^0[1-6]-.*\.png$/.test(f)).sort();if(!files.length)return null;
   const caps=fs.readFileSync(path.join(dir,'captions.txt'),'utf8').split(/\n\n/);const f=files[i%files.length];const n=f.slice(0,2);
   const cap=(caps.find(c=>c.startsWith(n+' '))||'').slice(3);
-  return {title:'Feature: '+f.replace(/^\d+-|\.png$/g,''),files:[path.join(dir,f)],caption:`${cap}\n\nFree for your Sleeper leagues, read-only, no password. Link in bio.\n\n${TAGS}`};}
+  return {title:'Feature: '+f.replace(/^\d+-|\.png$/g,''),files:[path.join(dir,f)],caption:`${cap}\n\n${/read-only/.test(cap)?'Link in bio.':'Free for your Sleeper leagues, read-only, no password. Link in bio.'}\n\n${TAGS}`};}
 
 (async()=>{const now=new Date(),day=now.getUTCDay(),wkNo=Math.floor(now/6048e5);
   if(KIND==='auto')KIND=day===0?'picks':day===2?'scorecard':(wkNo%2?'power':'feature');
