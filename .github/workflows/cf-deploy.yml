@@ -31,3 +31,10 @@ jobs:
       - name: Deploy
         env: {CLOUDFLARE_API_TOKEN: "${{ secrets.CLOUDFLARE_API_TOKEN }}", CLOUDFLARE_ACCOUNT_ID: "${{ secrets.CLOUDFLARE_ACCOUNT_ID }}"}
         run: npx -y wrangler@3.114.0 pages deploy dist --project-name hashmark --branch main --commit-dirty=true
+      - name: Smoke test the live site
+        run: |
+          sleep 15; B=https://hashmark-em1.pages.dev; bad=0
+          for p in / /data/values.json /data/news.json /bt/hv.json.gz /sw.js /manifest.webmanifest; do c=$(curl -s -o /dev/null -w "%{http_code}" "$B$p"); echo "$c $p"; [ "$c" = 200 ] || bad=1; done
+          for p in /CLAUDE.md /HANDOFF.md /backtest/README.md /scripts/build_news.py /data/cfbd_cache.json /bt/leagues.json.gz; do c=$(curl -s -o /dev/null -w "%{http_code}" "$B$p"); b=$(curl -s "$B$p" | head -c 15); echo "$c $p (private) starts: $b"; done
+          curl -sI "$B/data/values.json" | grep -iE "cache-control|content-type|x-content-type"
+          exit $bad
