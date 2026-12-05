@@ -8945,7 +8945,7 @@ const ED182={hit:0,miss:0,last:null};
 window.fetch=(function(prev){return async function(input,init){const u=typeof input==="string"?input:(input&&input.url)||"";const m=u&&ed182Map(u);
   if(!m)return prev.apply(this,arguments);
   const c=new AbortController(),t=setTimeout(()=>c.abort(),m.k==="players"?30000:8000);
-  try{const r=await prev(m.u,{signal:c.signal,cache:(init&&init.cache)==="no-store"?"no-cache":(init&&init.cache)||"default"});clearTimeout(t);
+  try{const r=await prev(m.u,{signal:c.signal,cache:"no-cache"});/* always revalidate: Cloudflare stretches browser max-age to 4 h; the edge answers 304 from its cache */clearTimeout(t);
     const f=Date.parse(r.headers.get("x-fetched")||r.headers.get("last-modified")||""),age=isFinite(f)?Date.now()-f:0,max=m.k==="espn"?10*60e3:(ED182_ST[m.k]||ED182_ST.def);
     if(r.ok&&age<max){ED182.hit++;return r;}ED182.last=m.u+" "+r.status+" age "+Math.round(age/1000)+"s";}
   catch(e){clearTimeout(t);ED182.last=m.u+" "+(e&&e.name);}

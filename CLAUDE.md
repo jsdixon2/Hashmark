@@ -736,3 +736,6 @@ experience and not have started in a lineup that season; no keeper pick cost. Co
   45% failed with ETIMEDOUT/ECONNREFUSED on the test machines (each opened ~10,800 new HTTP/1.1 connections at once;
   Cloudflare returned no error codes). Pages answered "/" with 200 on every revalidation (no 304), so every launch
   re-downloads index.html: Phase 3 (cache-first app shell or smaller build).
+  Cache rule added by the owner (2026-12-05): cdn second request = HIT. Cloudflare's zone Browser Cache TTL (4 h) rewrites
+  every cdn max-age to 14400 for browsers, so v182 always fetches cdn copies with cache:"no-cache" (revalidates; the edge
+  answers from its cache, honouring the Worker's per-object max-age). scripts/cf/cdn_check.sh (cf-domain.yml) prints it.
