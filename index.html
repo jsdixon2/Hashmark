@@ -9102,6 +9102,48 @@ document.head.insertAdjacentHTML("beforeend",`<style id="v187css">.lg187 h3{font
 LABEL=(function(prev){return function(r){return r==="legal"?"Privacy and terms":prev(r);};})(LABEL);
 
 document.head.insertAdjacentHTML("beforeend",`<style id="p188css">.mx188w{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}.mx188p{display:inline-block;white-space:nowrap}</style>`);
+/* ===== v189: desktop layout (owner: "doesn't show as a slimmed down mobile version") =====
+   1. The sidebar is rebuilt from the current hubs (it was built before v90 renamed Home -> Huddle etc., so it showed
+      old names and tabs), with Locker and Privacy and terms at the bottom.
+   2. From 1180px wide, pages lay their cards out in two columns (three from 1760px): the page title, hero cards, tab
+      rows, tile grids and anything holding a wide table stay full width; ordinary cards flow into columns and never
+      split. A page with fewer than two such cards stays a single column. Re-arranged after every render and resize. */
+function sb189(){const n=document.querySelector("nav.side");if(!n||typeof HUBS==="undefined")return;const keys=Object.keys(HUBS);
+  n.innerHTML=`<div class="sbrand">${BRAND}</div><div class="sgs">${keys.map((k,i)=>{const h=HUBS[k];return `<div class="sg"><button class="sh" data-hub="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${DOCKI[k]||""}</svg><span>${esc(h.n)}</span><kbd>${i+1}</kbd></button><div class="st">${h.tabs.map(([r,t])=>`<button data-go="${r}" data-stab="${r}">${esc(t)}</button>`).join("")}</div></div>`;}).join("")}</div>
+  <div class="sfoot"><button data-sb189="locker">${ic("pl").replace(ICO.pl,'<circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.9-3.5 3.7-5.4 7-5.4s6.1 1.9 7 5.4"/>')}<span>Locker</span></button><button data-go="legal">${ic("legal")}<span>Privacy and terms</span></button><p class="sub">Values by <a href="https://www.dynastydealer.com" target="_blank" rel="noopener">Dynasty Dealer</a> and <a href="https://www.fantasycalc.com" target="_blank" rel="noopener">FantasyCalc</a></p></div>`;
+  try{shellPost();}catch(e){}}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('[data-sb189="locker"]');if(b){e.preventDefault();const m=$("#menuBtn");if(m)m.click();}});
+const DK189={min:1180,three:1760};
+function dk189Wide(el){if(el.matches(".pgtitle,.topline,.hdhero,.hdmove,.hd135,.tiles,.grid2,.kpis,.seg,.chips,.ptabs,.lmx178,.dm184,.snapbar,h1,h2,h3,p,.row"))return true;
+  if(!el.matches("section,.pan,details"))return true;
+  const t=el.querySelector("table");if(t){const cols=t.rows[0]?t.rows[0].cells.length:0;if(cols>=6||t.scrollWidth>560)return true;}
+  return false;}
+function dk189(){try{const v=$("#view");if(!v)return;v.querySelectorAll(".dk189").forEach(c=>c.classList.remove("dk189","dk189x3"));v.querySelectorAll(".dkf189").forEach(c=>c.classList.remove("dkf189"));
+  if(innerWidth<DK189.min||document.body.classList.contains("gated"))return;
+  const conts=[v,...[...v.children].filter(c=>c.tagName==="DIV"&&c.querySelectorAll(":scope > section, :scope > .pan").length>=2)];
+  for(const c of conts){const kids=[...c.children];let cards=0;const tall=innerHeight*1.6;
+    for(const k of kids){const wide=dk189Wide(k)||k.offsetHeight>tall||conts.includes(k);if(wide)k.classList.add("dkf189");}
+    /* a card alone between two full-width blocks would sit in one column next to an empty one: make it full width */
+    let run=[];const flush=()=>{if(run.length===1)run[0].classList.add("dkf189");else cards+=run.length;run=[];};
+    for(const k of kids){if(k.classList.contains("dkf189"))flush();else run.push(k);}flush();
+    if(cards>=2){c.classList.add("dk189");if(innerWidth>=DK189.three&&cards>=5)c.classList.add("dk189x3");}else kids.forEach(k=>k.classList.remove("dkf189"));}
+ }catch(e){}}
+render=(function(prev){return function(){const o=prev.apply(this,arguments);dk189();setTimeout(dk189,350);return o;};})(render);
+{let t=0;addEventListener("resize",()=>{clearTimeout(t);t=setTimeout(dk189,150);});}
+new MutationObserver(()=>{if(innerWidth>=DK189.min){clearTimeout(window.__dk189m);window.__dk189m=setTimeout(dk189,120);}}).observe(document.querySelector("#view")||document.body,{childList:true});
+document.head.insertAdjacentHTML("beforeend",`<style id="v189css">
+@media (min-width:1180px){
+  #view{max-width:1320px;margin-left:auto;margin-right:auto}
+  .dk189{column-count:2;column-gap:20px}
+  .dk189.dk189x3{column-count:3}
+  .dk189>*{break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid;margin-top:0!important;margin-bottom:20px}
+  .dk189>.dkf189{column-span:all;-webkit-column-span:all}
+  .dk189>.dkf189.pgtitle,.dk189>.dkf189.topline{margin-bottom:12px}
+  nav.side .sfoot .sub{margin-top:10px}
+}
+</style>`);
+sb189();
+
 /* ===== boot ===== */
 function boot(){Object.keys(AGE).forEach(k=>delete AGE[k]);Object.assign(AGE,JSON.parse(JSON.stringify(AGE0)));S.ageSrc="standard age-curve priors";S.mode="snapshot";S.week=8;S.season=2026;buildSnapshot();buildOpp();S.fmt={type:"dynasty",qb:"sf"};S.leagues=[buildDemo()];selectLeague("demo");}
 setInterval(()=>{if(route()!=="home"||!$("#newsH")||!$("#sheet").hidden||!$("#pal").hidden)return;S.newsI=(S.newsI+1)%NEWS.length;const n=NEWS[S.newsI];const h=$("#newsH");h.classList.remove("fadein");void h.offsetWidth;h.classList.add("fadein");h.textContent=n.h;$("#newsS").textContent=n.src;$("#newsD").textContent=n.d;$("#newsDots").innerHTML=NEWS.map((_,i)=>`<i class="${i===S.newsI?"on":""}"></i>`).join("");},6500);

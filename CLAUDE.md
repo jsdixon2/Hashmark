@@ -767,4 +767,11 @@ experience and not have started in a lineup that season; no keeper pick cost. Co
   live demo (scripts/brand/shots.js, 390x844 @3x; player pages open as a sheet over the previous page) and composes
   marketing/instagram/*.png + captions.txt (scripts/brand/ig.js; proof numbers read hashmarkff.com/data/report.json).
   Matchup header: "Proj X" and "Y% win chance" wrap as two pieces (.mx188w), they were cut to "83% win ch..." at 390px.
+- v189 (owner: desktop "doesn't show as a slimmed down mobile version"; tabs stay Huddle/Team/GM/Scout): the desktop
+  sidebar is rebuilt from the current HUBS (`sb189`; it was built before v90 renamed the hubs, so it showed Home/Overview/
+  Updates); footer Locker + Privacy and terms. From 1180px (`DK189`) `dk189()` lays out #view (and any child div holding
+  2+ cards, e.g. roster's .r160) as CSS columns: 2 columns, 3 from 1760px with 5+ cards; full width (column-span: all) for
+  page titles, hero/move cards, tiles, chips/segments, kpis, .grid2, headings, paragraphs, rows, tables with 6+ columns or
+  >560px, cards taller than 1.6 screens, and a card alone between full-width blocks. Cards never split (break-inside:
+  avoid). Re-run after every render (+350 ms), on resize and when #view's children change. #view max 1320px.
 
