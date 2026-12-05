@@ -1,0 +1,18 @@
+name: brand-features
+# Manual: more feature posts from the live demo -> marketing/instagram/drafts/*.png + captions.txt (committed for review).
+on: {workflow_dispatch: {}}
+permissions: {contents: write}
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - run: npm i playwright@1.49.1 && npx playwright install --with-deps chromium
+      - run: node scripts/brand/shots2.js /tmp/shots2
+      - run: node scripts/brand/ig2.js /tmp/shots2 marketing/instagram/drafts
+      - run: |
+          mkdir -p marketing/instagram/drafts/raw && cp /tmp/shots2/*.png marketing/instagram/drafts/raw/
+          git config user.name "hashmark-bot"; git config user.email "actions@users.noreply.github.com"
+          git add marketing/instagram/drafts && git commit -m "Feature post drafts from the live demo" && git pull --rebase && git push || echo "nothing to commit"
