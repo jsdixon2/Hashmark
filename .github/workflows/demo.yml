@@ -1,0 +1,27 @@
+name: demo
+# Demo league snapshot (owner's dynasty league, anonymised) -> R2 -> https://cdn.hashmarkff.com/demo/demo.json.
+# Not committed to git: the file changes every run during games.
+on:
+  schedule: [{cron: "4,19,34,49 * * * *"}]
+  workflow_dispatch: {}
+  push:
+    paths: ["scripts/build_demo.py", ".github/workflows/demo.yml"]
+permissions: {contents: read}
+concurrency: {group: demo, cancel-in-progress: false}
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    env: {CLOUDFLARE_API_TOKEN: "${{ secrets.CLOUDFLARE_API_TOKEN }}", CLOUDFLARE_ACCOUNT_ID: "${{ secrets.CLOUDFLARE_ACCOUNT_ID }}"}
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 scripts/build_demo.py /tmp/demo.json
+      - run: |
+          python3 - <<'PY'
+          import json;d=json.load(open('/tmp/demo.json'));a=d['api']
+          print('seasons',d['seasons'],'paths',len(a))
+          for k in sorted(a)[:6]: print(' ',k)
+          r=a[f"/league/hmd{d['season']}/rosters"];u=a[f"/league/hmd{d['season']}/users"]
+          print('teams',len(r),'users',len(u),'you on roster',any(x['owner_id']=='demo-you' or 'demo-you' in (x.get('co_owners') or []) for x in r))
+          print('weeks with matchups',sorted(int(k.rsplit('/',1)[1]) for k in a if k.startswith(f"/league/hmd{d['season']}/matchups/")))
+          PY
+      - run: npx -y wrangler@3.114.0 r2 object put hashmark-data/demo/demo.json --file /tmp/demo.json --content-type application/json --cache-control "public, max-age=300" --remote 2>&1 | tail -3
