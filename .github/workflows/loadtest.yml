@@ -1,23 +1,24 @@
 name: loadtest
-# Manual load test of hashmarkff.com + cdn.hashmarkff.com (simulated app launches). Prints latency and error counts.
+# Manual load test of hashmarkff.com + cdn.hashmarkff.com from several runners (different IPs) at once.
+# Each runner: first-visit launches, returning-phone launches (304s), then a spike of launches all at once.
 on:
   workflow_dispatch:
     inputs:
-      launches: {default: "3000"}
-      concurrency: {default: "300"}
+      runners: {default: "8"}
+      repeat_launches: {default: "3000"}
+      spike: {default: "600"}
   push:
     paths: ["scripts/load/launch.mjs", ".github/workflows/loadtest.yml"]
 permissions: {contents: read}
 jobs:
   load:
     runs-on: ubuntu-latest
+    strategy:
+      matrix: {r: [1, 2, 3, 4, 5, 6, 7, 8]}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v4
         with: {node-version: "22"}
-      - name: warm-up (100 launches)
-        run: node scripts/load/launch.mjs 100 20 warmup
-      - name: steady (launches, concurrency)
-        run: node scripts/load/launch.mjs ${{ inputs.launches || '3000' }} ${{ inputs.concurrency || '300' }} steady
-      - name: spike (1,000 launches all at once)
-        run: node scripts/load/launch.mjs 1000 1000 spike
+      - run: ulimit -n 65535 || true; node scripts/load/launch.mjs 200 50 first first
+      - run: node scripts/load/launch.mjs ${{ inputs.repeat_launches || '3000' }} 300 repeat repeat
+      - run: ulimit -n 65535 || true; node scripts/load/launch.mjs ${{ inputs.spike || '600' }} ${{ inputs.spike || '600' }} spike repeat
