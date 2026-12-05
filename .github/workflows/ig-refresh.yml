@@ -24,6 +24,7 @@ jobs:
         run: |
           set -o pipefail
           node scripts/ig/publish.js refresh > /tmp/tok.json
+          if grep -q '"skip"' /tmp/tok.json; then cat /tmp/tok.json; rm -f /tmp/tok.json; exit 0; fi
           echo "::add-mask::$(python3 -c "import json;print(json.load(open('/tmp/tok.json'))['access_token'])")"
           python3 -c "import json;d=json.load(open('/tmp/tok.json'));print('refreshed, valid for',d['expires_in']//86400,'days')"
           npx -y wrangler@3.114.0 r2 object put hashmark-private/ig/token.json --file /tmp/tok.json --content-type application/json 2>&1 | tail -1
