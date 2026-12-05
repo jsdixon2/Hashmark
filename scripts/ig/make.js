@@ -127,6 +127,53 @@ async function news(){const N=await data('news.json'),V=(await data('values.json
       caption:`${name} (${p.position}, ${p.team||'free agent'}): ${PHRASE[h.cat].toLowerCase()}, per ${srcs.slice(0,2).join(' and ')}.${ppg?`\n\n${ppg}.`:''}${next?` Next on the ${p.team} depth chart at ${p.position}: ${nm(next[1])}.`:''}\n\nHashmark updates projections and values for your Sleeper leagues as news lands. Link in bio.\n\n${TAGS}`};}
   return null;}
 
+// ---------- posts read straight from the live app (scripts/ig/appdata.js -> IG_APPDATA) ----------
+const AD=()=>{try{return JSON.parse(fs.readFileSync(process.env.IG_APPDATA||'/tmp/appdata.json','utf8'));}catch(e){return null;}};
+const fmtName=d=>d.rec===1?'PPR':d.rec===.5?'half-PPR':d.rec===0?'standard':'league';
+const vsat=r=>`${r.home===false?'@':'vs'} ${esc(r.opp||'')}`;
+const ROWCSS=`.rw{display:flex;justify-content:space-between;align-items:center;height:72px;border-bottom:1px solid #232429}.rw:last-child{border:0}.rw b{display:block;font-size:30px;font-weight:800}.rw small{font-size:20px;color:#8E8E93;font-weight:600}
+  .rw .n{text-align:right}.rw em{display:block;font-style:normal;font-size:34px;font-weight:800}.rw span{font-size:19px;color:#8E8E93;font-weight:600}.hd2{font-size:22px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}.hd2.g{color:#FF7A2E}.hd2.r{color:#A1A1A6}`;
+async function projs(){const d=AD();if(!d||!d.proj)return null;const R=await data('report.json'),pj=R.projections||{};const {wk,season}=await curWeek();
+  const L=d.proj.map(x=>({...x,d:+(x.hm-x.sl).toFixed(2)}));const up=L.filter(x=>x.d>=1.5).sort((a,b)=>b.d-a.d).slice(0,4),dn=L.filter(x=>x.d<=-1.5).sort((a,b)=>a.d-b.d).slice(0,4);
+  const f=fmtName(d);const row=x=>`<div class="rw"><div><b>${esc(x.name)}</b><small>${x.pos} · ${esc(x.team)} ${vsat(x)}</small></div><div class="n"><em>${x.hm.toFixed(1)}</em><span>Sleeper ${x.sl.toFixed(1)}</span></div></div>`;
+  const checks=[C(d.week===wk,`app week ${d.week}, schedule week ${wk}`),C(ageH(d.built)<3,'app numbers pulled within 3 h'),C(up.length>=3&&dn.length>=3,`${up.length} higher / ${dn.length} lower (need 3+)`),
+    ...[...up,...dn].map(x=>C(Math.abs(x.hm-x.sl-x.d)<.02&&x.hm>=0&&x.hm<60&&x.sl>=8,`${x.name}: Hashmark ${x.hm} vs Sleeper ${x.sl}`)),C(pj.weeks_beat<=pj.n_weeks,`report: ${pj.weeks_beat} of ${pj.n_weeks} weeks`),C(!posted(`proj-${season}-${wk}`),'not posted this week yet')];
+  const html=page(`<div class="ey">Week ${wk} · ${f} projections</div><h1>Where we disagree<br><span>with Sleeper.</span></h1>
+  <div class="box" style="top:390px;padding:20px 36px"><div class="hd2 g">Hashmark higher</div>${up.map(row).join('')}</div>
+  <div class="box" style="top:780px;padding:20px 36px"><div class="hd2 r">Hashmark lower</div>${dn.map(row).join('')}</div>
+  <div class="foot">${pj.n_weeks?`Hashmark’s projections have been closer to real scores than Sleeper’s in ${pj.weeks_beat} of ${pj.n_weeks} weeks this season.`:''}</div>`,ROWCSS);
+  const line=x=>`${x.name} (${x.pos}, ${x.team}): ${x.hm.toFixed(1)} vs Sleeper ${x.sl.toFixed(1)}`;
+  return {key:`proj-${season}-${wk}`,checks,title:`Week ${wk}: where Hashmark disagrees with Sleeper`,html:[html],caption:`Week ${wk}: where Hashmark's projections disagree with Sleeper's (${f} points).\n\nHashmark higher:\n${up.map(line).join('\n')}\n\nHashmark lower:\n${dn.map(line).join('\n')}\n\n${pj.n_weeks?`This season Hashmark's projections have been closer to real scores than Sleeper's in ${pj.weeks_beat} of ${pj.n_weeks} weeks, graded every week in the app's report card. `:''}Free for your Sleeper leagues. Link in bio.\n\n${TAGS}`};}
+
+async function edges(){const d=AD();if(!d||!d.edges)return null;const {wk,season}=await curWeek();const E=d.edges.slice(0,7);
+  const row=x=>`<div class="rw"><div><b>${esc(x.name)}</b><small>${x.pos} · ${esc(x.team)} ${vsat(x)}${x.why[0]?` · ${esc(x.why[0].replace(/\s*\(#\d+\)/,''))}`:''}</small></div><div class="n"><em>${x.score}</em><span>edge</span></div></div>`;
+  const checks=[C(d.week===wk&&d.slate,`app week ${d.week}, slate current ${d.slate}`),C(ageH(d.built)<3,'app numbers pulled within 3 h'),C(E.length>=6,`${E.length} players`),
+    C(E.every(x=>x.score>=1&&x.score<=99),'every edge score 1-99'),C(E.every((x,i)=>!i||E[i-1].score>=x.score),'sorted high to low'),C(!posted(`edges-${season}-${wk}`),'not posted this week yet')];
+  const html=page(`<div class="ey">Week ${wk} · best edges</div><h1>This week’s<br><span>best matchups.</span></h1>
+  <div class="box" style="top:390px;padding:16px 36px">${E.map(row).join('')}</div>
+  <div class="foot">Edge 1–99 blends what the defense allows to his position, his team’s implied points, the over/under, weather and recent form. 50 is an average matchup.</div>`,ROWCSS+`.rw{height:84px}.rw small{display:block;max-width:760px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}`);
+  return {key:`edges-${season}-${wk}`,checks,title:`Week ${wk} best edges`,html:[html],caption:`Week ${wk}'s best matchups, scored 1 to 99 (50 = average).\n\n${E.map(x=>`${x.name} (${x.pos}, ${x.team} ${x.home===false?'at':'vs'} ${x.opp}): ${x.score}${x.why[0]?`, ${x.why[0]}`:''}`).join('\n')}\n\nHashmark scores every player's matchup from what the defense allows to his position, his team's implied points, the over/under, weather and recent form. Check yours in the app. Link in bio.\n\n${TAGS}`};}
+
+async function breakout(){const d=AD();if(!d||!d.brk)return null;const R=await data('report.json'),sg=(R.signals||{}).breakout_next||{},nw=sg.new||{};const {wk,season}=await curWeek();const B=d.brk.slice(0,7);
+  const row=x=>`<div class="rw"><div><b>${esc(x.name)}</b><small>${x.pos} · ${esc(x.team||'FA')}${x.age?` · age ${Math.round(x.age)}`:''}${x.ppg!=null?` · ${x.ppg} PPR/g`:''}</small></div><div class="n"><em>${pc(x.brk)}</em><span>breakout odds</span></div></div>`;
+  const checks=[C(ageH(d.built)<3,'app numbers pulled within 3 h'),C(B.length>=5,`${B.length} players`),C(B.every(x=>x.brk>0&&x.brk<=.6),'odds between 0 and 60%'),
+    C(nw.calls30_hit&&sg.base_rate,`tested: 30%+ calls hit ${pc(nw.calls30_hit||0)}, base rate ${pc(sg.base_rate||0)}`),C(!posted(`brk-${season}-${wk}`),'not posted this week yet')];
+  const html=page(`<div class="ey">Breakout watch · week ${wk}</div><h1>Next year’s breakouts,<br><span>on your waiver wire now.</span></h1>
+  <div class="box" style="top:390px;padding:16px 36px">${B.map(row).join('')}</div>
+  <div class="foot">Breakout = a top-24 RB/WR or top-12 QB/TE season next year. ${nw.calls30_hit?`Tested on 2022–24: players given 30%+ broke out ${pc(nw.calls30_hit)} of the time; the average player ${pc(sg.base_rate)}.`:''}</div>`,ROWCSS+`.rw{height:84px}`);
+  return {key:`brk-${season}-${wk}`,checks,title:`Breakout watch, week ${wk}`,html:[html],caption:`Breakout watch: the players most likely to finish as a top-24 RB/WR or top-12 QB/TE next season, who haven't done it yet.\n\n${B.map(x=>`${x.name} (${x.pos}, ${x.team||'FA'}): ${pc(x.brk)}`).join('\n')}\n\n${nw.calls30_hit?`Tested on seasons the model never saw (2022-24), players it gave 30%+ broke out ${pc(nw.calls30_hit)} of the time, against ${pc(sg.base_rate)} for everyone else. `:''}Dynasty managers: stash them before the price moves. Link in bio.\n\n${TAGS}`};}
+
+async function matchups(){const d=AD();if(!d||!d.dvp)return null;const {wk,season}=await curWeek();const POS=['QB','RB','WR','TE'];const rows=[];const checks=[C(d.week===wk&&d.slate,`app week ${d.week}, slate current ${d.slate}`),C(ageH(d.built)<3,'app numbers pulled within 3 h')];
+  for(const ps of POS){const L=d.dvp.filter(x=>x.pos===ps&&!x.final);const avg=L.reduce((s,x)=>s+x.allowed,0)/Math.max(1,L.length);const top=L.sort((a,b)=>b.allowed-a.allowed).slice(0,2);
+    checks.push(C(L.length>=8&&top.length===2&&top.every(x=>x.allowed>avg),`${ps}: ${L.length} defenses, top ${top.map(x=>x.def+' '+x.allowed).join(', ')} vs avg ${avg.toFixed(1)}`));
+    for(const x of top)rows.push({...x,avgp:avg});}
+  checks.push(C(!posted(`dvp-${season}-${wk}`),'not posted this week yet'));
+  const row=x=>`<div class="rw"><div><b>${x.pos}s vs ${esc(x.def)}</b><small>${esc(x.off)} ${x.home?'hosts':'visits'} ${esc(x.def)} · league avg ${x.avgp.toFixed(1)}</small></div><div class="n"><em>${x.allowed.toFixed(1)}</em><span>allowed a game</span></div></div>`;
+  const html=page(`<div class="ey">Week ${wk} · defenses to attack</div><h1>The softest spots<br><span>on this week’s slate.</span></h1>
+  <div class="box" style="top:390px;padding:16px 36px">${rows.map(row).join('')}</div>
+  <div class="foot">Fantasy points each defense allows per game to the position this season. Start the players facing them with confidence.</div>`,ROWCSS+`.rw{height:86px}`);
+  return {key:`dvp-${season}-${wk}`,checks,title:`Week ${wk} defenses to attack`,html:[html],caption:`Week ${wk}: the defenses giving up the most to each position.\n\n${rows.map(x=>`${x.pos}s vs ${x.def}: ${x.allowed.toFixed(1)} a game (avg ${x.avgp.toFixed(1)}), ${x.off} ${x.home?'hosts':'visits'} them`).join('\n')}\n\nHashmark turns these into a 1-99 edge for every player in your lineup. Link in bio.\n\n${TAGS}`};}
+
 function scan(P){const txt=(P.caption||'')+(P.html||[]).join('');const bad=txt.match(/\b(NaN|undefined|null|Infinity)\b/);return C(!bad,bad?`text contains "${bad[0]}"`:'no NaN/undefined/null in the text');}
 async function addChecks(P){const {T,wk,season}=await curWeek();const k=P.kind;const c=P.checks=P.checks||[];
   if(k==='picks'){const G=T.games.filter(g=>!g.final&&g.wk===wk);P.key=`picks-${season}-${wk}`;
@@ -141,8 +188,8 @@ async function addChecks(P){const {T,wk,season}=await curWeek();const k=P.kind;c
   c.push(scan(P),C(P.caption.length<=2200,`caption ${P.caption.length} characters`));return P;}
 
 (async()=>{const now=new Date(),day=now.getUTCDay(),wkNo=Math.floor(now/6048e5);
-  if(KIND==='auto')KIND=day===0?'picks':day===2?'scorecard':day===3?'buysell':day===4?'power':'none';
-  let P=KIND==='picks'?await picks():KIND==='scorecard'?await scorecard():KIND==='power'?await power():KIND==='buysell'?await buysell():KIND==='news'?await news():KIND==='feature'?feature(+(process.env.IG_FEATURE||wkNo)):null;
+  if(KIND==='auto')KIND={0:'proj',2:'scorecard',3:'breakout',4:'matchups',5:'buysell',6:'edges'}[day]||'none';
+  let P=KIND==='picks'?await picks():KIND==='scorecard'?await scorecard():KIND==='power'?await power():KIND==='buysell'?await buysell():KIND==='news'?await news():KIND==='proj'?await projs():KIND==='edges'?await edges():KIND==='breakout'?await breakout():KIND==='matchups'?await matchups():KIND==='feature'?feature(+(process.env.IG_FEATURE||wkNo)):null;
   if(!P){fs.writeFileSync(path.join(OUT,'post.json'),JSON.stringify({none:true,kind:KIND}));console.log('nothing to post for',KIND);return;}
   P.kind=KIND;await addChecks(P);
   if(process.env.IG_DRY){fs.writeFileSync(path.join(OUT,'post.json'),JSON.stringify({dry:true,kind:KIND,key:P.key,ok:P.checks.every(x=>x.ok),checks:P.checks}));console.log('dry run',KIND,P.key,P.checks.filter(x=>!x.ok).map(x=>x.msg).join('; '));return;}
