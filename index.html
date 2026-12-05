@@ -8934,19 +8934,19 @@ document.head.insertAdjacentHTML("beforeend",`<style id="v181css">
 /* Data every user needs (Sleeper season state, player list, trending, weekly stats/projections; ESPN scoreboard) is copied
    once a minute by the edge Worker (edge/worker.js) into Cloudflare storage. Phones read that copy, so traffic to Sleeper
    and ESPN no longer grows with users. If the copy is missing, slow or stale, the app asks Sleeper/ESPN directly. */
-const EDGE182="https://data.hashmarkff.com";
+const EDGE182="https://data.hashmarkff.com",CDN182="https://cdn.hashmarkff.com";
 const ED182_SL=/^\/(state\/nfl|players\/nfl|players\/nfl\/trending\/add|stats\/nfl\/regular\/\d{4}(?:\/\d+)?|projections\/nfl\/regular\/\d{4}\/\d+)$/;
 const ED182_ST={players:48*3600e3,stats:6*3600e3,def:3*3600e3};
 function ed182Map(u){try{const x=new URL(u);
-  if(x.hostname==="api.sleeper.app"&&x.pathname.startsWith("/v1/")){const p=x.pathname.slice(3);if(ED182_SL.test(p))return {u:EDGE182+"/sleeper"+p,k:p.startsWith("/players/nfl")&&!/trending/.test(p)?"players":/^\/stats\/nfl\/regular\/\d{4}\/\d+$/.test(p)?"stats":"def"};}
-  if(x.hostname==="site.api.espn.com"&&x.pathname==="/apis/site/v2/sports/football/nfl/scoreboard"){const w=x.searchParams.get("week");return {u:EDGE182+"/espn/scoreboard"+(w?"?week="+encodeURIComponent(w):""),k:"espn"};}
+  if(x.hostname==="api.sleeper.app"&&x.pathname.startsWith("/v1/")){const p=x.pathname.slice(3);if(ED182_SL.test(p))return {u:CDN182+"/sleeper"+p,k:p.startsWith("/players/nfl")&&!/trending/.test(p)?"players":/^\/stats\/nfl\/regular\/\d{4}\/\d+$/.test(p)?"stats":"def"};}
+  if(x.hostname==="site.api.espn.com"&&x.pathname==="/apis/site/v2/sports/football/nfl/scoreboard"){const w=x.searchParams.get("week");return {u:CDN182+"/espn/scoreboard"+(w&&/^\d{1,2}$/.test(w)?"/week/"+w:""),k:"espn"};}
  }catch(e){}return null;}
 const ED182={hit:0,miss:0,last:null};
 window.fetch=(function(prev){return async function(input,init){const u=typeof input==="string"?input:(input&&input.url)||"";const m=u&&ed182Map(u);
   if(!m)return prev.apply(this,arguments);
   const c=new AbortController(),t=setTimeout(()=>c.abort(),m.k==="players"?30000:8000);
   try{const r=await prev(m.u,{signal:c.signal,cache:(init&&init.cache)==="no-store"?"no-cache":(init&&init.cache)||"default"});clearTimeout(t);
-    const f=Date.parse(r.headers.get("x-fetched")||""),age=isFinite(f)?Date.now()-f:0,max=m.k==="espn"?10*60e3:(ED182_ST[m.k]||ED182_ST.def);
+    const f=Date.parse(r.headers.get("x-fetched")||r.headers.get("last-modified")||""),age=isFinite(f)?Date.now()-f:0,max=m.k==="espn"?10*60e3:(ED182_ST[m.k]||ED182_ST.def);
     if(r.ok&&age<max){ED182.hit++;return r;}ED182.last=m.u+" "+r.status+" age "+Math.round(age/1000)+"s";}
   catch(e){clearTimeout(t);ED182.last=m.u+" "+(e&&e.name);}
   ED182.miss++;return prev.apply(this,arguments);};})(window.fetch);

@@ -68,7 +68,7 @@ export default {
       const now = new Date(), day = now.toISOString().slice(0, 10);
       const rec = { t: now.toISOString(), v: String(d.v || "").slice(0, 20), r: String(d.r || "").slice(0, 60), k: String(d.k || "err").slice(0, 10),
         m: String(d.m || "").slice(0, 400), s: String(d.s || "").slice(0, 1500), ua: (req.headers.get("user-agent") || "").slice(0, 160), c: req.cf && req.cf.country || "" };
-      ctx.waitUntil(env.DATA.put(`err/${day}/${now.getTime()}-${Math.random().toString(36).slice(2, 8)}.json`, JSON.stringify(rec)));
+      ctx.waitUntil(env.ERR.put(`err/${day}/${now.getTime()}-${Math.random().toString(36).slice(2, 8)}.json`, JSON.stringify(rec)));
       return new Response(null, { status: 204, headers: CORS });
     }
     let key = decodeURIComponent(u.pathname.replace(/^\/+/, ""));

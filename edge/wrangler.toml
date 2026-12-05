@@ -8,5 +8,9 @@ routes = [{ pattern = "data.hashmarkff.com", custom_domain = true }]
 binding = "DATA"
 bucket_name = "hashmark-data"
 
+[[r2_buckets]]
+binding = "ERR"
+bucket_name = "hashmark-errors"
+
 [triggers]
 crons = ["* * * * *"]
