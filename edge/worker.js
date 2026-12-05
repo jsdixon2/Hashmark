@@ -32,7 +32,8 @@ async function run(env) {
   if (!sr.ok) { const t = (await sr.text()).slice(0, 300); await env.DATA.put("_status.json", JSON.stringify({ at: now.toISOString(), error: "state " + sr.status, body: t }), { httpMetadata: { contentType: "application/json", cacheControl: "no-cache" } }); return []; }
   const stTxt = await sr.text(); const st = JSON.parse(stTxt);
   await env.DATA.put("sleeper/state/nfl", stTxt, { httpMetadata: { contentType: "application/json", cacheControl: `public, max-age=${TTL.state}` }, customMetadata: { fetched: now.toISOString() } });
-  const season = st.season, week = Math.max(1, st.week || st.display_week || 1), stype = st.season_type || "regular";
+  // same rule as the app (connectSleeper): display_week first, league_season first
+  const season = String(st.league_season || st.season), week = Math.max(1, Math.min(18, +(st.display_week || st.week || 1))), stype = "regular";
   const jobs = [];
   if (await stale(env, "sleeper/players/nfl", 6 * 3600)) jobs.push([SL + "/players/nfl", "sleeper/players/nfl", TTL.players]);
   if (await stale(env, "sleeper/players/nfl/trending/add", 600)) jobs.push([SL + "/players/nfl/trending/add?lookback_hours=24&limit=100", "sleeper/players/nfl/trending/add", TTL.trending]);
