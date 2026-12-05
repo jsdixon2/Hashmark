@@ -78,24 +78,25 @@ let PL=null;async function players(){if(PL)return PL;for(const u of['https://cdn
 const nm=p=>p?`${p.first_name} ${p.last_name}`:'';
 
 async function buysell(){const A=await data('adv.json'),V=(await data('values.json')).v,P=await players();const {wk,season}=await curWeek();if(!wk)return null;
-  const rows=Object.entries(A.p).filter(([id,a])=>['QB','RB','WR','TE'].includes(a.pos)&&a.g>=5&&a.xfp!=null&&a.fp!=null&&P[id]&&P[id].active!==false).map(([id,a])=>{const pl=P[id];
+  const rows=Object.entries(A.p).filter(([id,a])=>['RB','WR','TE'].includes(a.pos)&&a.g>=5&&a.xfp!=null&&a.fp!=null&&a.fpoe!=null&&P[id]&&P[id].active!==false).map(([id,a])=>{const pl=P[id];
     const last=Math.max(...(a.w||[]).map(w=>w[0]),0);return {id,a,pl,name:nm(pl),team:pl.team||a.team,inj:pl.injury_status||'',last,val:(V[id]||{}).dd||0};})
     .filter(r=>r.last>=wk-2&&!/^(IR|Out|Doubtful|PUP|Sus)/i.test(r.inj)&&r.team);
-  const buy=rows.filter(r=>r.a.fpoe<=-2&&r.a.xfp>=11).sort((x,y)=>y.a.xfp-x.a.xfp).slice(0,4);
-  const sell=rows.filter(r=>r.a.fpoe>=2.5&&r.a.fp>=12).sort((x,y)=>y.a.fpoe-x.a.fpoe).slice(0,4);
+  const top36=Object.values(V).map(x=>x.dd||0).sort((x,y)=>y-x)[35]||1e9;
+  const buy=rows.filter(r=>r.a.fpoe<=-2&&r.a.xfp>=12).sort((x,y)=>y.a.xfp-x.a.xfp).slice(0,4);
+  const sell=rows.filter(r=>r.a.fpoe>=2.5&&r.a.fp>=12&&(r.a.td||0)>=(r.a.xtd||0)+2&&r.val<top36).sort((x,y)=>y.a.fpoe-x.a.fpoe).slice(0,4);
   const checks=[C(ageH(A.asof)<72,`usage data is ${ageH(A.asof).toFixed(0)} h old (max 72)`),C(buy.length>=3&&sell.length>=3,`${buy.length} buy-low and ${sell.length} sell-high players (need 3+ each)`),
     ...[...buy,...sell].map(r=>C(Math.abs(r.a.fp-r.a.xfp-r.a.fpoe)<.15&&r.name.length>3&&r.a.g>=5,`${r.name}: ${r.a.fp} scored - ${r.a.xfp} expected = ${r.a.fpoe} over ${r.a.g} games`)),
-    C(!buy.some(b=>sell.some(x=>x.id===b.id)),'no player on both lists'),C(!posted(`buysell-${season}-${wk}`),'not posted this week yet')];
-  const row=(r,t)=>`<div class="bs"><div><b>${esc(r.name)}</b><small>${r.a.pos} · ${esc(r.team)}</small></div><div class="n"><em>${r.a.fp.toFixed(1)}</em><span>vs ${r.a.xfp.toFixed(1)} expected</span></div></div>`;
+    C(!buy.some(b=>sell.some(x=>x.id===b.id)),'no player on both lists'),...sell.map(r=>C(r.a.td>=r.a.xtd+2&&r.val<top36,`${r.name}: ${r.a.td} TDs vs ${r.a.xtd} expected, value ${r.val} below top-36 ${top36}`)),C(!posted(`buysell-${season}-${wk}`),'not posted this week yet')];
+  const row=(r,t)=>`<div class="bs"><div><b>${esc(r.name)}</b><small>${r.a.pos} · ${esc(r.team)}${t?` · ${r.a.td} TDs on ${r.a.xtd.toFixed(1)} expected`:''}</small></div><div class="n"><em>${r.a.fp.toFixed(1)}</em><span>vs ${r.a.xfp.toFixed(1)} expected</span></div></div>`;
   const html=page(`<div class="ey">Week ${wk} · buy low, sell high</div><h1>Points his usage<br><span>says are coming.</span></h1>
   <div class="box" style="top:390px;padding:22px 36px"><div class="hd2 g">Buy low · scoring below his usage</div>${buy.map(r=>row(r)).join('')}</div>
-  <div class="box" style="top:800px;padding:22px 36px"><div class="hd2 r">Sell high · scoring above his usage</div>${sell.map(r=>row(r)).join('')}</div>
+  <div class="box" style="top:800px;padding:22px 36px"><div class="hd2 r">Sell high · touchdowns running ahead of usage</div>${sell.map(r=>row(r,1)).join('')}</div>
   <div class="foot">PPR points per game this season vs the points his targets, carries and field position usually produce. Gaps like these tend to close.</div>`,
   `.hd2{font-size:22px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}.hd2.g{color:#FF7A2E}.hd2.r{color:#A1A1A6}
   .bs{display:flex;justify-content:space-between;align-items:center;height:76px;border-bottom:1px solid #232429}.bs:last-child{border:0}.bs b{display:block;font-size:31px;font-weight:800}.bs small{font-size:21px;color:#8E8E93;font-weight:600}
   .bs .n{text-align:right}.bs em{display:block;font-style:normal;font-size:34px;font-weight:800}.bs span{font-size:20px;color:#8E8E93;font-weight:600}`);
-  const line=r=>`${r.name} (${r.a.pos}, ${r.team}): ${r.a.fp.toFixed(1)} a game vs ${r.a.xfp.toFixed(1)} expected`;
-  return {key:`buysell-${season}-${wk}`,checks,title:`Week ${wk} buy low / sell high`,html:[html],caption:`Buy low, sell high: week ${wk}.\n\nScoring below what his usage usually produces (buy):\n${buy.map(line).join('\n')}\n\nScoring above it (sell):\n${sell.map(line).join('\n')}\n\nExpected points come from each player's targets, carries and where on the field he gets them. Hashmark flags these for the players in your own leagues, with trade ideas that fit both teams. Link in bio.\n\n${TAGS}`};}
+  const line=(r,t)=>`${r.name} (${r.a.pos}, ${r.team}): ${r.a.fp.toFixed(1)} a game vs ${r.a.xfp.toFixed(1)} expected${t?`, ${r.a.td} TDs on ${r.a.xtd.toFixed(1)} expected`:''}`;
+  return {key:`buysell-${season}-${wk}`,checks,title:`Week ${wk} buy low / sell high`,html:[html],caption:`Buy low, sell high: week ${wk}.\n\nScoring below what his usage usually produces (buy):\n${buy.map(line).join('\n')}\n\nScoring above it, mostly on touchdowns (sell):\n${sell.map(r=>line(r,1)).join('\n')}\n\nExpected points come from each player's targets, carries and where on the field he gets them. Hashmark flags these for the players in your own leagues, with trade ideas that fit both teams. Link in bio.\n\n${TAGS}`};}
 
 // Breaking news: only clear, confirmed items about players who matter, reported by 2+ outlets, matched against Sleeper.
 const NEWS_RX={season:/(out for (the )?(rest of the )?season|season[- ]ending|tor[en] (his )?(acl|achilles))/i,ir:/(placed on (injured reserve|ir)\b|(to|on) (injured reserve|ir)\b|lands on ir\b)/i,
