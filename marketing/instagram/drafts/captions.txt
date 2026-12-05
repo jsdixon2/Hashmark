@@ -1,10 +1,10 @@
 08 How good are you, really? The Locker ranks your Sleeper career against 21,578 real team-seasons from public leagues: titles, finals, playoff record, points titles and how well you set lineups. Luck gets labelled as luck.
 
-09 Find the matchups others miss. Best edges scores every player’s matchup this week from 1 to 99, using how each defense plays his position (adjusted for the offenses it has faced) and his team’s expected scoring.
+09 Find the matchups others miss. Best edges scores every player’s matchup this week from 1 to 99, from what the defense allows to his position, his team’s expected points, the over/under, weather and recent form.
 
 10 Scout the breakout before draft day. Devy Lab gives college prospects NFL starter odds from production, usage, efficiency and recruiting, tested on draft classes the model never saw.
 
-11 Draft with a plan. The War Room builds your rookie big board, prices every pick from 17,000+ real trades and tells you when moving up is worth it.
+11 Draft with a plan. The War Room builds your rookie big board, prices every pick with values checked against 17,000+ real trades and tells you when moving up is worth it.
 
 12 Who wins this trade in three years? Value over time shows both sides of a dynasty trade, built from how real player values moved. Its ranges held about 8 times in 10 when tested on seasons it never saw.
 
