@@ -4,7 +4,7 @@ name: cf-deploy
 on:
   push:
     branches: [main]
-    paths: ["index.html", "sw.js", "manifest.webmanifest", "icon*", ".github/workflows/cf-deploy.yml"]
+    paths: ["index.html", "sw.js", "manifest.webmanifest", "icon*", "og.png", "fonts/**", ".github/workflows/cf-deploy.yml"]
   workflow_run:
     workflows: ["refresh-data", "refresh-news", "nflverse-pull"]
     types: [completed]
@@ -19,12 +19,12 @@ jobs:
       - uses: actions/checkout@v5
       - name: Build the public folder
         run: |
-          mkdir -p dist/data dist/bt/idp
-          cp index.html sw.js manifest.webmanifest icon* dist/
+          mkdir -p dist/data dist/bt/idp dist/fonts
+          cp index.html sw.js manifest.webmanifest icon* og.png dist/ && cp fonts/* dist/fonts/
           for f in data/*.json; do case "$f" in data/cfbd_cache.json) ;; *) cp "$f" dist/data/ ;; esac; done
           cp bt/calib.json bt/hv.json.gz bt/sleeper_proj.json.gz dist/bt/ && cp bt/idp/ecr.json dist/bt/idp/
           printf '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Not found | Hashmark</title><body style="background:#0B0C0E;color:#eee;font:16px system-ui;padding:40px"><h1>Not found</h1><p><a style="color:#E85A0C" href="/">Open Hashmark</a></p>' > dist/404.html
-          printf '/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n/data/*\n  Cache-Control: public, max-age=60, stale-while-revalidate=600\n/bt/*\n  Cache-Control: public, max-age=3600\n/index.html\n  Cache-Control: public, max-age=0, must-revalidate\n/sw.js\n  Cache-Control: no-cache\n' > dist/_headers
+          printf '/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n/data/*\n  Cache-Control: public, max-age=60, stale-while-revalidate=600\n/bt/*\n  Cache-Control: public, max-age=3600\n/index.html\n  Cache-Control: public, max-age=0, must-revalidate\n/sw.js\n  Cache-Control: no-cache\n/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n  Access-Control-Allow-Origin: *\n/og.png\n  Cache-Control: public, max-age=86400\n' > dist/_headers
           du -sh dist; find dist -type f | wc -l
       - name: Create the project once (ignored if it exists)
         env: {CLOUDFLARE_API_TOKEN: "${{ secrets.CLOUDFLARE_API_TOKEN }}", CLOUDFLARE_ACCOUNT_ID: "${{ secrets.CLOUDFLARE_ACCOUNT_ID }}"}
@@ -35,7 +35,7 @@ jobs:
       - name: Smoke test the live site
         run: |
           sleep 15; B=https://hashmarkff.com; bad=0
-          for p in / /data/values.json /data/news.json /bt/hv.json.gz /sw.js /manifest.webmanifest; do c=$(curl -s -o /dev/null -w "%{http_code}" "$B$p"); echo "$c $p"; [ "$c" = 200 ] || bad=1; done
+          for p in / /data/values.json /data/news.json /bt/hv.json.gz /sw.js /manifest.webmanifest /og.png /fonts/inter-latin-wght-normal.woff2; do c=$(curl -s -o /dev/null -w "%{http_code}" "$B$p"); echo "$c $p"; [ "$c" = 200 ] || bad=1; done
           for p in /CLAUDE.md /HANDOFF.md /backtest/README.md /scripts/build_news.py /data/cfbd_cache.json /bt/leagues.json.gz; do c=$(curl -s -o /dev/null -w "%{http_code}" "$B$p"); b=$(curl -s "$B$p" | head -c 15); echo "$c $p (private) starts: $b"; done
           curl -sI "$B/data/values.json" | grep -iE "cache-control|content-type|x-content-type"
           exit $bad

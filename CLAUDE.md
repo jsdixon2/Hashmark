@@ -754,4 +754,12 @@ experience and not have started in a lineup that season; no keeper pick cost. Co
   feature names keep capitals: Trade Lab, Devy Lab, War Room, The Wire, Time Machine Draft). The brand stays lowercase:
   wordmark, tab title "hashmark" / "<Page> | hashmark", home-screen name (manifest + apple title). Tagline (owner pick):
   "Win the week. Build the dynasty." under the sign-in wordmark (.gtag185), <title>, meta description, manifest.
+- v186: the sign-in screen is the landing page: hero (form) + "See what it does" -> feature cards whose proof lines read
+  report.json live (projections weeks beaten, win-odds calibration bin nearest 75%, waiver pts vs managers), how it works,
+  CTA, footer (Privacy/Terms -> legal, "Not affiliated with Sleeper or the NFL"). Gate background glow now orange.
+  v187: Legal page = "Privacy and terms" (privacy policy dated LG187_DATE, terms, data sources, "Erase my data on this
+  device": clears localStorage/sessionStorage/IndexedDB/caches/service worker, two taps). Keep the policy TRUE when adding
+  anything that sends data to Hashmark's servers (today: only anonymous crash reports, kept 90 days via an R2 lifecycle
+  rule set in edge-deploy.yml). Fonts self-hosted (fonts/: Inter + Space Grotesk variable woff2, OFL, no Google request).
+  og.png (1200x630, scripts/brand/og.js) + Open Graph / Twitter tags + canonical. cf-deploy ships og.png and fonts/.
 
