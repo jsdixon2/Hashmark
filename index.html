@@ -9146,6 +9146,21 @@ document.head.insertAdjacentHTML("beforeend",`<style id="v189css">
 </style>`);
 sb189();
 
+/* ===== v190: email sign-in client, OFF (owner: build the framework, keep Sleeper-username login only) =====
+   AUTH190.on stays false: no button, no route and no request is made. Turning it on is described in docs/email-signin.md
+   (server: edge/auth.js). Saves the Sleeper username and small settings so they follow a person across devices. */
+const AUTH190={on:false,base:EDGE182,key:"hm_auth"};
+const au190={
+  tok(){try{return LS.get(AUTH190.key)||"";}catch(e){return "";}},
+  async call(m,p,b){const r=await fetch(AUTH190.base+p,{method:m,headers:{"content-type":"application/json",...(au190.tok()?{authorization:"Bearer "+au190.tok()}:{})},body:b?JSON.stringify(b):undefined});
+    const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"Sign-in isn't available right now.");return j;},
+  start(email){return au190.call("POST","/auth/start",{email});},
+  async verify(email,code,link){const j=await au190.call("POST","/auth/verify",{email,code,link});LS.set(AUTH190.key,j.token);return j;},
+  me(){return au190.call("GET","/auth/me");},
+  save(sleeper,settings){return au190.call("PUT","/auth/me",{sleeper,settings});},
+  async erase(){const j=await au190.call("DELETE","/auth/me");LS.set(AUTH190.key,"");return j;},
+  signOut(){LS.set(AUTH190.key,"");}};
+
 /* ===== boot ===== */
 function boot(){Object.keys(AGE).forEach(k=>delete AGE[k]);Object.assign(AGE,JSON.parse(JSON.stringify(AGE0)));S.ageSrc="standard age-curve priors";S.mode="snapshot";S.week=8;S.season=2026;buildSnapshot();buildOpp();S.fmt={type:"dynasty",qb:"sf"};S.leagues=[buildDemo()];selectLeague("demo");}
 setInterval(()=>{if(route()!=="home"||!$("#newsH")||!$("#sheet").hidden||!$("#pal").hidden)return;S.newsI=(S.newsI+1)%NEWS.length;const n=NEWS[S.newsI];const h=$("#newsH");h.classList.remove("fadein");void h.offsetWidth;h.classList.add("fadein");h.textContent=n.h;$("#newsS").textContent=n.src;$("#newsD").textContent=n.d;$("#newsDots").innerHTML=NEWS.map((_,i)=>`<i class="${i===S.newsI?"on":""}"></i>`).join("");},6500);

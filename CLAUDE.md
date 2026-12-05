@@ -776,3 +776,8 @@ experience and not have started in a lineup that season; no keeper pick cost. Co
   avoid). Re-run after every render (+350 ms), on resize and when #view's children change. #view max 1320px.
 - Contact address legal@hashmarkff.com (Cloudflare Email Routing -> owner's inbox): Privacy and terms page (Questions,
   Contact) and the landing footer.
+- v190 (owner: framework for email sign-in, keep Sleeper-username login only): edge/auth.js (magic link + 6-digit code,
+  hashed single-use codes, rate limits, HMAC session tokens, /auth/me GET/PUT/DELETE) routed by edge/worker.js but 404
+  unless AUTH_ENABLED="1" with USERS KV + AUTH_SECRET + MAIL_KEY; tests `node edge/auth.test.mjs`; app client `AUTH190`
+  (on:false) / `au190`. How to switch on + required privacy-policy changes: docs/email-signin.md.
+

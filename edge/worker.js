@@ -1,3 +1,4 @@
+import { handleAuth } from "./auth.js";
 // Hashmark edge: keeps one shared copy of the Sleeper and ESPN data every user needs, so a million phones
 // read Cloudflare's copy instead of each calling Sleeper/ESPN. Scheduled job writes to R2; GET serves from R2.
 // Bodies are streamed into R2 without parsing (the free plan allows 10 ms of CPU per run).
@@ -59,8 +60,10 @@ export default {
     ctx.waitUntil(run(env).catch(e => env.DATA.put("_status.json", JSON.stringify({ at: new Date().toISOString(), error: String(e && e.stack || e) }), { httpMetadata: { contentType: "application/json", cacheControl: "no-cache" } })));
   },
   async fetch(req, env, ctx) {
-    if (req.method === "OPTIONS") return new Response(null, { headers: { ...CORS, "Access-Control-Allow-Methods": "GET, HEAD, POST, OPTIONS", "Access-Control-Allow-Headers": "content-type" } });
+    if (req.method === "OPTIONS") return new Response(null, { headers: { ...CORS, "Access-Control-Allow-Methods": "GET, HEAD, POST, PUT, DELETE, OPTIONS", "Access-Control-Allow-Headers": "content-type, authorization" } });
     const u = new URL(req.url);
+    // email sign-in: built but off (edge/auth.js answers 404 unless AUTH_ENABLED="1" with its bindings)
+    const auth = await handleAuth(req, env, CORS); if (auth) return auth;
     // crash reports from the app: small JSON, no user or league identifiers; one object per report in R2 (err/<day>/...)
     if (req.method === "POST" && u.pathname === "/_e") {
       const body = (await req.text()).slice(0, 4000);
