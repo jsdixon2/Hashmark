@@ -137,7 +137,7 @@ def main():
                    "previous_league_id": LID.get(lg.get("previous_league_id"))})
         api[f"/league/{L}"] = nl
         api[f"/user/demo-you/leagues/nfl/{lg['season']}"] = [nl]
-    api["/user/demo"] = {"user_id": "demo-you", "username": "demo", "display_name": "You", "avatar": None}
+    api["/user/demo"] = {"user_id": "demo-you", "username": "demo", "display_name": "GM", "avatar": None}
     out = {"v": 1, "built": time.strftime("%Y-%m-%dT%H:%MZ", time.gmtime()), "season": season, "seasons": [l["season"] for l in chain], "api": api}
     s = json.dumps(out, separators=(",", ":"))
     # nothing real may leak: no real user / league / draft ids anywhere in the output
