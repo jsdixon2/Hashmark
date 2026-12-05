@@ -1,0 +1,18 @@
+name: brand-shots
+# Manual: real screens from the live demo league -> marketing/instagram/*.png (posts and a story) committed to main.
+on:
+  workflow_dispatch: {}
+permissions: {contents: write}
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - run: npm i playwright@1.49.1 && npx playwright install --with-deps chromium
+      - run: node scripts/brand/shots.js /tmp/shots
+      - run: node scripts/brand/ig.js /tmp/shots marketing/instagram
+      - run: |
+          git config user.name "hashmark-bot"; git config user.email "actions@users.noreply.github.com"
+          git add marketing/instagram && git commit -m "Instagram assets from the live demo" && git pull --rebase && git push || echo "nothing to commit"
