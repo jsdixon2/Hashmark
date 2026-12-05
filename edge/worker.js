@@ -1,0 +1,75 @@
+// Hashmark edge: keeps one shared copy of the Sleeper and ESPN data every user needs, so a million phones
+// read Cloudflare's copy instead of each calling Sleeper/ESPN. Scheduled job writes to R2; GET serves from R2.
+// Bodies are streamed into R2 without parsing (the free plan allows 10 ms of CPU per run).
+const SL = "https://api.sleeper.app/v1";
+const ESPN = "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard";
+// max-age phones and Cloudflare's cache may reuse each object for (seconds)
+const TTL = { state: 300, players: 21600, trending: 600, stats_live: 45, stats_old: 86400, proj: 900, espn: 20, season: 3600 };
+
+async function copy(env, url, key, ttl, type = "application/json") {
+  const r = await fetch(url, { headers: { "User-Agent": "hashmark-edge" }, cf: { cacheTtl: 0 } });
+  if (!r.ok) return { key, ok: false, status: r.status };
+  await env.DATA.put(key, await r.arrayBuffer(), {  // R2 needs a known length; copying bytes costs almost no CPU (no parsing)
+    httpMetadata: { contentType: type, cacheControl: `public, max-age=${ttl}, stale-while-revalidate=${ttl * 4}` },
+    customMetadata: { fetched: new Date().toISOString() } });
+  return { key, ok: true };
+}
+async function meta(env, key) { const o = await env.DATA.head(key); return o ? Date.parse(o.customMetadata?.fetched || o.uploaded) : 0; }
+const stale = async (env, key, sec) => Date.now() - (await meta(env, key)) > sec * 1000;
+
+// A game window = Thu/Sun/Mon (and Sat late season) 12:00-04:59 ET; outside it scores barely change.
+function gameWindow(now) {
+  const et = new Date(now.toLocaleString("en-US", { timeZone: "America/New_York" }));
+  const d = et.getDay(), h = et.getHours();
+  const dayOk = [0, 1, 4, 6].includes(d) || ([1, 2, 5].includes(d) && h < 2);
+  return dayOk && (h >= 12 || h < 2);
+}
+
+async function run(env) {
+  const out = [], now = new Date(), live = gameWindow(now);
+  // Sleeper state (small: parsed for season/week)
+  const sr = await fetch(SL + "/state/nfl"); if (!sr.ok) return [{ key: "state", ok: false, status: sr.status }];
+  const stTxt = await sr.text(); const st = JSON.parse(stTxt);
+  await env.DATA.put("sleeper/state/nfl", stTxt, { httpMetadata: { contentType: "application/json", cacheControl: `public, max-age=${TTL.state}` }, customMetadata: { fetched: now.toISOString() } });
+  const season = st.season, week = Math.max(1, st.week || st.display_week || 1), stype = st.season_type || "regular";
+  const jobs = [];
+  if (await stale(env, "sleeper/players/nfl", 6 * 3600)) jobs.push([SL + "/players/nfl", "sleeper/players/nfl", TTL.players]);
+  if (await stale(env, "sleeper/players/nfl/trending/add", 600)) jobs.push([SL + "/players/nfl/trending/add?lookback_hours=24&limit=100", "sleeper/players/nfl/trending/add", TTL.trending]);
+  // this week's stats: every minute in game windows, else every 30 min; last week every 30 min (corrections)
+  if (live || await stale(env, `sleeper/stats/nfl/${stype}/${season}/${week}`, 1800)) jobs.push([`${SL}/stats/nfl/${stype}/${season}/${week}`, `sleeper/stats/nfl/${stype}/${season}/${week}`, live ? TTL.stats_live : 600]);
+  if (week > 1 && await stale(env, `sleeper/stats/nfl/${stype}/${season}/${week - 1}`, 1800)) jobs.push([`${SL}/stats/nfl/${stype}/${season}/${week - 1}`, `sleeper/stats/nfl/${stype}/${season}/${week - 1}`, TTL.stats_old]);
+  if (await stale(env, `sleeper/stats/nfl/${stype}/${season}`, 3600)) jobs.push([`${SL}/stats/nfl/${stype}/${season}`, `sleeper/stats/nfl/${stype}/${season}`, TTL.season]);
+  // projections: this week + the next 3 (the roster planner looks ahead), every 15 min
+  for (let w = week; w <= Math.min(18, week + 3); w++) if (await stale(env, `sleeper/projections/nfl/${stype}/${season}/${w}`, 900)) jobs.push([`${SL}/projections/nfl/${stype}/${season}/${w}`, `sleeper/projections/nfl/${stype}/${season}/${w}`, TTL.proj]);
+  // older weeks of this season: filled once, never change much after
+  for (let w = 1; w < week - 1 && jobs.length < 12; w++) if (!(await meta(env, `sleeper/stats/nfl/${stype}/${season}/${w}`))) jobs.push([`${SL}/stats/nfl/${stype}/${season}/${w}`, `sleeper/stats/nfl/${stype}/${season}/${w}`, TTL.stats_old]);
+  // ESPN scoreboard: every minute in game windows, else every 15 min
+  if (live || await stale(env, "espn/scoreboard", 900)) jobs.push([ESPN, "espn/scoreboard", live ? TTL.espn : 300]);
+  if (live || await stale(env, `espn/scoreboard/week/${week}`, 900)) jobs.push([`${ESPN}?seasontype=2&week=${week}`, `espn/scoreboard/week/${week}`, live ? TTL.espn : 300]);
+  for (const j of jobs) { try { out.push(await copy(env, ...j)); } catch (e) { out.push({ key: j[1], ok: false, err: String(e) }); } }
+  await env.DATA.put("_status.json", JSON.stringify({ at: now.toISOString(), season, week, live, results: out }), { httpMetadata: { contentType: "application/json", cacheControl: "no-cache" } });
+  return out;
+}
+
+const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS", "Access-Control-Max-Age": "86400" };
+export default {
+  async scheduled(event, env, ctx) { ctx.waitUntil(run(env)); },
+  async fetch(req, env, ctx) {
+    if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
+    const u = new URL(req.url);
+    let key = decodeURIComponent(u.pathname.replace(/^\/+/, ""));
+    if (key === "sleeper/players/nfl/trending/add") { /* query ignored: one shared list */ }
+    if (key === "espn/scoreboard" && u.searchParams.get("week")) key = `espn/scoreboard/week/${u.searchParams.get("week")}`;
+    if (!/^(sleeper|espn)\/|^_status\.json$/.test(key)) return new Response("not found", { status: 404, headers: CORS });
+    const cache = caches.default, ck = new Request(u.origin + "/" + key);
+    let res = await cache.match(ck);
+    if (!res) {
+      const o = await env.DATA.get(key);
+      if (!o) return new Response("not cached yet", { status: 404, headers: CORS });
+      const h = new Headers(CORS); o.writeHttpMetadata(h); h.set("etag", o.httpEtag); h.set("x-fetched", o.customMetadata?.fetched || "");
+      res = new Response(o.body, { headers: h });
+      if (key !== "_status.json") ctx.waitUntil(cache.put(ck, res.clone()));
+    }
+    return res;
+  },
+};
