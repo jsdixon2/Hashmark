@@ -28,6 +28,6 @@ jobs:
       - name: Check what it serves
         run: |
           sleep 5
-          B="https://hashmark-edge.$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain | python3 -c 'import json,sys;print(json.load(sys.stdin)["result"]["subdomain"])').workers.dev"
+          B=https://data.hashmarkff.com
           echo "status: $(curl -s -w ' [%{http_code}]' "$B/_status.json" | head -c 1500)"
-          for p in sleeper/state/nfl sleeper/players/nfl sleeper/players/nfl/trending/add espn/scoreboard CLAUDE.md; do curl -s -o /tmp/o -D /tmp/h -w "%{http_code} $p %{size_download}B\n" "$B/$p"; grep -iE "^cache-control|^access-control-allow-origin" /tmp/h | tr -d '\r' | sed 's/^/    /'; done
+          curl -s -o /dev/null -H "Accept-Encoding: br, gzip" -w "players compressed: %{size_download}B\n" "$B/sleeper/players/nfl"; for p in sleeper/state/nfl sleeper/players/nfl sleeper/players/nfl/trending/add espn/scoreboard CLAUDE.md; do curl -s -o /tmp/o -D /tmp/h -w "%{http_code} $p %{size_download}B\n" "$B/$p"; grep -iE "^cache-control|^access-control-allow-origin" /tmp/h | tr -d '\r' | sed 's/^/    /'; done
