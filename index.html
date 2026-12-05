@@ -7458,7 +7458,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>.rk134{margin:6px 2px 0;dis
        Report card.
    12) Greeting uses the user's Sleeper display name (owner name on their team) instead of "GM"; demo keeps "GM".
    The live note said scores "update every minute"; since v130 it is every 30 seconds. ===== */
-function hd135Name(){try{for(const L of S.leagues||[]){if(L.demo)continue;const t=L.teams[mineIdx(L)];const o=t&&(Array.isArray(t.owner)?t.owner[0]:t.owner);if(o&&o!=="you")return String(o);}}catch(e){}return null;}
+function hd135Name(){try{if(typeof LIVE!=="undefined"&&LIVE&&LIVE.u&&LIVE.u.display_name)return String(LIVE.u.display_name);/* v188: your own Sleeper name, not a co-owned team's "A & B" */for(const L of S.leagues||[]){if(L.demo)continue;const t=L.teams[mineIdx(L)];const o=t&&(Array.isArray(t.owner)?t.owner[0]:t.owner);if(o&&o!=="you")return String(o);}}catch(e){}return null;}
 hdPhase=(function(prev){return function(){const r=prev();try{const n=S.mode==="live"?hd135Name():null;if(n)r.greet=r.greet.replace(/GM\.$/,esc(n)+".");
   if(r.focus==="live")r.note="Live scores and win odds update every 30 seconds.";}catch(e){}return r;};})(hdPhase);
 function hd135Proof(m){if(!m||!RPT)return "";const T=RPT.tested||{},P=RPT.projections||{},k=m.k||"";let t="";

@@ -108,7 +108,7 @@ def main():
         api[f"/league/{L}/users"] = [{"user_id": uid[u["user_id"]], "display_name": "you" if uid[u["user_id"]] == "demo-you" else re.sub(r"[^a-z0-9]", "", team_name(u["user_id"]).lower()),
                                       "avatar": None, "is_owner": u.get("is_owner"), "metadata": {"team_name": team_name(u["user_id"])}} for u in users]
         api[f"/league/{L}/rosters"] = [{**{k: r.get(k) for k in ("roster_id", "players", "starters", "reserve", "taxi", "keepers", "settings", "player_map")},
-                                        "owner_id": U(r.get("owner_id")), "co_owners": [U(c) for c in (r.get("co_owners") or [])] or None,
+                                        "owner_id": U(r.get("owner_id")), "co_owners": None,
                                         "league_id": L, "metadata": {}} for r in rosters]
         for w in range(1, 19):
             mu = get(f"/league/{real}/matchups/{w}", []) or []

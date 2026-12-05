@@ -762,4 +762,8 @@ experience and not have started in a lineup that season; no keeper pick cost. Co
   anything that sends data to Hashmark's servers (today: only anonymous crash reports, kept 90 days via an R2 lifecycle
   rule set in edge-deploy.yml). Fonts self-hosted (fonts/: Inter + Space Grotesk variable woff2, OFL, no Google request).
   og.png (1200x630, scripts/brand/og.js) + Open Graph / Twitter tags + canonical. cf-deploy ships og.png and fonts/.
+- p188: Huddle greeting uses LIVE.u.display_name first (hd135Name used the team owner string, which reads "A & B" on a
+  co-owned team; found on the demo seat). Demo rosters drop co_owners. Brand assets: manual brand-shots.yml captures the
+  live demo (scripts/brand/shots.js, 390x844 @3x; player pages open as a sheet over the previous page) and composes
+  marketing/instagram/*.png + captions.txt (scripts/brand/ig.js; proof numbers read hashmarkff.com/data/report.json).
 
