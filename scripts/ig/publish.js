@@ -6,7 +6,7 @@
 // The caption is whatever sits between the CAPTION markers in the issue, so editing the issue edits the post.
 const fs=require('fs');const path=require('path');
 // Instagram-login tokens (IG...) use graph.instagram.com; Facebook/unified-login tokens (EAA...) use graph.facebook.com.
-const FB=()=>/^EAA/.test((process.env.IG_TOKEN||'').trim());const API_=()=>FB()?'https://graph.facebook.com/v23.0':'https://graph.instagram.com/v23.0';
+const FB=()=>/^EA/.test((process.env.IG_TOKEN||'').trim());const API_=()=>FB()?'https://graph.facebook.com/v23.0':'https://graph.instagram.com/v23.0';
 const [CMD,A,B]=process.argv.slice(2);
 const TOK=()=>{const t=(process.env.IG_TOKEN||'').trim();if(!t)throw new Error('IG_TOKEN is not set');return t;};
 async function call(method,url,params={}){const u=new URL(url.startsWith('http')?url:API_()+url);let body;

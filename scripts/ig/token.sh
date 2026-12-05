@@ -7,7 +7,7 @@ if npx -y wrangler@3.114.0 r2 object get hashmark-private/ig/token.json --file /
   tok=$(python3 -c "import json;print(json.load(open('/tmp/igtok.json')).get('access_token',''))" 2>/dev/null || true)
   rm -f /tmp/igtok.json
   # a dead refreshed copy (e.g. the owner generated a new token since) falls back to the secret
-  if [ -n "$tok" ] && ! curl -sf -o /dev/null "https://graph.$(case $tok in EAA*) echo facebook;; *) echo instagram;; esac).com/v23.0/me?access_token=$tok"; then tok=""; fi
+  if [ -n "$tok" ] && ! curl -sf -o /dev/null "https://graph.$(case $tok in EA*) echo facebook;; *) echo instagram;; esac).com/v23.0/me?access_token=$tok"; then tok=""; fi
 fi
 [ -n "$tok" ] && src="refreshed copy" || { tok="${IG_TOKEN_SECRET:-}"; src="repo secret"; }
 [ -n "$tok" ] || { echo "No Instagram token yet: add the IG_TOKEN repo secret"; exit 1; }
@@ -15,7 +15,7 @@ echo "::add-mask::$tok"
 tok=$(printf %s "$tok" | tr -d '\r\n\t "'"'"'')   # strip stray spaces, quotes, line breaks from pasting
 python3 - "$tok" <<'PY2'
 import sys,re;t=sys.argv[1]
-kind='Facebook-type (EAA...)' if t.startswith('EAA') else 'Instagram-type (IG...)' if t.startswith('IG') else 'UNKNOWN type (expected to start with EAA or IG)'
+kind='Facebook-type (EAA...)' if t.startswith("EA") else 'Instagram-type (IG...)' if t.startswith('IG') else 'UNKNOWN type (expected to start with EAA or IG)'
 print(f"token check: starts {t[:3]!r}, {len(t)} characters, {kind}, only letters/digits/_-: {bool(re.fullmatch(r'[A-Za-z0-9_\-]+',t))}")
 PY2
 for h in instagram facebook; do echo "probe graph.$h.com/me: $(curl -s "https://graph.$h.com/v23.0/me?access_token=$tok" | python3 -c "import json,sys;d=json.load(sys.stdin);print(d.get('error',{}).get('message') or 'OK '+','.join(d))" 2>/dev/null)"; done
