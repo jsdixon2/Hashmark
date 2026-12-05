@@ -190,7 +190,7 @@ async function addChecks(P){const {T,wk,season}=await curWeek();const k=P.kind;c
   c.push(scan(P),C(P.caption.length<=2200,`caption ${P.caption.length} characters`));return P;}
 
 (async()=>{const now=new Date(),day=now.getUTCDay(),wkNo=Math.floor(now/6048e5);
-  if(KIND==='auto')KIND={0:'proj',2:'scorecard',3:'breakout',4:'matchups',5:'buysell',6:'edges'}[day]||'none';
+  if(KIND==='auto')KIND={0:'proj',2:'scorecard',3:'breakout',4:'matchups',6:'edges'}[day]||'none';
   let P=KIND==='picks'?await picks():KIND==='scorecard'?await scorecard():KIND==='power'?await power():KIND==='buysell'?await buysell():KIND==='news'?await news():KIND==='proj'?await projs():KIND==='edges'?await edges():KIND==='breakout'?await breakout():KIND==='matchups'?await matchups():KIND==='feature'?feature(+(process.env.IG_FEATURE||wkNo)):null;
   if(!P){fs.writeFileSync(path.join(OUT,'post.json'),JSON.stringify({none:true,kind:KIND}));console.log('nothing to post for',KIND);return;}
   P.kind=KIND;await addChecks(P);

@@ -5,7 +5,7 @@ name: ig-auto
 # Repo variable IG_AUTO=0 turns automatic posting off (everything becomes an approval issue).
 #   Sun 9:47 ET  Hashmark vs Sleeper projections   Tue 11:47 ET projection scorecard
 #   Wed 11:47 ET breakout watch                    Thu 11:47 ET defenses to attack
-#   Fri 11:47 ET buy low / sell high               Sat 11:47 ET best edges
+#   Sat 11:47 ET best edges   (buy low / sell high paused: trade deadlines have passed; manual kind "buysell")
 #   (picks and power rankings stay available as manual kinds)
 #   hourly 7:17 am-10:17 pm ET: breaking news (2+ outlets, matched to Sleeper, max 2 a day)
 on:
@@ -14,7 +14,6 @@ on:
     - {cron: "47 16 * * 2"}
     - {cron: "47 16 * * 3"}
     - {cron: "47 16 * * 4"}
-    - {cron: "47 16 * * 5"}
     - {cron: "47 16 * * 6"}
     - {cron: "17 12-23,0-3 * * *"}
   workflow_dispatch:
@@ -44,7 +43,7 @@ jobs:
         run: |
           case "${{ github.event.schedule }}" in
             "47 14 * * 0") k=proj;; "47 16 * * 2") k=scorecard;; "47 16 * * 3") k=breakout;; "47 16 * * 4") k=matchups;;
-            "47 16 * * 5") k=buysell;; "47 16 * * 6") k=edges;;
+            "47 16 * * 6") k=edges;;
             "17 12-23,0-3 * * *") k=news;; *) k="${{ inputs.kind }}";; esac
           echo "KIND=$k" >> "$GITHUB_ENV"; echo "slot: $k"
       - name: Seed state (one-time)
