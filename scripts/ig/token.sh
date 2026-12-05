@@ -16,7 +16,8 @@ tok=$(printf %s "$tok" | tr -d '\r\n\t "'"'"'')   # strip stray spaces, quotes, 
 python3 - "$tok" <<'PY2'
 import sys,re;t=sys.argv[1]
 kind='Facebook-type (EAA...)' if t.startswith('EAA') else 'Instagram-type (IG...)' if t.startswith('IG') else 'UNKNOWN type (expected to start with EAA or IG)'
-print(f"token check: {len(t)} characters, {kind}, only letters/digits/_-: {bool(re.fullmatch(r'[A-Za-z0-9_\-]+',t))}")
+print(f"token check: starts {t[:3]!r}, {len(t)} characters, {kind}, only letters/digits/_-: {bool(re.fullmatch(r'[A-Za-z0-9_\-]+',t))}")
 PY2
+for h in instagram facebook; do echo "probe graph.$h.com/me: $(curl -s "https://graph.$h.com/v23.0/me?access_token=$tok" | python3 -c "import json,sys;d=json.load(sys.stdin);print(d.get('error',{}).get('message') or 'OK '+','.join(d))" 2>/dev/null)"; done
 echo "IG_TOKEN=$tok" >> "$GITHUB_ENV"
 echo "Instagram token from the $src"
