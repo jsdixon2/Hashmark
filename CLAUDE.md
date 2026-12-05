@@ -738,6 +738,15 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   year). News: titles with season-ending/IR/trade/release/suspension phrasing, no hedges, player name before the phrase,
   unique Sleeper match, dynasty value >= 3500, 2+ outlets in 12 h, Sleeper agrees (injury status set / team changed for
   trades), max 2 a day. Test without posting: dispatch ig-auto with test=1.
+  2026-12-05 (owner: scheduled posts focus on Hashmark projections, edges, breakouts, exploitable matchups; all promo up
+  today): posted feature drafts 08-15 (marketing/instagram/drafts, brand-features.yml: shots2.js + ig2.js; Time Machine
+  retaken until 13+ wins; ig-launch.yml now takes a folder input). New schedule (ET): Sun 9:47 proj (Hashmark vs Sleeper,
+  gaps beyond each position's median hm-sl offset, both raw and centred >= 1 pt; one list if a side is thin), Tue
+  scorecard, Wed breakout (v121 odds, report signals calls30_hit/base_rate), Thu matchups (defenses allowing most per
+  position this week), Fri buysell, Sat edges (app exploits() top 7). picks/power = manual kinds only. proj/edges/
+  breakout/matchups read numbers from the LIVE app: scripts/ig/appdata.js opens the demo on hashmarkff.com and evaluates
+  hmProj/exploits/PL.brk/matchup (demo league is half-PPR: rec .5, labelled in the post). ig-auto concurrency keeps only
+  one pending run: dispatch tests one at a time.
 
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
