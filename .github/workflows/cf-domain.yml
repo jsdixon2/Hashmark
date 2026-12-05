@@ -11,4 +11,4 @@ jobs:
     env: {T: "${{ secrets.CLOUDFLARE_API_TOKEN }}", A: "${{ secrets.CLOUDFLARE_ACCOUNT_ID }}"}
     steps:
       - uses: actions/checkout@v5
-      - run: bash scripts/cf/r2_setup.sh
+      - run: bash scripts/cf/domain_check.sh

@@ -7,8 +7,6 @@ on:
       runners: {default: "8"}
       repeat_launches: {default: "3000"}
       spike: {default: "600"}
-  push:
-    paths: ["scripts/load/launch.mjs", ".github/workflows/loadtest.yml"]
 permissions: {contents: read}
 jobs:
   load:

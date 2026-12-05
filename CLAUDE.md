@@ -721,3 +721,18 @@ experience and not have started in a lineup that season; no keeper pick cost. Co
   masked) via sendBeacon to https://data.hashmarkff.com/_e; the Worker stores one JSON per report in R2 err/<day>/.
   Old address forwarder (inline script at the top of <head>): *.github.io -> https://hashmarkff.com/?u=<saved user>#route;
   the new site stores ?u as hm_user (if none) and strips it. cf-deploy writes a plain 404.html and smoke-tests hashmarkff.com.
+- Phase 1 finished (2026-12-05): shared Sleeper/ESPN copies are read from https://cdn.hashmarkff.com (R2 bucket
+  hashmark-data on a public custom domain, CORS GET/HEAD, scripts/cf/r2_setup.sh): no Worker runs per read, so the
+  Workers free limit (100k requests/day) no longer caps users; v182 maps to CDN182 and ages copies by Last-Modified
+  (x-fetched still honoured). data.hashmarkff.com (Worker) now only takes crash reports (private bucket hashmark-errors,
+  binding ERR) and serves old clients. Data files stay on Pages (static requests are free and unlimited; Direct Upload
+  deploys are not "builds", only API rate limited), so the planned move of data/*.json to R2 was dropped.
+  Cache rule: cdn responses showed cf-cache-status DYNAMIC (every read = an R2 read, 10M/month free); the API token
+  can't edit cache rules ("Authentication error"), so the owner adds one in the dashboard (host cdn.hashmarkff.com,
+  eligible for cache, edge TTL from Cache-Control); domain_check.sh prints the cdn cache status.
+  Load test (scripts/load/launch.mjs, manual loadtest.yml, 8 runners): first visits 1,600 launches at 205/s, 0 errors,
+  4.5 MB raw per launch (index.html 1.3 MB raw / 443 KB gz); returning phones 24,000 launches at 559/s (~2M/hour),
+  0.02% errors (client timeouts), per-file p50 104-146 ms, no 5xx/429; spike of 4,800 launches in the same second:
+  45% failed with ETIMEDOUT/ECONNREFUSED on the test machines (each opened ~10,800 new HTTP/1.1 connections at once;
+  Cloudflare returned no error codes). Pages answered "/" with 200 on every revalidation (no 304), so every launch
+  re-downloads index.html: Phase 3 (cache-first app shell or smaller build).

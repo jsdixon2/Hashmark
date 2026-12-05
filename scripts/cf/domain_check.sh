@@ -7,3 +7,5 @@ echo "--- v183 checks"
 curl -s https://jsdixon2.github.io/Hashmark/ | grep -o 'location.replace("https://hashmarkff.com/[^;]*' | head -1
 curl -s -o /dev/null -w "POST _e %{http_code}\n" -X POST -H 'content-type: text/plain' --data '{"v":"check","k":"test","r":"ci","m":"deploy check"}' https://data.hashmarkff.com/_e
 curl -s -o /dev/null -w "404 page %{http_code}\n" https://hashmarkff.com/nope.png
+echo "--- cdn cache (second request should say HIT once the cache rule exists)"
+for i in 1 2; do curl -s -o /dev/null -D - https://cdn.hashmarkff.com/sleeper/state/nfl | grep -iE "^(HTTP|cf-cache-status|cache-control|last-modified)" | tr -d '\r' | tr '\n' ' '; echo; done
