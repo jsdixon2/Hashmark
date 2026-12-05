@@ -26,11 +26,13 @@ jobs:
       - name: Skip
         if: startsWith(github.event.comment.body, '/skip')
         run: gh issue close "$NUM" --comment "Skipped. Nothing was posted." --reason "not planned"
+      - name: Token
+        if: startsWith(github.event.comment.body, '/post')
+        run: bash scripts/ig/token.sh
       - name: Post
         if: startsWith(github.event.comment.body, '/post')
         run: |
           node -e "const e=require(process.env.GITHUB_EVENT_PATH);require('fs').writeFileSync('/tmp/body.md',e.issue.body||'')"
-          bash scripts/ig/token.sh
           if out=$(node scripts/ig/publish.js post /tmp/body.md 2>&1); then
             link=$(echo "$out" | tail -1 | python3 -c "import json,sys;print(json.load(sys.stdin).get('permalink',''))")
             gh issue edit "$NUM" --add-label ig-posted
