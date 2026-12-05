@@ -739,3 +739,15 @@ experience and not have started in a lineup that season; no keeper pick cost. Co
   Cache rule added by the owner (2026-12-05): cdn second request = HIT. Cloudflare's zone Browser Cache TTL (4 h) rewrites
   every cdn max-age to 14400 for browsers, so v182 always fetches cdn copies with cache:"no-cache" (revalidates; the edge
   answers from its cache, honouring the Worker's per-object max-age). scripts/cf/cdn_check.sh (cf-domain.yml) prints it.
+- Phase 2 (2026-12-05, owner): dark is the default theme (hm_theme default "dark"; System/Light stay in the drawer).
+  v184 demo = the owner's dynasty league, anonymised (scripts/build_demo.py, demo.yml every 15 min -> R2 demo/demo.json on
+  cdn; not in git). League found by a sha256 fingerprint of an 18-letter slice of its name (name not in the repo); ids
+  replaced (demo-you / duNN users, hmd<season> leagues, hmddN drafts, hmdtN transactions), invented team names, no
+  avatars/metadata/notes; asserts no real id appears. Seat = best record (DEMO_SEAT=mine for the owner's team, which
+  was 1-11). App: "Preview with a demo league" loads demo.json and runs connectSleeper("demo") with a fetch hook
+  answering /user|/league|/draft calls from the file (DEMO184); shared data loads normally; hm_user is restored after
+  (demo never saved as the user); LS hm_demo184 resumes the demo on reload; Huddle line "Demo league ... Use my league"
+  (data-dm184out -> dm184Exit); m99Snap skipped in demo. Fallback when Sleeper or the file fails: the old built-in demo.
+  QA: manual demo.yml run prints "DEMOB64 <gz base64>" in the log (artifacts can't be downloaded from the sandbox);
+  scratchpad au/t184d.js with the mock Sleeper (backtest/perf/mockgen.py needs backtest/dl/ids.csv from dynastyprocess/data).
+

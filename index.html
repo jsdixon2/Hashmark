@@ -3117,7 +3117,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-hub]");if(
   if(r!==H.land){go(H.land);return;}window.scrollTo({top:0,behavior:"smooth"});},true);
 
 /* ---------- profile menu (replaces the leagues drawer) ---------- */
-openDrawer=function(){const live=S.mode==="live",u=LS.get("hm_user")||"";const th=LS.get("hm_theme")||"system";
+openDrawer=function(){const live=S.mode==="live",u=LS.get("hm_user")||"";const th=LS.get("hm_theme")||"dark";
   openSheet("Profile",`<div class="pfh"><div class="pfa">${esc((u||"H")[0].toUpperCase())}</div><div><b>${live?esc(u):"Demo mode"}</b><div class="sub">${live?`${S.leagues.length} Sleeper league${S.leagues.length===1?"":"s"}`:"Not linked to Sleeper"}</div></div></div>
   <div class="pfl"><button data-go="stats" data-pfclose>${ic("trend")}<span>My stats</span>${CHEV}</button>
   ${live?`<button id="dOut">${ic("legal")}<span>Sign out</span>${CHEV}</button>`:`<button id="dIn">${ic("legal")}<span>Link Sleeper</span>${CHEV}</button>`}
@@ -3126,7 +3126,7 @@ openDrawer=function(){const live=S.mode==="live",u=LS.get("hm_user")||"";const t
   <p class="sub mt">Values by <a href="https://www.dynastydealer.com" target="_blank" rel="noopener">Dynasty Dealer</a>, <a href="https://www.fantasycalc.com" target="_blank" rel="noopener">FantasyCalc</a>, <a href="https://rosteraudit.com" target="_blank" rel="noopener">RosterAudit</a> and DynastyProcess. ADP by <a href="https://fantasyfootballcalculator.com" target="_blank" rel="noopener">Fantasy Football Calculator</a>.</p>`);};
 document.addEventListener("click",e=>{const t=e.target.closest("[data-theme-set]");if(t){const k=t.dataset.themeSet;LS.set("hm_theme",k);applyTheme();openDrawer();return;}
   if(e.target.closest("[data-pfclose]"))closeSheet();if(e.target.closest("#dOut,#dIn"))closeSheet();},true);
-function applyTheme(){const k=LS.get("hm_theme")||"system";if(k==="system")document.documentElement.removeAttribute("data-theme");else document.documentElement.setAttribute("data-theme",k);}
+function applyTheme(){const k=LS.get("hm_theme")||"dark";if(k==="system")document.documentElement.removeAttribute("data-theme");else document.documentElement.setAttribute("data-theme",k);}
 applyTheme();
 
 /* ---------- analyze as another team (••• on the league bar) ---------- */
@@ -8964,13 +8964,49 @@ window.addEventListener("unhandledrejection",e=>{const x=e&&e.reason;if(x&&(x.na
 render=(function(prev){return function(){const o=prev.apply(this,arguments);if(S._nf181&&S._nf181===route())er183("nf","unknown page "+S._nf181,"");return o;};})(render);
 setTimeout(()=>{try{if(ED182.miss>=3&&ED182.hit===0)er183("edge","edge copies unused: "+ED182.last,"");}catch(e){}},60000);
 
+/* ===== v184: demo = a real dynasty league (owner's, anonymised) running through the live code path ===== */
+/* scripts/build_demo.py (demo.yml, every 15 min) publishes https://cdn.hashmarkff.com/demo/demo.json: Sleeper answers for the
+   league's user / league / draft calls, keyed by path, with ids and names replaced. In demo mode the fetch hook answers those
+   calls from the file; shared data (players, stats, projections, ESPN) loads as for any user. If the file or Sleeper is
+   unreachable, the old built-in demo opens instead. */
+let DEMO184=null;S.demo184=false;
+const DM184_URL=CDN182+"/demo/demo.json";
+window.fetch=(function(prev){return function(input,init){
+  if(DEMO184){const u=typeof input==="string"?input:(input&&input.url)||"";
+    const m=u.match(/^https:\/\/api\.sleeper\.app\/v1(\/(?:user|league|draft)\/[^?#]*)/);
+    if(m){const p=m[1].replace(/\/$/,""),a=DEMO184.api;const body=a.hasOwnProperty(p)?a[p]:(/^\/(league|user)\/[^/]+$/.test(p)?null:[]);
+      return Promise.resolve(new Response(JSON.stringify(body),{status:200,headers:{"content-type":"application/json"}}));}}
+  return prev.apply(this,arguments);};})(window.fetch);
+async function dm184Load(){const r=await fetch(DM184_URL,{cache:"no-cache"});if(!r.ok)throw new Error("demo "+r.status);const d=await r.json();if(!d||!d.api)throw new Error("demo empty");return d;}
+async function dm184Start(){const st=$("#cstat"),say=t=>{if(st)st.textContent=t;};const keepUser=LS.get("hm_user")||"";
+  say("Opening the demo league…");
+  if(!S.nfl&&!(await probeLive()))throw new Error("sleeper");
+  DEMO184=await dm184Load();S.demo184=true;
+  try{await connectSleeper("demo");}catch(e){DEMO184=null;S.demo184=false;throw e;}
+  finally{LS.set("hm_user",keepUser);}
+  LS.set("hm_demo184","1");gateHide();go("home");render();}
+function dm184Old(){S.demo184=false;DEMO184=null;gateHide();go("home");render();}
+function dm184Exit(){LS.set("hm_demo184","");DEMO184=null;S.demo184=false;try{closeDrawer();}catch(e){}boot();S.gateOff=0;go("home");render();gateShow("form");}
+/* the gate's "Preview with a demo league" button: real league first, built-in demo as the fallback */
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#gDemo");if(!b)return;e.preventDefault();e.stopImmediatePropagation();
+  if(b.dataset.busy)return;b.dataset.busy="1";dm184Start().catch(()=>dm184Old()).finally(()=>{delete b.dataset.busy;});},true);
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-dm184out]")){e.preventDefault();dm184Exit();}
+  if(S.demo184&&e.target.closest&&e.target.closest("#dOut")){e.preventDefault();e.stopImmediatePropagation();dm184Exit();}},true);
+/* never keep demo screens as the signed-in user's instant-open snapshot */
+m99Snap=(function(prev){return function(){if(S.demo184)return;return prev.apply(this,arguments);};})(m99Snap);
+/* a slim line on the Huddle says what this is and how to switch to your own league */
+render=(function(prev){return function(){const o=prev.apply(this,arguments);
+  if(S.demo184&&route()==="home"){const v=$("#view");if(v&&!v.querySelector(".dm184")){v.insertAdjacentHTML("afterbegin",`<div class="dm184"><span><b>Demo league.</b> A real dynasty league with every name changed. It updates with real games.</span><button class="btn" data-dm184out="1">Use my league</button></div>`);}}
+  return o;};})(render);
+document.head.insertAdjacentHTML("beforeend",`<style id="v184css">.dm184{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px 10px 14px;margin:0 0 14px;border-radius:14px;background:var(--panel);border:1px solid var(--line);font:500 13px/1.35 var(--fb);color:var(--muted)}.dm184 b{color:var(--ink);font-weight:650}.dm184 .btn{flex:none;padding:8px 12px;font-size:13px}</style>`);
+
 /* ===== boot ===== */
 function boot(){Object.keys(AGE).forEach(k=>delete AGE[k]);Object.assign(AGE,JSON.parse(JSON.stringify(AGE0)));S.ageSrc="standard age-curve priors";S.mode="snapshot";S.week=8;S.season=2026;buildSnapshot();buildOpp();S.fmt={type:"dynasty",qb:"sf"};S.leagues=[buildDemo()];selectLeague("demo");}
 setInterval(()=>{if(route()!=="home"||!$("#newsH")||!$("#sheet").hidden||!$("#pal").hidden)return;S.newsI=(S.newsI+1)%NEWS.length;const n=NEWS[S.newsI];const h=$("#newsH");h.classList.remove("fadein");void h.offsetWidth;h.classList.add("fadein");h.textContent=n.h;$("#newsS").textContent=n.src;$("#newsD").textContent=n.d;$("#newsDots").innerHTML=NEWS.map((_,i)=>`<i class="${i===S.newsI?"on":""}"></i>`).join("");},6500);
 window.addEventListener("hashchange",render);
 boot();render();fitHeader();NW.at=Date.now();loadNews();loadAdv();loadValues();
 gateShow(LS.get("hm_user")?"restore":"form");
-probeLive().then(ok=>{S.canLive=ok;if(!ok){gateShow("form");retry181();return;}const u=LS.get("hm_user");if(u&&S.mode!=="live")connectSleeper(u).then(()=>{gateHide();go("home");render();}).catch(()=>gateShow("form"));else gateShow("form");});
+probeLive().then(ok=>{S.canLive=ok;if(!ok){gateShow("form");retry181();return;}const u=LS.get("hm_user");if(u&&S.mode!=="live")connectSleeper(u).then(()=>{gateHide();go("home");render();}).catch(()=>gateShow("form"));else if(!u&&LS.get("hm_demo184"))dm184Start().catch(()=>gateShow("form"));else gateShow("form");});
 </script>
 <noscript><div style="padding:24px;font:16px system-ui;color:#fff;background:#0B0C0E">Hashmark needs JavaScript to run. Turn it on in your browser settings and reload.</div></noscript>
 </body>

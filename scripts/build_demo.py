@@ -60,9 +60,13 @@ def main():
         lid = lg.get("previous_league_id")
     LID = {l["league_id"]: f"hmd{l['season']}" for l in chain}
     # users: you first, then everyone else by their roster in the newest season, then anyone from older seasons
+    cur_r = get(f"/league/{chain[0]['league_id']}/rosters", []) or []
+    # whose seat the demo shows: DEMO_SEAT=mine (the owner's team) or best (default: the best record, then points for)
+    if os.environ.get("DEMO_SEAT", "best") == "best" and cur_r:
+        s_ = lambda r: ((r.get("settings") or {}).get("wins", 0), (r.get("settings") or {}).get("fpts", 0))
+        me = max((r for r in cur_r if r.get("owner_id")), key=s_)["owner_id"]
     uid = {me: "demo-you"}
     names = {}
-    cur_r = get(f"/league/{chain[0]['league_id']}/rosters", []) or []
     order = [r.get("owner_id") for r in sorted(cur_r, key=lambda r: r["roster_id"])] + [c for r in cur_r for c in (r.get("co_owners") or [])]
 
     def U(x):
