@@ -766,4 +766,5 @@ experience and not have started in a lineup that season; no keeper pick cost. Co
   co-owned team; found on the demo seat). Demo rosters drop co_owners. Brand assets: manual brand-shots.yml captures the
   live demo (scripts/brand/shots.js, 390x844 @3x; player pages open as a sheet over the previous page) and composes
   marketing/instagram/*.png + captions.txt (scripts/brand/ig.js; proof numbers read hashmarkff.com/data/report.json).
+  Matchup header: "Proj X" and "Y% win chance" wrap as two pieces (.mx188w), they were cut to "83% win ch..." at 390px.
 
