@@ -62,7 +62,7 @@ async function power(){const T=await data('teams.json');const L=Object.entries(T
   .pw .rec{width:200px;color:#A1A1A6;font-weight:600}.pw .rt{width:140px;text-align:right;font-weight:800}.pw.hd{height:52px;font-size:20px;color:#636366;text-transform:uppercase;letter-spacing:.06em}.pw.hd *{color:#636366!important;font-weight:700}`);
   return {title:`NFL power rankings${nx?', week '+nx.wk:''}`,html:[html],caption:`NFL power rankings${nx?' heading into week '+nx.wk:''}. ${L[0].k} on top at ${L[0].r>0?'+':''}${L[0].r.toFixed(1)} points better than an average team.\n\nThe rating moves with every score, adjusted for who each team played, and it feeds Hashmark's fantasy playoff schedules and streamers.\n\nFree for your Sleeper leagues. Link in bio.\n\n${TAGS}`};}
 
-function feature(i){const dir=path.join(ROOT,'marketing','instagram');const files=fs.readdirSync(dir).filter(f=>/^0[1-6]-.*\.png$/.test(f)).sort();if(!files.length)return null;
+function feature(i){const dir=process.env.IG_FEATURE_DIR?path.resolve(ROOT,process.env.IG_FEATURE_DIR):path.join(ROOT,'marketing','instagram');const files=fs.readdirSync(dir).filter(f=>/^\d\d-.*\.png$/.test(f)&&!/story/.test(f)).sort();if(!files.length)return null;
   const caps=fs.readFileSync(path.join(dir,'captions.txt'),'utf8').split(/\n\n/);const f=files[i%files.length];const n=f.slice(0,2);
   const cap=(caps.find(c=>c.startsWith(n+' '))||'').slice(3);
   return {title:'Feature: '+f.replace(/^\d+-|\.png$/g,''),files:[path.join(dir,f)],caption:`${cap}\n\n${/read-only/.test(cap)?'Link in bio.':'Free for your Sleeper leagues, read-only, no password. Link in bio.'}\n\n${TAGS}`};}

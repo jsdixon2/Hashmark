@@ -17,8 +17,14 @@ await shot('edges','edges');
 await shot('devy','devy',{wait:9000});
 await shot('prep','warroom',{wait:6000});
 await p.evaluate(()=>location.hash='tm');await p.waitForTimeout(6000);
-for(let k=0;k<7;k++){const r=await p.$('[data-tm177roll]');if(r){await r.click().catch(()=>{});await p.waitForTimeout(900);}const pk=await p.$('[data-tm177p]');if(!pk)break;await pk.click().catch(()=>{});await p.waitForTimeout(900);}
-await p.waitForTimeout(3000);await clean();await p.waitForTimeout(500);await p.screenshot({path:`${OUT}/timemachine.png`});console.log('shot timemachine',await txt());
+const tmWins=()=>p.evaluate(()=>{const t=document.querySelector('#view').innerText;const m=t.match(/computer-drafted lineups\s*(\d{1,2})\s*[–-]\s*(\d{1,2})/);return m?+m[1]:-1;});
+let best=-1;for(let g=0;g<30;g++){if(g){const n=await p.$('[data-tm177new]');if(n){await n.click().catch(()=>{});await p.waitForTimeout(1200);}}
+  for(let k=0;k<7;k++){const r=await p.$('[data-tm177roll]');if(r){await r.click().catch(()=>{});await p.waitForTimeout(700);}
+    // pick the highest-scoring player shown in this roll
+    const pk=await p.evaluateHandle(()=>{const bs=[...document.querySelectorAll('[data-tm177p]')];let top=null,tv=-1;for(const b of bs){const m=(b.closest('div,li,button')||b).innerText.match(/(\d+\.\d)\s*(PPR|ppg|PPR\/g)?/i);const v=m?+m[1]:0;if(v>tv){tv=v;top=b;}}return top;});
+    const el=pk.asElement();if(!el)break;await el.click().catch(()=>{});await p.waitForTimeout(700);}
+  await p.waitForTimeout(1500);best=await tmWins();console.log('tm game',g,'wins',best);if(best>=13)break;}
+await p.evaluate(()=>scrollTo(0,0));await clean();await p.waitForTimeout(500);await p.screenshot({path:`${OUT}/timemachine.png`});console.log('shot timemachine',best,await txt());
 await shot('moves','moves');
 await shot('report','report');
 // value over time: open the best deal from the Trade Lab hub in the calculator, scroll to the chart
