@@ -21,7 +21,7 @@ function parse(body){const m=body.match(/<!--\s*ig:(\{.*?\})\s*-->/s);if(!m)thro
   return {...meta,caption:c[1].trim()};}
 (async()=>{
   if(CMD==='draft'){const post=JSON.parse(fs.readFileSync(path.join(A,'post.json'),'utf8'));const urls=post.images.map(f=>B.replace(/\/$/,'')+'/'+f);
-    const meta={kind:post.kind,images:urls};
+    const meta={kind:post.kind,key:post.key||'',images:urls};
     process.stdout.write(`**${post.title}** · ${post.kind} post for @hashmark_ff\n\n${urls.map((u,i)=>`<img src="${u}" width="360" alt="image ${i+1}">`).join(' ')}\n\n`+
       `To post it, comment **/post**. To drop it, comment **/skip** (or just close the issue). Edit the caption below first if you want: the post uses whatever is in the box when you comment.\n\n`+
       `<!-- CAPTION -->\n\`\`\`text\n${post.caption}\n\`\`\`\n<!-- /CAPTION -->\n\n<!-- ig:${JSON.stringify(meta)} -->\n`);return;}

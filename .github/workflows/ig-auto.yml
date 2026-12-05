@@ -1,0 +1,50 @@
+name: ig-auto
+# Automated Instagram posting for @hashmark_ff (nothing league-specific). Each slot builds a post from live data, re-checks
+# every number (scripts/ig/make.js addChecks + CDN image check) and posts on its own when all checks pass; otherwise the
+# post waits as an approval issue (comment /post). Every automatic post leaves a closed "Posted:" issue as a log.
+# Repo variable IG_AUTO=0 turns automatic posting off (everything becomes an approval issue).
+#   Sun 9:47 ET  week's NFL win chances      Tue 11:47 ET projection scorecard
+#   Wed 11:47 ET buy low / sell high          Thu 11:47 ET NFL power rankings
+#   hourly 7:17 am-10:17 pm ET: breaking news (2+ outlets, matched to Sleeper, max 2 a day)
+on:
+  schedule:
+    - {cron: "47 14 * * 0"}
+    - {cron: "47 16 * * 2"}
+    - {cron: "47 16 * * 3"}
+    - {cron: "47 16 * * 4"}
+    - {cron: "17 12-23,0-3 * * *"}
+  workflow_dispatch:
+    inputs:
+      kind: {description: "picks, scorecard, buysell, power, news, feature or seed", default: news}
+permissions: {contents: read, issues: write}
+concurrency: {group: ig-auto, cancel-in-progress: false}
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CLOUDFLARE_API_TOKEN: "${{ secrets.CLOUDFLARE_API_TOKEN }}"
+      CLOUDFLARE_ACCOUNT_ID: "${{ secrets.CLOUDFLARE_ACCOUNT_ID }}"
+      IG_TOKEN_SECRET: "${{ secrets.IG_TOKEN }}"
+      IG_USER_ID: "${{ secrets.IG_USER_ID }}"
+      IG_AUTO: "${{ vars.IG_AUTO }}"
+      GH_TOKEN: "${{ github.token }}"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - run: npm i --no-save playwright@1.49.1 >/dev/null
+      - name: Pick the slot
+        run: |
+          case "${{ github.event.schedule }}" in
+            "47 14 * * 0") k=picks;; "47 16 * * 2") k=scorecard;; "47 16 * * 3") k=buysell;; "47 16 * * 4") k=power;;
+            "17 12-23,0-3 * * *") k=news;; *) k="${{ inputs.kind }}";; esac
+          echo "KIND=$k" >> "$GITHUB_ENV"; echo "slot: $k"
+      - name: Seed state (one-time)
+        if: env.KIND == 'seed'
+        run: |
+          python3 -c "import json,time;t=int(time.time());json.dump({'posted':{'picks-2026-13':{'t':t,'url':'https://www.instagram.com/p/DglFilrmDjv/'},**{f'launch-{i}':{'t':t} for i in range(6)}},'day':{time.strftime('%Y-%m-%d'):{'posts':7}}},open('/tmp/s.json','w'))"
+          npx -y wrangler@3.114.0 r2 object put hashmark-private/ig/state.json --file /tmp/s.json --content-type application/json 2>&1 | tail -1
+      - name: Build, check, post
+        if: env.KIND != 'seed'
+        run: bash scripts/ig/auto.sh "$KIND"

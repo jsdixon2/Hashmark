@@ -67,15 +67,89 @@ function feature(i){const dir=path.join(ROOT,'marketing','instagram');const file
   const cap=(caps.find(c=>c.startsWith(n+' '))||'').slice(3);
   return {title:'Feature: '+f.replace(/^\d+-|\.png$/g,''),files:[path.join(dir,f)],caption:`${cap}\n\n${/read-only/.test(cap)?'Link in bio.':'Free for your Sleeper leagues, read-only, no password. Link in bio.'}\n\n${TAGS}`};}
 
+// ---------- shared checks (every number is re-derived or range-checked before a post can go out on its own) ----------
+const ageH=t=>(Date.now()-new Date(t).getTime())/36e5;
+const C=(ok,msg)=>({ok:!!ok,msg});
+const STATE=(()=>{try{return JSON.parse(fs.readFileSync(process.env.IG_STATE||'/tmp/ig-state.json','utf8'));}catch(e){return {};}})();
+const posted=k=>!!((STATE.posted||{})[k]);
+async function curWeek(){const T=await data('teams.json');const open=T.games.filter(g=>!g.final);return {T,wk:open.length?Math.min(...open.map(g=>g.wk)):null,season:T.season};}
+let PL=null;async function players(){if(PL)return PL;for(const u of['https://cdn.hashmarkff.com/sleeper/players/nfl','https://api.sleeper.app/v1/players/nfl']){
+  try{const r=await fetch(u,{signal:AbortSignal.timeout(60000)});if(r.ok){PL=await r.json();if(Object.keys(PL).length>3000)return PL;}}catch(e){}}throw new Error('no Sleeper player list');}
+const nm=p=>p?`${p.first_name} ${p.last_name}`:'';
+
+async function buysell(){const A=await data('adv.json'),V=(await data('values.json')).v,P=await players();const {wk,season}=await curWeek();if(!wk)return null;
+  const rows=Object.entries(A.p).filter(([id,a])=>['QB','RB','WR','TE'].includes(a.pos)&&a.g>=5&&a.xfp!=null&&a.fp!=null&&P[id]&&P[id].active!==false).map(([id,a])=>{const pl=P[id];
+    const last=Math.max(...(a.w||[]).map(w=>w[0]),0);return {id,a,pl,name:nm(pl),team:pl.team||a.team,inj:pl.injury_status||'',last,val:(V[id]||{}).dd||0};})
+    .filter(r=>r.last>=wk-2&&!/^(IR|Out|Doubtful|PUP|Sus)/i.test(r.inj)&&r.team);
+  const buy=rows.filter(r=>r.a.fpoe<=-2&&r.a.xfp>=11).sort((x,y)=>y.a.xfp-x.a.xfp).slice(0,4);
+  const sell=rows.filter(r=>r.a.fpoe>=2.5&&r.a.fp>=12).sort((x,y)=>y.a.fpoe-x.a.fpoe).slice(0,4);
+  const checks=[C(ageH(A.asof)<72,`usage data is ${ageH(A.asof).toFixed(0)} h old (max 72)`),C(buy.length>=3&&sell.length>=3,`${buy.length} buy-low and ${sell.length} sell-high players (need 3+ each)`),
+    ...[...buy,...sell].map(r=>C(Math.abs(r.a.fp-r.a.xfp-r.a.fpoe)<.15&&r.name.length>3&&r.a.g>=5,`${r.name}: ${r.a.fp} scored - ${r.a.xfp} expected = ${r.a.fpoe} over ${r.a.g} games`)),
+    C(!buy.some(b=>sell.some(x=>x.id===b.id)),'no player on both lists'),C(!posted(`buysell-${season}-${wk}`),'not posted this week yet')];
+  const row=(r,t)=>`<div class="bs"><div><b>${esc(r.name)}</b><small>${r.a.pos} · ${esc(r.team)}</small></div><div class="n"><em>${r.a.fp.toFixed(1)}</em><span>vs ${r.a.xfp.toFixed(1)} expected</span></div></div>`;
+  const html=page(`<div class="ey">Week ${wk} · buy low, sell high</div><h1>Points his usage<br><span>says are coming.</span></h1>
+  <div class="box" style="top:390px;padding:22px 36px"><div class="hd2 g">Buy low · scoring below his usage</div>${buy.map(r=>row(r)).join('')}</div>
+  <div class="box" style="top:800px;padding:22px 36px"><div class="hd2 r">Sell high · scoring above his usage</div>${sell.map(r=>row(r)).join('')}</div>
+  <div class="foot">PPR points per game this season vs the points his targets, carries and field position usually produce. Gaps like these tend to close.</div>`,
+  `.hd2{font-size:22px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}.hd2.g{color:#FF7A2E}.hd2.r{color:#A1A1A6}
+  .bs{display:flex;justify-content:space-between;align-items:center;height:76px;border-bottom:1px solid #232429}.bs:last-child{border:0}.bs b{display:block;font-size:31px;font-weight:800}.bs small{font-size:21px;color:#8E8E93;font-weight:600}
+  .bs .n{text-align:right}.bs em{display:block;font-style:normal;font-size:34px;font-weight:800}.bs span{font-size:20px;color:#8E8E93;font-weight:600}`);
+  const line=r=>`${r.name} (${r.a.pos}, ${r.team}): ${r.a.fp.toFixed(1)} a game vs ${r.a.xfp.toFixed(1)} expected`;
+  return {key:`buysell-${season}-${wk}`,checks,title:`Week ${wk} buy low / sell high`,html:[html],caption:`Buy low, sell high: week ${wk}.\n\nScoring below what his usage usually produces (buy):\n${buy.map(line).join('\n')}\n\nScoring above it (sell):\n${sell.map(line).join('\n')}\n\nExpected points come from each player's targets, carries and where on the field he gets them. Hashmark flags these for the players in your own leagues, with trade ideas that fit both teams. Link in bio.\n\n${TAGS}`};}
+
+// Breaking news: only clear, confirmed items about players who matter, reported by 2+ outlets, matched against Sleeper.
+const NEWS_RX={season:/(out for (the )?(rest of the )?season|season[- ]ending|tor[en] (his )?(acl|achilles))/i,ir:/(placed on (injured reserve|ir)\b|(to|on) (injured reserve|ir)\b|lands on ir\b)/i,
+  trade:/(\btraded to\b|\bacquires?\b|\bacquired\b|\btrade sends\b)/i,release:/(\breleased\b|\bwaived\b|\bcut ties with\b|\bcut by\b)/i,suspension:/\bsuspended\b/i};
+const HEDGE=/(could|might|may|would|should|rumou?r|interest|eyeing|explor|listening|possib|potential|expected to|likely|\?|reportedly considering|if )/i;
+const PHRASE={season:'Out for the season',ir:'Placed on injured reserve',trade:'Traded',release:'Released',suspension:'Suspended'};
+async function news(){const N=await data('news.json'),V=(await data('values.json')).v,A=await data('adv.json'),P=await players();
+  const since=Date.now()-12*36e5,items=N.items.filter(x=>x.ts>=since&&!HEDGE.test(x.t));
+  const idx={};for(const [id,p] of Object.entries(P)){if(!['QB','RB','WR','TE'].includes(p.position)||!p.team&&!(A.p[id]))continue;const k=nm(p).toLowerCase();if(k.length>5)(idx[k]=idx[k]||[]).push(id);}
+  const hits={};for(const it of items){const t=it.t;for(const [cat,rx] of Object.entries(NEWS_RX)){const m=t.match(rx);if(!m)continue;
+      const lower=t.toLowerCase();let best=null;for(const k in idx){const at=lower.indexOf(k);if(at>=0&&at<m.index&&new RegExp('\\b'+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b').test(lower)&&(!best||at<best.at))best={k,at};}
+      if(!best||idx[best.k].length!==1)continue;const id=idx[best.k][0];const h=hits[id+'|'+cat]=hits[id+'|'+cat]||{id,cat,srcs:new Set(),items:[]};h.srcs.add(it.src);h.items.push(it);}}
+  const cands=Object.values(hits).map(h=>({...h,val:(V[h.id]||{}).dd||0,pl:P[h.id],a:A.p[h.id]})).filter(h=>h.val>=3500&&!posted(`news-${h.id}-${h.cat}`)).sort((x,y)=>y.val-x.val);
+  const today=new Date().toISOString().slice(0,10),nToday=((STATE.day||{})[today]||{}).news||0;
+  for(const h of cands){const p=h.pl,a=h.a||{};const name=nm(p);
+    const sleeperOk=h.cat==='trade'?(a.team&&p.team&&a.team!==p.team):['season','ir'].includes(h.cat)?!!p.injury_status:h.cat==='release'?true:true;
+    const next=['season','ir','release','suspension'].includes(h.cat)&&p.team?Object.entries(P).filter(([id,q])=>q.team===p.team&&q.position===p.position&&id!==h.id&&q.depth_chart_order&&q.depth_chart_order<=3&&!/^(IR|Out)/.test(q.injury_status||'')).sort((x,y)=>x[1].depth_chart_order-y[1].depth_chart_order)[0]:null;
+    const srcs=[...h.srcs];
+    const checks=[C(srcs.length>=2,`reported by ${srcs.length} outlet(s): ${srcs.join(', ')} (need 2+)`),C(sleeperOk,h.cat==='trade'?`Sleeper lists him on ${p.team||'no team'} (was ${a.team||'?'})`:`Sleeper injury status: ${p.injury_status||'none yet'}`),
+      C(ageH(N.built)<2,`news file ${ageH(N.built).toFixed(1)} h old`),C(nToday<2,`${nToday} breaking posts today (max 2)`),C(h.val>=3500,`dynasty value ${h.val}`)];
+    const ppg=a.fp!=null&&a.g?`${a.fp.toFixed(1)} PPR points a game in ${a.g} games this season`:null;
+    const html=page(`<div class="ey">Breaking · ${h.cat==='season'||h.cat==='ir'?'injury':h.cat}</div><h1>${esc(name)}<br><span>${PHRASE[h.cat]}.</span></h1>
+    <div class="box" style="top:420px"><div class="kv"><small>Player</small><b>${p.position} · ${esc(p.team||'Free agent')}</b></div>${ppg?`<div class="kv"><small>This season</small><b>${a.fp.toFixed(1)} PPR / game</b></div>`:''}
+    ${next?`<div class="kv"><small>Next on the depth chart</small><b>${esc(nm(next[1]))}</b></div>`:''}<div class="kv"><small>Reported by</small><b>${esc(srcs.slice(0,3).join(' · '))}</b></div></div>
+    <div class="foot">Hashmark updates projections, values and lineup advice for your leagues as news lands.</div>`,
+    `.kv{padding:22px 0;border-bottom:1px solid #232429}.kv:last-child{border:0}.kv small{display:block;font-size:22px;color:#8E8E93;font-weight:600;text-transform:uppercase;letter-spacing:.06em}.kv b{font-size:40px;font-weight:800}`);
+    return {key:`news-${h.id}-${h.cat}`,news:true,checks,title:`Breaking: ${name} ${PHRASE[h.cat].toLowerCase()}`,html:[html],
+      caption:`${name} (${p.position}, ${p.team||'free agent'}): ${PHRASE[h.cat].toLowerCase()}, per ${srcs.slice(0,2).join(' and ')}.${ppg?`\n\n${ppg}.`:''}${next?` Next on the ${p.team} depth chart at ${p.position}: ${nm(next[1])}.`:''}\n\nHashmark updates projections and values for your Sleeper leagues as news lands. Link in bio.\n\n${TAGS}`};}
+  return null;}
+
+function scan(P){const txt=(P.caption||'')+(P.html||[]).join('');const bad=txt.match(/\b(NaN|undefined|null|Infinity)\b/);return C(!bad,bad?`text contains "${bad[0]}"`:'no NaN/undefined/null in the text');}
+async function addChecks(P){const {T,wk,season}=await curWeek();const k=P.kind;const c=P.checks=P.checks||[];
+  if(k==='picks'){const G=T.games.filter(g=>!g.final&&g.wk===wk);P.key=`picks-${season}-${wk}`;
+    c.push(C(ageH(T.built)<24,`teams file ${ageH(T.built).toFixed(0)} h old`),C(G.length>=8&&G.length<=16,`${G.length} games left this week`),C(G.every(g=>g.p>0&&g.p<1),'every win chance between 0 and 1'),C(!posted(P.key),'not posted this week yet'));}
+  if(k==='scorecard'){const R=await data('report.json'),p=R.projections,W=Object.keys(p.weeks).map(Number),last=Math.max(...W);P.key=`scorecard-${season}-${last}`;
+    c.push(C(ageH(R.built)<72,`report ${ageH(R.built).toFixed(0)} h old`),C(p.weeks_beat<=p.n_weeks&&p.n_weeks===W.length,`${p.weeks_beat} of ${p.n_weeks} weeks, ${W.length} weeks listed`),
+      C(p.mae_hm>3&&p.mae_hm<8&&p.mae_sleeper>3&&p.mae_sleeper<8,`average misses ${p.mae_hm} / ${p.mae_sleeper}`),C(Object.values(p.weeks).every(w=>w.n>=100),'every week graded on 100+ players'),
+      C(Object.values(p.weeks).filter(w=>w.hm<w.sl).length===p.weeks_beat,'weeks won recounted'),C(!wk||last>=wk-2,`latest graded week ${last}, this week ${wk}`),C(!posted(P.key),'this week not posted yet'));}
+  if(k==='power'){const L=Object.values(T.teams),r=L.map(t=>t.rank).sort((a,b)=>a-b);P.key=`power-${season}-${wk}`;const gp=L.map(t=>t.rec[0]+t.rec[1]+t.rec[2]);
+    c.push(C(L.length===32&&r.every((x,i)=>x===i+1),'32 teams ranked 1-32'),C(Math.max(...gp)-Math.min(...gp)<=2,`games played ${Math.min(...gp)}-${Math.max(...gp)}`),C(L.every(t=>Math.abs(t.r)<25),'ratings in range'),C(ageH(T.built)<24,'teams file fresh'),C(!posted(P.key),'not posted this week yet'));}
+  if(k==='feature')c.push(C(false,'feature reposts need a person to pick them'));
+  c.push(scan(P),C(P.caption.length<=2200,`caption ${P.caption.length} characters`));return P;}
+
 (async()=>{const now=new Date(),day=now.getUTCDay(),wkNo=Math.floor(now/6048e5);
-  if(KIND==='auto')KIND=day===0?'picks':day===2?'scorecard':(wkNo%2?'power':'feature');
-  let P=KIND==='picks'?await picks():KIND==='scorecard'?await scorecard():KIND==='power'?await power():KIND==='feature'?feature(+(process.env.IG_FEATURE||wkNo)):null;
-  if(!P&&KIND!=='feature'){console.log(KIND,'has no data right now; using a feature post');KIND='feature';P=feature(wkNo);}
-  if(!P)throw new Error('nothing to post');
+  if(KIND==='auto')KIND=day===0?'picks':day===2?'scorecard':day===3?'buysell':day===4?'power':'none';
+  let P=KIND==='picks'?await picks():KIND==='scorecard'?await scorecard():KIND==='power'?await power():KIND==='buysell'?await buysell():KIND==='news'?await news():KIND==='feature'?feature(+(process.env.IG_FEATURE||wkNo)):null;
+  if(!P){fs.writeFileSync(path.join(OUT,'post.json'),JSON.stringify({none:true,kind:KIND}));console.log('nothing to post for',KIND);return;}
+  P.kind=KIND;await addChecks(P);
+  if(process.env.IG_DRY){fs.writeFileSync(path.join(OUT,'post.json'),JSON.stringify({dry:true,kind:KIND,key:P.key,ok:P.checks.every(x=>x.ok),checks:P.checks}));console.log('dry run',KIND,P.key,P.checks.filter(x=>!x.ok).map(x=>x.msg).join('; '));return;}
   const images=[];
   if(P.html){const b=await chromium.launch();for(const [i,h] of P.html.entries()){const pg=await b.newPage({viewport:{width:1080,height:1350}});await pg.setContent(h,{waitUntil:'load'});
-      await pg.evaluate(()=>document.fonts.ready);await pg.waitForTimeout(200);const f=path.join(OUT,`${i+1}.png`);await pg.screenshot({path:f});images.push(f);await pg.close();}await b.close();}
+      await pg.evaluate(()=>document.fonts.ready);await pg.waitForTimeout(200);
+      const over=await pg.evaluate(()=>[...document.querySelectorAll('.box,.foot,h1')].some(e=>e.getBoundingClientRect().bottom>1350||e.scrollWidth>e.clientWidth+2));P.checks.push(C(!over,over?'something runs off the image':'layout fits the image'));
+      const f=path.join(OUT,`${i+1}.png`);await pg.screenshot({path:f});images.push(f);await pg.close();}await b.close();}
   else for(const [i,f] of P.files.entries()){const t=path.join(OUT,`${i+1}.png`);fs.copyFileSync(f,t);images.push(t);}
-  const post={kind:KIND,title:P.title,caption:P.caption,images:images.map(f=>path.basename(f))};
-  if(post.caption.length>2200)throw new Error('caption too long');
-  fs.writeFileSync(path.join(OUT,'post.json'),JSON.stringify(post,null,1));console.log(JSON.stringify(post,null,1));})().catch(e=>{console.error(e);process.exit(1);});
+  const post={kind:KIND,key:P.key||`${KIND}-${now.toISOString().slice(0,10)}`,news:!!P.news,title:P.title,caption:P.caption,images:images.map(f=>path.basename(f)),checks:P.checks,ok:P.checks.every(x=>x.ok)};
+  fs.writeFileSync(path.join(OUT,'post.json'),JSON.stringify(post,null,1));console.log(JSON.stringify({...post,caption:post.caption.slice(0,160)+'…'},null,1));})().catch(e=>{console.error(e);process.exit(1);});

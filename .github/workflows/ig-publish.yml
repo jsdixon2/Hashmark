@@ -36,6 +36,12 @@ jobs:
           if out=$(node scripts/ig/publish.js post /tmp/body.md 2>&1); then
             link=$(echo "$out" | tail -1 | python3 -c "import json,sys;print(json.load(sys.stdin).get('permalink',''))")
             gh issue edit "$NUM" --add-label ig-posted
+            key=$(python3 -c "import re,json;m=re.search(r'<!--\s*ig:(\{.*?\})\s*-->',open('/tmp/body.md').read(),re.S);print(json.loads(m.group(1)).get('key',''))")
+            if [ -n "$key" ]; then
+              npx -y wrangler@3.114.0 r2 object get hashmark-private/ig/state.json --file /tmp/s.json >/dev/null 2>&1 || echo '{}' > /tmp/s.json
+              python3 -c "import json,time,sys;s=json.load(open('/tmp/s.json'));s.setdefault('posted',{})[sys.argv[1]]={'t':int(time.time()),'url':sys.argv[2]};json.dump(s,open('/tmp/s.json','w'))" "$key" "$link"
+              npx -y wrangler@3.114.0 r2 object put hashmark-private/ig/state.json --file /tmp/s.json --content-type application/json >/dev/null 2>&1 || true
+            fi
             gh issue close "$NUM" --comment "Posted to Instagram. ${link}"
           else
             echo "$out"
