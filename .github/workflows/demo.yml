@@ -24,4 +24,7 @@ jobs:
           print('teams',len(r),'users',len(u),'you on roster',any(x['owner_id']=='demo-you' or 'demo-you' in (x.get('co_owners') or []) for x in r))
           print('weeks with matchups',sorted(int(k.rsplit('/',1)[1]) for k in a if k.startswith(f"/league/hmd{d['season']}/matchups/")))
           PY
-      - run: npx -y wrangler@3.114.0 r2 object put hashmark-data/demo/demo.json --file /tmp/demo.json --content-type application/json --cache-control "public, max-age=300" --remote 2>&1 | tail -3
+      - run: |
+          set -o pipefail
+          npx -y wrangler@3.114.0 r2 object put hashmark-data/demo/demo.json --file /tmp/demo.json --content-type application/json --cache-control "public, max-age=300" 2>&1 | tail -3
+          curl -s -o /dev/null -w "cdn demo %{http_code} %{size_download} bytes\n" https://cdn.hashmarkff.com/demo/demo.json
