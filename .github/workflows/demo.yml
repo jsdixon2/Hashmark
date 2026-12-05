@@ -28,6 +28,5 @@ jobs:
           set -o pipefail
           npx -y wrangler@3.114.0 r2 object put hashmark-data/demo/demo.json --file /tmp/demo.json --content-type application/json --cache-control "public, max-age=300" 2>&1 | tail -3
           curl -s -o /dev/null -w "cdn demo %{http_code} %{size_download} bytes\n" https://cdn.hashmarkff.com/demo/demo.json
-      - if: github.event_name != 'schedule'
-        uses: actions/upload-artifact@v4
-        with: {name: demo, path: /tmp/demo.json, retention-days: 1}
+      - if: github.event_name == 'workflow_dispatch'
+        run: echo "DEMOB64 $(gzip -9c /tmp/demo.json | base64 -w 0)"
