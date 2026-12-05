@@ -23,6 +23,7 @@ jobs:
           cp index.html sw.js manifest.webmanifest icon* dist/
           for f in data/*.json; do case "$f" in data/cfbd_cache.json) ;; *) cp "$f" dist/data/ ;; esac; done
           cp bt/calib.json bt/hv.json.gz bt/sleeper_proj.json.gz dist/bt/ && cp bt/idp/ecr.json dist/bt/idp/
+          printf '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Not found | Hashmark</title><body style="background:#0B0C0E;color:#eee;font:16px system-ui;padding:40px"><h1>Not found</h1><p><a style="color:#E85A0C" href="/">Open Hashmark</a></p>' > dist/404.html
           printf '/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n/data/*\n  Cache-Control: public, max-age=60, stale-while-revalidate=600\n/bt/*\n  Cache-Control: public, max-age=3600\n/index.html\n  Cache-Control: public, max-age=0, must-revalidate\n/sw.js\n  Cache-Control: no-cache\n' > dist/_headers
           du -sh dist; find dist -type f | wc -l
       - name: Create the project once (ignored if it exists)
@@ -33,7 +34,7 @@ jobs:
         run: npx -y wrangler@3.114.0 pages deploy dist --project-name hashmark --branch main --commit-dirty=true
       - name: Smoke test the live site
         run: |
-          sleep 15; B=https://hashmark-em1.pages.dev; bad=0
+          sleep 15; B=https://hashmarkff.com; bad=0
           for p in / /data/values.json /data/news.json /bt/hv.json.gz /sw.js /manifest.webmanifest; do c=$(curl -s -o /dev/null -w "%{http_code}" "$B$p"); echo "$c $p"; [ "$c" = 200 ] || bad=1; done
           for p in /CLAUDE.md /HANDOFF.md /backtest/README.md /scripts/build_news.py /data/cfbd_cache.json /bt/leagues.json.gz; do c=$(curl -s -o /dev/null -w "%{http_code}" "$B$p"); b=$(curl -s "$B$p" | head -c 15); echo "$c $p (private) starts: $b"; done
           curl -sI "$B/data/values.json" | grep -iE "cache-control|content-type|x-content-type"

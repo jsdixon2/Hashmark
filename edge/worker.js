@@ -59,8 +59,18 @@ export default {
     ctx.waitUntil(run(env).catch(e => env.DATA.put("_status.json", JSON.stringify({ at: new Date().toISOString(), error: String(e && e.stack || e) }), { httpMetadata: { contentType: "application/json", cacheControl: "no-cache" } })));
   },
   async fetch(req, env, ctx) {
-    if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
+    if (req.method === "OPTIONS") return new Response(null, { headers: { ...CORS, "Access-Control-Allow-Methods": "GET, HEAD, POST, OPTIONS", "Access-Control-Allow-Headers": "content-type" } });
     const u = new URL(req.url);
+    // crash reports from the app: small JSON, no user or league identifiers; one object per report in R2 (err/<day>/...)
+    if (req.method === "POST" && u.pathname === "/_e") {
+      const body = (await req.text()).slice(0, 4000);
+      let d; try { d = JSON.parse(body); } catch (e) { return new Response("bad", { status: 400, headers: CORS }); }
+      const now = new Date(), day = now.toISOString().slice(0, 10);
+      const rec = { t: now.toISOString(), v: String(d.v || "").slice(0, 20), r: String(d.r || "").slice(0, 60), k: String(d.k || "err").slice(0, 10),
+        m: String(d.m || "").slice(0, 400), s: String(d.s || "").slice(0, 1500), ua: (req.headers.get("user-agent") || "").slice(0, 160), c: req.cf && req.cf.country || "" };
+      ctx.waitUntil(env.DATA.put(`err/${day}/${now.getTime()}-${Math.random().toString(36).slice(2, 8)}.json`, JSON.stringify(rec)));
+      return new Response(null, { status: 204, headers: CORS });
+    }
     let key = decodeURIComponent(u.pathname.replace(/^\/+/, ""));
     if (key === "sleeper/players/nfl/trending/add") { /* query ignored: one shared list */ }
     if (key === "espn/scoreboard" && u.searchParams.get("week")) key = `espn/scoreboard/week/${u.searchParams.get("week")}`;

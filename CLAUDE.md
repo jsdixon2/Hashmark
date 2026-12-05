@@ -716,3 +716,8 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
 experience and not have started in a lineup that season; no keeper pick cost. Co-manages one team with another owner.
+- v183: crash reports. App posts script errors, failed promises, unknown pages and unused edge copies (max 6 per visit,
+  each message once, live mode only except unknown pages; page name + message + stack, no user/league data, emails
+  masked) via sendBeacon to https://data.hashmarkff.com/_e; the Worker stores one JSON per report in R2 err/<day>/.
+  Old address forwarder (inline script at the top of <head>): *.github.io -> https://hashmarkff.com/?u=<saved user>#route;
+  the new site stores ?u as hm_user (if none) and strips it. cf-deploy writes a plain 404.html and smoke-tests hashmarkff.com.

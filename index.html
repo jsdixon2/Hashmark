@@ -1,6 +1,13 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script>/* v183: the old GitHub Pages address forwards to hashmarkff.com, keeping the page (#route) and the saved Sleeper username */
+(function(){try{var h=location.hostname;
+ if(/github\.io$/.test(h)){var u="";try{u=localStorage.getItem("hm_user")||"";}catch(e){}
+  location.replace("https://hashmarkff.com/"+(u?"?u="+encodeURIComponent(u):"")+location.hash);return;}
+ var q=new URLSearchParams(location.search),v=q.get("u");
+ if(v!==null){try{if(v&&/^[\w.-]{1,40}$/.test(v)&&!localStorage.getItem("hm_user"))localStorage.setItem("hm_user",v);}catch(e){}
+  history.replaceState(null,"",location.pathname+location.hash);}}catch(e){}})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Hashmark</title>
@@ -8943,6 +8950,19 @@ window.fetch=(function(prev){return async function(input,init){const u=typeof in
     if(r.ok&&age<max){ED182.hit++;return r;}ED182.last=m.u+" "+r.status+" age "+Math.round(age/1000)+"s";}
   catch(e){clearTimeout(t);ED182.last=m.u+" "+(e&&e.name);}
   ED182.miss++;return prev.apply(this,arguments);};})(window.fetch);
+
+/* ===== v183: crash reporting to data.hashmarkff.com/_e (edge Worker -> R2 err/<day>/) ===== */
+/* Sends script errors, failed promises, unknown pages and edge fallbacks. No username, league, team or player data:
+   only the page name, the message and the code location. At most 6 reports per visit, each message once. */
+const ER183={n:0,seen:new Set(),v:"v183"};
+function er183(k,m,s){try{if(S&&S.mode!=="live"&&k!=="nf")return;const key=k+"|"+String(m).slice(0,120);if(ER183.n>=6||ER183.seen.has(key))return;ER183.seen.add(key);ER183.n++;
+  const r=(location.hash||"#home").slice(1).replace(/-[\w:.-]+$/,"-*").slice(0,40);
+  const b=JSON.stringify({v:ER183.v,k,r,m:String(m||"").replace(/[\w.+-]+@[\w-]+\.[\w.]+/g,"[email]").slice(0,400),s:String(s||"").slice(0,1500)});
+  if(navigator.sendBeacon)navigator.sendBeacon(EDGE182+"/_e",new Blob([b],{type:"text/plain"}));else fetch(EDGE182+"/_e",{method:"POST",body:b,keepalive:true}).catch(()=>{});}catch(e){}}
+window.addEventListener("error",e=>{if(!e||(!e.message&&!e.error))return;if(/ResizeObserver loop/.test(e.message||""))return;er183("err",e.message,(e.error&&e.error.stack)||(e.filename+":"+e.lineno+":"+e.colno));});
+window.addEventListener("unhandledrejection",e=>{const x=e&&e.reason;if(x&&(x.name==="AbortError"))return;er183("promise",x&&x.message||String(x),x&&x.stack);});
+render=(function(prev){return function(){const o=prev.apply(this,arguments);if(S._nf181&&S._nf181===route())er183("nf","unknown page "+S._nf181,"");return o;};})(render);
+setTimeout(()=>{try{if(ED182.miss>=3&&ED182.hit===0)er183("edge","edge copies unused: "+ED182.last,"");}catch(e){}},60000);
 
 /* ===== boot ===== */
 function boot(){Object.keys(AGE).forEach(k=>delete AGE[k]);Object.assign(AGE,JSON.parse(JSON.stringify(AGE0)));S.ageSrc="standard age-curve priors";S.mode="snapshot";S.week=8;S.season=2026;buildSnapshot();buildOpp();S.fmt={type:"dynasty",qb:"sf"};S.leagues=[buildDemo()];selectLeague("demo");}
