@@ -774,4 +774,5 @@ experience and not have started in a lineup that season; no keeper pick cost. Co
   page titles, hero/move cards, tiles, chips/segments, kpis, .grid2, headings, paragraphs, rows, tables with 6+ columns or
   >560px, cards taller than 1.6 screens, and a card alone between full-width blocks. Cards never split (break-inside:
   avoid). Re-run after every render (+350 ms), on resize and when #view's children change. #view max 1320px.
-
+- Contact address legal@hashmarkff.com (Cloudflare Email Routing -> owner's inbox): Privacy and terms page (Questions,
+  Contact) and the landing footer.

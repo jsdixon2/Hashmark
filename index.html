@@ -9030,7 +9030,7 @@ function lp186Html(){const r=typeof RPT!=="undefined"?RPT:null;
   return `<section class="lp186" id="lp186"><h2>What hashmark does</h2><div class="lpg186">${LP186.map(f=>`<div class="lpc186"><svg viewBox="0 0 24 24" aria-hidden="true">${LP186I[f.k]}</svg><h3>${f.t}</h3><p data-lp186="${f.k}">${esc(f.d(r))}</p></div>`).join("")}</div>
   <h2>How it works</h2><ol class="lps186"><li><b>Enter your Sleeper username.</b> Every league on your account loads: redraft, keeper and dynasty.</li><li><b>Read-only.</b> No password, and Hashmark can't post, trade or change a lineup.</li><li><b>Free.</b> No ads, no account to create.</li></ol>
   <div class="lpcta186"><button class="gbtn" data-lp186top="1">Get started</button><button class="glink" data-lp186demo="1">Preview with a demo league</button></div>
-  <footer class="lpf186"><button class="glink" data-lp186go="legal">Privacy</button><span>·</span><button class="glink" data-lp186go="legal">Terms</button><p>Not affiliated with Sleeper or the NFL.</p></footer></section>`;}
+  <footer class="lpf186"><button class="glink" data-lp186go="legal">Privacy</button><span>·</span><button class="glink" data-lp186go="legal">Terms</button><p>Not affiliated with Sleeper or the NFL. <a class="lpm186" href="mailto:legal@hashmarkff.com">legal@hashmarkff.com</a></p></footer></section>`;}
 gateShow=(function(prev){return function(st,msg){const o=prev.apply(this,arguments);try{const g=$("#gate");const box=g&&g.querySelector(".gbox");
   if(st!=="restore"&&box&&!g.querySelector(".lp186")){const hero=document.createElement("div");hero.className="ghero186";g.insertBefore(hero,box);hero.appendChild(box);
     hero.insertAdjacentHTML("beforeend",`<button class="gmore186" data-lp186more="1">See what it does</button>`);g.insertAdjacentHTML("beforeend",lp186Html());g.classList.add("lp");
@@ -9063,7 +9063,7 @@ document.head.insertAdjacentHTML("beforeend",`<style id="v186css">
 .lps186 li b{color:#fff;font-weight:650}
 .lps186 li::before{content:counter(s);position:absolute;left:16px;top:13px;width:24px;height:24px;border-radius:50%;background:rgba(232,90,12,.16);color:#FF8A4C;font:700 13px/24px var(--fb);text-align:center}
 .lpcta186{max-width:340px;margin:28px auto 0;display:flex;flex-direction:column;gap:8px;text-align:center}
-.lpf186{margin-top:36px;text-align:center;color:#636366;font:500 12px/1.5 var(--fb)}.lpf186 .glink{font-size:13px}.lpf186 p{margin:6px 0 0}
+.lpf186{margin-top:36px;text-align:center;color:#636366;font:500 12px/1.5 var(--fb)}.lpf186 .glink{font-size:13px}.lpf186 p{margin:6px 0 0}.lpm186{color:#a1a1a6}
 </style>`);
 
 /* ===== v187: privacy policy, terms of use, erase my data (Legal page rewritten for the hosted app) ===== */
@@ -9075,6 +9075,7 @@ vLegal=function(){const out=S.mode!=="live";return `<h1>Privacy and terms</h1>
 <h3>Error reports</h3><p>If the app hits an error, it sends a short report so it can be fixed: the page name, the error message, your browser type and your country. Reports contain no username, league, team or player data, and are deleted after 90 days.</p>
 <h3>What Hashmark doesn't do</h3><p>No ads, no analytics, no tracking cookies, no accounts, and nothing is sold or shared.</p>
 <h3>Research data</h3><p>Hashmark's models are trained on public Sleeper league data. League ids are scrambled before they are stored, and no usernames, team names or league names are kept. The demo league is a real league with every name and id replaced.</p>
+<h3>Questions</h3><p>Email <a href="mailto:legal@hashmarkff.com">legal@hashmarkff.com</a> about privacy or your data.</p>
 <h3>Erase your data</h3><p>Everything Hashmark keeps about you is on this device. This button removes all of it: your username, saved settings, cached leagues and the offline copy of the app.</p>
 <button class="btn ghost lg187x" data-erase187="1">Erase my data on this device</button><p class="sub lg187m" id="lg187m" role="status"></p>
 </section>
@@ -9083,6 +9084,7 @@ vLegal=function(){const out=S.mode!=="live";return `<h1>Privacy and terms</h1>
 <p><b>Independent.</b> Hashmark is not made, endorsed or sponsored by Sleeper, the NFL or any team. Team and product names belong to their owners. Player names and statistics are facts used for information.</p>
 <p><b>Fair use of the service.</b> Don't scrape the app or its data copies, overload it with automated requests, or try to break or bypass how it works.</p>
 <p><b>Changes.</b> Features and these terms can change. The date above shows the latest version.</p>
+<p><b>Contact.</b> Questions about privacy, these terms or your data: <a href="mailto:legal@hashmarkff.com">legal@hashmarkff.com</a></p>
 </section>
 <section class="pan mt lg187"><h2>Data sources</h2>
 <p>League, roster, matchup, transaction and player data come from Sleeper's public read-only API (docs.sleeper.com). Hashmark keeps the player list on your device for 24 hours and shares one copy of the weekly stats, projections and scores among all users, so Sleeper and ESPN aren't asked once per person.</p>
