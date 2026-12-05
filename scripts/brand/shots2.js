@@ -16,13 +16,15 @@ await shot('stats','locker',{wait:6000});
 await shot('edges','edges');
 await shot('devy','devy',{wait:9000});
 await shot('prep','warroom',{wait:6000});
-await shot('tm','timemachine',{wait:6000,before:async()=>{for(let k=0;k<3;k++){const b=await p.$('#view [data-tmpick], #view .tmpick, #view button:has-text("Roll")');if(!b)break;await b.click().catch(()=>{});await p.waitForTimeout(800);}}});
+await p.evaluate(()=>location.hash='tm');await p.waitForTimeout(6000);
+for(let k=0;k<7;k++){const r=await p.$('[data-tm177roll]');if(r){await r.click().catch(()=>{});await p.waitForTimeout(900);}const pk=await p.$('[data-tm177p]');if(!pk)break;await pk.click().catch(()=>{});await p.waitForTimeout(900);}
+await p.waitForTimeout(3000);await clean();await p.waitForTimeout(500);await p.screenshot({path:`${OUT}/timemachine.png`});console.log('shot timemachine',await txt());
 await shot('moves','moves');
 await shot('report','report');
 // value over time: open the best deal from the Trade Lab hub in the calculator, scroll to the chart
 await p.evaluate(()=>location.hash='trade');await p.waitForTimeout(5000);
 const bt=await p.$('#view button:has-text("Build trade"), #view [data-d171]');if(bt){await bt.click();await p.waitForTimeout(6000);}
-await clean();const y=await p.evaluate(()=>{const h=[...document.querySelectorAll('#view h2,#view h3,#view .sub,#view b')].find(e=>/value over time/i.test(e.textContent));return h?h.getBoundingClientRect().top+scrollY-90:0;});
+await clean();const y=await p.evaluate(()=>{const h=document.querySelector('#view .vp143');return h?h.getBoundingClientRect().top+scrollY-110:0;});
 await p.evaluate(y=>scrollTo(0,y),y);await p.waitForTimeout(800);await p.screenshot({path:`${OUT}/valuetime.png`});console.log('shot valuetime',y,await txt());
 await p.evaluate(()=>scrollTo(0,0));await p.waitForTimeout(500);await p.screenshot({path:`${OUT}/calc.png`});console.log('shot calc');
 await b.close();})();
