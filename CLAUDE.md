@@ -750,4 +750,8 @@ experience and not have started in a lineup that season; no keeper pick cost. Co
   (data-dm184out -> dm184Exit); m99Snap skipped in demo. Fallback when Sleeper or the file fails: the old built-in demo.
   QA: manual demo.yml run prints "DEMOB64 <gz base64>" in the log (artifacts can't be downloaded from the sandbox);
   scratchpad au/t184d.js with the mock Sleeper (backtest/perf/mockgen.py needs backtest/dl/ids.csv from dynastyprocess/data).
+- v185 (owner): headings in sentence case (v140's h1/h2/h3 lowercase rule removed; write new headings in sentence case,
+  feature names keep capitals: Trade Lab, Devy Lab, War Room, The Wire, Time Machine Draft). The brand stays lowercase:
+  wordmark, tab title "hashmark" / "<Page> | hashmark", home-screen name (manifest + apple title). Tagline (owner pick):
+  "Win the week. Build the dynasty." under the sign-in wordmark (.gtag185), <title>, meta description, manifest.
 

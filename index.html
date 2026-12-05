@@ -10,8 +10,9 @@
   history.replaceState(null,"",location.pathname+location.hash);}}catch(e){}})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Hashmark</title>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0B0C0E"><link rel="icon" href="icon.svg" type="image/svg+xml"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Hashmark"><link rel="apple-touch-icon" href="icon-180-p2.png">
+<meta name="description" content="Win the week. Build the dynasty. Fantasy football analytics for your Sleeper leagues: projections, win odds, trades, waivers and dynasty values, tested on real games.">
+<title>hashmark · Win the week. Build the dynasty.</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0B0C0E"><link rel="icon" href="icon.svg" type="image/svg+xml"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="hashmark"><link rel="apple-touch-icon" href="icon-180-p2.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -1853,7 +1854,7 @@ function render(){const r=route();let html;const top=NAV[NAV.length-1];let moved
   if(r==="edges")html=vEdges();else if(r.startsWith("matchup-"))html=vMatchup(+r.slice(8));else if(r==="league")html=vLeague();else if(r==="week")html=vWeek();else if(r==="players")html=vPlayers();else if(r==="devy")html=vPlayers(true);else if(r==="waivers")html=vWaivers();else if(r==="prep")html=vPrep();else if(r==="legal")html=vLegal();else if(r==="tx")html=vTx();else if(r==="rules")html=vRules();else if(r==="trade")html=vTrade();else if(r==="connect")html=vConnect();else if(r.startsWith("player-"))html=vPlayer(r.slice(7));else if(r.startsWith("team-"))html=vTeam(+r.slice(5));else html=vHome();
   $("#view").innerHTML=html;
   $("#backBtn").hidden=(r==="home"&&NAV.length<=1);
-  $("#ttl").innerHTML=BRAND+(r==="home"?"":`<span class="crumb">${esc(LABEL(r))}</span>`);document.title=r==="home"?"Hashmark":LABEL(r)+" | Hashmark";
+  $("#ttl").innerHTML=BRAND+(r==="home"?"":`<span class="crumb">${esc(LABEL(r))}</span>`);document.title=r==="home"?"hashmark":LABEL(r)+" | hashmark";
   document.querySelectorAll(".dock button").forEach(b=>{const d=b.dataset.r;b.classList.toggle("on",r===d||(d==="players"&&(r.startsWith("player-")||["devy","waivers","prep"].includes(r)))||(d==="league"&&(r.startsWith("team-")||r.startsWith("matchup-"))));});
   $("#modeTxt").textContent=S.mode==="live"?"Live"+(S.upd?" · "+Math.max(0,Math.round((Date.now()-S.upd)/60000))+"m":""):"Snapshot";$("#modeBtn").classList.toggle("live",S.mode==="live");
   const pq=$("#pq");if(pq)pq.addEventListener("input",e=>{S.pq=e.target.value;const c=e.target.selectionStart;render();const n=$("#pq");if(n){n.focus();n.setSelectionRange(c,c);}});
@@ -1921,7 +1922,7 @@ $("#palIn").addEventListener("keydown",e=>{if(e.key==="ArrowDown"){palSel=Math.m
 const TYPELBL=L=>(L.type===2?"Dynasty":L.type===1?"Keeper":"Redraft")+(L.qb==="sf"?" · SF":"");
 function gateShow(st,msg){const g=$("#gate");if(!g||S.gateOff)return;g.classList.add("on");document.body.classList.add("gated");
   const can=S.canLive!==false&&S.canLive!==undefined?true:S.canLive;
-  let h=`<div class="gbox"><div class="wm gwm">Hashmark</div>`;
+  let h=`<div class="gbox"><div class="wm gwm">Hashmark</div><p class="gtag185">Win the week. Build the dynasty.</p>`;
   if(st==="restore")h+=`<p class="gtxt">Loading your leagues…</p><button class="glink" id="gOther">Use a different username</button>`;
   else h+=`<form id="gForm" autocomplete="off"><label for="gU">Sleeper username</label><input id="gU" name="sleeper-handle" value="" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="text" enterkeyhint="go"><button class="gbtn" id="gGo" type="submit">Continue</button></form><p class="gtxt gstat" id="cstat" role="status">${esc(msg||(S.canLive===false?"Sleeper is slow to answer right now. Enter your username and Hashmark will keep trying.":""))}</p><button class="glink" id="gDemo">Preview with a demo league</button>`;
   h+=`<p class="gnote">Read-only. No password.</p></div>`;g.innerHTML=h;
@@ -2678,7 +2679,7 @@ function buildDemoH(){let sd=7;const rnd=()=>{sd=(sd*16807)%2147483647;return sd
 /* home header + boxes (v15) */
 vHome=(function(prev){return function(){const r=route();if(r==="stats")return vStats();let h=prev();if(r!=="home")return h;
   const n=S.leagues.length,warn=S.leagues.reduce((s,L)=>{try{return s+(leagueSummary(L).rev||0);}catch(e){return s;}},0);
-  h=h.replace(/<div class="topline"><div class="eyebrow">[^<]*<\/div><h1>Home<\/h1><\/div>/,`<div class="topline"><h1>My Teams</h1><div class="hsub"><span>Week ${S.week}</span><span>${n} team${n===1?"":"s"}</span><span class="${warn?"wv":""}">${warn} roster warning${warn===1?"":"s"}</span></div></div>`);
+  h=h.replace(/<div class="topline"><div class="eyebrow">[^<]*<\/div><h1>Home<\/h1><\/div>/,`<div class="topline"><h1>My teams</h1><div class="hsub"><span>Week ${S.week}</span><span>${n} team${n===1?"":"s"}</span><span class="${warn?"wv":""}">${warn} roster warning${warn===1?"":"s"}</span></div></div>`);
   return h;};})(vHome);
 homeBoxes=function(){return `<div class="lbx2">${S.leagues.map((L,li)=>{const ti=mineIdx(L),t=L.teams[ti],st=standing(L,ti),d=leagueSummary(L);const os=d.ok&&d.bi>=0?standing(L,d.bi).r:null;
   return `<div class="lbx sm" data-golg="${esc(L.id)}" data-go="matchup-${li}" role="link" tabindex="0">
@@ -3043,7 +3044,7 @@ function smartTiles(){const d=new Date().getDay(),live=liveSet(),n=NW.items.leng
 function vOverview(){const live=S.mode==="live",n=S.leagues.filter(L=>!L.rip).length,dead=S.leagues.length-n;let warn=0;S.leagues.forEach(L=>{try{warn+=leagueSummary(L).rev||0;}catch(e){}});
   const L0=liveSet();const mine=new Set();S.leagues.forEach(L=>{if(L.rip)return;const t=L.teams[mineIdx(L)];if(t)t.players.forEach(id=>mine.add(id));});
   const myLive=[...mine].filter(id=>L0.has(id)).map(id=>({p:PL[id],v:L0.get(id)})).filter(x=>x.p).sort((a,b)=>(b.v||0)-(a.v||0));
-  return `<div class="topline"><h1>My Teams</h1><div class="hsub"><span>Week ${S.week}</span><span>${n} team${n===1?"":"s"}${dead?` · ${dead} chopped`:""}</span>${live?"":"<span>Demo league</span>"}</div></div>
+  return `<div class="topline"><h1>My teams</h1><div class="hsub"><span>Week ${S.week}</span><span>${n} team${n===1?"":"s"}${dead?` · ${dead} chopped`:""}</span>${live?"":"<span>Demo league</span>"}</div></div>
   ${myLive.length?`<div class="livestrip"><span class="lv">LIVE</span>${myLive.slice(0,12).map(x=>`<button class="lvp" data-go="player-${x.p.id}">${esc(x.p.name.replace(/\s+(Jr\.?|Sr\.?|II|III|IV|V)$/,"").split(" ").slice(-1)[0])} <b class="num">${x.v!=null?f1(x.v):"–"}</b></button>`).join("")}</div>`:""}
   ${homeBoxes()}
   ${warn?`<button class="attnb" data-go="roster"><span class="pill hot">${warn}</span><span>roster warning${warn===1?"":"s"} across your teams</span>${CHEV}</button>`:""}
@@ -3054,8 +3055,8 @@ function teamFeed(){const L=S.L;if(!L||!NW)return [];const ids=new Set(),tms=new
   const st=[...ids].map(id=>PL[id]).filter(p=>p&&p.inj&&!p.injN).map(p=>({id:"s"+p.id,t:`${p.name} ${statusWord(p.inj)}${p.prac?` · ${String(p.prac).toUpperCase()} in practice`:""}`,s:"",src:"Sleeper",url:null,ts:p.nu||null,k:["status"],brk:false,_p:[p.id],_tm:[],_ix:newsIndex()}));
   return st.concat(xs).sort((a,b)=>(b.ts||0)-(a.ts||0));}
 function vTeamUpd(){const xs=teamFeed();return `<section class="pan">${xs.slice(0,60).map(it=>nItem(it,1)).join("")||`<p class="sub">No news for the players in this matchup.</p>`}</section><p class="sub mt">Both rosters in this week’s matchup plus their NFL teams. Status comes from Sleeper.</p>`;}
-function startSit(){const L=S.L;if(!L||L.rip)return "";let al=[];try{const M=myMatchup(L);if(M)al=alertsFor(M.A);}catch(e){}if(!al.length)return `<section class="pan"><div class="row sp"><h2>Start/Sit</h2><span class="tag good">All set</span></div><p class="sub">Your lineup is already the best one available.</p></section>`;
-  return `<section class="pan"><div class="row sp"><h2>Start/Sit</h2><span class="tag">${al.length}</span></div>${al.slice(0,6).map(a=>`<div class="ssr"><span class="pill${a.lvl==="bad"?" hot":""}">${a.lvl==="bad"?"Fix":a.lvl==="warn"?"Consider":"Note"}</span><div><div class="t">${esc(a.msg)}</div>${a.fix?`<div class="s">${esc(a.fix)}</div>`:""}</div></div>`).join("")}</section>`;}
+function startSit(){const L=S.L;if(!L||L.rip)return "";let al=[];try{const M=myMatchup(L);if(M)al=alertsFor(M.A);}catch(e){}if(!al.length)return `<section class="pan"><div class="row sp"><h2>Start/sit</h2><span class="tag good">All set</span></div><p class="sub">Your lineup is already the best one available.</p></section>`;
+  return `<section class="pan"><div class="row sp"><h2>Start/sit</h2><span class="tag">${al.length}</span></div>${al.slice(0,6).map(a=>`<div class="ssr"><span class="pill${a.lvl==="bad"?" hot":""}">${a.lvl==="bad"?"Fix":a.lvl==="warn"?"Consider":"Note"}</span><div><div class="t">${esc(a.msg)}</div>${a.fix?`<div class="s">${esc(a.fix)}</div>`:""}</div></div>`).join("")}</section>`;}
 function vRoster(){const L=S.L;if(!L)return `<div class="empty">No league loaded.</div>`;if(L.rip)return `<section class="pan"><div class="ripm" style="margin-top:0">R.I.P.</div><p class="sub">Your roster was released when you were chopped.</p></section>`;
   let h=vTeam(mineIdx(L));return startSit()+`<div class="mt"></div>`+h;}
 function vLeagueTab(){const L=S.L;if(L&&L.gl)return vGuillotine(L);const t=S.lgT||"standings";
@@ -3846,7 +3847,7 @@ function ssCard(x,close){const ln=p=>esc(p.name.replace(/\s+(Jr\.?|Sr\.?|II|III|
    ${x.why.length?`<ul class="why">${x.why.map(w=>`<li><b>${ln(w.who)}:</b> ${esc(w.t)}</li>`).join("")}</ul>`:""}${x.against&&x.pw<.7?`<p class="sub" style="margin:4px 0 0">${x.against.who===x.b?`In ${ln(x.b)}’s favor`:`Working against ${ln(x.a)}`}: ${esc(x.against.t.charAt(0).toLowerCase()+x.against.t.slice(1))}.</p>`:""}</div>`;}
 startSit=function(){const L=S.L;if(!L||L.rip)return "";let R;try{R=ssRecs(L);}catch(e){console.error(e);return "";}let al=[];try{al=alertsFor(R.W).filter(a=>a.lvl==="bad"&&/Empty/.test(a.msg));}catch(e){}
   const sw=R.swaps,cl=R.close;
-  return `<section class="pan"><div class="row sp"><h2>Start/Sit</h2><span class="tag">Hashmark model ${info("ss")}</span></div>
+  return `<section class="pan"><div class="row sp"><h2>Start/sit</h2><span class="tag">Hashmark model ${info("ss")}</span></div>
    ${al.map(a=>`<div class="ssr"><span class="pill hot">Fix</span><div><div class="t">${esc(a.msg)}</div>${a.fix?`<div class="s">${esc(a.fix)}</div>`:""}</div></div>`).join("")}
    ${sw.length?`<p class="sub" style="margin:2px 0 8px">Hashmark recommends ${sw.length} change${sw.length===1?"":"s"}. Moving players who already played isn’t possible, so they’re left out.</p>${sw.map(x=>ssCard(x,false)).join("")}`:`<p class="sub" style="margin:2px 0 8px"><b class="good">Your lineup is already Hashmark’s best lineup.</b></p>`}
    ${cl.length?`<div class="eyebrow mt">Closest calls</div>${cl.map(x=>ssCard(x,true)).join("")}`:""}
@@ -6722,7 +6723,7 @@ function tmRosterFplay(){const L=S.L;if(!L||!TM)return "";const t=L.teams[mineId
   if(!rows.length)return "";
   return `<section class="pan mt"><div class="row sp"><h2>Fantasy playoffs</h2><span class="tag">Weeks ${W[0]}–${W[W.length-1]}</span></div><p class="sub" style="margin-top:2px">Your starters' playoff schedule. The % is the fitted effect of each game's expected scoring on players at that position.</p>
    ${rows.map(({p,fp,f})=>`<div class="rbr"><div><div class="rbl">${esc(p.pos)} <span data-go="player-${p.id}">${esc(p.name)}</span></div><div class="rbs">${W.map(w=>{const g=fp.find(x=>x.wk===w);return g?`${w}: ${g.home?"":"@"}${esc(g.o)} (${f1(g.imp)})`:`${w}: bye`;}).join(" · ")}</div></div><b class="num ${f!=null?envCls(f):""}">${f!=null?envTxt(f):"–"}</b></div>`).join("")}</section>`;}
-vRoster=(function(prev){return function(){let h=prev();try{if(!TM){if(TMst==="idle")setTimeout(loadTeams,0);return h;}const s=tmRosterFplay();if(!s)return h;const i=h.indexOf("<h2>Start/Sit</h2>");if(i>=0){const a=h.lastIndexOf("<section",i);return h.slice(0,a)+s+h.slice(a);}return h+s;}catch(e){console.error(e);return h;}};})(vRoster);
+vRoster=(function(prev){return function(){let h=prev();try{if(!TM){if(TMst==="idle")setTimeout(loadTeams,0);return h;}const s=tmRosterFplay();if(!s)return h;const i=h.indexOf("<h2>Start/sit</h2>");if(i>=0){const a=h.lastIndexOf("<section",i);return h.slice(0,a)+s+h.slice(a);}return h+s;}catch(e){console.error(e);return h;}};})(vRoster);
 document.head.insertAdjacentHTML("beforeend",`<style>.tm104 td,.tm104 th{white-space:nowrap}</style>`);
 /* /v104 */
 /* ===== v105: background refreshes never reset the page you're reading.
@@ -7529,7 +7530,6 @@ document.head.insertAdjacentHTML("beforeend",`<style>.tr139{margin:6px 0 2px;fon
 document.head.insertAdjacentHTML("beforeend",`<style>
 .lbx{container-type:inline-size}
 @container (max-width:260px){.lbx .lsc{gap:3px}.lbx .lsc b{font-size:clamp(17px,12.5cqi,32px)!important}.lbx .lscp{margin-left:3px;font-size:11px}}
-h1,h2,h3{text-transform:lowercase}
 h1.hnm,h2.hnm,h3.hnm,.wst,.phm{text-transform:none}
 </style>`);
 function hnm140Names(){const k=(S.leagues||[]).length+"|"+Object.keys(PL).length;if(hnm140Names.k===k)return hnm140Names.v;const s=new Set();
@@ -7701,7 +7701,7 @@ function fp144(L){if(!L||S.fmt.type!=="dynasty")return [];const C=leagueCtx(L),m
 function fp144Card(L){const xs=fp144(L);if(!xs.length)return "";const next=+S.season+1,seen=new Map();
   xs.forEach(x=>x.xs.forEach(p=>{const k=p.y+"|"+p.r;if(!seen.has(k))seen.set(k,p);}));
   const kinds=[...seen.values()].sort((a,b)=>a.r-b.r||a.y-b.y).slice(0,4),lab=p=>`${p.y} ${p.r===1?"1st":"2nd"}`;
-  return `<section class="pan mt fp144"><div class="row sp"><h2>future picks on sale</h2><span class="tag">${next+1}+ ${info("fp144")}</span></div>
+  return `<section class="pan mt fp144"><div class="row sp"><h2>Future picks on sale</h2><span class="tag">${next+1}+ ${info("fp144")}</span></div>
   <p class="sub">Managers price picks about 20% lower for every year beyond the next draft, but those picks turn into players worth about what Hashmark says. Contenders sell them cheapest. Tap a pick to build an offer.</p>
   <div class="fp144t"><span></span><span class="sub">Typical ask</span><span class="sub">Worth</span>${kinds.map(p=>`<span>${lab(p)}</span><b class="num">~${f0(p.ask)}</b><b class="num" style="color:var(--acc)">${f0(Math.round(p.v))}</b>`).join("")}</div>
   ${xs.slice(0,4).map(x=>`<div class="fp144r"><div class="row sp"><b class="ell">${esc(x.t.name)}</b><span class="sub">${esc(statusLbl(leagueCtx(L)[x.ti]))}${x.tr?` · ${x.tr} trade${x.tr>1?"s":""}`:""}</span></div>
@@ -8881,7 +8881,7 @@ render=(function(prev){return function(){const r=route();
   if(AL181[r]){const to=AL181[r]();try{history.replaceState(null,"","#"+to);}catch(e){location.hash=to;return;}return render();}
   S._nf181=null;const out=prev.apply(this,arguments);
   if(S._nf181&&S._nf181===route()){const v=$("#view");if(v)v.innerHTML=`<div class="pgtitle"><h1>Page not found</h1></div><section class="pan mt nf181"><p>There’s no page at <b>#${esc(S._nf181)}</b>. It may have moved, or the link was mistyped.</p><div class="row mt" style="gap:8px;flex-wrap:wrap"><button class="btn" data-go="home">Go to the Huddle</button><button class="btn ghost" data-nfpal="1">Search pages</button></div></section>`;
-    document.title="Page not found | Hashmark";try{(window.__hmErr=window.__hmErr||[]).push({t:Date.now(),k:"nf",r:S._nf181});}catch(e){}}
+    document.title="Page not found | hashmark";try{(window.__hmErr=window.__hmErr||[]).push({t:Date.now(),k:"nf",r:S._nf181});}catch(e){}}
   return out;};})(render);
 document.addEventListener("click",e=>{if(e.target.closest("[data-nfpal]")){e.preventDefault();try{openPal();}catch(x){}}});
 /* 2. News. "For you" = stories about players on your rosters, or important news about their NFL teams. College stories only
@@ -9000,6 +9000,8 @@ render=(function(prev){return function(){const o=prev.apply(this,arguments);
   return o;};})(render);
 document.head.insertAdjacentHTML("beforeend",`<style id="v184css">.dm184{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px 10px 14px;margin:0 0 14px;border-radius:14px;background:var(--panel);border:1px solid var(--line);font:500 13px/1.35 var(--fb);color:var(--muted)}.dm184 b{color:var(--ink);font-weight:650}.dm184 .btn{flex:none;padding:8px 12px;font-size:13px}</style>`);
 
+/* ===== v185: sentence-case headings (v140 lowercase removed), lowercase brand in titles, tagline ===== */
+document.head.insertAdjacentHTML("beforeend",`<style id="v185css">.gtag185{margin:6px 0 22px;font:600 15px/1.35 var(--fb);color:var(--muted);letter-spacing:-.01em}</style>`);
 /* ===== boot ===== */
 function boot(){Object.keys(AGE).forEach(k=>delete AGE[k]);Object.assign(AGE,JSON.parse(JSON.stringify(AGE0)));S.ageSrc="standard age-curve priors";S.mode="snapshot";S.week=8;S.season=2026;buildSnapshot();buildOpp();S.fmt={type:"dynasty",qb:"sf"};S.leagues=[buildDemo()];selectLeague("demo");}
 setInterval(()=>{if(route()!=="home"||!$("#newsH")||!$("#sheet").hidden||!$("#pal").hidden)return;S.newsI=(S.newsI+1)%NEWS.length;const n=NEWS[S.newsI];const h=$("#newsH");h.classList.remove("fadein");void h.offsetWidth;h.classList.add("fadein");h.textContent=n.h;$("#newsS").textContent=n.src;$("#newsD").textContent=n.d;$("#newsDots").innerHTML=NEWS.map((_,i)=>`<i class="${i===S.newsI?"on":""}"></i>`).join("");},6500);
