@@ -815,4 +815,6 @@ experience and not have started in a lineup that season; no keeper pick cost. Co
   hashed single-use codes, rate limits, HMAC session tokens, /auth/me GET/PUT/DELETE) routed by edge/worker.js but 404
   unless AUTH_ENABLED="1" with USERS KV + AUTH_SECRET + MAIL_KEY; tests `node edge/auth.test.mjs`; app client `AUTH190`
   (on:false) / `au190`. How to switch on + required privacy-policy changes: docs/email-signin.md.
+- v191 (owner: sign-in screen lost the logo): brandMarks() ran only on render/shellPost, so a gate drawn later showed plain
+  "Hashmark"; gateShow wrapper now calls brandMarks(gate); gate wordmark 46px (mark + lowercase hashmark).
 

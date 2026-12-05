@@ -9161,6 +9161,13 @@ const au190={
   async erase(){const j=await au190.call("DELETE","/auth/me");LS.set(AUTH190.key,"");return j;},
   signOut(){LS.set(AUTH190.key,"");}};
 
+/* ===== v191: sign-in wordmark (owner: "the login screen removed the logo"). brandMarks() only ran on render and
+   shellPost, so a gate drawn later (boot, Sleeper retry, sign-out) kept the plain "Hashmark" text. The gate now
+   converts its wordmark every time it is drawn: mark + lowercase "hashmark", sized for the sign-in hero. ===== */
+gateShow=(function(prev){return function(){const o=prev.apply(this,arguments);try{const g=document.getElementById("gate");if(g)brandMarks(g);}catch(e){}return o;};})(gateShow);
+document.head.insertAdjacentHTML("beforeend",`<style id="v191css">.gate .wm.v90{font-size:46px!important;gap:12px;justify-content:center;color:#fff}.gate .wm.v90 .hmk{width:46px;height:46px}</style>`);
+try{const g=document.getElementById("gate");if(g)brandMarks(g);}catch(e){}
+
 /* ===== boot ===== */
 function boot(){Object.keys(AGE).forEach(k=>delete AGE[k]);Object.assign(AGE,JSON.parse(JSON.stringify(AGE0)));S.ageSrc="standard age-curve priors";S.mode="snapshot";S.week=8;S.season=2026;buildSnapshot();buildOpp();S.fmt={type:"dynasty",qb:"sf"};S.leagues=[buildDemo()];selectLeague("demo");}
 setInterval(()=>{if(route()!=="home"||!$("#newsH")||!$("#sheet").hidden||!$("#pal").hidden)return;S.newsI=(S.newsI+1)%NEWS.length;const n=NEWS[S.newsI];const h=$("#newsH");h.classList.remove("fadein");void h.offsetWidth;h.classList.add("fadein");h.textContent=n.h;$("#newsS").textContent=n.src;$("#newsD").textContent=n.d;$("#newsDots").innerHTML=NEWS.map((_,i)=>`<i class="${i===S.newsI?"on":""}"></i>`).join("");},6500);
