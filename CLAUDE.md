@@ -722,6 +722,10 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   Secrets IG_TOKEN (long-lived, 60 days) + IG_USER_ID (optional: falls back to /me). ig-refresh.yml (Mon) refreshes the
   token into the PRIVATE R2 bucket hashmark-private/ig/token.json; scripts/ig/token.sh uses that copy if it still works,
   else the secret. Manual ig-refresh run = token check (prints the account).
+  New Meta apps only get "API setup with Unified login" (no Instagram-only setup): step 2 gives a Facebook-type token
+  (starts EA..., 262 chars; NOT readable on graph.instagram.com) -> publish.js uses graph.facebook.com and needs
+  IG_USER_ID; no ig_refresh for it (expiry unknown: debug_token needs an app token). App "Hashmark Poster", business
+  portfolio "Hashmark", @hashmark_ff accepted as Instagram tester. Checked 2026-12-05: token works for @hashmark_ff.
 
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
