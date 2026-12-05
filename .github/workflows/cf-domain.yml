@@ -2,7 +2,7 @@ name: cf-domain
 # One-time: connect hashmarkff.com + www to the Pages project and report status. Prints no secrets.
 on:
   push:
-    paths: [".github/workflows/cf-domain.yml", "scripts/cf/domain.sh"]
+    paths: [".github/workflows/cf-domain.yml", "scripts/cf/domain.sh", "scripts/cf/domain_check.sh"]
   workflow_dispatch: {}
 permissions: {contents: read}
 jobs:
@@ -11,4 +11,4 @@ jobs:
     env: {T: "${{ secrets.CLOUDFLARE_API_TOKEN }}", A: "${{ secrets.CLOUDFLARE_ACCOUNT_ID }}"}
     steps:
       - uses: actions/checkout@v5
-      - run: bash scripts/cf/domain.sh
+      - run: bash scripts/cf/domain_check.sh
