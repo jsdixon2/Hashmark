@@ -20,9 +20,20 @@ jobs:
       - name: Deploy the Worker
         working-directory: edge
         run: npx -y wrangler@3.114.0 deploy 2>&1 | grep -v "^$" | tail -12
-      - name: Check it after the first scheduled runs
+      - name: Watch the scheduled runs (logs)
+        working-directory: edge
+        run: timeout 150 npx -y wrangler@3.114.0 tail hashmark-edge --format json > /tmp/tail.json 2>/dev/null || true; python3 -c "
+          import json
+          for l in open('/tmp/tail.json'):
+              l=l.strip()
+              if not l.startswith('{'): continue
+              try: d=json.loads(l)
+              except Exception: continue
+              print(d.get('outcome'), d.get('event',{}).get('cron'), [x.get('message') for x in d.get('logs',[])][:3], [x.get('message') for x in d.get('exceptions',[])][:3])
+          " | head -8
+      - name: Check what it serves
         run: |
-          sleep 180
+          sleep 5
           B="https://hashmark-edge.$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain | python3 -c 'import json,sys;print(json.load(sys.stdin)["result"]["subdomain"])').workers.dev"
           echo "status: $(curl -s -w ' [%{http_code}]' "$B/_status.json" | head -c 1500)"
           for p in sleeper/state/nfl sleeper/players/nfl sleeper/players/nfl/trending/add espn/scoreboard CLAUDE.md; do curl -s -o /tmp/o -D /tmp/h -w "%{http_code} $p %{size_download}B\n" "$B/$p"; grep -iE "^cache-control|^access-control-allow-origin" /tmp/h | tr -d '\r' | sed 's/^/    /'; done

@@ -28,7 +28,8 @@ function gameWindow(now) {
 async function run(env) {
   const out = [], now = new Date(), live = gameWindow(now);
   // Sleeper state (small: parsed for season/week)
-  const sr = await fetch(SL + "/state/nfl"); if (!sr.ok) return [{ key: "state", ok: false, status: sr.status }];
+  const sr = await fetch(SL + "/state/nfl", { headers: { "User-Agent": "hashmark-edge" } });
+  if (!sr.ok) { const t = (await sr.text()).slice(0, 300); await env.DATA.put("_status.json", JSON.stringify({ at: now.toISOString(), error: "state " + sr.status, body: t }), { httpMetadata: { contentType: "application/json", cacheControl: "no-cache" } }); return []; }
   const stTxt = await sr.text(); const st = JSON.parse(stTxt);
   await env.DATA.put("sleeper/state/nfl", stTxt, { httpMetadata: { contentType: "application/json", cacheControl: `public, max-age=${TTL.state}` }, customMetadata: { fetched: now.toISOString() } });
   const season = st.season, week = Math.max(1, st.week || st.display_week || 1), stype = st.season_type || "regular";
@@ -53,7 +54,9 @@ async function run(env) {
 
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS", "Access-Control-Max-Age": "86400" };
 export default {
-  async scheduled(event, env, ctx) { ctx.waitUntil(run(env)); },
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(run(env).catch(e => env.DATA.put("_status.json", JSON.stringify({ at: new Date().toISOString(), error: String(e && e.stack || e) }), { httpMetadata: { contentType: "application/json", cacheControl: "no-cache" } })));
+  },
   async fetch(req, env, ctx) {
     if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
     const u = new URL(req.url);
