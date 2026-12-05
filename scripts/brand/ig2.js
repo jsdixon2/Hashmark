@@ -24,7 +24,7 @@ ${shot?`<div class="ph" style="top:${pht}px;width:${phw}px"><img src="${shot}"><
     ['08-locker',post('How good are you,<br><span>really?</span>',`Your Sleeper career ranked against ${ts} real team-seasons: titles, playoff record, lineup calls.`,img('locker'))],
     ['09-edges',post('Find the matchups<br><span>others miss.</span>','Every player’s matchup this week scored 1 to 99, so the edges jump out.',img('edges'))],
     ['10-devy',post('Scout the breakout<br><span>before draft day.</span>','College prospects get NFL starter odds, tested on draft classes the model never saw.',img('devy'))],
-    ['11-warroom',post('Draft with<br><span>a plan.</span>','Rookie big board, pick values from 17,000 real trades, and when to trade up.',img('warroom'))],
+    ['11-warroom',post('Draft with<br><span>a plan.</span>','Rookie big board, pick values checked against 17,000 real trades, and when to trade up.',img('warroom'))],
     ['12-valuetime',post('Who wins this trade<br><span>in three years?</span>','Value paths built from how real dynasty values moved. The ranges held 8 times in 10 in testing.',img('valuetime'))],
     ['13-timemachine',post('Draft from 27 years<br><span>of NFL history.</span>','Time Machine Draft: seven slots, random team-seasons, chemistry bonuses. Can you go 17–0?',img('timemachine'))],
     ['14-moves',post('Your best moves,<br><span>in one place.</span>','Trades with a grade, waiver adds with the drop and the bid, lineup fixes before kickoff.',img('moves'))],
@@ -35,9 +35,9 @@ ${shot?`<div class="ph" style="top:${pht}px;width:${phw}px"><img src="${shot}"><
     await p.screenshot({path:path.join(OUT,name+'.png')});await p.close();console.log('wrote',name);}
   fs.writeFileSync(path.join(OUT,'captions.txt'),[
     `08 How good are you, really? The Locker ranks your Sleeper career against ${ts} real team-seasons from public leagues: titles, finals, playoff record, points titles and how well you set lineups. Luck gets labelled as luck.`,
-    '09 Find the matchups others miss. Best edges scores every player’s matchup this week from 1 to 99, using how each defense plays his position (adjusted for the offenses it has faced) and his team’s expected scoring.',
+    '09 Find the matchups others miss. Best edges scores every player’s matchup this week from 1 to 99, from what the defense allows to his position, his team’s expected points, the over/under, weather and recent form.',
     '10 Scout the breakout before draft day. Devy Lab gives college prospects NFL starter odds from production, usage, efficiency and recruiting, tested on draft classes the model never saw.',
-    '11 Draft with a plan. The War Room builds your rookie big board, prices every pick from 17,000+ real trades and tells you when moving up is worth it.',
+    '11 Draft with a plan. The War Room builds your rookie big board, prices every pick with values checked against 17,000+ real trades and tells you when moving up is worth it.',
     '12 Who wins this trade in three years? Value over time shows both sides of a dynasty trade, built from how real player values moved. Its ranges held about 8 times in 10 when tested on seasons it never saw.',
     '13 Draft from 27 years of NFL history. Time Machine Draft: fill seven slots from random team-seasons since 1999, stack teammates for chemistry and see if your lineup can go 17-0.',
     '14 Your best moves, in one place. Trade ideas with a grade, waiver adds with the drop and a bid, and lineup fixes before kickoff, for every Sleeper league you play in.',
