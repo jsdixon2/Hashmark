@@ -3,7 +3,8 @@ const {chromium}=require('playwright');const fs=require('fs');const OUT=process.
 (async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:3,colorScheme:'dark'});
 const p=await ctx.newPage();p.on('pageerror',e=>console.log('pageerror',e.message));
 await p.goto('https://hashmarkff.com/',{waitUntil:'domcontentloaded'});await p.waitForSelector('#gDemo',{timeout:60000});await p.click('#gDemo');
-await p.waitForFunction(()=>window.S&&S.demo184&&S.mode==='live'&&!document.querySelector('#gate.on'),null,{timeout:120000});
+for(let i=0;i<60;i++){await p.waitForTimeout(3000);const st=await p.evaluate(()=>[typeof S!=='undefined'&&S.demo184,typeof S!=='undefined'&&S.mode,!!document.querySelector('#gate.on'),(document.querySelector('#cstat')||{}).textContent||'']);
+  if(i%5===0)console.log('wait',JSON.stringify(st));if(st[0]&&st[1]==='live'&&!st[2])break;if(i===59)throw new Error('demo did not open '+JSON.stringify(st));}
 await p.waitForTimeout(12000);
 const clean=async()=>{await p.evaluate(()=>{document.querySelectorAll('.dm184,.snapbar').forEach(e=>e.remove());window.scrollTo(0,0);});await p.waitForTimeout(400);};
 const shot=async(route,name,scroll=0)=>{await p.evaluate(r=>location.hash=r,route);await p.waitForTimeout(3500);await clean();if(scroll)await p.evaluate(y=>window.scrollTo(0,y),scroll);await p.waitForTimeout(500);
