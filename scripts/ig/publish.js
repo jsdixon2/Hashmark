@@ -1,0 +1,40 @@
+// Instagram publisher (Instagram API with Instagram Login, graph.instagram.com).
+//   node publish.js draft <post dir> <public base url>   -> prints the issue body for an approval issue
+//   node publish.js post  <issue body file>             -> publishes the images + caption in that body (IG_TOKEN, IG_USER_ID)
+//   node publish.js refresh                             -> prints a refreshed long-lived token (IG_TOKEN)
+//   node publish.js check                               -> prints the account the token belongs to
+// The caption is whatever sits between the CAPTION markers in the issue, so editing the issue edits the post.
+const fs=require('fs');const path=require('path');
+const API='https://graph.instagram.com/v23.0';
+const [CMD,A,B]=process.argv.slice(2);
+const TOK=()=>{const t=(process.env.IG_TOKEN||'').trim();if(!t)throw new Error('IG_TOKEN is not set');return t;};
+async function call(method,url,params={}){const u=new URL(url.startsWith('http')?url:API+url);let body;
+  if(method==='GET')for(const [k,v] of Object.entries(params))u.searchParams.set(k,v);else body=new URLSearchParams(params);
+  const r=await fetch(u,{method,body,headers:{authorization:'Bearer '+TOK()}});const j=await r.json().catch(()=>({}));
+  if(!r.ok||j.error)throw new Error(`${method} ${u.pathname}: ${r.status} ${(j.error&&j.error.message)||JSON.stringify(j).slice(0,300)}`);return j;}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function ready(id){for(let i=0;i<30;i++){const s=await call('GET','/'+id,{fields:'status_code,status'});if(s.status_code==='FINISHED')return;
+  if(s.status_code==='ERROR'||s.status_code==='EXPIRED')throw new Error('media '+id+' '+s.status_code+' '+(s.status||''));await sleep(4000);}throw new Error('media '+id+' not ready');}
+function parse(body){const m=body.match(/<!--\s*ig:(\{.*?\})\s*-->/s);if(!m)throw new Error('no ig data in issue');const meta=JSON.parse(m[1]);
+  const c=body.match(/<!--\s*CAPTION\s*-->\s*```(?:text)?\n([\s\S]*?)\n```\s*<!--\s*\/CAPTION\s*-->/);if(!c)throw new Error('no caption block in issue');
+  return {...meta,caption:c[1].trim()};}
+(async()=>{
+  if(CMD==='draft'){const post=JSON.parse(fs.readFileSync(path.join(A,'post.json'),'utf8'));const urls=post.images.map(f=>B.replace(/\/$/,'')+'/'+f);
+    const meta={kind:post.kind,images:urls};
+    process.stdout.write(`**${post.title}** · ${post.kind} post for @hashmark_ff\n\n${urls.map((u,i)=>`<img src="${u}" width="360" alt="image ${i+1}">`).join(' ')}\n\n`+
+      `To post it, comment **/post**. To drop it, comment **/skip** (or just close the issue). Edit the caption below first if you want: the post uses whatever is in the box when you comment.\n\n`+
+      `<!-- CAPTION -->\n\`\`\`text\n${post.caption}\n\`\`\`\n<!-- /CAPTION -->\n\n<!-- ig:${JSON.stringify(meta)} -->\n`);return;}
+  if(CMD==='post'){const P=parse(fs.readFileSync(A,'utf8'));const uid=(process.env.IG_USER_ID||'').trim()||String((await call('GET','/me',{fields:'user_id'})).user_id);
+    if(P.caption.length>2200)throw new Error('caption is over 2,200 characters');let creation;
+    if(P.images.length===1){creation=(await call('POST',`/${uid}/media`,{image_url:P.images[0],caption:P.caption})).id;}
+    else{const kids=[];for(const u of P.images.slice(0,10)){const k=(await call('POST',`/${uid}/media`,{image_url:u,is_carousel_item:'true'})).id;await ready(k);kids.push(k);}
+      creation=(await call('POST',`/${uid}/media`,{media_type:'CAROUSEL',children:kids.join(','),caption:P.caption})).id;}
+    await ready(creation);const pub=await call('POST',`/${uid}/media_publish`,{creation_id:creation});
+    let link='';try{link=(await call('GET','/'+pub.id,{fields:'permalink'})).permalink||'';}catch(e){}
+    console.log(JSON.stringify({id:pub.id,permalink:link}));return;}
+  if(CMD==='refresh'){const j=await call('GET','https://graph.instagram.com/refresh_access_token',{grant_type:'ig_refresh_token',access_token:TOK()});
+    console.log(JSON.stringify({access_token:j.access_token,expires_in:j.expires_in,refreshed:new Date().toISOString()}));return;}
+  if(CMD==='check'){const j=await call('GET','/me',{fields:'user_id,username,account_type'});console.log(`token works for @${j.username} (${j.account_type}), user id ${j.user_id}`);
+    if(process.env.IG_USER_ID&&String(j.user_id)!==String(process.env.IG_USER_ID).trim())console.log('WARNING: the IG_USER_ID secret differs from the token\'s user id ('+j.user_id+'); fix the secret or delete it (the poster then uses the token\'s id)');return;}
+  throw new Error('usage: draft|post|refresh|check');
+})().catch(e=>{console.error('ERROR',e.message);process.exit(1);});

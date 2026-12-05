@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Picks the newest Instagram token: the copy refreshed into the private R2 bucket (hashmark-private/ig/token.json) if
+# there is one, else the IG_TOKEN repo secret. Masks it in logs and exports IG_TOKEN to later steps.
+set -euo pipefail
+tok=""
+if npx -y wrangler@3.114.0 r2 object get hashmark-private/ig/token.json --file /tmp/igtok.json >/dev/null 2>&1; then
+  tok=$(python3 -c "import json;print(json.load(open('/tmp/igtok.json')).get('access_token',''))" 2>/dev/null || true)
+  rm -f /tmp/igtok.json
+  # a dead refreshed copy (e.g. the owner generated a new token since) falls back to the secret
+  if [ -n "$tok" ] && ! curl -sf -o /dev/null "https://graph.instagram.com/v23.0/me?fields=user_id&access_token=$tok"; then tok=""; fi
+fi
+[ -n "$tok" ] && src="refreshed copy" || { tok="${IG_TOKEN_SECRET:-}"; src="repo secret"; }
+[ -n "$tok" ] || { echo "No Instagram token yet: add the IG_TOKEN repo secret"; exit 1; }
+echo "::add-mask::$tok"
+echo "IG_TOKEN=$tok" >> "$GITHUB_ENV"
+echo "Instagram token from the $src"

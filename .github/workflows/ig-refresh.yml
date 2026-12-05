@@ -1,0 +1,30 @@
+name: ig-refresh
+# Keeps the Instagram token alive: long-lived tokens last 60 days, so every Monday this refreshes it and keeps the new
+# one in the private R2 bucket hashmark-private (ig/token.json), which ig-publish reads first. Manual run = token check.
+on:
+  schedule: [{cron: "41 9 * * 1"}]
+  workflow_dispatch: {}
+permissions: {contents: read}
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: "${{ secrets.CLOUDFLARE_API_TOKEN }}"
+      CLOUDFLARE_ACCOUNT_ID: "${{ secrets.CLOUDFLARE_ACCOUNT_ID }}"
+      IG_TOKEN_SECRET: "${{ secrets.IG_TOKEN }}"
+      IG_USER_ID: "${{ secrets.IG_USER_ID }}"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - run: npx -y wrangler@3.114.0 r2 bucket create hashmark-private 2>&1 | tail -1 || true
+      - run: bash scripts/ig/token.sh
+      - run: node scripts/ig/publish.js check
+      - name: Refresh and store
+        run: |
+          set -o pipefail
+          node scripts/ig/publish.js refresh > /tmp/tok.json
+          echo "::add-mask::$(python3 -c "import json;print(json.load(open('/tmp/tok.json'))['access_token'])")"
+          python3 -c "import json;d=json.load(open('/tmp/tok.json'));print('refreshed, valid for',d['expires_in']//86400,'days')"
+          npx -y wrangler@3.114.0 r2 object put hashmark-private/ig/token.json --file /tmp/tok.json --content-type application/json 2>&1 | tail -1
+          rm -f /tmp/tok.json

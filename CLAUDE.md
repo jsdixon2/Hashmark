@@ -712,6 +712,16 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   run. v182 (app): window.fetch wrapper maps those Sleeper/ESPN URLs to the edge, falls back to the original URL on
   error/404/timeout (8 s, players 30 s) or stale copies (players 48 h, stats 6 h, ESPN 10 min, others 3 h). ED182
   counts hit/miss. Per-league Sleeper calls stay direct.
+- Instagram poster (2026-12-05, owner): approval-first, no auto comments/DMs. ig-draft.yml (Sun 13:23 / Tue 16:23 / Thu
+  16:23 UTC + manual kind) runs scripts/ig/make.js (picks = this week's NFL win chances from teams.json; scorecard =
+  projections vs Sleeper by week from report.json; power = top 12 from teams.json; feature = marketing/instagram 01-06;
+  Thu alternates power/feature; no data -> feature), uploads PNGs to R2 hashmark-data/ig/<id>/ (cdn, public: the Graph
+  API fetches image_url) and opens an issue (label ig-draft, assigned to the owner) with the images and the caption in a
+  CAPTION block. Owner comments /post -> ig-publish.yml (owner only) publishes via graph.instagram.com v23.0 (media ->
+  status FINISHED -> media_publish; carousels for 2+ images), closes with the permalink, label ig-posted; /skip closes.
+  Secrets IG_TOKEN (long-lived, 60 days) + IG_USER_ID (optional: falls back to /me). ig-refresh.yml (Mon) refreshes the
+  token into the PRIVATE R2 bucket hashmark-private/ig/token.json; scripts/ig/token.sh uses that copy if it still works,
+  else the secret. Manual ig-refresh run = token check (prints the account).
 
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
