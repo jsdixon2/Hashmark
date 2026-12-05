@@ -1,0 +1,36 @@
+name: ig-launch
+# One-time launch set: publishes the six feature posts (marketing/instagram 01-06) to @hashmark_ff, oldest first
+# (06 -> 01), so the intro post ends up top-left of the grid. Manual only; type "post" to confirm.
+on:
+  workflow_dispatch:
+    inputs:
+      confirm: {description: 'Type "post" to publish the six launch posts', required: true}
+permissions: {contents: read}
+concurrency: {group: ig-launch, cancel-in-progress: false}
+jobs:
+  launch:
+    if: inputs.confirm == 'post'
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: "${{ secrets.CLOUDFLARE_API_TOKEN }}"
+      CLOUDFLARE_ACCOUNT_ID: "${{ secrets.CLOUDFLARE_ACCOUNT_ID }}"
+      IG_TOKEN_SECRET: "${{ secrets.IG_TOKEN }}"
+      IG_USER_ID: "${{ secrets.IG_USER_ID }}"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - run: npm i --no-save playwright@1.49.1
+      - run: bash scripts/ig/token.sh
+      - name: Publish 06 -> 01
+        run: |
+          set -e
+          for i in 5 4 3 2 1 0; do
+            d=/tmp/launch$i; IG_FEATURE=$i node scripts/ig/make.js feature $d > /dev/null
+            id=launch-$(date -u +%Y%m%d)-$i
+            npx -y wrangler@3.114.0 r2 object put "hashmark-data/ig/$id/1.png" --file $d/1.png --content-type image/png --cache-control "public, max-age=31536000, immutable" 2>&1 | tail -1
+            node scripts/ig/publish.js draft $d "https://cdn.hashmarkff.com/ig/$id" > $d/body.md
+            echo "post $i: $(python3 -c "import json;print(json.load(open('$d/post.json'))['title'])")"
+            node scripts/ig/publish.js post $d/body.md
+            sleep 20
+          done
