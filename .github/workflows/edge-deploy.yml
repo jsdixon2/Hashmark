@@ -22,15 +22,9 @@ jobs:
         run: npx -y wrangler@3.114.0 deploy 2>&1 | grep -v "^$" | tail -12
       - name: Watch the scheduled runs (logs)
         working-directory: edge
-        run: timeout 150 npx -y wrangler@3.114.0 tail hashmark-edge --format json > /tmp/tail.json 2>/dev/null || true; python3 -c "
-          import json
-          for l in open('/tmp/tail.json'):
-              l=l.strip()
-              if not l.startswith('{'): continue
-              try: d=json.loads(l)
-              except Exception: continue
-              print(d.get('outcome'), d.get('event',{}).get('cron'), [x.get('message') for x in d.get('logs',[])][:3], [x.get('message') for x in d.get('exceptions',[])][:3])
-          " | head -8
+        run: |
+          timeout 150 npx -y wrangler@3.114.0 tail hashmark-edge --format json > /tmp/tail.json 2>/dev/null || true
+          python3 tailparse.py /tmp/tail.json | head -8
       - name: Check what it serves
         run: |
           sleep 5
