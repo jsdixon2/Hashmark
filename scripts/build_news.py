@@ -48,6 +48,17 @@ KINDS = [
     ("depth", r"starter|starting|named|bench(?:ed)?|demot|promot|depth chart|workhorse|lead back|snap share|role"),
     ("coaching", r"\bfired\b|\bhire[ds]?\b|coordinator|play-?call"),
 ]
+# Google News search feeds also pull in reposts and content farms (Chinese-language reposts, SEO sites) and other
+# sports that happen to match "traded" or "injury". Those are dropped here.
+BLOCK_SRC = {"Wisevoter", "NFLTradeRumors.co", "Gridiron Heroics"}
+NFL_TEAMS = re.compile(r"\b(cardinals|falcons|ravens|bills|panthers|bears|bengals|browns|cowboys|broncos|lions|packers|texans|colts|"
+                       r"jaguars|chiefs|raiders|chargers|rams|dolphins|vikings|patriots|saints|giants|jets|eagles|steelers|49ers|"
+                       r"seahawks|buccaneers|bucs|titans|commanders|nfl)\b", re.I)
+NOT_FOOTBALL = re.compile(r"\b(nhl|nba|mlb|wnba|mls|premier league|stanley cup|red wings|canadiens|maple leafs|hockey|soccer|"
+                          r"baseball|basketball|nba cup)\b", re.I)
+CJK = re.compile(r"[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]")
+
+
 BREAKING = re.compile(r"breaking|season-ending|out for (?:the )?season|torn (?:acl|achilles)|\btraded\b|\bacquire[sd]?\b|suspended|\bfired\b|placed on (?:injured reserve|ir)|retir", re.I)
 
 
@@ -119,6 +130,10 @@ def main():
                     if m:
                         src = m.group(1).strip()
                         title = title[: m.start()].strip()
+                if src in BLOCK_SRC or CJK.search(title + " " + src):
+                    continue
+                if NOT_FOOTBALL.search(title) and not NFL_TEAMS.search(title):
+                    continue
                 ts = ts or now
                 if ts < cutoff or ts > now + 3600 * 1000:
                     continue

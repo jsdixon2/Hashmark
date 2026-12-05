@@ -684,6 +684,21 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   roster (startIds, greedy by slot restrictiveness, byes from NFLS/SCHALL = 0, IR = 0), opponent's best lineup the same
   way, winProb. Fetched on demand into RW180 (memory only). Test qa/v180.js (fake Sleeper has no future projections).
 
+- v181 (audit fixes, owner "go" 2026-12-05; audit doc "Hashmark launch audit"): sign-in never hides the form when Sleeper's
+  /state fails (message + `retry181` background retries, `probe181` on submit); `sj` has a 15 s timeout and 2 retries with
+  backoff on network/429/5xx (Retry-After honoured). Unknown routes -> "Page not found" card (`nf181Known`, `KN181`/`KP181`
+  route lists, vHome sentinel S._nf181) and old names redirect (`AL181`: standings, matchups, huddle, transactions,
+  calc, finder, locker, warroom, timemachine, reportcard, teams). New routes MUST be added to KN181/KP181.
+  News: For you = your players, or important news about their NFL teams (college sources only when they name your player,
+  also in teamFeed); "Breaking" pill only injury/trade/release/suspension from the last 2 h (`pin181`); summaries that
+  repeat the headline hidden (`dup181`); "Your player: X" line. build_news.py drops content farms (BLOCK_SRC), CJK
+  reposts and other sports (NOT_FOOTBALL unless an NFL team is named). Players list: info("mv") after "sorted by value".
+  Trends usage cards: "Usage through Week N" (`adv181Wk`, amber when nflverse is behind). Tap areas: 44px ::after hit
+  areas on chips/segments/info buttons/stars/tier/link buttons; table rows get 12px cell padding (no overlays in
+  tables: they would steal taps from neighbouring rows). Icon buttons get aria-labels (`a11y181`), <noscript> message.
+  Removed dead first copies of heroCard/homeBoxes, the On3 staging URL, msf-probe.yml and the November inactives-log
+  schedule. Demo Transactions explains what appears there. Test scripts: scratchpad au/crawl.js, t181.js, xss.js, tiny.js.
+
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
 experience and not have started in a lineup that season; no keeper pick cost. Co-manages one team with another owner.

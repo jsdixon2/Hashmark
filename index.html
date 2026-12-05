@@ -1135,8 +1135,8 @@ const DEVY=[
 ["Jeremiah Smith","WR","Ohio State","No. 1 on The Game Haus midseason board (Oct 28) and on PFF’s early 2027 board","https://thegamehaus.com/nfl-draft/2027-nfl-draft-big-board-midseason-top-prospects/2026/10/28/"],
 ["Julian Sayin","QB","Ohio State","No. 2 on PFF’s early 2027 board; led FBS quarterbacks in PFF grade last season","https://www.pff.com/news/draft-early-top-100-big-board-2027-nfl-draft"],
 ["Charlie Becker","WR","Indiana","No. 5 overall and WR2 on The Game Haus midseason board","https://thegamehaus.com/nfl-draft/2027-nfl-draft-big-board-midseason-top-prospects/2026/10/28/"],
-["Jamari Johnson","TE","Oregon","On Jordan Schultz’s first 2027 big board","https://reskin-high-school-search-on3-studio-team.vercel.app/pro/news/2027-nfl-draft-insider-jordan-schultz-releases-first-big-board-of-top-college-football-prospects/"],
-["Drake Lindsey","QB","Minnesota","On Jordan Schultz’s first 2027 big board","https://reskin-high-school-search-on3-studio-team.vercel.app/pro/news/2027-nfl-draft-insider-jordan-schultz-releases-first-big-board-of-top-college-football-prospects/"]
+["Jamari Johnson","TE","Oregon","On Jordan Schultz’s first 2027 big board","https://www.on3.com/pro/news/2027-nfl-draft-insider-jordan-schultz-releases-first-big-board-of-top-college-football-prospects/"],
+["Drake Lindsey","QB","Minnesota","On Jordan Schultz’s first 2027 big board","https://www.on3.com/pro/news/2027-nfl-draft-insider-jordan-schultz-releases-first-big-board-of-top-college-football-prospects/"]
 ];
 const SOURCES=[
 ["FF Beacon season leaders (box-score totals, Sleeper IDs)","https://ffbeacon.com/season/leaders"],
@@ -1247,7 +1247,15 @@ function tradeTargets(L,t){const nd=needs(L,t).sort((a,b)=>a.d-b.d);const need=n
   return {need,surplus,targets:out.slice(0,4).map(x=>({...x,give:give.slice().sort((a,b)=>Math.abs(a.val-x.p.val)-Math.abs(b.val-x.p.val))[0]||null}))};}
 
 /* ===== live mode (Sleeper public API) ===== */
-async function sj(u){const r=await fetch(u);if(!r.ok)throw new Error("Sleeper returned "+r.status);return r.json();}
+async function sj(u){let last;for(let i=0;i<3;i++){const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);
+  try{const r=await fetch(u,{signal:c.signal});clearTimeout(t);if(r.ok)return r.json();last=new Error("Sleeper returned "+r.status);if(r.status!==429&&r.status<500)throw last;
+    const ra=+r.headers.get("Retry-After");await new Promise(z=>setTimeout(z,ra?Math.min(ra,10)*1000:(600*2**i+Math.random()*400)));}
+  catch(e){clearTimeout(t);last=e.name==="AbortError"?new Error("Sleeper took too long to answer"):e;if(/returned 4\d\d/.test(last.message)&&!/429/.test(last.message))throw last;if(i<2)await new Promise(z=>setTimeout(z,600*2**i+Math.random()*400));}}
+  throw last;}
+async function probe181(n){for(let i=0;i<n;i++){if(await probeLive()){S.canLive=true;return true;}await new Promise(z=>setTimeout(z,1500*2**i));}return false;}
+function retry181(){let i=0;const go1=async()=>{if(S.mode==="live"||S.canLive)return;if(await probeLive()){S.canLive=true;const st=$("#cstat");if(st&&/slow to answer/.test(st.textContent))st.textContent="";
+    const u=LS.get("hm_user");if(u&&$("#gate.on")&&!($("#gU")||{}).value){connectSleeper(u).then(()=>{gateHide();go("home");render();}).catch(()=>{});}return;}
+  if(++i<40)setTimeout(go1,Math.min(15000,3000*2**i));};setTimeout(go1,3000);}
 async function probeLive(){try{const c=new AbortController();const t=setTimeout(()=>c.abort(),4500);const r=await fetch(API+"/state/nfl",{signal:c.signal});clearTimeout(t);if(!r.ok)return false;S.nfl=await r.json();return !!S.nfl;}catch(e){return false;}}
 function norm(x){if(Array.isArray(x)){const o={};for(const e of x)if(e&&e.player_id)o[e.player_id]=e.stats||e;return o;}return x||{};}
 function score(s,sc){let t=0;for(const k in sc){const v=s[k];if(typeof v==="number")t+=v*sc[k];}return Math.round(t*100)/100;}
@@ -1637,7 +1645,7 @@ function vFaab(){const L=S.L;if(!L||L.demo)return `<section class="pan mt"><h2>W
   const x=f?faabRows(L):null,box=(h,a,sub)=>a.length?`<section class="pan mt"><h2>${h}</h2><p class="sub">${sub}</p><div class="list mt">${a.map(r=>`<div class="pr" data-go="player-${r.p.id}"><div><div class="nm">${esc(r.p.name)}</div><div class="meta">${esc(tnm(r.team))}</div></div><div style="text-align:right"><div class="num">$${r.bid}</div><div class="meta">${f1(r.par)} pts over replacement</div></div></div>`).join("")}</div></section>`:"";
   const an=f?(x.rows.length<3?`<section class="pan mt"><h2>FAAB breakdown</h2><p class="sub">Needs at least three completed bids this season.</p></section>`:box("Robberies",x.rob,"Top-tier value won for the minimum.")+box("Steals",x.steal,"High value at a low price.")+box("Overpays",x.over,"Big bids on below-average return.")+box("Busts",x.bust,"Paid money for players below replacement level.")+`<p class="sub mt">Judged on each player’s neutral rest-of-season value today, so it reflects hindsight and league scoring.</p>`):"";
   return `<div class="row mt" style="flex-wrap:wrap"><button class="btn ghost" data-go="tx">Transactions</button><button class="btn ghost" data-go="rules">League rules</button>${SLEEPER()}</div>`+bal+an;}
-function vTx(){const L=S.L;if(!L||L.demo)return `<h1>Transactions</h1><p class="sub">Connect Sleeper to see this league’s history.</p>`;if(!L.tx)return `<h1>Transactions</h1><p class="sub">Loading…</p>`;
+function vTx(){const L=S.L;if(!L||L.demo)return `<h1>Transactions</h1><section class="pan mt"><p>Every trade, waiver claim (with FAAB bids) and free-agent move in your league shows here, newest first.</p><p class="mt"><button class="btn" data-go="connect">Link your Sleeper account</button></p></section>`;if(!L.tx)return `<h1>Transactions</h1><p class="sub">Loading…</p>`;
   const row=t=>{const d=new Date(t.created).toLocaleDateString(undefined,{month:"short",day:"numeric"}),ok=t.status==="complete";const add=Object.keys(t.adds||{}).map(i=>`<span class="good">${esc(pnm(i))}</span>`).join(", "),dr=Object.keys(t.drops||{}).map(i=>`<span class="bad">${esc(pnm(i))}</span>`).join(", ");const who=t.type==="trade"?(t.roster_ids||[]).map(tnm).map(esc).join(" and "):esc(tnm(Object.values(t.adds||t.drops||{})[0]));
     return `<div class="pr"><span class="tag">${t.type==="free_agent"?"FA":t.type}</span><div><div class="nm">${who}${ok?"":" · "+esc(t.status)}</div><div class="meta">${add?"Added "+add:""}${add&&dr?" · ":""}${dr?"Dropped "+dr:""}${t.settings&&t.settings.waiver_bid!=null?` · $${t.settings.waiver_bid}`:""}${t.type==="trade"?(t.draft_picks||[]).map(x=>` · <span class="good">${esc(String(x.season))} round ${x.round} pick</span> to ${esc(tnm(x.owner_id))}`).join("")+(t.waiver_budget||[]).filter(b=>+b.amount>0).map(b=>` · <span class="good">$${+b.amount} FAAB</span> to ${esc(tnm(b.receiver))}`).join(""):""}</div></div><span class="meta">${d}</span></div>`;};
   return `<h1>Transactions</h1><p class="sub">${L.tx.length} moves this season.</p><div class="pan mt list">${L.tx.slice(0,80).map(row).join("")||'<div class="empty">No moves yet.</div>'}</div>`;}
@@ -1663,11 +1671,6 @@ function hbar(lab,v,max,right,me){return `<div class="hb${me?" me":""}"><span cl
 function spark(vals,w=96,h=28){if(!vals||vals.length<2)return "";const mn=Math.min(...vals),mx=Math.max(...vals),r=mx-mn||1,X=i=>2+i*(w-4)/(vals.length-1),Y=v=>h-3-(v-mn)/r*(h-6);return `<svg class="spark" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true"><polyline points="${vals.map((v,i)=>X(i).toFixed(1)+","+Y(v).toFixed(1)).join(" ")}" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${X(vals.length-1).toFixed(1)}" cy="${Y(vals[vals.length-1]).toFixed(1)}" r="2.6" fill="var(--ink)"/></svg>`;}
 function probStrip(L,bar){const M=myMatchup(L);if(!M)return `<p class="sub">No matchup this week.</p>`;const a=M.A,b=M.B,live=x=>x.live!=null&&x.live>0,sh=x=>f1(live(x)?x.live:x.proj),cap=x=>live(x)?`live · proj ${f1(x.proj)}`:"projected";
   return `<div class="psrow"><div><div class="sub tn">${esc(a.t.name)}</div><div class="big">${sh(a)}</div><div class="sub">${cap(a)}</div></div><div class="vs">vs</div><div style="text-align:right"><div class="sub tn" style="margin-left:auto">${esc(b.t.name)}</div><div class="big">${sh(b)}</div><div class="sub">${cap(b)}</div></div></div>${bar?`<div class="pbar" role="img" aria-label="Win probability ${PCT(M.wpA)} percent"><i style="width:${PCT(M.wpA)}%"></i></div><div class="row sp"><span class="num">${pc(M.wpA)} you</span><span class="num sub">${pc(1-M.wpA)} them</span></div>`:""}`;}
-function heroCard(L){const M=myMatchup(L);if(!M)return `<section class="pan"><h2>Week ${S.week}</h2><p class="sub">No matchup this week.</p></section>`;
-  const al=alertsFor(M.A).filter(x=>x.lvl==="bad"||x.lvl==="warn"),urg=al.filter(x=>x.lvl==="bad").length,wp=M.wpA,lead=M.A.proj-M.B.proj;
-  const v=wp>=.65?"Strong favorite":wp>=.55?"Slight favorite":wp>.45?"Toss-up":wp>.35?"Slight underdog":"Underdog";
-  return `<section class="pan hero2"><div class="h2l"><div class="eyebrow">Week ${S.week} win chance</div>${ring(wp,v)}<div class="sub">${lead>=0?"+":""}${f1(lead)} projected margin</div></div>
-  <div>${probStrip(L,false)}<div class="mt">${posEdges(M.A,M.B)}</div><div class="row mt" style="flex-wrap:wrap"><button class="btn" data-go="mymatch">${urg?`Fix lineup · ${urg} urgent`:al.length?`Review lineup · ${al.length}`:"Lineup is set"}</button><button class="btn ghost" data-go="waivers">Waivers</button></div></div></section>`;}
 function kpiRow(L){const o=oddsFor(L),me=mineIdx(L),t=L.teams[me],ord=L.teams.map((_,i)=>i).sort((a,b)=>o[b].str-o[a].str),pr=ord.indexOf(me)+1;
   const k=(lab,val,sub,cu,sfx)=>`<div class="k"><div class="eyebrow">${lab}</div><div class="kv"${cu!=null?` data-cu="${cu}" data-sfx="${sfx||""}"`:""}>${val}</div><div class="sub">${sub}</div></div>`;
   return `<div class="kpi4">${k("Playoffs",PCT(o[me].po)+"%","top "+L.pteams+" of "+L.size,PCT(o[me].po),"%")}${k("Title",PCT(o[me].top)+"%","simulated 1,500×",PCT(o[me].top),"%")}${k("Power rank","#"+pr,"of "+L.size+" by lineup")}${k("Record",t.w+"-"+t.l+(t.t?"-"+t.t:""),f1(t.pf)+" points")}</div>`;}
@@ -1913,10 +1916,9 @@ function gateShow(st,msg){const g=$("#gate");if(!g||S.gateOff)return;g.classList
   const can=S.canLive!==false&&S.canLive!==undefined?true:S.canLive;
   let h=`<div class="gbox"><div class="wm gwm">Hashmark</div>`;
   if(st==="restore")h+=`<p class="gtxt">Loading your leagues…</p><button class="glink" id="gOther">Use a different username</button>`;
-  else if(S.canLive===false)h+=`<p class="gtxt">Live sync is unavailable in this preview.</p><button class="gbtn" id="gDemo">Open demo league</button>`;
-  else h+=`<form id="gForm" autocomplete="off"><label for="gU">Sleeper username</label><input id="gU" name="sleeper-handle" value="" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="text" enterkeyhint="go"><button class="gbtn" id="gGo" type="submit">Continue</button></form><p class="gtxt gstat" id="cstat" role="status">${esc(msg||"")}</p><button class="glink" id="gDemo">Preview with a demo league</button>`;
+  else h+=`<form id="gForm" autocomplete="off"><label for="gU">Sleeper username</label><input id="gU" name="sleeper-handle" value="" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="text" enterkeyhint="go"><button class="gbtn" id="gGo" type="submit">Continue</button></form><p class="gtxt gstat" id="cstat" role="status">${esc(msg||(S.canLive===false?"Sleeper is slow to answer right now. Enter your username and Hashmark will keep trying.":""))}</p><button class="glink" id="gDemo">Preview with a demo league</button>`;
   h+=`<p class="gnote">Read-only. No password.</p></div>`;g.innerHTML=h;
-  const f=$("#gForm");if(f){f.addEventListener("submit",async e=>{e.preventDefault();const u=$("#gU").value.trim();if(!u)return;const b=$("#gGo");b.disabled=true;b.textContent="Loading…";try{await connectSleeper(u);gateHide();go("home");render();}catch(err){b.disabled=false;b.textContent="Continue";const st=$("#cstat");if(st)st.textContent=err.message||"Couldn’t reach Sleeper.";}});setTimeout(()=>{const i=$("#gU");if(i&&!/iPhone|iPad/.test(navigator.userAgent))i.focus();},60);}
+  const f=$("#gForm");if(f){f.addEventListener("submit",async e=>{e.preventDefault();const u=$("#gU").value.trim();if(!u)return;const b=$("#gGo");b.disabled=true;b.textContent="Loading…";try{if(!S.nfl&&!(await probe181(4)))throw new Error("Sleeper isn’t answering right now. Try again in a minute.");await connectSleeper(u);gateHide();go("home");render();}catch(err){b.disabled=false;b.textContent="Continue";const st=$("#cstat");if(st)st.textContent=err.message||"Couldn’t reach Sleeper.";}});setTimeout(()=>{const i=$("#gU");if(i&&!/iPhone|iPad/.test(navigator.userAgent))i.focus();},60);}
   const d=$("#gDemo");if(d)d.addEventListener("click",()=>{gateHide();go("home");});
   const o=$("#gOther");if(o)o.addEventListener("click",()=>{LS.set("hm_user","");S.gateOff=0;gateShow("form");});}
 function gateHide(){const g=$("#gate");g.classList.remove("on");document.body.classList.remove("gated");g.innerHTML="";}
@@ -2224,8 +2226,6 @@ function trendRow(x){const g={};x.tags.forEach(t=>{(g[t.tag]=g[t.tag]||[]).push(
   return `<button class="tsr" data-go="player-${x.id}">${pos(x.pos)}<span class="tsn"><b class="ell">${esc(x.name)}</b><span class="sub ell">${esc(uniq.slice(0,2).join(", "))}${uniq.length>2?` +${uniq.length-2}`:""}${x.up?" · role rising in news":""}</span></span><span class="tsb"><span class="bar"><i style="width:${Math.min(100,PCT(x.brk)/.75)}%"></i></span><b class="num">${PCT(x.brk)}%</b></span></button>`;}
 const _nI12=nItem;nItem=function(it,full){let h=_nI12(it,full);if(!multiL())return h;const ls=[...new Set((it._p||[]).flatMap(id=>myLeaguesOf(id)))];if(!ls.length)return h;
   const tags=`<div class="lgts">${ls.slice(0,3).map(lgTag).join("")}${ls.length>3?`<span class="lgt">+${ls.length-3}</span>`:""}</div>`;const i=h.lastIndexOf("</div>");return h.slice(0,i)+tags+h.slice(i);};
-function homeBoxes(){return `<div class="lbxs">${S.leagues.map((L,li)=>{const ti=mineIdx(L),t=L.teams[ti],st=standing(L,ti);
-  return `<div class="lbx" data-golg="${esc(L.id)}" data-go="league" role="link" tabindex="0"><div class="mtop"><span class="eyebrow ell">${esc(L.name)}</span><span class="tag">${esc(TYPELBL(L))}</span></div><div class="lbt ell">${esc(t.name)}</div><div class="lbs">${t.w}-${t.l}${t.t?"-"+t.t:""} · ${ordn(st.r)} of ${L.size}${st.dv?` · ${ordn(st.dv.r)} ${esc(st.dv.n)}`:""}</div><div class="lbl"><button class="lbr" data-golg="${esc(L.id)}" data-go="team-${ti}">Roster ${CHEV}</button><button class="lbr" data-golg="${esc(L.id)}" data-go="matchup-${li}">Matchup ${CHEV}</button></div></div>`;}).join("")}</div>`;}
 function vMoves(){const ms=allMoves();const by=S.leagues.map(L=>[L,ms.filter(m=>m.L===L)]);
   return `<div class="topline"><div class="eyebrow">Week ${S.week}</div><h1>Recommended moves</h1></div><p class="sub" style="margin:-4px 2px 12px">Every move is calculated with that league’s scoring, roster slots and your team’s needs there.</p>${by.map(([L,xs])=>`<section class="pan mt"><div class="row sp"><h2 class="ell">${esc(L.name)}</h2><span class="tag">${esc(TYPELBL(L))}</span></div>${xs.map(m=>moveRow(m,1)).join("")||`<p class="sub">Nothing pressing.</p>`}</section>`).join("")}`;}
 function vTrends(){const xs=allTrends().slice(0,40);
@@ -3043,7 +3043,7 @@ function vOverview(){const live=S.mode==="live",n=S.leagues.filter(L=>!L.rip).le
   ${smartTiles()}`;}
 /* ---------- Team tabs ---------- */
 function teamFeed(){const L=S.L;if(!L||!NW)return [];const ids=new Set(),tms=new Set();try{const M=myMatchup(L);for(const W of [M.A,M.B])for(const r of W.rows||[])if(r.p){ids.add(r.p.id);tms.add(r.p.team);}}catch(e){const t=L.teams[mineIdx(L)];if(t)t.players.forEach(id=>{ids.add(id);PL[id]&&tms.add(PL[id].team);});}
-  const xs=NW.items.map(tagItem).filter(it=>it._p.some(id=>ids.has(id))||(it._tm.some(t=>tms.has(t))&&(it.k||[]).some(k=>IMPK.has(k))));
+  const xs=NW.items.map(tagItem).filter(it=>it._p.some(id=>ids.has(id))||(!/college|ncaa|247sports|on3/i.test(it.src||"")&&it._tm.some(t=>tms.has(t))&&(it.k||[]).some(k=>IMPK.has(k))));
   const st=[...ids].map(id=>PL[id]).filter(p=>p&&p.inj&&!p.injN).map(p=>({id:"s"+p.id,t:`${p.name} ${statusWord(p.inj)}${p.prac?` · ${String(p.prac).toUpperCase()} in practice`:""}`,s:"",src:"Sleeper",url:null,ts:p.nu||null,k:["status"],brk:false,_p:[p.id],_tm:[],_ix:newsIndex()}));
   return st.concat(xs).sort((a,b)=>(b.ts||0)-(a.ts||0));}
 function vTeamUpd(){const xs=teamFeed();return `<section class="pan">${xs.slice(0,60).map(it=>nItem(it,1)).join("")||`<p class="sub">No news for the players in this matchup.</p>`}</section><p class="sub mt">Both rosters in this week’s matchup plus their NFL teams. Status comes from Sleeper.</p>`;}
@@ -8861,13 +8861,76 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 .rw180bye{color:#E0A100;font-weight:700}
 </style>`);
 /* /v180 */
+/* ===== v181: audit fixes (2026-12-05) — not-found page + old-link redirects, For you news, news summaries, value info, usage freshness, tap targets, labels ===== */
+/* 1. Addresses: known old names jump to the right page; anything else gets a "Page not found" card instead of Home titled "home". */
+const AL181={standings:()=>{S.ltab="standings";return "league";},matchups:()=>{S.ltab="matchups";return "league";},huddle:()=>"home",
+  transactions:()=>"tx",calc:()=>"trade-calc",calculator:()=>"trade-calc",finder:()=>"trade-finder",locker:()=>"stats",mystats:()=>"stats",
+  warroom:()=>"prep",draft:()=>"prep",timemachine:()=>"tm",reportcard:()=>"report",teams:()=>"nfl"};
+const KN181=new Set(["home","connect","devy","edges","gameday","gm","league","legal","matchup","moves","mymatch","myteam","news","nfl","players","prep","report","roster","rules","scout","stats","team","tm","trade","trade-calc","trade-finder","trends","tupd","tx","waivers","week","wire"]);
+const KP181=["cfb-","matchup-","nfl-","player-","team-","trade-","gameday-"];
+function nf181Known(r){return !r||KN181.has(r)||KP181.some(p=>r.startsWith(p));}
+vHome=(function(prev){return function(){const r=route();if(!nf181Known(r))S._nf181=r;return prev.apply(this,arguments);};})(vHome);
+render=(function(prev){return function(){const r=route();
+  if(AL181[r]){const to=AL181[r]();try{history.replaceState(null,"","#"+to);}catch(e){location.hash=to;return;}return render();}
+  S._nf181=null;const out=prev.apply(this,arguments);
+  if(S._nf181&&S._nf181===route()){const v=$("#view");if(v)v.innerHTML=`<div class="pgtitle"><h1>Page not found</h1></div><section class="pan mt nf181"><p>There’s no page at <b>#${esc(S._nf181)}</b>. It may have moved, or the link was mistyped.</p><div class="row mt" style="gap:8px;flex-wrap:wrap"><button class="btn" data-go="home">Go to the Huddle</button><button class="btn ghost" data-nfpal="1">Search pages</button></div></section>`;
+    document.title="Page not found | Hashmark";try{(window.__hmErr=window.__hmErr||[]).push({t:Date.now(),k:"nf",r:S._nf181});}catch(e){}}
+  return out;};})(render);
+document.addEventListener("click",e=>{if(e.target.closest("[data-nfpal]")){e.preventDefault();try{openPal();}catch(x){}}});
+/* 2. News. "For you" = stories about players on your rosters, or important news about their NFL teams. College stories only
+   when they name one of your players. "Breaking" = injury / trade / release / suspension news from the last 2 hours. */
+const PINK181=new Set(["injury","trade","release","suspension"]);
+function pin181(it){return !!(it.brk&&it.ts&&Date.now()-it.ts<2*3600e3&&(it.k||[]).some(k=>PINK181.has(k)));}
+feed=function(scope){const mine=myIds(),mt=new Set([...mine].map(id=>PL[id]&&PL[id].team).filter(t=>t&&t!=="FA"));
+  let xs=NW.items.map(tagItem);const col=it=>/college|ncaa|247sports|on3/i.test(it.src||"");
+  if(scope!=="all")xs=xs.filter(it=>it._p.some(id=>mine.has(id))||(!col(it)&&it._tm.some(t=>mt.has(t))&&(it.k||[]).some(k=>IMPK.has(k))));
+  xs=xs.concat(statusItems());
+  const pin=xs.filter(pin181).sort((a,b)=>b.ts-a.ts),rest=xs.filter(it=>!pin181(it)).sort((a,b)=>(b.ts||0)-(a.ts||0));return pin.concat(rest);};
+/* summary hidden when it only repeats the headline; a "Your player" line says why it's in your feed */
+function dup181(it){const w=s=>new Set(nrm(s||"").split(/\s+/).filter(x=>x.length>2)),a=w(it.t),b=w((it.s||"").slice(0,Math.max(60,(it.t||"").length+20)));
+  if(!a.size||!b.size)return false;let n=0;a.forEach(x=>{if(b.has(x))n++;});return n/a.size>=.6;}
+nItem=(function(prev){return function(it,full){let h=prev(it,full);
+  if(full&&it.s&&dup181(it))h=h.replace(/<div class="ns">[\s\S]*?<\/div>/,"");
+  if(/<span class="pill hot">Breaking<\/span>/.test(h)&&!pin181(it))h=h.replace(`<span class="pill hot">Breaking</span>`,it.brk?`<span class="pill">Major</span>`:"");
+  try{const mine=myIds(),ps=(it._p||[]).filter(id=>mine.has(id)).map(id=>PL[id]).filter(Boolean);
+    if(ps.length&&full)h=h.replace(/(<div class="nt">[\s\S]*?<\/div>)/,`$1<div class="nwhy181">Your player${ps.length>1?"s":""}: ${ps.slice(0,3).map(p=>esc(p.name)).join(", ")}</div>`);}catch(e){}
+  return h;};})(nItem);
+/* 3. Players list: the value scale gets its explanation next to "sorted by value" */
+allPlayers=(function(prev){return function(){let h=prev.apply(this,arguments);
+  if(typeof h==="string")h=h.replace(/(<div class="pl170n sub">[^<]*?sorted by (?:value|market value))/,`$1 ${info("mv")}`);return h;};})(allPlayers);
+/* 4. Usage freshness: snap / target / carry shares come from nflverse + ffopportunity, which publish a few days after games.
+   The usage cards say how current they are, and flag it when the data is more than a week behind the games played. */
+function adv181Wk(){try{if(S._aw181&&S._aw181.a===ADV)return S._aw181.w;const c={};for(const id in (ADV&&ADV.p)||{}){const w=ADV.p[id].w;if(w&&w.length){const k=w[w.length-1][0];c[k]=(c[k]||0)+1;}}
+  let best=0,tot=0;for(const k in c)tot+=c[k];for(const k of Object.keys(c).map(Number).sort((a,b)=>b-a)){if(c[k]>=Math.max(60,tot*.1)){best=k;break;}}S._aw181={a:ADV,w:best};return best;}catch(e){return 0;}}
+function adv181Note(){const w=adv181Wk();if(!w)return "";const played=Math.max(0,(S.week||1)-1),lag=played-w;
+  return `<p class="sub use181${lag>=1?" lag":""}">Usage through Week ${w}${lag>=1?` · Week ${played} usage posts once nflverse publishes it, usually within a few days; points-based signals already include Week ${played}`:""}.</p>`;}
+vGMTrends=(function(prev){return function(){let h=prev.apply(this,arguments);try{h=h.replace(/(<h2>(?:Usage risers|Hot streaks)<\/h2>[\s\S]*?<\/section>)/,m=>m.replace(/<\/section>$/,adv181Note()+"</section>"));}catch(e){}return h;};})(vGMTrends);
+/* 5. Screen-reader labels for icon-only buttons and images (set once per render) */
+function a11y181(root){try{(root||document).querySelectorAll("button:not([aria-label]),a:not([aria-label]),[role=link]:not([aria-label])").forEach(b=>{
+    if((b.innerText||"").trim())return;const t=b.getAttribute("title")||b.dataset.info&&("About "+b.dataset.info)||b.id&&b.id.replace(/Btn$/,"").replace(/([A-Z])/g," $1").toLowerCase()||b.dataset.go&&("Open "+b.dataset.go.replace(/-.*/,""))||"";
+    if(t)b.setAttribute("aria-label",t.trim());});
+  (root||document).querySelectorAll("img:not([alt])").forEach(i=>i.setAttribute("alt",i.dataset.alt||""));}catch(e){}}
+render=(function(prev){return function(){const o=prev.apply(this,arguments);a11y181();return o;};})(render);
+new MutationObserver(m=>{for(const x of m)for(const n of x.addedNodes)if(n.nodeType===1&&n.closest&&n.closest("#sheet,#pal,#gate"))a11y181(n);}).observe(document.body,{childList:true,subtree:true});
+/* 6. Bigger tap areas: small controls keep their look but get a 44px hit area (WCAG 2.5.8 asks 24px, Apple 44pt) */
+document.head.insertAdjacentHTML("beforeend",`<style id="v181css">
+.nwhy181{font:600 12px/1.35 var(--fb);color:var(--muted);margin-top:4px}
+.use181{margin-top:10px}.use181.lag{color:var(--amber)}
+.nf181 b{font-family:ui-monospace,Menlo,monospace}
+#view .wtier,#view button.lnk,#view .chip,#view .seg button,#view .tag button,#view button.ib,#view .inf,#view .lrow[data-go],#view .pr[data-go],#view table [data-go],#view .wmv button,#view .wstar,#view .chips button{position:relative}
+#view .chip::after,#view .seg button::after,#view .tag button::after,#view button.ib::after,#view .inf::after,#view .wmv button::after,#view .wstar::after,#view .chips button::after,#view .wtier::after,#view button.lnk::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
+#view table tr[data-go] td,#view table td[data-go],#view table td:has(>[data-go]){padding-top:12px;padding-bottom:12px}
+#view .pr[data-go],#view .lrow[data-go]{min-height:44px}
+</style>`);
+
 /* ===== boot ===== */
 function boot(){Object.keys(AGE).forEach(k=>delete AGE[k]);Object.assign(AGE,JSON.parse(JSON.stringify(AGE0)));S.ageSrc="standard age-curve priors";S.mode="snapshot";S.week=8;S.season=2026;buildSnapshot();buildOpp();S.fmt={type:"dynasty",qb:"sf"};S.leagues=[buildDemo()];selectLeague("demo");}
 setInterval(()=>{if(route()!=="home"||!$("#newsH")||!$("#sheet").hidden||!$("#pal").hidden)return;S.newsI=(S.newsI+1)%NEWS.length;const n=NEWS[S.newsI];const h=$("#newsH");h.classList.remove("fadein");void h.offsetWidth;h.classList.add("fadein");h.textContent=n.h;$("#newsS").textContent=n.src;$("#newsD").textContent=n.d;$("#newsDots").innerHTML=NEWS.map((_,i)=>`<i class="${i===S.newsI?"on":""}"></i>`).join("");},6500);
 window.addEventListener("hashchange",render);
 boot();render();fitHeader();NW.at=Date.now();loadNews();loadAdv();loadValues();
 gateShow(LS.get("hm_user")?"restore":"form");
-probeLive().then(ok=>{S.canLive=ok;if(!ok){gateShow("form");return;}const u=LS.get("hm_user");if(u&&S.mode!=="live")connectSleeper(u).then(()=>{gateHide();go("home");render();}).catch(()=>gateShow("form"));else gateShow("form");});
+probeLive().then(ok=>{S.canLive=ok;if(!ok){gateShow("form");retry181();return;}const u=LS.get("hm_user");if(u&&S.mode!=="live")connectSleeper(u).then(()=>{gateHide();go("home");render();}).catch(()=>gateShow("form"));else gateShow("form");});
 </script>
+<noscript><div style="padding:24px;font:16px system-ui;color:#fff;background:#0B0C0E">Hashmark needs JavaScript to run. Turn it on in your browser settings and reload.</div></noscript>
 </body>
 </html>
