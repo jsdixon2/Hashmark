@@ -726,6 +726,18 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   (starts EA..., 262 chars; NOT readable on graph.instagram.com) -> publish.js uses graph.facebook.com and needs
   IG_USER_ID; no ig_refresh for it (expiry unknown: debug_token needs an app token). App "Hashmark Poster", business
   portfolio "Hashmark", @hashmark_ff accepted as Instagram tester. Checked 2026-12-05: token works for @hashmark_ff.
+  2026-12-05 posted: Week 13 picks + launch set 06->01 (ig-launch.yml, one-time). Profile picture: scripts/brand/avatar.js
+  -> marketing/instagram/profile/avatar.png (profile/bio set by hand: the API can't edit profiles).
+  AUTOPILOT (owner: "automate them, double check data"): ig-auto.yml replaces ig-draft.yml. Sun 14:47 UTC picks, Tue 16:47
+  scorecard, Wed 16:47 buysell, Thu 16:47 power, hourly 12-03 UTC news. scripts/ig/auto.sh: make.js -> addChecks (data
+  age, counts, ranges, recounts e.g. weeks won and fp-xfp=fpoe, dedupe key vs state, NaN scan, caption length, layout
+  overflow) -> CDN image check -> all OK and vars.IG_AUTO != 0 => publish + closed "Posted:" log issue; else approval
+  issue (news that fails is skipped quietly). State: private R2 hashmark-private/ig/state.json {posted:{key},day:{date:
+  {posts,news}}}; ig-publish also records keys. Buy/sell: RB/WR/TE, g>=5, played in last 2 weeks, not Out/IR; buy fpoe
+  <= -2 & xfp >= 12; sell fpoe >= 2.5 & fp >= 12 & TDs >= xTD+2 & dynasty value outside top 36 (stars run hot every
+  year). News: titles with season-ending/IR/trade/release/suspension phrasing, no hedges, player name before the phrase,
+  unique Sleeper match, dynasty value >= 3500, 2+ outlets in 12 h, Sleeper agrees (injury status set / team changed for
+  trades), max 2 a day. Test without posting: dispatch ig-auto with test=1.
 
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
