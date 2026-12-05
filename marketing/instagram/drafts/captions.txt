@@ -1,6 +1,6 @@
 08 How good are you, really? The Locker ranks your Sleeper career against 21,578 real team-seasons from public leagues: titles, finals, playoff record, points titles and how well you set lineups. Luck gets labelled as luck.
 
-09 Find the matchups others miss. Hashmark grades every defense by position, adjusted for the offenses it has faced, and points out where your players have the edge this week.
+09 Find the matchups others miss. Best edges scores every player’s matchup this week from 1 to 99, using how each defense plays his position (adjusted for the offenses it has faced) and his team’s expected scoring.
 
 10 Scout the breakout before draft day. Devy Lab gives college prospects NFL starter odds from production, usage, efficiency and recruiting, tested on draft classes the model never saw.
 
