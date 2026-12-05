@@ -12,5 +12,11 @@ fi
 [ -n "$tok" ] && src="refreshed copy" || { tok="${IG_TOKEN_SECRET:-}"; src="repo secret"; }
 [ -n "$tok" ] || { echo "No Instagram token yet: add the IG_TOKEN repo secret"; exit 1; }
 echo "::add-mask::$tok"
+tok=$(printf %s "$tok" | tr -d '\r\n\t "'"'"'')   # strip stray spaces, quotes, line breaks from pasting
+python3 - "$tok" <<'PY2'
+import sys,re;t=sys.argv[1]
+kind='Facebook-type (EAA...)' if t.startswith('EAA') else 'Instagram-type (IG...)' if t.startswith('IG') else 'UNKNOWN type (expected to start with EAA or IG)'
+print(f"token check: {len(t)} characters, {kind}, only letters/digits/_-: {bool(re.fullmatch(r'[A-Za-z0-9_\-]+',t))}")
+PY2
 echo "IG_TOKEN=$tok" >> "$GITHUB_ENV"
 echo "Instagram token from the $src"
