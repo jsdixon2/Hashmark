@@ -1,0 +1,18 @@
+name: ig-clock
+# Starts every Instagram slot at its exact ET time (scripts/ig/clock.py has the full slot list). Added 2026-12-06 after
+# GitHub's scheduler dropped or delayed most cron runs for hours: one job runs ~5h45m, dispatching ig-auto / ig-story /
+# ig-sunday / rostered on time, then dispatches the next clock run. The half-hourly cron only restarts the chain if it
+# ever breaks (a second clock waits in the queue; it never runs alongside the first).
+on:
+  schedule: [{cron: "11,41 * * * *"}]
+  workflow_dispatch: {}
+permissions: {actions: write, contents: read}
+concurrency: {group: ig-clock, cancel-in-progress: false}
+jobs:
+  clock:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 scripts/ig/clock.py
+        env: {GH_TOKEN: "${{ github.token }}", CLOCK_HOURS: "5.75"}

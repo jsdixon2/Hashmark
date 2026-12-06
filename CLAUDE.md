@@ -822,6 +822,11 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   Sleeper and the report disagree are left out. Play odds (injury reports x snaps 2021-26, counted 2026-12-06): Q full
   69.7% (478), limited 64.0% (1,493), no practice 43.3% (381), any 61.9% (2,391); Doubtful 1/286; Out 2/1,865. Next up
   (Sleeper depth chart) only for QB/RB/TE. Research order now starts with wind.
+  CLOCK (2026-12-06: GitHub's scheduler ran most cron jobs hours late or not at all; the Sunday 9:47 proj post never ran,
+  the am story posted at 2:53 am): ig-auto / ig-story / ig-sunday have NO cron now. ig-clock.yml runs scripts/ig/clock.py
+  (~5h45m job, wakes each minute, workflow_dispatch's every slot at its ET time from the slot table in clock.py, then
+  dispatches the next clock run; its own "11,41 * * * *" cron only restarts a broken chain, concurrency keeps one clock).
+  Change posting times in clock.py. CLOCK_LIST=1 python3 scripts/ig/clock.py prints the table (239 slots).
 
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of

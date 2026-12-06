@@ -1,0 +1,70 @@
+"""Clock for the Instagram poster (2026-12-06: GitHub's scheduler dropped or delayed most cron runs for hours).
+One long job (ig-clock.yml) wakes every minute and starts each slot with workflow_dispatch at its exact ET time, then hands
+over to the next clock run before GitHub's 6-hour job limit. Posts are idempotent (auto.sh exits when the slot key is
+already in state), so a slot fired twice at a handover does nothing the second time.
+Slot = (days, "HH:MM" ET, workflow file, inputs). days: Mon..Sun as 0..6.
+"""
+import json, os, time, datetime, urllib.request
+from zoneinfo import ZoneInfo
+ET = ZoneInfo("America/New_York"); REPO = os.environ.get("GITHUB_REPOSITORY", "jsdixon2/Hashmark"); TOK = os.environ.get("GH_TOKEN", "")
+ALL = range(7); MON, TUE, WED, THU, FRI, SAT, SUN = range(7)
+S = []
+def add(days, times, wf, **inp):
+    for d in ([days] if isinstance(days, int) else days):
+        for t in times.split(): S.append((d, t, wf, inp))
+A = "ig-auto.yml"; ST = "ig-story.yml"; SU = "ig-sunday.yml"
+# daily feed post + one retry 25 min later
+for d, t, k in [(SUN, "09:47", "proj"), (MON, "12:47", "playoffs"), (TUE, "11:47", "scorecard"), (WED, "11:47", "breakout"),
+                (THU, "11:47", "matchups"), (FRI, "12:47", "research"), (SAT, "11:47", "edges")]:
+    h, m = map(int, t.split(":")); r = f"{h + (m + 25) // 60:02d}:{(m + 25) % 60:02d}"
+    add(d, f"{t} {r}", A, kind=k, test="0")
+add(TUE, "19:00 19:25 19:50", A, kind="streamers", test="0"); add(WED, "08:30", A, kind="streamers", test="0")
+add(FRI, "20:47 21:12 21:37", A, kind="injuries", test="0"); add(SAT, "09:17", A, kind="injuries", test="0")
+add(ALL, " ".join(f"{h:02d}:17" for h in range(7, 23)), A, kind="news", test="0")
+# stories: am (Sun 10:15) and pm, each with retries; story.js picks am/pm by the ET time
+add([MON, TUE, WED, THU, FRI, SAT], "12:30 12:55 13:20", ST, kind="story", test="0"); add(SUN, "10:15 10:40 11:05", ST, kind="story", test="0")
+add(ALL, "19:30 19:55 20:20", ST, kind="story", test="0")
+# Sundays
+add(SAT, "22:15 23:15", SU, kind="baseline", test="0")
+add(SUN, "08:30 08:45 09:00 09:15", SU, kind="early", test="0")
+add(SUN, "11:47 11:57 12:07 12:15", SU, kind="sunday", test="0")
+add(SUN, "12:28 12:38 12:48", SU, kind="story-late", test="0")
+add(SUN, "15:40 15:55 19:40 19:55", SU, kind="snap", test="0")
+add(SUN, " ".join(f"{h:02d}:{m:02d}" for h in range(15, 24) for m in (5, 20, 35, 50)), SU, kind="recap", test="0")
+add(MON, " ".join(f"{h:02d}:{m:02d}" for h in range(0, 2) for m in (5, 20, 35, 50)), SU, kind="recap", test="0")
+# data the posts depend on
+add([TUE], "11:13", "rostered.yml"); add([SAT], "07:13", "rostered.yml")
+
+def dispatch(wf, inp):
+    body = json.dumps({"ref": "main", "inputs": inp} if inp else {"ref": "main"}).encode()
+    req = urllib.request.Request(f"https://api.github.com/repos/{REPO}/actions/workflows/{wf}/dispatches", data=body, method="POST",
+                                 headers={"Authorization": f"Bearer {TOK}", "Accept": "application/vnd.github+json", "Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r: return r.status
+    except Exception as e: return str(e)
+
+def due(now, window=6):
+    """slots whose time is within the last `window` minutes (so a slot missed at a handover still fires)"""
+    out = []
+    for d, t, wf, inp in S:
+        h, m = map(int, t.split(":")); at = now.replace(hour=h, minute=m, second=0, microsecond=0)
+        at -= datetime.timedelta(days=(now.weekday() - d) % 7)
+        if datetime.timedelta(0) <= now - at < datetime.timedelta(minutes=window): out.append((at.isoformat(), wf, inp))
+    return out
+
+if __name__ == "__main__":
+    if os.environ.get("CLOCK_LIST"):
+        for s in sorted(S, key=lambda x: (x[0], x[1])): print(s)
+        raise SystemExit
+    start = time.time(); limit = float(os.environ.get("CLOCK_HOURS", "5.75")) * 3600; fired = set()
+    # don't re-fire what the previous clock already started in its last minutes
+    first = True
+    while time.time() - start < limit:
+        now = datetime.datetime.now(ET)
+        for key, wf, inp in due(now, 2 if first else 6):
+            k = (key, wf, json.dumps(inp, sort_keys=True))
+            if k in fired: continue
+            fired.add(k); print(now.strftime("%a %H:%M:%S"), "dispatch", wf, inp, "->", dispatch(wf, inp), flush=True)
+        first = False
+        time.sleep(60 - time.time() % 60 + 2)
+    print("handing over:", dispatch("ig-clock.yml", None), flush=True)

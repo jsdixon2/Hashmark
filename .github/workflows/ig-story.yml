@@ -5,17 +5,7 @@ name: ig-story
 # Same checks as feed posts (scripts/ig/story.js + auto.sh); anything without data becomes a feature spotlight.
 # Manual: kind story-am / story-pm / story-<spot|teaser|night|waivers|tot|stat>, test=1 builds and checks only.
 on:
-  schedule:
-    # each slot: first try + backups 25 and 50 min later; the slot key (story-<ET date>-am|pm) stops a second post
-    - {cron: "30 17 * * 1-6"}
-    - {cron: "55 17 * * 1-6"}
-    - {cron: "20 18 * * 1-6"}
-    - {cron: "15 15 * * 0"}
-    - {cron: "40 15 * * 0"}
-    - {cron: "5 16 * * 0"}
-    - {cron: "30 0 * * *"}
-    - {cron: "55 0 * * *"}
-    - {cron: "20 1 * * *"}
+  # times: scripts/ig/clock.py (ig-clock.yml dispatches every slot; GitHub cron was dropping runs)
   workflow_dispatch:
     inputs:
       kind: {description: "story-am, story-pm or story-<spot|teaser|night|waivers|tot|stat>", default: story-pm}
