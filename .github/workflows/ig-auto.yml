@@ -7,6 +7,8 @@ name: ig-auto
 #   Wed 11:47 ET breakout watch                    Thu 11:47 ET defenses to attack
 #   Sat 11:47 ET best edges   (buy low / sell high paused: trade deadlines have passed; manual kind "buysell")
 #   Tue 7:00 pm ET streamers (carousel, roster % from data/rostered.json)
+#   Mon 12:47 pm ET fantasy playoff schedules (until the last playoff week)   Fri 12:47 pm ET research series
+#   Every carousel that posts automatically also goes up as a Reel (Reels tab only; scripts/ig/reel.js)
 #   (picks and power rankings stay available as manual kinds)
 #   hourly 7:17 am-10:17 pm ET: breaking news (2+ outlets, matched to Sleeper, max 2 a day)
 on:
@@ -17,6 +19,9 @@ on:
     - {cron: "12 15 * * 0"}
     - {cron: "37 15 * * 0"}
     - {cron: "47 16 * * 2,3,4,6"}
+    - {cron: "47 17 * * 1,5"}
+    - {cron: "12 18 * * 1,5"}
+    - {cron: "37 18 * * 1,5"}
     - {cron: "12 17 * * 2,3,4,6"}
     - {cron: "37 17 * * 2,3,4,6"}
     # streamers: Tue 7:00 pm ET (00:00 UTC Wed) + backups, last try Wed 8:30 am ET (Sleeper's week can flip late)
@@ -34,7 +39,7 @@ concurrency: {group: ig-auto, cancel-in-progress: false}
 jobs:
   post:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     env:
       CLOUDFLARE_API_TOKEN: "${{ secrets.CLOUDFLARE_API_TOKEN }}"
       CLOUDFLARE_ACCOUNT_ID: "${{ secrets.CLOUDFLARE_ACCOUNT_ID }}"

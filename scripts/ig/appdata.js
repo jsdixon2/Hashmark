@@ -44,6 +44,8 @@ const D=await p.evaluate(async ([TR,RO])=>{const nm=x=>x.name||((x.fn||'')+' '+(
         xs.push({id:x.id,name:pos==='DEF'?(x.name||x.team+' D/ST'):nm(x),pos,team:x.team,opp:(mu&&mu.opp)||n0.o||'',home:mu?!!mu.home:!!n0.home,m:+m.toFixed(2),lo:fin(lo)?+lo.toFixed(1):null,hi:fin(hi)?+hi.toFixed(1):null,pct,score:+score.toFixed(2),why});}
       xs.sort((a,b)=>b.score-a.score);st.pos[pos]=xs.slice(0,3);st.pool[pos]=xs.map(z=>z.id);}
     out.stream=st;}
+  // rest-of-season points per game (playoff schedules post)
+  out.ros=Object.values(PL).filter(x=>POS.includes(x.pos)&&x.team).map(x=>{const r=rosPPG(x);return {id:x.id,name:nm(x),pos:x.pos,team:x.team,ros:fin(r)?+r.toFixed(2):0,inj:x.inj||''};}).filter(x=>x.ros>=5);
   // every projected player (Sunday posts: movers, ceilings/floors, recaps); outs kept with out=1
   out.projAll=Object.values(PL).filter(x=>POS.includes(x.pos)&&x.team&&fin(x.proj)&&x.proj>=1).map(x=>{const h=hmProj(x);if(h&&h.bye)return null;const m=typeof matchup==='function'?matchup(x):null;const o=!h||!!h.out||!fin(h.m);
     return {id:x.id,name:nm(x),pos:x.pos,team:x.team,opp:m&&m.opp||'',home:m?!!m.home:null,hm:o?0:+h.m.toFixed(2),sl:+x.proj.toFixed(2),lo:!o&&fin(h.lo)?+h.lo.toFixed(1):null,hi:!o&&fin(h.hi)?+h.hi.toFixed(1):null,out:o};}).filter(Boolean);

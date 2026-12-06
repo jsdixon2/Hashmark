@@ -804,6 +804,18 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   beat projections. West Coast at 1 pm ET, division, Monday night last week, rest advantage: nothing. Weather: wind 15+
   real both halves (QB -1.4 / -2.5, WR/TE -.9 / -1.0, RB ~0); 25F or colder -0.69 pooled (same sign both halves, ns each).
   Hashmark already trims wind x.94. Nothing shipped; content use: weather warnings + "we tested it" myth checks.
+- Instagram 2026-12-06 (owner "playoff schedules, reels and research series"): (1) kind `playoffs` Mon 12:47 pm ET (ig-auto
+  17:47 UTC + backups, auto map day 1) while the current week <= last fplay week: per position top 5 / toughest 3
+  fantasy starters (app rosPPG >= QB 14 / RB 9 / WR 9 / TE 7, half-PPR; appdata `ros`) by teams.json env factor averaged
+  over the remaining fplay weeks, opponents listed. (2) Reels: make.js saves each slide's HTML (N.html); after a carousel
+  posts automatically, scripts/ig/reel.js renders 1080x1920 frames (slide at .78 scale in the safe area, parts slide in,
+  bars fill, numbers count up, end card) -> ffmpeg H.264 + silent AAC -> R2 ig/<id>/reel.mp4 -> publish.js reel
+  (media_type REELS, share_to_feed false: Reels tab only). Never blocks the post; IG_REELS=0 turns it off. Posts approved
+  by hand (/post) get no reel. Test runs build the reel and print REELB64 frames. (3) kind `research` Fri 12:47 pm ET
+  (auto map day 5): scripts/ig/research.js topics in order, each once (key research-<id>): doubtful (counted 2026-12-06
+  from injury reports x snaps 2021-26: Doubtful 1/286 played, Q full 69.7% n 478, Q limited 64.0% n 1,493, Q no practice
+  43.3% n 381, Out 2/1,865), wind, revenge, restweek, history, latescratch, handcuffs, futurepicks, draftclass,
+  coordinators, contracts, tradehabits. 4 slides: hook + big number, bars, what it means, how we tested.
 
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of

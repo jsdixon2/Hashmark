@@ -3,8 +3,9 @@
 # or hold it for the owner as an approval issue. Breaking news that fails a check is skipped quietly (it is retried
 # next hour, e.g. once a second outlet confirms). State (what was posted, posts per day) lives in the private R2 bucket.
 set -uo pipefail
+reel_ready(){ command -v ffmpeg >/dev/null || sudo apt-get -qq install -y ffmpeg >/dev/null 2>&1; }
 KIND="${1:-auto}"; OUT=/tmp/ig; mkdir -p $OUT; export IG_STATE=/tmp/ig-state.json
-if [ "$KIND" = auto ]; then case $(date -u +%w) in 0) KIND=proj;; 2) KIND=scorecard;; 3) KIND=breakout;; 4) KIND=matchups;; 6) KIND=edges;; *) echo "no feed post today"; exit 0;; esac; fi
+if [ "$KIND" = auto ]; then case $(date -u +%w) in 0) KIND=proj;; 1) KIND=playoffs;; 2) KIND=scorecard;; 3) KIND=breakout;; 4) KIND=matchups;; 5) KIND=research;; 6) KIND=edges;; *) echo "no feed post today"; exit 0;; esac; fi
 W="npx -y wrangler@3.114.0"
 $W r2 object get hashmark-private/ig/state.json --file $IG_STATE >/dev/null 2>&1 || echo '{}' > $IG_STATE
 case "$KIND" in sunday|early|recap|baseline|snap|story-late)   # Sunday kinds: cheap time/schedule gate before any browser work
@@ -19,7 +20,7 @@ if [ "$KIND" = news ]; then   # cheap pass first: no browser unless there is a c
 fi
 npx playwright install --with-deps chromium >/dev/null 2>&1
 case "$KIND" in sunday|early|baseline|snap) export IG_FRESH=1;; esac
-case "$KIND" in story-late) ;; proj|edges|breakout|matchups|streamers|sunday|early|baseline|snap|story*) export IG_APPDATA=/tmp/appdata.json; node scripts/ig/appdata.js $IG_APPDATA || case "$KIND" in story*) echo "app numbers unavailable: story falls back";; *) exit 1;; esac;; esac
+case "$KIND" in story-late) ;; proj|edges|breakout|matchups|streamers|playoffs|sunday|early|baseline|snap|story*) export IG_APPDATA=/tmp/appdata.json; node scripts/ig/appdata.js $IG_APPDATA || case "$KIND" in story*) echo "app numbers unavailable: story falls back";; *) exit 1;; esac;; esac
 case "$KIND" in story*) node scripts/ig/story.js "$KIND" $OUT || exit 1;; *) node scripts/ig/make.js "$KIND" $OUT || exit 1;; esac
 # Sunday snapshots: store this run's projections + statuses for the movers slide and the slate recaps
 SNAP=$(python3 -c "import json;print(' '.join(json.load(open('$OUT/post.json')).get('snap') or []))")
@@ -41,7 +42,8 @@ PY
   $W r2 object put hashmark-private/ig/snaps.json --file $IG_SNAPS --content-type application/json >/dev/null 2>&1 && echo "snapshot stored"; }
 python3 -c "import json,sys;d=json.load(open('$OUT/post.json'));sys.exit(1 if d.get('none') else 0)" || { save_snap; exit 0; }
 python3 -c "import json,sys;d=json.load(open('$OUT/post.json'));s=json.load(open('$IG_STATE'));sys.exit(1 if d.get('key') in (s.get('posted') or {}) else 0)" 2>/dev/null || { echo "already posted: nothing to do"; exit 0; }
-if [ "${IG_TEST:-}" = 1 ]; then python3 -c "import json;d=json.load(open('$OUT/post.json'));print(d['title'],'| ok' if d['ok'] else '| REVIEW');[print(' ','OK ' if c['ok'] else 'NO ',c['msg']) for c in d['checks']];print(d['caption'])"; save_snap; exit 0; fi
+if [ "${IG_TEST:-}" = 1 ]; then python3 -c "import json;d=json.load(open('$OUT/post.json'));print(d['title'],'| ok' if d['ok'] else '| REVIEW');[print(' ','OK ' if c['ok'] else 'NO ',c['msg']) for c in d['checks']];print(d['caption'])"; save_snap
+  if [ -f $OUT/1.html ] && ! grep -q '"story": *true' $OUT/post.json; then reel_ready; node scripts/ig/reel.js $OUT || echo "reel build failed"; fi; exit 0; fi
 read -r KEY KINDR OK NEWS <<<"$(python3 -c "import json;d=json.load(open('$OUT/post.json'));print(d['key'],d['kind'],int(d['ok']),int(d['news']))")"
 ID=$(date -u +%Y%m%d-%H%M)-$KINDR; CHK=""
 for f in $OUT/*.png; do
@@ -76,6 +78,14 @@ PY
     $W r2 object put hashmark-private/ig/state.json --file $IG_STATE --content-type application/json >/dev/null 2>&1
     if [ "$KINDR" != story ]; then n=$(printf '%s\n\n**Checks**\n%s\n\nPosted automatically: %s\n' "$(sed '/^To post it/d' /tmp/body.md)" "$CHECKS" "$link" | gh issue create --title "Posted: $TITLE" --label ig-posted --body-file - | grep -o '[0-9]*$')
     gh issue close "$n" >/dev/null; fi; echo "posted $KEY $link"
+    # Reel of the same carousel (Reels tab only); never blocks or undoes the post
+    if [ "$KINDR" != story ] && [ -f $OUT/1.html ] && [ "${IG_REELS:-1}" != 0 ]; then
+      reel_ready; if node scripts/ig/reel.js $OUT && $W r2 object put "hashmark-data/ig/$ID/reel.mp4" --file $OUT/reel.mp4 --content-type video/mp4 --cache-control "public, max-age=31536000, immutable" >/dev/null 2>&1; then
+        python3 -c "import json;open('/tmp/reelcap.txt','w').write(json.load(open('$OUT/post.json'))['caption'])"
+        code=$(curl -s -o /dev/null -w "%{http_code}" "https://cdn.hashmarkff.com/ig/$ID/reel.mp4")
+        if [ "$code" = 200 ] && rr=$(node scripts/ig/publish.js reel "https://cdn.hashmarkff.com/ig/$ID/reel.mp4" /tmp/reelcap.txt 2>&1); then echo "reel posted: $rr"; else echo "reel not posted ($code): $rr"; fi
+      else echo "reel build/upload failed"; fi
+    fi
   else echo "$res"; OK=0; CHECKS="$CHECKS
 - ❌ Instagram refused it: $(echo "$res" | grep -m1 ERROR | cut -c1-300)"; fi
 fi

@@ -14,8 +14,8 @@ async function call(method,url,params={}){const u=new URL(url.startsWith('http')
   const r=await fetch(u,{method,body,headers:{authorization:'Bearer '+TOK()}});const j=await r.json().catch(()=>({}));
   if(!r.ok||j.error)throw new Error(`${method} ${u.pathname}: ${r.status} ${(j.error&&j.error.message)||JSON.stringify(j).slice(0,300)}`);return j;}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-async function ready(id){for(let i=0;i<30;i++){const s=await call('GET','/'+id,{fields:'status_code,status'});if(s.status_code==='FINISHED')return;
-  if(s.status_code==='ERROR'||s.status_code==='EXPIRED')throw new Error('media '+id+' '+s.status_code+' '+(s.status||''));await sleep(4000);}throw new Error('media '+id+' not ready');}
+async function ready(id,n=30,ms=4000){for(let i=0;i<n;i++){const s=await call('GET','/'+id,{fields:'status_code,status'});if(s.status_code==='FINISHED')return;
+  if(s.status_code==='ERROR'||s.status_code==='EXPIRED')throw new Error('media '+id+' '+s.status_code+' '+(s.status||''));await sleep(ms);}throw new Error('media '+id+' not ready');}
 function parse(body){const m=body.match(/<!--\s*ig:(\{.*?\})\s*-->/s);if(!m)throw new Error('no ig data in issue');const meta=JSON.parse(m[1]);
   const c=body.match(/<!--\s*CAPTION\s*-->\s*```(?:text)?\n([\s\S]*?)\n```\s*<!--\s*\/CAPTION\s*-->/);if(!c)throw new Error('no caption block in issue');
   return {...meta,caption:c[1].trim()};}
@@ -33,6 +33,12 @@ function parse(body){const m=body.match(/<!--\s*ig:(\{.*?\})\s*-->/s);if(!m)thro
       creation=(await call('POST',`/${uid}/media`,{media_type:'CAROUSEL',children:kids.join(','),caption:P.caption})).id;}
     await ready(creation);const pub=await call('POST',`/${uid}/media_publish`,{creation_id:creation});
     let link='';try{link=(await call('GET','/'+pub.id,{fields:'permalink'})).permalink||'';}catch(e){}
+    console.log(JSON.stringify({id:pub.id,permalink:link}));return;}
+  // node publish.js reel <video url> <caption file>: Reels tab only (share_to_feed false), so the grid keeps the carousel
+  if(CMD==='reel'){let uid=(process.env.IG_USER_ID||'').trim();if(!uid){if(FB())throw new Error('IG_USER_ID is required with a Facebook-type token');uid=String((await call('GET','/me',{fields:'user_id'})).user_id);}
+    const cap=fs.readFileSync(B,'utf8').trim();if(cap.length>2200)throw new Error('caption is over 2,200 characters');
+    const c=(await call('POST',`/${uid}/media`,{media_type:'REELS',video_url:A,caption:cap,share_to_feed:'false'})).id;await ready(c,80,6000);
+    const pub=await call('POST',`/${uid}/media_publish`,{creation_id:c});let link='';try{link=(await call('GET','/'+pub.id,{fields:'permalink'})).permalink||'';}catch(e){}
     console.log(JSON.stringify({id:pub.id,permalink:link}));return;}
   if(CMD==='refresh'){if(FB()){console.log(JSON.stringify({skip:'facebook-type token: no Instagram refresh needed'}));return;}const j=await call('GET','https://graph.instagram.com/refresh_access_token',{grant_type:'ig_refresh_token',access_token:TOK()});
     console.log(JSON.stringify({access_token:j.access_token,expires_in:j.expires_in,refreshed:new Date().toISOString()}));return;}
