@@ -1,0 +1,20 @@
+name: rostered
+# Roster % across ~500 public Sleeper redraft leagues (scripts/build_rostered.py -> data/rostered.json): Tuesday before the
+# streamers post and Saturday before the K / D/ST story. Totals only, no league or user ids.
+on:
+  schedule: [{cron: "13 16 * * 2"}, {cron: "13 12 * * 6"}]
+  workflow_dispatch: {}
+permissions: {contents: write}
+concurrency: {group: data-rostered, cancel-in-progress: false}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 scripts/build_rostered.py
+      - run: |
+          git config user.name hashmark-bot; git config user.email bot@users.noreply.github.com
+          git add data/rostered.json; git diff --staged --quiet && exit 0
+          git commit -q -m "roster % from sampled Sleeper redraft leagues"
+          for i in 1 2 3 4; do git pull --rebase -q -X theirs origin main && git push && exit 0; git rebase --abort 2>/dev/null; sleep 6; done; exit 1
