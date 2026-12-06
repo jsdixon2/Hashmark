@@ -184,15 +184,15 @@ async function playoffs(){const d=AD();if(!d||!d.ros)return null;const T=await d
   if(!wk||!FW.length||wk>Math.max(...FW))return null;const left=FW.filter(w=>w>=wk);const MIN={QB:14,RB:9,WR:9,TE:7},POS=['QB','RB','WR','TE'];
   const sch=t=>{const tm=T.teams[t];if(!tm)return null;const fp=(tm.fplay||[]).filter(x=>left.includes(x.wk));const byes=left.filter(w=>!fp.some(x=>x.wk===w));return {fp,byes};};
   const fac=(t,pos)=>{const e=((T.teams[t]||{}).env||{})[pos]||[];const v=left.map(w=>(e.find(x=>x.wk===w)||{}).f).filter(x=>typeof x==='number');return v.length?v.reduce((a,b)=>a+b,0)/v.length:null;};
-  const opp=t=>sch(t).fp.map(x=>(x.home?'':'@')+x.o).join(' · ');const pct=f=>`${f>=1?'+':'−'}${Math.abs(Math.round((f-1)*100))}%`;
-  const L={};for(const p of POS){const xs=d.ros.filter(x=>x.pos===p&&x.ros>=MIN[p]&&!/^(IR|Out|PUP|Sus)/i.test(x.inj||'')).map(x=>({...x,f:fac(x.team,p),s:sch(x.team)})).filter(x=>x.f!=null&&x.s);
+  const opp=t=>sch(t).fp.map(x=>(x.home?'vs ':'@')+x.o).join(', ');const pct=f=>{const v=Math.round((f-1)*100);return v===0?'0%':`${v>0?'+':'−'}${Math.abs(v)}%`;};
+  const L={};for(const p of POS){const xs=d.ros.filter(x=>x.pos===p&&x.ros>=MIN[p]&&!/^(IR|Out|PUP|Sus)/i.test(x.inj||'')).map(x=>({...x,f:fac(x.team,p),s:sch(x.team)})).filter(x=>x.f!=null&&x.s).sort((a,b)=>b.ros-a.ros).filter((x,i,a)=>(p==='RB'||p==='WR')||a.findIndex(y=>y.team===x.team)===i);
     L[p]={best:xs.filter(x=>!x.s.byes.length).sort((a,b)=>b.f-a.f).slice(0,5),worst:xs.filter(x=>!x.s.byes.length).sort((a,b)=>a.f-b.f).slice(0,3),bye:xs.filter(x=>x.s.byes.length),n:xs.length};}
   const wl=left.length>1?`weeks ${left[0]}–${left[left.length-1]}`:`week ${left[0]}`;const lbl={QB:'Quarterbacks',RB:'Running backs',WR:'Wide receivers',TE:'Tight ends'};
   const R=(x)=>`<div class="rw"><div><b>${esc(x.name)}</b><small>${x.pos} · ${esc(x.team)} · ${esc(opp(x.team))}</small></div><div class="n"><em>${pct(x.f)}</em><span>${x.ros.toFixed(1)} pts/g</span></div></div>`;
   const CSS=ROWCSS+`.rw{height:80px}.rw small{display:block;max-width:640px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hd2{font-size:22px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:14px 0 4px}.hd2.g{color:#FF7A2E}.hd2.r{color:#8E8E93}`;
   const slides=POS.filter(p=>L[p].best.length>=3).map(p=>page(`<div class="ey">Fantasy playoffs · ${wl}</div><h1>${lbl[p]}:<br><span>who gets the easy road.</span></h1>
     <div class="box" style="top:390px;padding:10px 36px"><div class="hd2 g">Best schedules</div>${L[p].best.map(R).join('')}<div class="hd2 r" style="margin-top:10px">Toughest</div>${L[p].worst.map(R).join('')}</div>
-    <div class="foot">% = how much better or worse his team’s expected scoring is in those games than its normal, weighted by how much that moves a ${p}. Points per game: Hashmark rest of season, half-PPR.</div>`,CSS));
+    <div class="foot">% = how much better or worse his team’s expected scoring is in those games than its normal, weighted by how much that moves a ${p}.${Math.max(...[...L[p].best,...L[p].worst].map(x=>Math.abs(x.f-1)))<.04?` Schedules move ${p}s less than other positions, so the gaps here are small.`:''} Points per game: Hashmark rest of season, half-PPR.</div>`,CSS));
   const top=POS.filter(p=>L[p].best.length>=3).map(p=>L[p].best[0]);
   const cover=page(`<div class="ey">Week ${wk} · fantasy playoffs</div><h1>Playoff schedules:<br><span>${wl}.</span></h1>
     <div class="box" style="top:420px;padding:10px 36px">${top.map(R).join('')}</div>
