@@ -93,7 +93,7 @@ async function misses({page,C,esc,season,posted,DATE,SLOT}){const R=await data('
     return {...r,why,sl:r.sl};});
   if(M.length<5)return null;
   const html=page(`<div class="ey">Week ${L.w} · owning it</div><h1>Our 5 biggest<br><span>misses.</span></h1>
-   <div class="box" style="top:640px">${M.map(r=>`<div class="rw" style="height:150px"><div><b>${esc(short(r.name))} <span style="font-size:24px">${r.pos}</span></b><small>${esc(r.why)}</small><small>we said ${f1(r.hm)} · Sleeper ${f1(r.sl)}</small></div><div class="n"><em style="color:${r.a>r.hm?'#FF7A2E':'#8E8E93'}">${f1(r.a)}</em><span>${r.a>r.hm?'+':'−'}${f1(Math.abs(r.a-r.hm))}</span></div></div>`).join('')}</div>
+   <div class="box" style="top:600px">${M.map(r=>`<div class="rw" style="height:140px"><div><b>${esc(short(r.name))} <span style="font-size:24px">${r.pos}</span></b><small>${esc(r.why)}</small><small>we said ${f1(r.hm)} · Sleeper ${f1(r.sl)}</small></div><div class="n"><em style="color:${r.a>r.hm?'#FF7A2E':'#8E8E93'}">${f1(r.a)}</em><span>${r.a>r.hm?'+':'−'}${f1(Math.abs(r.a-r.hm))}</span></div></div>`).join('')}</div>
    <div class="note">Week ${L.w}: Hashmark ${f2(L.hm)} vs Sleeper ${f2(L.sl)} average miss. PPR, recorded before kickoff.</div><div class="cta">Full receipts every Tuesday · link in bio</div>`,
    `.rw small{font-size:24px}.box .rw{border-bottom:1px solid #232429}`);
   return {type:'misses',key:`story-${DATE}-${SLOT}`,html,title:`Story: week ${L.w} biggest misses`,checks:[C(M.every(r=>r.why&&!/NaN|undefined/.test(r.why)),'every miss explained from the stat line'),C(Object.keys(S).length>300,'full stat file'),
