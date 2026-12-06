@@ -20,6 +20,10 @@ for d, t, k in [(SUN, "09:47", "proj"), (MON, "12:47", "playoffs"), (TUE, "11:47
     add(d, f"{t} {r}", A, kind=k, test="0")
 add(TUE, "19:00 19:25 19:50", A, kind="streamers", test="0"); add(WED, "08:30", A, kind="streamers", test="0")
 add(FRI, "20:47 21:12 21:37", A, kind="injuries", test="0"); add(SAT, "09:17", A, kind="injuries", test="0")
+# weekly lineups: Thursday picks, Saturday check story (after the final injury report), Tuesday grade
+add(THU, "17:00 17:25", A, kind="lineup", test="0")
+add(SAT, "10:30 10:55", ST, kind="story-lineup", test="0")
+add(TUE, "09:30 09:55 10:20", A, kind="lgrade", test="0")
 add(ALL, " ".join(f"{h:02d}:17" for h in range(7, 23)), A, kind="news", test="0")
 # stories: am (Sun 10:15) and pm, each with retries; story.js picks am/pm by the ET time
 add([MON, TUE, WED, THU, FRI, SAT], "12:30 12:55 13:20", ST, kind="story", test="0"); add(SUN, "10:15 10:40 11:05", ST, kind="story", test="0")

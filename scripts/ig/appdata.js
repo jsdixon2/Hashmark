@@ -70,6 +70,16 @@ if(D.stream){try{const season=D.season,wk=D.week;const get=async u=>{const r=awa
         why:pos==='DEF'?(e0.allowed?`opponent projected for ${e0.allowed.toFixed(1)} pts`:''):(e0.z.imp?`team projected for ${e0.z.imp.toFixed(1)} pts`:'')});}
     xs.sort((a,b)=>b.score-a.score);D.stream.pos[pos]=xs.slice(0,3);D.stream.pool[pos]=xs.map(z=>z.id);}
 }catch(e){console.log('K/DST streamers unavailable:',e.message);}}
+// every K and D/ST with a Sleeper projection this week (lineup posts): half-PPR / league scoring, rostered share, injury
+if(process.env.IG_KD==='1'){try{const get=async u=>{const r=await fetch(u,{signal:AbortSignal.timeout(60000)});if(!r.ok)throw new Error(u+' '+r.status);return r.json();};
+  const PJ=await get(`https://cdn.hashmarkff.com/sleeper/projections/nfl/regular/${D.season}/${D.week}`).catch(()=>get(`https://api.sleeper.app/v1/projections/nfl/regular/${D.season}/${D.week}`));
+  const PLY=FRESH?JSON.parse(FRESH):await get('https://cdn.hashmarkff.com/sleeper/players/nfl').catch(()=>get('https://api.sleeper.app/v1/players/nfl'));
+  const pjm={};if(Array.isArray(PJ))for(const o of PJ)pjm[o.player_id]=o.stats||{};else for(const [k,v] of Object.entries(PJ))pjm[k]=v;
+  const key=D.rec===1?'pts_ppr':D.rec===0?'pts_std':'pts_half_ppr';D.kd=[];
+  for(const [id,pr] of Object.entries(pjm)){const pl=PLY[id];if(!pl||!['K','DEF'].includes(pl.position)||!pl.team)continue;const m=pr[key];if(typeof m!=='number'||m<=0)continue;
+    D.kd.push({id,name:pl.position==='DEF'?`${pl.first_name||pl.team} ${pl.last_name||''}`.trim()+' D/ST':`${pl.first_name} ${pl.last_name}`,pos:pl.position,team:pl.team,hm:+m.toFixed(2),sl:+m.toFixed(2),pct:RO.pct[id]||0,inj:pl.injury_status||null,prac:pl.practice_participation||null});}
+}catch(e){console.log('K/DST list unavailable:',e.message);}}
+console.log('kd',D.kd?D.kd.length:'-');
 console.log('streamers',D.stream?Object.entries(D.stream.pos).map(([k,v])=>k+':'+v.map(z=>z.name+' '+Math.round(z.pct*100)+'% '+z.m).join(', ')).join(' | '):'none');
 console.log('projAll',(D.projAll||[]).length,'status',D.status?Object.keys(D.status).length:'-','week',D.week,'rec',D.rec,'slate',D.slate,'proj',D.proj.length,'edges',D.edges.length,'brk',D.brk.length,'dvp',D.dvp.length);
 fs.writeFileSync(OUT,JSON.stringify(D));await b.close();})().catch(e=>{console.error(e);process.exit(1);});

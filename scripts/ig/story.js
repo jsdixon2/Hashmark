@@ -32,6 +32,33 @@ const frame=(src,label,cta)=>page(`<div class="ey" style="text-align:center">${e
   `.ph{position:absolute;left:150px;right:150px;top:430px;border-radius:36px;overflow:hidden;box-shadow:0 0 0 2px #2c2c30,0 40px 90px rgba(0,0,0,.6),0 0 120px rgba(232,90,12,.2)}.ph img{display:block;width:100%}`);
 
 // ---------- story types ----------
+// Saturday lineup check (owner 2026-12-06): after Friday's final injury report, re-run the injury rule on Thursday's
+// lineups (lineup.js). A pick now out / doubtful / questionable-without-practice is swapped for the best eligible player
+// for that slot (same projection, same roster cutoff for the waiver lineup); Sleeper's comparison lineup gets the same
+// treatment so Tuesday's head to head stays fair. Swaps are saved in state (lineups[key].swaps) for the grade.
+async function lucheck(){const LU=require('./lineup.js');if(!AD||!AD.projAll||!AD.status||!AD.kd)return null;
+  const L=Object.values(STATE.lineups||{}).find(x=>x.season===AD.season&&x.wk===AD.week);if(!L)return null;
+  let RO={pct:{}};try{RO=JSON.parse(fs.readFileSync(path.join(ROOT,'data','rostered.json'),'utf8'));}catch(e){}
+  const SC=JSON.parse(fs.readFileSync(path.join(ROOT,'data','sched.json'),'utf8'));const G=SC.games.filter(g=>g.wk===L.wk);
+  const open=new Set(G.filter(g=>!g.final&&new Date(`${g.day}T${g.time}:00-05:00`).getTime()>Date.now()).flatMap(g=>[g.a,g.h]));
+  const pool=[];for(const x of AD.projAll){if(x.out)continue;const s=AD.status[x.id]||[];pool.push({id:x.id,name:x.name,pos:x.pos,team:x.team,hm:x.hm,sl:x.sl,pct:RO.pct[x.id]||0,inj:s[0]||null,prac:s[5]||null});}
+  for(const x of AD.kd)pool.push({...x});const P=Object.fromEntries(pool.map(x=>[x.id,x]));
+  const swaps={},proj={},shown=[],flags=[];
+  for(const [which,key,ids,cut] of [['best','hm',L.hm.best,null],['waiver','hm',L.hm.waiver,.39],['slbest','sl',L.sl.best,null],['slwaiver','sl',L.sl.waiver,.39]]){
+    const cur=[...ids];ids.forEach((id,i)=>{if(!id)return;const x=P[id];const team=(L.proj[id]||[])[4];if(team&&!open.has(team))return;
+      const pl=x?LU.play(x):{ok:false,why:'no projection'};if(pl.ok){if(pl.q&&which==='best')flags.push({x,pl});return;}
+      const slot=LU.SLOTS[i];const elig=pool.filter(y=>!cur.includes(y.id)&&open.has(y.team)&&LU.play(y).ok&&y[key]>0&&(slot==='FLEX'?['RB','WR','TE'].includes(y.pos):y.pos===slot)&&
+        (cut==null||(['K','DEF'].includes(y.pos)?(y.pct||0)<=.49:(y.pct||0)<=cut))).sort((a,b)=>b[key]-a[key]);const n=elig[0];if(!n)return;
+      cur[i]=n.id;(swaps[which]=swaps[which]||{})[id]=n.id;proj[n.id]=[n.hm,n.sl,n.name,n.pos,n.team];
+      if(which==='best'||which==='waiver')shown.push({which,slot,out:(L.proj[id]||[])[2]||id,why:pl.why||(x&&x.inj)||'out',inn:n.name,team:n.team,p:n.hm});});}
+  const row=s=>`<div class="rw"><div><b>${esc(s.inn)}</b><small>${s.which==='best'?'Best':'Waiver'} lineup ${s.slot==='DEF'?'D/ST':s.slot} · replaces ${esc(s.out)} (${esc(s.why)})</small></div><div class="n"><em>${s.p.toFixed(1)}</em><span>proj</span></div></div>`;
+  const qrow=f=>`<div class="rw"><div><b>${esc(f.x.name)}</b><small>Questionable · ${f.pl.prac==='FP'?'full':f.pl.prac==='LP'?'limited':'practice not listed'} · players like him play ${Math.round(f.pl.rate*100)}%</small></div><div class="n"><em>${f.x.hm.toFixed(1)}</em><span>proj</span></div></div>`;
+  const html=page(`<div class="ey">Week ${L.wk} · lineup check</div><h1>${shown.length?`${shown.length} swap${shown.length>1?'s':''}<br><span>after the injury report.</span>`:'All picks<br><span>expected to play.</span>'}</h1>
+    <div class="box" style="top:640px">${shown.slice(0,6).map(row).join('')}${flags.slice(0,shown.length?2:5).map(qrow).join('')}${!shown.length&&!flags.length?'<div class="rw"><div><b>No injury flags</b><small>Every pick in both lineups is fully cleared</small></div></div>':''}</div>
+    <div class="note">Thursday’s Hashmark lineups after Friday’s final injury report. Graded Tuesday with these changes.</div><div class="cta">Your lineup, checked · link in bio</div>`);
+  return {type:'lucheck',key:`story-lucheck-${L.season}-${L.wk}`,lswap:{key:L.key,swaps,proj},html,title:`Story: week ${L.wk} lineup check (${shown.length} swaps)`,
+    checks:[C(!!AD.fresh,'Sleeper statuses fetched fresh'),C(open.size>=16,`${open.size} teams still to play`),...shown.map(s=>C(!!s.inn&&s.p>0,`${s.out} -> ${s.inn} ${s.p}`))]};}
+
 // Late inactives (Sundays 12:26-12:50 ET, after the noon feed post's 12:25 cutoff): roster-worthy players in 1 pm games
 // (rostered in 50%+ of sampled Sleeper redraft leagues or projected 8+ on Saturday night) newly ruled out, or questionable
 // and now active, that the noon post did not already name. Status straight from Sleeper; next man up from its depth chart.
@@ -118,16 +145,17 @@ async function kdst(){if(!AD||!AD.stream)return null;const st=AD.stream;const K=
 
 (async()=>{let P=null;const T=KIND.replace(/^story-?/,'');
   const pick={am:{Mon:'spot',Fri:'spot',Tue:'graded',Sat:'kdst'},pm:{Mon:'night',Thu:'night',Sun:'night',Tue:'teaser',Wed:'tot',Sat:'tot',Fri:'stat'}};
+  if(T==='lineup'){P=await lucheck();if(!P){fs.writeFileSync(path.join(OUT,'post.json'),JSON.stringify({none:true,kind:'story'}));console.log('no lineup to check');return;}}
   if(T==='late'){P=await late();if(!P){fs.writeFileSync(path.join(OUT,'post.json'),JSON.stringify({none:true,kind:'story'}));console.log('no late inactives to report');return;}}
   const type=['spot','teaser','night','waivers','tot','stat','graded','kdst'].includes(T)?T:(pick[SLOT][DAY]||(SLOT==='am'?'teaser':'spot'));
   if(!P)P=type==='graded'?await graded():type==='kdst'?await kdst():type==='teaser'?teaser():type==='night'?await nightEdges():type==='waivers'?await waivers():type==='tot'?thisOrThat():type==='stat'?await stat():null;
   if(!P)P=spotlight();
-  P.checks.push(scan(P.html),C(!posted(P.key),`not posted in this slot yet (${P.key})`),C(P.type==='late'||(((STATE.day||{})[DATE]||{}).stories||0)<2,'2 stories a day at most (late inactives exempt)'));
+  P.checks.push(scan(P.html),C(!posted(P.key),`not posted in this slot yet (${P.key})`),C(P.type==='late'||P.type==='lucheck'||(((STATE.day||{})[DATE]||{}).stories||0)<2,'2 stories a day at most (late inactives exempt)'));
   const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1080,height:1920}});await pg.setContent(P.html,{waitUntil:'load'});await pg.evaluate(()=>document.fonts.ready);await pg.waitForTimeout(400);
   const over=await pg.evaluate(()=>[...document.querySelectorAll('.box,.pl,.cta,.note,h1,.big,.t,.ph')].some(e=>{const r=e.getBoundingClientRect();return r.bottom>1700||e.scrollWidth>e.clientWidth+2;}));
   P.checks.push(C(!over,over?'something runs into the bottom of the screen':'layout fits the story safe area'));
   await pg.screenshot({path:path.join(OUT,'1.png')});
   if(process.env.IG_TEST==='1'){await pg.evaluate(()=>{document.body.style.zoom='.5';});await pg.setViewportSize({width:540,height:960});const j=await pg.screenshot({type:'jpeg',quality:55});console.log('STORYB64 '+j.toString('base64'));}
   await b.close();
-  const post={kind:'story',story:true,type:P.type,key:P.key,announced:P.announced||null,spot:P.spot||null,news:false,title:P.title,caption:'',images:['1.png'],checks:P.checks,ok:P.checks.every(c=>c.ok)};
+  const post={kind:'story',story:true,type:P.type,key:P.key,lswap:P.lswap||null,announced:P.announced||null,spot:P.spot||null,news:false,title:P.title,caption:'',images:['1.png'],checks:P.checks,ok:P.checks.every(c=>c.ok)};
   fs.writeFileSync(path.join(OUT,'post.json'),JSON.stringify(post,null,1));console.log(JSON.stringify({...post},null,1));})().catch(e=>{console.error(e);process.exit(1);});
