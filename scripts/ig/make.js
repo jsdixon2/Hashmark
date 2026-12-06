@@ -181,7 +181,7 @@ async function streamers(){const d=AD();if(!d||!d.stream)return null;const st=d.
   const ORDER=['QB','RB','WR','TE','K','DEF'],LBL={DEF:'D/ST'};const has=ORDER.filter(p=>(st.pos[p]||[]).length);
   const lbl=p=>LBL[p]||p,pct2=x=>x<.005?'<1%':Math.round(x*100)+'%',cutTxt=p=>Math.round(st.cut[p]*100)+'%';
   const wkGames=T.games.filter(g=>g.wk===st.week);
-  const checks=[C(st.week===wk,`app week ${st.week}, schedule week ${wk}`),C(wkGames.length&&wkGames.every(g=>!g.final),`week ${st.week} games not started`),
+  const checks=[C(st.week===wk,`app week ${st.week}, schedule week ${wk}`),C(wkGames.length>0,`week ${st.week} on the schedule`),...has.flatMap(p=>st.pos[p].map(x=>C(!wkGames.some(g=>(g.a===x.team||g.h===x.team)&&g.final),`${x.name}: game not played yet`))),
     C(ageH(d.built)<3,'app numbers pulled within 3 h'),C(st.n>=200,`roster % from ${st.n} Sleeper redraft leagues (need 200+)`),C(ageH(st.built)<96,`roster % ${ageH(st.built).toFixed(0)} h old`),
     C(has.length>=5,`${has.length} positions with streamers`),
     ...has.flatMap(p=>st.pos[p].map(x=>C(x.pct<st.cut[p]&&x.m>=st.min[p]&&x.m<45&&x.name.length>2,`${lbl(p)} ${x.name}: ${pct2(x.pct)} rostered (< ${cutTxt(p)}), proj ${x.m}`))),

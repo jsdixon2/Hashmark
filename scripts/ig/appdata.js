@@ -25,9 +25,9 @@ const D=await p.evaluate(async ([TR,RO])=>{const nm=x=>x.name||((x.fn||'')+' '+(
   out.trend=(TR||[]).map(t=>({t,x:PL[t.player_id]})).filter(o=>o.x&&POS.includes(o.x.pos)).slice(0,8).map(({t,x})=>{const r=typeof rosPPG==='function'?rosPPG(x):null;return {id:x.id,name:nm(x),pos:x.pos,team:x.team,adds:t.count,ros:fin(r)?+r.toFixed(1):null};}).filter(o=>o.ros!=null);
   // streamers: low-rostered players in sampled Sleeper redraft leagues, scored like the app's Streamers card
   try{if(typeof TM!=='undefined'&&!TM&&typeof loadTeams==='function')await loadTeams();}catch(e){}
-  const CUT={QB:.4,RB:.4,WR:.4,TE:.4,K:.5,DEF:.5},MIN={QB:14,RB:8,WR:8,TE:6,K:7,DEF:6};out.stream=null;
+  const CUT={QB:.4,RB:.4,WR:.4,TE:.4,K:.5,DEF:.5},MIN={QB:13,RB:5.5,WR:5.5,TE:5,K:6,DEF:5};out.stream=null;
   if(RO&&RO.pct&&typeof TM!=='undefined'&&TM){const st={week:S.week,cut:CUT,min:MIN,n:RO.n,built:RO.built,pos:{},pool:{}};
-    for(const pos of Object.keys(CUT)){const xs=[];
+    for(const pos of ['QB','RB','WR','TE']){const xs=[];
       for(const x of Object.values(PL)){if(x.pos!==pos||!x.team)continue;const pct=RO.pct[x.id]||0;if(pct>=CUT[pos])continue;
         if(/^(IR|Out|Doubtful|PUP|Sus|NA)/i.test(x.injury_status||x.inj||''))continue;
         let m=null,lo=null,hi=null;if(pos==='K'||pos==='DEF'){m=fin(x.proj)?x.proj:null;}else{const h=hmProj(x);if(!h||h.bye||h.out)continue;m=h.m;lo=h.lo;hi=h.hi;}
@@ -40,6 +40,25 @@ const D=await p.evaluate(async ([TR,RO])=>{const nm=x=>x.name||((x.fn||'')+' '+(
       xs.sort((a,b)=>b.score-a.score);st.pos[pos]=xs.slice(0,3);st.pool[pos]=xs.map(z=>z.id);}
     out.stream=st;}
   return out;},[TR,RO]);
+// K and D/ST: the demo league has no K/DST slots, so score them here from Sleeper's projections (same formula as the
+// app's Streamers card: projection x (.6 + .4 x average of the next 3 weeks' factor))
+if(D.stream){try{const season=D.season,wk=D.week;const get=async u=>{const r=await fetch(u,{signal:AbortSignal.timeout(60000)});if(!r.ok)throw new Error(u+' '+r.status);return r.json();};
+  const PJ=await get(`https://cdn.hashmarkff.com/sleeper/projections/nfl/regular/${season}/${wk}`).catch(()=>get(`https://api.sleeper.app/v1/projections/nfl/regular/${season}/${wk}`));
+  const PLY=await get('https://cdn.hashmarkff.com/sleeper/players/nfl').catch(()=>get('https://api.sleeper.app/v1/players/nfl'));
+  const TMS=JSON.parse(fs.readFileSync(require('path').join(__dirname,'..','..','data','teams.json'),'utf8'));
+  const pjm={};if(Array.isArray(PJ))for(const o of PJ)pjm[o.player_id]=o.stats||{};else for(const [k,v] of Object.entries(PJ))pjm[k]=v;
+  const key=D.rec===1?'pts_ppr':D.rec===0?'pts_std':'pts_half_ppr';
+  for(const pos of ['K','DEF']){const xs=[];const cut=D.stream.cut[pos],min=D.stream.min[pos];
+    for(const [id,pr] of Object.entries(pjm)){const pl=PLY[id];if(!pl||pl.position!==pos||!pl.team)continue;const m=pr[key];if(typeof m!=='number'||m<min)continue;
+      const pct=(RO.pct[id]||0);if(pct>=cut)continue;if(/^(IR|Out|Doubtful|Sus)/i.test(pl.injury_status||''))continue;
+      const T=TMS.teams[pl.team];if(!T)continue;const nx=(T.next||[]).slice(0,3);if(!nx.length||nx[0].wk!==wk)continue;
+      const env=nx.map(z=>{const g=TMS.games.find(g=>g.wk===z.wk&&(g.h===pl.team||g.a===pl.team))||{};const allowed=pl.team===g.h?g.ia:g.ih;
+        return {z,allowed,f:pos==='DEF'?(allowed?1+(21.5-allowed)/21.5*.6:1):(z.imp?1+(z.imp/22-1)*.5:1)};});
+      const score=m*(.6+.4*env.reduce((a,b)=>a+b.f,0)/env.length);const e0=env[0];
+      xs.push({id,name:pos==='DEF'?`${pl.first_name||pl.team} ${pl.last_name||''}`.trim()+' D/ST':`${pl.first_name} ${pl.last_name}`,pos,team:pl.team,opp:e0.z.o,home:!!e0.z.home,m:+m.toFixed(2),lo:null,hi:null,pct,score:+score.toFixed(2),
+        why:pos==='DEF'?(e0.allowed?`opponent projected for ${e0.allowed.toFixed(1)} pts`:''):(e0.z.imp?`team projected for ${e0.z.imp.toFixed(1)} pts`:'')});}
+    xs.sort((a,b)=>b.score-a.score);D.stream.pos[pos]=xs.slice(0,3);D.stream.pool[pos]=xs.map(z=>z.id);}
+}catch(e){console.log('K/DST streamers unavailable:',e.message);}}
 console.log('streamers',D.stream?Object.entries(D.stream.pos).map(([k,v])=>k+':'+v.map(z=>z.name+' '+Math.round(z.pct*100)+'% '+z.m).join(', ')).join(' | '):'none');
 console.log('week',D.week,'rec',D.rec,'slate',D.slate,'proj',D.proj.length,'edges',D.edges.length,'brk',D.brk.length,'dvp',D.dvp.length);
 fs.writeFileSync(OUT,JSON.stringify(D));await b.close();})().catch(e=>{console.error(e);process.exit(1);});
