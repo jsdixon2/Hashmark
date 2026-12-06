@@ -850,6 +850,19 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   drivers: game total / implied total, QB carries + RZ carries, best game vs average. RB .774 -> .773, WR .734 -> .735,
   TE .692 -> .694: no gain (projection already holds their boom odds). Nothing shipped yet (waiting for owner).
 
+- PROOF posts (owner 2026-12-06 "numbers don't lie"; scripts/ig/proof.js): Tue 11:47 `receipts` replaces scorecard (auto map
+  day 2): bt/proj_log frozen-at-kickoff projections graded vs Sleeper stat lines (repo bt/sleeper_stats, else cdn), PPR:
+  week + season avg miss vs Sleeper, share of players closer, E30 80% range inside/below/above by position (report.json
+  ranges.model + QB x1.03), every 2+ pt disagreement with Sleeper (season so far 77-69, ~53%: weak edge, posted as is).
+  Tue pm story `misses` (5 biggest misses of the graded week, why from the full cdn stat line: snaps vs last 3 weeks, TDs,
+  yards). Mon 17:47 `reportcard`, first Monday of the month only (projections, frozen log, win-odds calibration chart,
+  positions with honest ties (QB), playoff-odds bins, trade grades, waivers, breakouts). Streamer graded story adds the
+  season tally. Scorecard stays as a manual kind.
+- x29 (backtest/x29_ecr.py -> x29_results.json): weekly order vs FantasyPros weekly PPR ECR (Friday snapshots, top QB 24 /
+  RB 48 / WR 60 / TE 24), Spearman per position-week: 2026 (held out) Hashmark .416, experts .414, Sleeper .406 (won 24 of
+  44 position-weeks, gap CI -.018..+.021); 2025 (in fit) .349 vs .359. RB ahead both years, WR/TE behind. A tie with the
+  experts: no "we beat the experts" post.
+
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
 experience and not have started in a lineup that season; no keeper pick cost. Co-manages one team with another owner.
