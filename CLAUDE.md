@@ -811,7 +811,12 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   posts automatically, scripts/ig/reel.js renders 1080x1920 frames (slide at .78 scale in the safe area, parts slide in,
   bars fill, numbers count up, end card) -> ffmpeg H.264 + silent AAC -> R2 ig/<id>/reel.mp4 -> publish.js reel
   (media_type REELS, share_to_feed false: Reels tab only). Never blocks the post; IG_REELS=0 turns it off. Posts approved
-  by hand (/post) get no reel. Test runs build the reel and print REELB64 frames. (3) kind `research` Fri 12:47 pm ET
+  by hand (/post) get no reel. Test runs build the reel and print REELB64 frames.
+  Owner 2026-12-06 (first reel too small and too fast): slides with a .box are laid out natively at 1080x1920 (REELCSS in
+  reel.js: no wordmark bar, headline 86px, rows 38/44px, box x 110..920 and y <= 1560, shrunk to fit; footnote under the
+  box or hidden; "Swipe" text removed; phones crop ~100px per side and the like/comment buttons cover the lower right);
+  other slides keep the old .8 scaled view. Timing: cover max(5, 3+.5/row) s, others 3 + .75 s/row (6-12 s), rows
+  stagger .22 s, progress bar at the top, end card 2.5 s. (3) kind `research` Fri 12:47 pm ET
   (auto map day 5): scripts/ig/research.js topics in order, each once (key research-<id>): wind, revenge, restweek, history, latescratch, handcuffs, futurepicks, draftclass,
   coordinators, contracts, tradehabits. 4 slides: hook + big number, bars, what it means, how we tested.
   Owner 2026-12-06: injury designations moved OUT of research into a weekly kind `injuries` (make.js injuries()): Fri 8:47
