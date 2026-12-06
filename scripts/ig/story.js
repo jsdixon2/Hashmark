@@ -80,6 +80,8 @@ async function stat(){const R=await data('report.json');const pj=R.projections,w
   const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1080,height:1920}});await pg.setContent(P.html,{waitUntil:'load'});await pg.evaluate(()=>document.fonts.ready);await pg.waitForTimeout(400);
   const over=await pg.evaluate(()=>[...document.querySelectorAll('.box,.pl,.cta,.note,h1,.big,.t,.ph')].some(e=>{const r=e.getBoundingClientRect();return r.bottom>1700||e.scrollWidth>e.clientWidth+2;}));
   P.checks.push(C(!over,over?'something runs into the bottom of the screen':'layout fits the story safe area'));
-  await pg.screenshot({path:path.join(OUT,'1.png')});await b.close();
+  await pg.screenshot({path:path.join(OUT,'1.png')});
+  if(process.env.IG_TEST==='1'){await pg.evaluate(()=>{document.body.style.zoom='.5';});await pg.setViewportSize({width:540,height:960});const j=await pg.screenshot({type:'jpeg',quality:55});console.log('STORYB64 '+j.toString('base64'));}
+  await b.close();
   const post={kind:'story',story:true,type:P.type,key:P.key,spot:P.spot||null,news:false,title:P.title,caption:'',images:['1.png'],checks:P.checks,ok:P.checks.every(c=>c.ok)};
   fs.writeFileSync(path.join(OUT,'post.json'),JSON.stringify(post,null,1));console.log(JSON.stringify({...post},null,1));})().catch(e=>{console.error(e);process.exit(1);});
