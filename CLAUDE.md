@@ -908,6 +908,14 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   rosters; app moves to 2027 leagues when Sleeper's league_season flips). Field names from Sleeper's API docs, not yet
   seen on a real renewal. Test qa t193.js (stubbed sj).
 
+- Wednesday spotlight (owner picked mockups R1 + D1; scripts/ig/spotlight.js, kind `spotlight`, Wed 5:47 pm ET + 6:12 retry
+  in clock.py): cover + up to 2 redraft stashes (rostered <= 50% in rostered.json, ROS rank inside QB20/RB36/WR40/TE14,
+  one per position, comparator = more-rostered (75%+) same-position player projecting 0.5+ less, fantasy-playoff
+  opponents + env factor) + dynasty ladders (market = mean of dd/fc_sf/ra_sf/dp_sf, position rank, 2 above/2 below,
+  FantasyCalc 30-day change; one buy window age <= 26 falling 12%+, one riser 12%+, value 2,000-7,000; pick equivalent on
+  the DD scale since only DD prices picks; app breakout odds via appdata out.brkAll when 10%+). Test run week 13: 1 stash
+  (Mayfield QB17, 43%), Kyren Williams -32% (about a late 2027 1st), Blake Corum +56%. Late-season weeks may have 0-1 stashes.
+
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
 experience and not have started in a lineup that season; no keeper pick cost. Co-manages one team with another owner.
