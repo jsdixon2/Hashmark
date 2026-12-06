@@ -875,6 +875,23 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   R2 ig/<id>/cover.jpg and publish.js reel passes it as cover_url (4th arg). Reels already posted keep their old cover
   (the API can't edit a published reel; change it in the app).
 
+- NFL picks + results (owner 2026-12-06 "both"): kind `picks` now scheduled Thu 3:00 pm ET (clock, retry 3:25) and saves the
+  posted numbers (post.json nflpicks -> state.nflpicks[key], last 20). Kind `nflresults` Tue 3:00 pm ET (retry 3:25): latest
+  posted week with every game final in teams.json; record, season record, grade = Brier skill vs coin flip (1 - B/.25:
+  A .30+, B .18+, C .06+, D -.06+, F), upsets (65%+ favourite lost), all games as a 2-column grid, calibration slide
+  only from 48 graded games. Caption says the numbers follow the closing line when posted (x13/x14). First results post:
+  the Tuesday after the first scheduled picks post (no posted picks for earlier weeks). Test: IG_STATE=<file with
+  nflpicks> IG_TEST=1 node scripts/ig/make.js nflresults <dir>.
+- Drift alert: scripts/drift_check.py (last 3 replayed or frozen weeks all lost to Sleeper, season gap gone, ranges outside
+  75-85% / a position under 70%, win-odds bin off 4+ pts at n 500+, NFL picks Brier > .235 at 48+ games) -> drift.yml
+  opens/comments one "Drift alert" issue; dispatched by ig-clock Tue + Fri 8:05 am ET.
+- Offseason refit check: scripts/refit/refit_check.py [Y] -> /tmp/refit.md; refit.yml Feb 20/21/23 15:17 UTC (skips if
+  "Offseason refit check: Y season" exists) + manual. Projections: A fit 2021..Y-2, B 2021..Y-1, C last 3 seasons, all
+  graded on Y, + shipped (flagged when SHIP_FIT_END >= Y) + candidate PJC fitted through Y; ranges/win odds/NFL picks from
+  report/teams; manual list for the archive-heavy engines. Ships nothing. First look (Y 2025): one more season of data
+  B vs A +0.006 (CI -.006..+.018, 8 of 18 weeks), recent-only C worse +0.022: the projection formula is near its ceiling;
+  gains must come from new inputs, not more seasons.
+
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
 experience and not have started in a lineup that season; no keeper pick cost. Co-manages one team with another owner.

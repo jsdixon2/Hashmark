@@ -17,7 +17,7 @@ on:
   workflow_dispatch:
     inputs:
       lgweek: {description: "test only: grade a stand-in lineup for this week (lgrade)", default: ""}
-      kind: {description: "proj, receipts, reportcard, scorecard, breakout, matchups, buysell, edges, picks, power, news or seed", default: news}
+      kind: {description: "proj, receipts, reportcard, picks, nflresults, scorecard, breakout, matchups, buysell, edges, picks, power, news or seed", default: news}
       test: {description: "1 = build and check only, never post", default: "0"}
 permissions: {contents: read, issues: write}
 concurrency: {group: ig-auto, cancel-in-progress: false}

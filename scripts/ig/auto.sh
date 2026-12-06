@@ -73,6 +73,7 @@ if news:d['news']=d.get('news',0)+1
 if post.get('story'):d['stories']=d.get('stories',0)+1
 if post.get('spot'):s['spot']=post['spot']
 if post.get('picks'):s.setdefault('streamers',{})[k]=post['picks']
+if post.get('nflpicks'):np_=s.setdefault('nflpicks',{});np_[k]=post['nflpicks'];[np_.pop(x) for x in sorted(np_,key=lambda z:np_[z]['t'])[:-20]]
 if post.get('lineups'):lu=s.setdefault('lineups',{});lu[post['lineups']['key']]=post['lineups'];[lu.pop(x) for x in sorted(lu,key=lambda z:lu[z]['t'])[:-6]]
 if post.get('lrecord'):s['lrecord']=post['lrecord']
 if post.get('lswap'):lu=s.setdefault('lineups',{});lk=post['lswap']['key'];lu[lk]=lu.get(lk) or {};lu[lk].setdefault('swaps',{});[lu[lk]['swaps'].setdefault(w,{}).update(v) for w,v in post['lswap']['swaps'].items()];lu[lk].setdefault('proj',{}).update(post['lswap'].get('proj',{}))

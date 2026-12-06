@@ -1,0 +1,18 @@
+# Drift alert (owner 2026-12-06): scripts/drift_check.py on the latest report.json / teams.json; opens (or comments on)
+# one "Drift alert" issue when a model slips during the season. Dispatched by ig-clock (Tue + Fri 8:05 am ET) or by hand.
+name: drift
+on: {workflow_dispatch: {}}
+permissions: {contents: read, issues: write}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check models against real results
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          out=$(python3 scripts/drift_check.py); echo "$out"
+          [ -z "$out" ] && { echo "all fine"; exit 0; }
+          body=$(printf 'Found on %s:\n\n%s\n\nFrom data/report.json (built %s). Nothing changes automatically; look before refitting.\n' "$(date -u +%F)" "$out" "$(python3 -c "import json;print(json.load(open('data/report.json'))['built'])")")
+          n=$(gh issue list --state open --search "Drift alert in:title" --json number --jq '.[0].number')
+          if [ -n "$n" ]; then gh issue comment "$n" --body "$body"; else gh issue create --title "Drift alert: a model slipped" --body "$body"; fi
