@@ -228,5 +228,5 @@ async function addChecks(P){const {T,wk,season}=await curWeek();const k=P.kind;c
       if(process.env.IG_TEST==='1'){await pg.evaluate(()=>{document.body.style.zoom='.5';});await pg.setViewportSize({width:540,height:675});console.log(`POSTB64 ${i+1} `+(await pg.screenshot({type:'jpeg',quality:55})).toString('base64'));}
       await pg.close();}await b.close();}
   else for(const [i,f] of P.files.entries()){const t=path.join(OUT,`${i+1}.png`);fs.copyFileSync(f,t);images.push(t);}
-  const post={kind:KIND,snap:P.snap||null,picks:P.picks||null,key:P.key||`${KIND}-${now.toISOString().slice(0,10)}`,news:!!P.news,title:P.title,caption:P.caption,images:images.map(f=>path.basename(f)),checks:P.checks,ok:P.checks.every(x=>x.ok)};
+  const post={kind:KIND,snap:P.snap||null,announced:P.announced||null,picks:P.picks||null,key:P.key||`${KIND}-${now.toISOString().slice(0,10)}`,news:!!P.news,title:P.title,caption:P.caption,images:images.map(f=>path.basename(f)),checks:P.checks,ok:P.checks.every(x=>x.ok)};
   fs.writeFileSync(path.join(OUT,'post.json'),JSON.stringify(post,null,1));console.log(JSON.stringify({...post,caption:post.caption.slice(0,160)+'…'},null,1));})().catch(e=>{console.error(e);process.exit(1);});

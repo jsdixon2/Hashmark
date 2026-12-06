@@ -7,7 +7,7 @@ KIND="${1:-auto}"; OUT=/tmp/ig; mkdir -p $OUT; export IG_STATE=/tmp/ig-state.jso
 if [ "$KIND" = auto ]; then case $(date -u +%w) in 0) KIND=proj;; 2) KIND=scorecard;; 3) KIND=breakout;; 4) KIND=matchups;; 6) KIND=edges;; *) echo "no feed post today"; exit 0;; esac; fi
 W="npx -y wrangler@3.114.0"
 $W r2 object get hashmark-private/ig/state.json --file $IG_STATE >/dev/null 2>&1 || echo '{}' > $IG_STATE
-case "$KIND" in sunday|early|recap|baseline|snap)   # Sunday kinds: cheap time/schedule gate before any browser work
+case "$KIND" in sunday|early|recap|baseline|snap|story-late)   # Sunday kinds: cheap time/schedule gate before any browser work
   node scripts/ig/sunday.js gate "$KIND" || [ "${IG_FORCE:-}" = 1 ] || exit 0
   export IG_SNAPS=/tmp/ig-snaps.json; $W r2 object get hashmark-private/ig/snaps.json --file $IG_SNAPS >/dev/null 2>&1 || echo '{}' > $IG_SNAPS;;
 esac
@@ -19,7 +19,7 @@ if [ "$KIND" = news ]; then   # cheap pass first: no browser unless there is a c
 fi
 npx playwright install --with-deps chromium >/dev/null 2>&1
 case "$KIND" in sunday|early|baseline|snap) export IG_FRESH=1;; esac
-case "$KIND" in proj|edges|breakout|matchups|streamers|sunday|early|baseline|snap|story*) export IG_APPDATA=/tmp/appdata.json; node scripts/ig/appdata.js $IG_APPDATA || case "$KIND" in story*) echo "app numbers unavailable: story falls back";; *) exit 1;; esac;; esac
+case "$KIND" in story-late) ;; proj|edges|breakout|matchups|streamers|sunday|early|baseline|snap|story*) export IG_APPDATA=/tmp/appdata.json; node scripts/ig/appdata.js $IG_APPDATA || case "$KIND" in story*) echo "app numbers unavailable: story falls back";; *) exit 1;; esac;; esac
 case "$KIND" in story*) node scripts/ig/story.js "$KIND" $OUT || exit 1;; *) node scripts/ig/make.js "$KIND" $OUT || exit 1;; esac
 # Sunday snapshots: store this run's projections + statuses for the movers slide and the slate recaps
 SNAP=$(python3 -c "import json;print(' '.join(json.load(open('$OUT/post.json')).get('snap') or []))")
@@ -70,6 +70,7 @@ if news:d['news']=d.get('news',0)+1
 if post.get('story'):d['stories']=d.get('stories',0)+1
 if post.get('spot'):s['spot']=post['spot']
 if post.get('picks'):s.setdefault('streamers',{})[k]=post['picks']
+if post.get('announced'):a=s.setdefault('announced',{});a[day]=sorted(set(a.get(day,[]))|set(post['announced']));[a.pop(x) for x in sorted(a)[:-3]]
 json.dump(s,open(p,'w'))
 PY
     $W r2 object put hashmark-private/ig/state.json --file $IG_STATE --content-type application/json >/dev/null 2>&1

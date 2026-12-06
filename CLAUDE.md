@@ -791,6 +791,10 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   weeks kept. Floors slide dropped: E30 ranges depend only on projection + position, so floors = projection order.
   Approval issues are not duplicated (same open title). Test: dispatch ig-sunday with now=<ISO>, force=1, forceinact=1
   (test=1 default); snapwrite=1 stores the snapshot in a test. Recap tested on synthetic data only so far.
+  Owner 2026-12-06: 12:25 pm ET is the LATEST feed post for 1 pm games (noon tries 11:47/11:57/12:07/12:15, the 12:12+ try
+  posts without inactives; build() refuses after 12:25, early after 9:25). After that, story-late (12:28/12:38/12:48,
+  story.js late()): roster-worthy (rostered 50%+ in rostered.json or Saturday proj 8+) 1 pm players newly Out or
+  questionable-now-active that the noon post didn't name (state.announced[date]); exempt from the 2-stories cap.
 
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of

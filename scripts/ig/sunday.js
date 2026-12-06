@@ -42,8 +42,9 @@ async function recapDue(){const {E,G,wk,season}=sunday();if(!G.length)return nul
   return null;}
 async function gate(kind){const {E,G}=sunday();if(!G.length)return false;const T=E.hm;
   if(kind==='baseline')return E.wd==='Sat'&&T>='21:00'||E.wd==='Sun'&&T<'06:00';
-  if(kind==='early')return E.wd==='Sun'&&T>='08:15'&&T<'09:30'&&G.some(g=>slotOf(g.time)==='early'&&!started(g,E));
-  if(kind==='sunday')return E.wd==='Sun'&&T>='11:50'&&T<'12:58'&&G.some(g=>slotOf(g.time)==='s1'&&!started(g,E));
+  if(kind==='early')return E.wd==='Sun'&&T>='08:15'&&T<='09:25'&&G.some(g=>slotOf(g.time)==='early'&&!started(g,E));
+  if(kind==='sunday')return E.wd==='Sun'&&T>='11:40'&&T<='12:25'&&G.some(g=>slotOf(g.time)==='s1'&&!started(g,E));
+  if(kind==='story-late')return E.wd==='Sun'&&T>='12:26'&&T<='12:52'&&G.some(g=>slotOf(g.time)==='s1'&&!started(g,E));
   if(kind==='snap')return E.wd==='Sun'&&((T>='15:35'&&T<'16:04')||(T>='19:35'&&T<'20:18'));
   if(kind==='recap')return !!(await recapDue());return true;}
 
@@ -57,7 +58,8 @@ async function build(KIND,H){const {page,C,ageH,esc,posted,TAGS,ROWCSS,AD}=H;con
   const firstG=G.filter(g=>slotOf(g.time)===(early?'early':'s1')&&!started(g,E));if(!firstG.length)return null;
   const live=new Set(slotG.flatMap(g=>[g.a,g.h])),first=new Set(firstG.flatMap(g=>[g.a,g.h]));
   const gameOf=t=>slotG.find(g=>g.a===t||g.h===t);const tlab=t=>{const g=gameOf(t);return g?g.when.replace(/^Sun /,'').replace(':00','').replace(' PM',' pm').replace(' AM',' am'):'';};
-  const base=SN.base||null,last=process.env.IG_TEST==='1'||E.hm>=(early?'09:05':'12:38');
+  const base=SN.base||null,last=process.env.IG_TEST==='1'||E.hm>=(early?'09:05':'12:12');
+  if(E.hm>(early?'09:25':'12:25')&&!process.env.IG_FORCE){console.log('too late for a feed post (latest '+(early?'9:25':'12:25')+' ET)');return null;}
   // ---- inactives (first slate only: the later slates' inactives come out later) ----
   const bs=base?base.status:{},bp=base?base.proj:{};const now=d.status;const P=Object.fromEntries(d.projAll.map(x=>[x.id,x]));
   const Q=Object.keys(bs).filter(id=>first.has(bs[id][1])&&QRX.test(bs[id][0]||''));const changed=Q.filter(id=>!now[id]||(now[id][0]||'')!==(bs[id][0]||''));
@@ -96,7 +98,7 @@ async function build(KIND,H){const {page,C,ageH,esc,posted,TAGS,ROWCSS,AD}=H;con
     cap.push(outs.length?`Ruled out today${early?'':' (1 pm games)'}:\n${outs.map(o=>`${o.name} (${o.pos}, ${o.team})${o.g?`: next up ${o.g.name}, ${bp[o.g.id][0].toFixed(1)} → ${o.g.hm.toFixed(1)}`:''}`).join('\n')}`:`No fantasy-relevant surprise inactives${early?'':' in the 1 pm games'}.`);
     if(cleared.length)cap.push(`Questionable, now active: ${cleared.slice(0,8).map(id=>P[id].name).join(', ')}.`);}
   else if(showInact)cap.push(`No fantasy-relevant surprise inactives${early?'':' in the 1 pm games'}: every player projected 5+ on Saturday night is active.`);
-  else cap.push(`Sleeper hadn't processed today's inactives when this went out, so they're not in this post. Check your league before kickoff.`);
+  else cap.push(`Sleeper hadn't processed today's inactives when this went out. Any fantasy-relevant late scratches go up in our story before kickoff.`);
   if(movers.length>=3){S1.push(page(`<div class="ey">${eyb}since last night</div><h1>Projections<br><span>on the move.</span></h1>
      <div class="box" style="top:390px;padding:14px 36px">${movers.map(x=>R(x.name,`${x.pos} · ${esc(x.team)} · ${tlab(x.team)} · was ${x.was.toFixed(1)}${x.why?' · '+esc(x.why):''}`,x.hm.toFixed(1),`${x.dd>0?'+':''}${x.dd}`)).join('')}</div>
      <div class="foot">Hashmark’s ${fmt} projection now vs Saturday night, after injury news, inactives and Sleeper’s own updates.</div>`,CSS));
@@ -132,12 +134,12 @@ async function build(KIND,H){const {page,C,ageH,esc,posted,TAGS,ROWCSS,AD}=H;con
   const key=`${early?'early':'sunday'}-${season}-${wk}`;const all=[...S1.map(()=>0)];
   const checks=[C(d.week===wk,`app week ${d.week}, schedule week ${wk}`),C(ageH(d.built)<1,`app numbers ${(ageH(d.built)*60).toFixed(0)} min old (max 60)`),C(!!d.fresh,'Sleeper player list fetched fresh for this run'),
     C(!!base,base?`Saturday-night baseline from ${base.t}`:'no Saturday-night baseline saved'),C(firstG.length>0,`${firstG.length} ${early?'early':'1 pm'} game(s), none started`),
-    C(nSl>=(early?2:3),`${nSl} slides`),C(showInact,showInact?`inactives processed: ${changed.length} of ${Q.length} questionable players updated, ${newOut.length} new outs`:'inactives not processed by Sleeper yet: slide left out'),
+    C(nSl>=(early?2:3),`${nSl} slides`),C(true,showInact?`inactives processed: ${changed.length} of ${Q.length} questionable players updated, ${newOut.length} new outs`:`inactives not processed by Sleeper by ${E.hm}: slide left out, late ones go to the story`),
     ...outs.map(o=>C(OUTRX.test(o.st)&&o.was>=5&&first.has(o.team),`${o.name}: ${o.st}, ${o.team} plays ${early?'early':'at 1 pm'}, was ${o.was.toFixed(1)}`)),
     ...movers.map(x=>C(Math.abs(x.hm-x.was-x.dd)<.06&&x.hm<60,`${x.name}: ${x.was} → ${x.hm}`)),
     ...[...ceil,...board].map(x=>C(live.has(x.team)&&!x.out&&x.lo<=x.hm+.01&&x.hm<=x.hi+.01,`${x.name}: ${x.lo}–${x.hi}, proj ${x.hm}`)),
     ...edges.map(x=>C(x.score>=1&&x.score<=99&&live.has(x.team),`${x.name} edge ${x.score}, game not started`)),C(!posted(key),'not posted yet')];
-  return {key,checks,title:`Week ${wk} ${early?'early game':'Sunday'}: final word before kickoff`,html:[cover,...S1],snap:early?['early']:['s1','s4','sn'],
+  return {key,checks,title:`Week ${wk} ${early?'early game':'Sunday'}: final word before kickoff`,html:[cover,...S1],snap:early?['early']:['s1','s4','sn'],announced:showInact?[...outs.map(o=>o.id),...cleared.slice(0,8)]:[],
     caption:`Final word before ${early?'the early game':'kickoff'}, week ${wk}.\n\n${cap.join('\n\n')}\n\nProjections are Hashmark's ${fmt} numbers, live from the app at ${E.hm.replace(/^0/,'')} ET. ${early?'The 1 pm slate gets its own post at noon, after those inactives are out.':'4 pm and night inactives come out about 90 minutes before those kickoffs.'} Your own lineup, with the same numbers: link in bio.\n\n${TAGS} #fantasyfootballsunday`};}
 
 async function recap(H,{E,day,G,wk,season,SN}){const {page,C,ageH,esc,posted,TAGS,ROWCSS}=H;const due=await recapDue();if(!due)return null;const {k,g,key}=due;

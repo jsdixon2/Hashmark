@@ -32,6 +32,29 @@ const frame=(src,label,cta)=>page(`<div class="ey" style="text-align:center">${e
   `.ph{position:absolute;left:150px;right:150px;top:430px;border-radius:36px;overflow:hidden;box-shadow:0 0 0 2px #2c2c30,0 40px 90px rgba(0,0,0,.6),0 0 120px rgba(232,90,12,.2)}.ph img{display:block;width:100%}`);
 
 // ---------- story types ----------
+// Late inactives (Sundays 12:26-12:50 ET, after the noon feed post's 12:25 cutoff): roster-worthy players in 1 pm games
+// (rostered in 50%+ of sampled Sleeper redraft leagues or projected 8+ on Saturday night) newly ruled out, or questionable
+// and now active, that the noon post did not already name. Status straight from Sleeper; next man up from its depth chart.
+async function late(){const SNP=(()=>{try{return JSON.parse(fs.readFileSync(process.env.IG_SNAPS||'/tmp/ig-snaps.json','utf8'));}catch(e){return {};}})();
+  const S=JSON.parse(fs.readFileSync(path.join(ROOT,'data','sched.json'),'utf8'));const G=S.games.filter(g=>g.day===DATE&&g.when.startsWith('Sun')&&g.time>='12:00'&&g.time<'15:00');if(!G.length)return null;
+  const wk=G[0].wk,base=(SNP[`${S.season}-${wk}`]||{}).base;if(!base)return null;const teams=new Set(G.flatMap(g=>[g.a,g.h]));
+  let J=null;try{const r=await fetch('https://api.sleeper.app/v1/players/nfl',{signal:AbortSignal.timeout(90000)});if(r.ok)J=await r.json();}catch(e){}if(!J)return null;
+  let RO={pct:{}};try{RO=JSON.parse(fs.readFileSync(path.join(ROOT,'data','rostered.json'),'utf8'));}catch(e){}
+  const OUTRX=/^(Out|IR|PUP|Sus|NA|Inactive|DNR|COV)/i,QRX=/^(Questionable|Doubtful)/i,said=new Set(((STATE.announced||{})[DATE])||[]);
+  const worthy=id=>(RO.pct[id]||0)>=.5||(base.proj[id]&&base.proj[id][0]>=8);const bs=base.status||{};
+  const nm=x=>`${x.first_name} ${x.last_name}`;const ids=Object.keys(J).filter(id=>{const x=J[id];return x.team&&teams.has(x.team)&&['QB','RB','WR','TE'].includes(x.position)&&!said.has(id)&&worthy(id);});
+  const outs=ids.filter(id=>OUTRX.test(J[id].injury_status||'')&&!(bs[id]&&OUTRX.test(bs[id][0]||''))).slice(0,4);
+  const act=ids.filter(id=>!J[id].injury_status&&bs[id]&&QRX.test(bs[id][0]||'')).slice(0,4);if(!outs.length&&!act.length)return null;
+  const next=id=>{const x=J[id];return Object.values(J).filter(q=>q.team===x.team&&q.position===x.position&&q.player_id!==id&&q.depth_chart_order&&!OUTRX.test(q.injury_status||'')).sort((a,b)=>a.depth_chart_order-b.depth_chart_order)[0];};
+  const pr=id=>base.proj[id]?` · proj ${base.proj[id][0].toFixed(1)}`:'';const rp=id=>RO.pct[id]!=null?` · ${Math.round(RO.pct[id]*100)}% rostered`:'';
+  const row=(id,lab)=>{const x=J[id],n=lab==='OUT'?next(id):null;return `<div class="rw"><div><b>${esc(nm(x))}</b><small>${x.position} · ${x.team}${rp(id)}${n?` · next up ${esc(nm(n))}`:pr(id)}</small></div><div class="n"><em style="color:${lab==='OUT'?'#FF7A2E':'#F5F5F7'}">${lab}</em></div></div>`;};
+  const html=page(`<div class="ey">Week ${wk} · 1 pm games · late news</div><h1>Before you<br><span>lock lineups.</span></h1>
+   <div class="box" style="top:640px">${outs.map(id=>row(id,'OUT')).join('')}${act.map(id=>row(id,'ACTIVE')).join('')}</div>
+   <div class="note">Status from Sleeper at ${new Date().toLocaleTimeString('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit'}).replace(' PM',' pm').replace(' AM',' am')} ET. Kickoff 1:00 pm.</div><div class="cta">Your lineup, checked · link in bio</div>`);
+  const all=[...outs,...act];return {type:'late',key:`story-late-${DATE}-${all.sort().join('-')}`,announced:all,html,
+    checks:[C(!!base,`Saturday baseline ${base.t}`),...outs.map(id=>C(OUTRX.test(J[id].injury_status||'')&&teams.has(J[id].team),`${nm(J[id])}: ${J[id].injury_status}, ${J[id].team} plays at 1 pm`)),
+      ...act.map(id=>C(!J[id].injury_status&&QRX.test(bs[id][0]),`${nm(J[id])}: was ${bs[id][0]}, now no tag`))],title:`Story: late inactives ${all.map(id=>nm(J[id])).join(', ')}`};}
+
 function spotlight(){const L=[];const add=(d,re)=>{const dir=path.join(ROOT,d);if(fs.existsSync(dir))for(const f of fs.readdirSync(dir).filter(f=>re.test(f)).sort())L.push(path.join(dir,f));};
   add('marketing/instagram',/^0[1-6]-.*\.png$/);add('marketing/instagram/drafts',/^\d\d-.*\.png$/);add('marketing/instagram/promo',/^01-promo\.png$/);
   const i=((STATE.spot||0)%L.length+L.length)%L.length,f=L[i];
@@ -95,15 +118,16 @@ async function kdst(){if(!AD||!AD.stream)return null;const st=AD.stream;const K=
 
 (async()=>{let P=null;const T=KIND.replace(/^story-?/,'');
   const pick={am:{Mon:'spot',Fri:'spot',Tue:'graded',Sat:'kdst'},pm:{Mon:'night',Thu:'night',Sun:'night',Tue:'teaser',Wed:'tot',Sat:'tot',Fri:'stat'}};
+  if(T==='late'){P=await late();if(!P){fs.writeFileSync(path.join(OUT,'post.json'),JSON.stringify({none:true,kind:'story'}));console.log('no late inactives to report');return;}}
   const type=['spot','teaser','night','waivers','tot','stat','graded','kdst'].includes(T)?T:(pick[SLOT][DAY]||(SLOT==='am'?'teaser':'spot'));
-  P=type==='graded'?await graded():type==='kdst'?await kdst():type==='teaser'?teaser():type==='night'?await nightEdges():type==='waivers'?await waivers():type==='tot'?thisOrThat():type==='stat'?await stat():null;
+  if(!P)P=type==='graded'?await graded():type==='kdst'?await kdst():type==='teaser'?teaser():type==='night'?await nightEdges():type==='waivers'?await waivers():type==='tot'?thisOrThat():type==='stat'?await stat():null;
   if(!P)P=spotlight();
-  P.checks.push(scan(P.html),C(!posted(P.key),`not posted in this slot yet (${P.key})`),C((((STATE.day||{})[DATE]||{}).stories||0)<2,'2 stories a day at most'));
+  P.checks.push(scan(P.html),C(!posted(P.key),`not posted in this slot yet (${P.key})`),C(P.type==='late'||(((STATE.day||{})[DATE]||{}).stories||0)<2,'2 stories a day at most (late inactives exempt)'));
   const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1080,height:1920}});await pg.setContent(P.html,{waitUntil:'load'});await pg.evaluate(()=>document.fonts.ready);await pg.waitForTimeout(400);
   const over=await pg.evaluate(()=>[...document.querySelectorAll('.box,.pl,.cta,.note,h1,.big,.t,.ph')].some(e=>{const r=e.getBoundingClientRect();return r.bottom>1700||e.scrollWidth>e.clientWidth+2;}));
   P.checks.push(C(!over,over?'something runs into the bottom of the screen':'layout fits the story safe area'));
   await pg.screenshot({path:path.join(OUT,'1.png')});
   if(process.env.IG_TEST==='1'){await pg.evaluate(()=>{document.body.style.zoom='.5';});await pg.setViewportSize({width:540,height:960});const j=await pg.screenshot({type:'jpeg',quality:55});console.log('STORYB64 '+j.toString('base64'));}
   await b.close();
-  const post={kind:'story',story:true,type:P.type,key:P.key,spot:P.spot||null,news:false,title:P.title,caption:'',images:['1.png'],checks:P.checks,ok:P.checks.every(c=>c.ok)};
+  const post={kind:'story',story:true,type:P.type,key:P.key,announced:P.announced||null,spot:P.spot||null,news:false,title:P.title,caption:'',images:['1.png'],checks:P.checks,ok:P.checks.every(c=>c.ok)};
   fs.writeFileSync(path.join(OUT,'post.json'),JSON.stringify(post,null,1));console.log(JSON.stringify({...post},null,1));})().catch(e=>{console.error(e);process.exit(1);});
