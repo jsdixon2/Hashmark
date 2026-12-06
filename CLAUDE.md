@@ -747,6 +747,18 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   breakout/matchups read numbers from the LIVE app: scripts/ig/appdata.js opens the demo on hashmarkff.com and evaluates
   hmProj/exploits/PL.brk/matchup (demo league is half-PPR: rec .5, labelled in the post). ig-auto concurrency keeps only
   one pending run: dispatch tests one at a time.
+  Buy low / sell high paused 2026-12-05 (trade deadlines passed; manual kind buysell). Pinned promo carousel:
+  scripts/brand/promo.js -> marketing/instagram/promo (6 slides + caption.txt), posted via ig-carousel.yml (any folder as
+  one carousel). STORIES (owner "go" 2026-12-05): ig-story.yml, 2 a day ET: 12:30 pm (Sun 10:15) + 7:30 pm (cron 00:30
+  UTC = previous ET day; story.js decides day/slot in America/New_York). scripts/ig/story.js types: teaser (today's feed
+  image from state posted[*].img, auto.sh now records img), spot (rotates marketing/instagram 01-06 + drafts 08-15 +
+  promo 01, pointer state.spot), night (sched.json games today with time >= 19:00, app exploits() for those teams;
+  appdata edgesAll), waivers (cdn sleeper trending/add + rosPPG; appdata trend), tot (same position, Sleeper within .8,
+  Hashmark gap >= 1.5), stat (rotates weekly through report.json numbers). am: teaser (Mon/Fri spot); pm: Mon/Thu/Sun
+  night, Tue waivers, Wed/Sat tot, Fri stat; no data -> spot. Published with media_type STORIES (no caption, no stickers:
+  API can't add links/polls). Stories skip the closed log issue; state.day[ET date].stories cap 2. State writes re-read
+  R2 first (feed/story/news runs can overlap). Test: dispatch ig-story with test=1 (default for manual runs); the log
+  prints "STORYB64 <jpeg>" previews.
 
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
