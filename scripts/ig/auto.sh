@@ -89,7 +89,7 @@ PY
         code=$(curl -s -o /dev/null -w "%{http_code}" "https://cdn.hashmarkff.com/ig/$ID/reel.mp4"); COV=""
         if [ -f $OUT/cover.jpg ] && $W r2 object put "hashmark-data/ig/$ID/cover.jpg" --file $OUT/cover.jpg --content-type image/jpeg --cache-control "public, max-age=31536000, immutable" >/dev/null 2>&1 \
           && [ "$(curl -s -o /dev/null -w "%{http_code}" "https://cdn.hashmarkff.com/ig/$ID/cover.jpg")" = 200 ]; then COV="https://cdn.hashmarkff.com/ig/$ID/cover.jpg"; fi
-        if [ "$code" = 200 ] && rr=$(node scripts/ig/publish.js reel "https://cdn.hashmarkff.com/ig/$ID/reel.mp4" /tmp/reelcap.txt $COV 2>&1); then echo "reel posted: $rr"; else echo "reel not posted ($code): $rr"; fi
+        if [ "$code" = 200 ] && { rr=$(node scripts/ig/publish.js reel "https://cdn.hashmarkff.com/ig/$ID/reel.mp4" /tmp/reelcap.txt $COV 2>&1) || { [ -n "$COV" ] && echo "reel with cover failed ($rr), retrying without" && rr=$(node scripts/ig/publish.js reel "https://cdn.hashmarkff.com/ig/$ID/reel.mp4" /tmp/reelcap.txt 2>&1); }; }; then echo "reel posted: $rr"; else echo "reel not posted ($code): $rr"; fi
       else echo "reel build/upload failed"; fi
     fi
   else echo "$res"; OK=0; CHECKS="$CHECKS
