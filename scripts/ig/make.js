@@ -178,12 +178,12 @@ async function matchups(){const d=AD();if(!d||!d.dvp)return null;const {wk,seaso
 
 // Streamers of the week: carousel (cover + one slide per position). Roster % = sampled Sleeper redraft leagues.
 async function streamers(){const d=AD();if(!d||!d.stream)return null;const st=d.stream;const {T,wk,season}=await curWeek();
-  const ORDER=['QB','RB','WR','TE','K','DEF'],LBL={DEF:'D/ST'};const has=ORDER.filter(p=>(st.pos[p]||[]).length);
+  const ORDER=['QB','RB','WR','TE','K','DEF'],LBL={DEF:'D/ST'};const has=ORDER.filter(p=>(st.pos[p]||[]).length>=2),thin=ORDER.filter(p=>!has.includes(p));
   const lbl=p=>LBL[p]||p,pct2=x=>x<.005?'<1%':Math.round(x*100)+'%',cutTxt=p=>Math.round(st.cut[p]*100)+'%';
   const wkGames=T.games.filter(g=>g.wk===st.week);
   const checks=[C(st.week===wk,`app week ${st.week}, schedule week ${wk}`),C(wkGames.length>0,`week ${st.week} on the schedule`),...has.flatMap(p=>st.pos[p].map(x=>C(!wkGames.some(g=>(g.a===x.team||g.h===x.team)&&g.final),`${x.name}: game not played yet`))),
     C(ageH(d.built)<3,'app numbers pulled within 3 h'),C(st.n>=200,`roster % from ${st.n} Sleeper redraft leagues (need 200+)`),C(ageH(st.built)<96,`roster % ${ageH(st.built).toFixed(0)} h old`),
-    C(has.length>=5,`${has.length} positions with streamers`),
+    C(has.length>=4,`${has.length} positions with 2+ streamers`),
     ...has.flatMap(p=>st.pos[p].map(x=>C(x.pct<=st.cut[p]-.01&&x.m>=st.min[p]&&x.m<45&&x.name.length>2,`${lbl(p)} ${x.name}: ${pct2(x.pct)} rostered (< ${cutTxt(p)}), proj ${x.m}`))),
     C(!posted(`streamers-${season}-${st.week}`),'not posted this week yet')];
   const fmt=d.rec===1?'PPR':d.rec===.5?'half-PPR':'';
@@ -199,7 +199,7 @@ async function streamers(){const d=AD();if(!d||!d.stream)return null;const st=d.
   const line=x=>`${x.name}${x.pos==='DEF'?'':` (${x.team})`} ${x.home?'vs':'at'} ${x.opp}: ${x.m.toFixed(1)} proj, ${pct2(x.pct)} rostered`;
   return {key:`streamers-${season}-${st.week}`,checks,title:`Week ${st.week} streamers`,html:[cover,...has.map(slide)],
     picks:{season,week:st.week,cut:st.cut,picks:has.flatMap(p=>st.pos[p].map(x=>({id:x.id,pos:p,name:x.name,m:x.m}))),pool:st.pool},
-    caption:`Week ${st.week} streamers: players rostered in under ${cutTxt('QB')} of Sleeper redraft leagues (K and D/ST under ${cutTxt('K')}) who are worth a start.\n\n${has.map(p=>`${lbl(p)}\n${st.pos[p].map(line).join('\n')}`).join('\n\n')}\n\nRoster % comes from ${st.n} sampled public Sleeper redraft leagues. Projections are Hashmark's ${fmt} numbers, nudged by each player's next three matchups. We grade these picks every week, good or bad.\n\nFor your own league, Hashmark ranks every free agent by the points he adds to YOUR lineup. Link in bio.\n\n${TAGS} #streamers #waiverwire`};}
+    caption:`Week ${st.week} streamers: players rostered in under ${cutTxt('QB')} of Sleeper redraft leagues (K and D/ST under ${cutTxt('K')}) who are worth a start.\n\n${has.map(p=>`${lbl(p)}\n${st.pos[p].map(line).join('\n')}`).join('\n\n')}${thin.length?`\n\n${thin.map(lbl).join(' and ')}: fewer than two players under the roster cutoff cleared our projection bar this week, so we're not forcing it.`:''}\n\nRoster % comes from ${st.n} sampled public Sleeper redraft leagues. Projections are Hashmark's ${fmt} numbers, nudged by each player's next three matchups. We grade these picks every week, good or bad.\n\nFor your own league, Hashmark ranks every free agent by the points he adds to YOUR lineup. Link in bio.\n\n${TAGS} #streamers #waiverwire`};}
 
 function scan(P){const txt=(P.caption||'')+(P.html||[]).join('');const bad=txt.match(/\b(NaN|undefined|null|Infinity)\b/);return C(!bad,bad?`text contains "${bad[0]}"`:'no NaN/undefined/null in the text');}
 async function addChecks(P){const {T,wk,season}=await curWeek();const k=P.kind;const c=P.checks=P.checks||[];
