@@ -7,17 +7,41 @@ KIND="${1:-auto}"; OUT=/tmp/ig; mkdir -p $OUT; export IG_STATE=/tmp/ig-state.jso
 if [ "$KIND" = auto ]; then case $(date -u +%w) in 0) KIND=proj;; 2) KIND=scorecard;; 3) KIND=breakout;; 4) KIND=matchups;; 6) KIND=edges;; *) echo "no feed post today"; exit 0;; esac; fi
 W="npx -y wrangler@3.114.0"
 $W r2 object get hashmark-private/ig/state.json --file $IG_STATE >/dev/null 2>&1 || echo '{}' > $IG_STATE
+case "$KIND" in sunday|early|recap|baseline|snap)   # Sunday kinds: cheap time/schedule gate before any browser work
+  node scripts/ig/sunday.js gate "$KIND" || [ "${IG_FORCE:-}" = 1 ] || exit 0
+  export IG_SNAPS=/tmp/ig-snaps.json; $W r2 object get hashmark-private/ig/snaps.json --file $IG_SNAPS >/dev/null 2>&1 || echo '{}' > $IG_SNAPS;;
+esac
+if [ "$KIND" = recap ]; then IG_DRY=1 node scripts/ig/make.js recap $OUT || exit 1; python3 -c "import json,sys;sys.exit(0 if json.load(open('$OUT/post.json')).get('dry') else 1)" || { echo "no recap due"; exit 0; }; fi
 if [ "$KIND" = news ]; then   # cheap pass first: no browser unless there is a candidate
   IG_DRY=1 node scripts/ig/make.js news $OUT || exit 1
   python3 -c "import json,sys;d=json.load(open('$OUT/post.json'));sys.exit(0 if d.get('dry') else 1)" || { echo "no breaking news"; exit 0; }
   python3 -c "import json,sys;d=json.load(open('$OUT/post.json'));sys.exit(0 if d.get('ok') else 1)" || { echo "news candidate held back:"; cat $OUT/post.json; [ "${IG_TEST:-}" = 1 ] || exit 0; }
 fi
 npx playwright install --with-deps chromium >/dev/null 2>&1
-case "$KIND" in proj|edges|breakout|matchups|streamers|story*) export IG_APPDATA=/tmp/appdata.json; node scripts/ig/appdata.js $IG_APPDATA || case "$KIND" in story*) echo "app numbers unavailable: story falls back";; *) exit 1;; esac;; esac
+case "$KIND" in sunday|early|baseline|snap) export IG_FRESH=1;; esac
+case "$KIND" in proj|edges|breakout|matchups|streamers|sunday|early|baseline|snap|story*) export IG_APPDATA=/tmp/appdata.json; node scripts/ig/appdata.js $IG_APPDATA || case "$KIND" in story*) echo "app numbers unavailable: story falls back";; *) exit 1;; esac;; esac
 case "$KIND" in story*) node scripts/ig/story.js "$KIND" $OUT || exit 1;; *) node scripts/ig/make.js "$KIND" $OUT || exit 1;; esac
-python3 -c "import json,sys;d=json.load(open('$OUT/post.json'));sys.exit(1 if d.get('none') else 0)" || exit 0
+# Sunday snapshots: store this run's projections + statuses for the movers slide and the slate recaps
+SNAP=$(python3 -c "import json;print(' '.join(json.load(open('$OUT/post.json')).get('snap') or []))")
+save_snap(){ [ -n "$SNAP" ] && [ -f "${IG_APPDATA:-/x}" ] || return 0
+  if [ "${IG_TEST:-}" = 1 ] && [ "${IG_SNAPWRITE:-}" != 1 ]; then echo "test: would save snapshot $SNAP"; return 0; fi
+  $W r2 object get hashmark-private/ig/snaps.json --file $IG_SNAPS >/dev/null 2>&1 || true
+  python3 - "$SNAP" <<'PY'
+import json,sys,os,datetime;slots=sys.argv[1].split();p=os.environ['IG_SNAPS']
+try:S=json.load(open(p))
+except Exception:S={}
+d=json.load(open(os.environ['IG_APPDATA']));k=f"{d['season']}-{d['week']}"
+proj={x['id']:[x['hm'],x['sl'],x['lo'],x['hi'],int(x['out']),x['team'],x['pos'],x['name']] for x in d.get('projAll') or []}
+snap={'t':d['built'],'proj':proj,'status':d.get('status') or {}}
+if not proj: sys.exit('no projections to save')
+for s in slots: S.setdefault(k,{})[s]=snap
+for old in sorted(S)[:-2]: S.pop(old)
+json.dump(S,open(p,'w'),separators=(',',':'));print('saved snapshot',k,slots,len(proj),'players')
+PY
+  $W r2 object put hashmark-private/ig/snaps.json --file $IG_SNAPS --content-type application/json >/dev/null 2>&1 && echo "snapshot stored"; }
+python3 -c "import json,sys;d=json.load(open('$OUT/post.json'));sys.exit(1 if d.get('none') else 0)" || { save_snap; exit 0; }
 python3 -c "import json,sys;d=json.load(open('$OUT/post.json'));s=json.load(open('$IG_STATE'));sys.exit(1 if d.get('key') in (s.get('posted') or {}) else 0)" 2>/dev/null || { echo "already posted: nothing to do"; exit 0; }
-if [ "${IG_TEST:-}" = 1 ]; then python3 -c "import json;d=json.load(open('$OUT/post.json'));print(d['title'],'| ok' if d['ok'] else '| REVIEW');[print(' ','OK ' if c['ok'] else 'NO ',c['msg']) for c in d['checks']];print(d['caption'])"; exit 0; fi
+if [ "${IG_TEST:-}" = 1 ]; then python3 -c "import json;d=json.load(open('$OUT/post.json'));print(d['title'],'| ok' if d['ok'] else '| REVIEW');[print(' ','OK ' if c['ok'] else 'NO ',c['msg']) for c in d['checks']];print(d['caption'])"; save_snap; exit 0; fi
 read -r KEY KINDR OK NEWS <<<"$(python3 -c "import json;d=json.load(open('$OUT/post.json'));print(d['key'],d['kind'],int(d['ok']),int(d['news']))")"
 ID=$(date -u +%Y%m%d-%H%M)-$KINDR; CHK=""
 for f in $OUT/*.png; do
@@ -54,8 +78,10 @@ PY
   else echo "$res"; OK=0; CHECKS="$CHECKS
 - ❌ Instagram refused it: $(echo "$res" | grep -m1 ERROR | cut -c1-300)"; fi
 fi
+save_snap
 if [ "$OK" != 1 ] || [ "${IG_AUTO:-1}" = 0 ]; then
   [ "$NEWS" = 1 ] && [ "$OK" != 1 ] && { echo "news held back"; exit 0; }
+  gh issue list --label ig-draft --state open --limit 50 --json title -q '.[].title' | grep -qxF "Instagram: $TITLE" && { echo "approval issue already open: $TITLE"; exit 0; }
   printf '%s\n\n**Checks**\n%s\n' "$(cat /tmp/body.md)" "$CHECKS" | gh issue create --title "Instagram: $TITLE" --label ig-draft --assignee "$GITHUB_REPOSITORY_OWNER" --body-file - >/dev/null
   echo "held for review: $KEY"
 fi

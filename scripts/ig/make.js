@@ -216,8 +216,8 @@ async function addChecks(P){const {T,wk,season}=await curWeek();const k=P.kind;c
 
 (async()=>{const now=new Date(),day=now.getUTCDay(),wkNo=Math.floor(now/6048e5);
   if(KIND==='auto')KIND={0:'proj',2:'scorecard',3:'breakout',4:'matchups',6:'edges'}[day]||'none';
-  let P=KIND==='picks'?await picks():KIND==='scorecard'?await scorecard():KIND==='power'?await power():KIND==='buysell'?await buysell():KIND==='news'?await news():KIND==='streamers'?await streamers():KIND==='proj'?await projs():KIND==='edges'?await edges():KIND==='breakout'?await breakout():KIND==='matchups'?await matchups():KIND==='feature'?feature(+(process.env.IG_FEATURE||wkNo)):null;
-  if(!P){fs.writeFileSync(path.join(OUT,'post.json'),JSON.stringify({none:true,kind:KIND}));console.log('nothing to post for',KIND);return;}
+  let P=KIND==='picks'?await picks():KIND==='scorecard'?await scorecard():KIND==='power'?await power():KIND==='buysell'?await buysell():KIND==='news'?await news():KIND==='streamers'?await streamers():KIND==='proj'?await projs():KIND==='edges'?await edges():KIND==='breakout'?await breakout():KIND==='matchups'?await matchups():KIND==='feature'?feature(+(process.env.IG_FEATURE||wkNo)):['sunday','early','recap','baseline','snap'].includes(KIND)?await require('./sunday.js').build(KIND,{page,C,ageH,esc,posted,TAGS,ROWCSS,AD}):null;
+  if(!P||P.none){fs.writeFileSync(path.join(OUT,'post.json'),JSON.stringify({none:true,kind:KIND,snap:P&&P.snap||null}));console.log('nothing to post for',KIND);return;}
   P.kind=KIND;await addChecks(P);
   if(process.env.IG_DRY){fs.writeFileSync(path.join(OUT,'post.json'),JSON.stringify({dry:true,kind:KIND,key:P.key,ok:P.checks.every(x=>x.ok),checks:P.checks}));console.log('dry run',KIND,P.key,P.checks.filter(x=>!x.ok).map(x=>x.msg).join('; '));return;}
   const images=[];
@@ -228,5 +228,5 @@ async function addChecks(P){const {T,wk,season}=await curWeek();const k=P.kind;c
       if(process.env.IG_TEST==='1'){await pg.evaluate(()=>{document.body.style.zoom='.5';});await pg.setViewportSize({width:540,height:675});console.log(`POSTB64 ${i+1} `+(await pg.screenshot({type:'jpeg',quality:55})).toString('base64'));}
       await pg.close();}await b.close();}
   else for(const [i,f] of P.files.entries()){const t=path.join(OUT,`${i+1}.png`);fs.copyFileSync(f,t);images.push(t);}
-  const post={kind:KIND,picks:P.picks||null,key:P.key||`${KIND}-${now.toISOString().slice(0,10)}`,news:!!P.news,title:P.title,caption:P.caption,images:images.map(f=>path.basename(f)),checks:P.checks,ok:P.checks.every(x=>x.ok)};
+  const post={kind:KIND,snap:P.snap||null,picks:P.picks||null,key:P.key||`${KIND}-${now.toISOString().slice(0,10)}`,news:!!P.news,title:P.title,caption:P.caption,images:images.map(f=>path.basename(f)),checks:P.checks,ok:P.checks.every(x=>x.ok)};
   fs.writeFileSync(path.join(OUT,'post.json'),JSON.stringify(post,null,1));console.log(JSON.stringify({...post,caption:post.caption.slice(0,160)+'…'},null,1));})().catch(e=>{console.error(e);process.exit(1);});

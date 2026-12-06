@@ -4,6 +4,11 @@
 const {chromium}=require('playwright');const fs=require('fs');const OUT=process.argv[2]||'/tmp/appdata.json';
 (async()=>{const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:390,height:844}})).newPage();
 p.on('pageerror',e=>console.log('pageerror',e.message));
+// IG_FRESH=1 (Sunday posts): serve the app a player list fetched from Sleeper right now (the shared copy refreshes every
+// 6 h, too slow for game-day inactives); its injury statuses also go into the output for the inactives slide.
+let FRESH=null;if(process.env.IG_FRESH==='1'){try{const r=await fetch('https://api.sleeper.app/v1/players/nfl',{signal:AbortSignal.timeout(90000)});if(r.ok)FRESH=await r.text();}catch(e){console.log('fresh players failed',e.message);}
+  if(FRESH&&FRESH.length>1e6)await p.route(u=>/\/(sleeper|v1)\/players\/nfl$/.test(u.pathname),r=>r.fulfill({status:200,contentType:'application/json',body:FRESH,
+    headers:{'access-control-allow-origin':'*','cache-control':'no-store','last-modified':new Date().toUTCString(),'x-fetched':new Date().toISOString()}}));else FRESH=null;}
 await p.goto('https://hashmarkff.com/',{waitUntil:'domcontentloaded'});await p.waitForSelector('#gDemo',{timeout:60000});await p.click('#gDemo');
 for(let i=0;i<60;i++){await p.waitForTimeout(3000);const ok=await p.evaluate(()=>typeof S!=='undefined'&&S.demo184&&S.mode==='live'&&!document.querySelector('#gate.on'));if(ok)break;if(i===59)throw new Error('demo did not open');}
 await p.waitForTimeout(15000);
@@ -39,7 +44,11 @@ const D=await p.evaluate(async ([TR,RO])=>{const nm=x=>x.name||((x.fn||'')+' '+(
         xs.push({id:x.id,name:pos==='DEF'?(x.name||x.team+' D/ST'):nm(x),pos,team:x.team,opp:(mu&&mu.opp)||n0.o||'',home:mu?!!mu.home:!!n0.home,m:+m.toFixed(2),lo:fin(lo)?+lo.toFixed(1):null,hi:fin(hi)?+hi.toFixed(1):null,pct,score:+score.toFixed(2),why});}
       xs.sort((a,b)=>b.score-a.score);st.pos[pos]=xs.slice(0,3);st.pool[pos]=xs.map(z=>z.id);}
     out.stream=st;}
+  // every projected player (Sunday posts: movers, ceilings/floors, recaps); outs kept with out=1
+  out.projAll=Object.values(PL).filter(x=>POS.includes(x.pos)&&x.team&&fin(x.proj)&&x.proj>=1).map(x=>{const h=hmProj(x);if(h&&h.bye)return null;const m=typeof matchup==='function'?matchup(x):null;const o=!h||!!h.out||!fin(h.m);
+    return {id:x.id,name:nm(x),pos:x.pos,team:x.team,opp:m&&m.opp||'',home:m?!!m.home:null,hm:o?0:+h.m.toFixed(2),sl:+x.proj.toFixed(2),lo:!o&&fin(h.lo)?+h.lo.toFixed(1):null,hi:!o&&fin(h.hi)?+h.hi.toFixed(1):null,out:o};}).filter(Boolean);
   return out;},[TR,RO]);
+if(FRESH){D.fresh=true;const J=JSON.parse(FRESH);D.status={};for(const [id,x] of Object.entries(J))if(x.team&&['QB','RB','WR','TE'].includes(x.position))D.status[id]=[x.injury_status||null,x.team,x.position,x.depth_chart_order||null,`${x.first_name} ${x.last_name}`];}
 // K and D/ST: the demo league has no K/DST slots, so score them here from Sleeper's projections (same formula as the
 // app's Streamers card: projection x (.6 + .4 x average of the next 3 weeks' factor))
 if(D.stream){try{const season=D.season,wk=D.week;const get=async u=>{const r=await fetch(u,{signal:AbortSignal.timeout(60000)});if(!r.ok)throw new Error(u+' '+r.status);return r.json();};
@@ -60,5 +69,5 @@ if(D.stream){try{const season=D.season,wk=D.week;const get=async u=>{const r=awa
     xs.sort((a,b)=>b.score-a.score);D.stream.pos[pos]=xs.slice(0,3);D.stream.pool[pos]=xs.map(z=>z.id);}
 }catch(e){console.log('K/DST streamers unavailable:',e.message);}}
 console.log('streamers',D.stream?Object.entries(D.stream.pos).map(([k,v])=>k+':'+v.map(z=>z.name+' '+Math.round(z.pct*100)+'% '+z.m).join(', ')).join(' | '):'none');
-console.log('week',D.week,'rec',D.rec,'slate',D.slate,'proj',D.proj.length,'edges',D.edges.length,'brk',D.brk.length,'dvp',D.dvp.length);
+console.log('projAll',(D.projAll||[]).length,'status',D.status?Object.keys(D.status).length:'-','week',D.week,'rec',D.rec,'slate',D.slate,'proj',D.proj.length,'edges',D.edges.length,'brk',D.brk.length,'dvp',D.dvp.length);
 fs.writeFileSync(OUT,JSON.stringify(D));await b.close();})().catch(e=>{console.error(e);process.exit(1);});

@@ -1,0 +1,67 @@
+name: ig-sunday
+# Sunday Instagram posts (scripts/ig/sunday.js). Times are ET; each slot has crons for both EST and EDT and a time gate in
+# sunday.js decides whether to run, so only the right one does anything.
+#   Sat ~10-11:45 pm  baseline: save projections + injury statuses (no post)
+#   8:30-9:15 am      early-game post, only when a Sunday game kicks off before noon (that game only)
+#   12:00-12:45 pm    "Final word before kickoff": waits until Sleeper shows the 1 pm inactives; at 12:45 posts without them
+#   3:40-3:55 pm, 7:40-7:55 pm  snapshots before the 4 pm and night kickoffs (no post)
+#   every 15 min from 3 pm  slate recap once a slate is final (early / 1 pm / 4 pm / night)
+on:
+  schedule:
+    - {cron: "15 3 * * 0"}
+    - {cron: "15 4 * * 0"}
+    - {cron: "45 4 * * 0"}
+    - {cron: "30,45 12 * * 0"}
+    - {cron: "0,15,30,45 13 * * 0"}
+    - {cron: "0,15 14 * * 0"}
+    - {cron: "0,15,30,45 16 * * 0"}
+    - {cron: "0,15,30,45 17 * * 0"}
+    - {cron: "40,55 19 * * 0"}
+    - {cron: "40,55 20 * * 0"}
+    - {cron: "40,55 23 * * 0"}
+    - {cron: "40,55 0 * * 1"}
+    - {cron: "5,20,35,50 20-23 * * 0"}
+    - {cron: "5,20,35,50 1-5 * * 1"}
+  workflow_dispatch:
+    inputs:
+      kind: {description: "sunday, early, recap, baseline or snap", default: sunday}
+      test: {description: "1 = build and check only, never post", default: "1"}
+      now: {description: "test: pretend it is this time (ISO, e.g. 2026-12-06T12:05:00-05:00)", default: ""}
+      force: {description: "1 = skip the time gate", default: "0"}
+      snapwrite: {description: "1 = store the snapshot even in a test run", default: "0"}
+      forceinact: {description: "1 = show the inactives slide even if Sleeper has not processed them", default: "0"}
+permissions: {contents: read, issues: write}
+concurrency: {group: ig-sunday, cancel-in-progress: false}
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CLOUDFLARE_API_TOKEN: "${{ secrets.CLOUDFLARE_API_TOKEN }}"
+      CLOUDFLARE_ACCOUNT_ID: "${{ secrets.CLOUDFLARE_ACCOUNT_ID }}"
+      IG_TOKEN_SECRET: "${{ secrets.IG_TOKEN }}"
+      IG_USER_ID: "${{ secrets.IG_USER_ID }}"
+      IG_AUTO: "${{ vars.IG_AUTO }}"
+      IG_TEST: "${{ inputs.test }}"
+      IG_NOW: "${{ inputs.now }}"
+      IG_FORCE: "${{ inputs.force }}"
+      IG_SNAPWRITE: "${{ inputs.snapwrite }}"
+      IG_FORCE_INACT: "${{ inputs.forceinact == '1' && '1' || '' }}"
+      GH_TOKEN: "${{ github.token }}"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - run: npm i --no-save playwright@1.49.1 >/dev/null
+      - name: Pick the slot
+        run: |
+          case "${{ github.event.schedule }}" in
+            "15 3 * * 0"|"15 4 * * 0"|"45 4 * * 0") k=baseline;;
+            "30,45 12 * * 0"|"0,15,30,45 13 * * 0"|"0,15 14 * * 0") k=early;;
+            "0,15,30,45 16 * * 0"|"0,15,30,45 17 * * 0") k=sunday;;
+            "40,55 19 * * 0"|"40,55 20 * * 0"|"40,55 23 * * 0"|"40,55 0 * * 1") k=snap;;
+            "5,20,35,50 20-23 * * 0"|"5,20,35,50 1-5 * * 1") k=recap;;
+            *) k="${{ inputs.kind }}";; esac
+          echo "KIND=$k" >> "$GITHUB_ENV"; echo "slot: $k"
+      - name: Build, check, post
+        run: bash scripts/ig/auto.sh "$KIND"
