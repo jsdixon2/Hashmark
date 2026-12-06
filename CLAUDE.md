@@ -763,6 +763,18 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   feed/story slot has backup crons +25 and +50 min; auto.sh exits quietly when the slot key is already in state; ig-auto
   passes kind "auto" (auto.sh maps the UTC weekday). If drops keep happening: trigger from the edge Worker cron instead
   (needs a GitHub token with actions:write as a Worker secret).
+  STREAMERS (owner "go" 2026-12-05): data/rostered.json from scripts/build_rostered.py (rostered.yml Tue 16:13 + Sat 12:13
+  UTC): BFS from SEED_USER over leaguemates' 2026 leagues, ~500 redraft leagues (type 0, 8-14 teams, not best ball, in
+  season), share with the player on a roster; totals only (first run: 500 leagues, 241x10 / 234x12, 1,404 calls).
+  Cutoffs: QB/RB/WR/TE <= 39% (cut .40 - .01), K/DST <= 49%; floors (Hashmark half-PPR median) QB 12, RB/WR 4.5, TE 4,
+  K 6, DST 5 (Sleeper proj). Score = proj x (.6 + .4 x avg next-3 factor), as the app's Streamers card (tmStreamers);
+  QB-TE from the live app (appdata.js stream), K/DST from cdn Sleeper projections + players + teams.json (demo league
+  has no K/DST). Feed: kind streamers, Wed 00:00 UTC (Tue 7 pm ET) + backups + Wed 13:30 last try; carousel cover + a
+  slide per position with 2+ players (thinner positions named in the caption). Picks + eligible pool saved to
+  state.streamers[key]. Stories: Tue pm teaser (streamers post), Sat am kdst, Tue am graded (latest finished week:
+  pick half-PPR pts from cdn sleeper stats vs the mean of the rest of that position's eligible pool; "N of M beat the
+  average player you could have streamed"). Week 13 test: QB Rattler 23% 14.3 / Penix 36% / DeVito 21%; RB/WR thin
+  (Wilson 5.97, Kupp 4.74); TE Otton, Engram; K Bates/McLaughlin/Stevens; DST GB/PHI/WAS. Not shown in the app yet.
 
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of

@@ -84,9 +84,9 @@ async function graded(){const E=Object.entries(STATE.streamers||{}).map(([k,v])=
    <div class="cta">Grading every pick, good weeks and bad · link in bio</div>`,
    `.big{position:absolute;left:60px;right:60px;top:560px;text-align:center;font-size:170px;font-weight:850;letter-spacing:-.05em;color:#FF7A2E;white-space:nowrap}.t{position:absolute;left:100px;right:100px;top:800px;text-align:center;font-size:42px;line-height:1.3;font-weight:650}`);
   return {type:'graded',key:`story-${DATE}-${SLOT}`,html,checks:[C(done(e.week),`week ${e.week} finished`),C(Object.keys(M).length>=300,`${Object.keys(M).length} players in the stat file`),C(R.length>=10,`${R.length} picks graded`),C(R.every(x=>x.pts>=-5&&x.pts<70),'points in range')],title:`Story: week ${e.week} streamers graded ${beat}/${R.length}`};}
-async function kdst(){if(!AD||!AD.stream)return null;const st=AD.stream;const K=(st.pos.K||[]).slice(0,3),D=(st.pos.DEF||[]).slice(0,3);if(K.length<2||D.length<2)return null;
+async function kdst(){if(!AD||!AD.stream)return null;const st=AD.stream;const K=(st.pos.K||[]).slice(0,3).sort((a,b)=>b.m-a.m),D=(st.pos.DEF||[]).slice(0,3).sort((a,b)=>b.m-a.m);if(K.length<2||D.length<2)return null;
   const S=await data('sched.json');const started=t=>S.games.some(g=>g.wk===st.week&&(g.a===t||g.h===t)&&g.final);const pct2=x=>x<.005?'<1%':Math.round(x*100)+'%';
-  const row=x=>`<div class="rw"><div><b>${esc(x.name)}</b><small>${x.home?'vs':'@'} ${esc(x.opp)} · ${pct2(x.pct)} rostered${x.why?' · '+esc(x.why):''}</small></div><div class="n"><em>${x.m.toFixed(1)}</em><span>proj</span></div></div>`;
+  const row=x=>`<div class="rw"><div><b>${esc(x.name)}</b><small>${x.home?'vs':'@'} ${esc(x.opp)} · ${pct2(x.pct)} rostered${x.why?' · '+esc(x.why.replace('opponent projected for','opp. proj').replace('team projected for','team proj')):''}</small></div><div class="n"><em>${x.m.toFixed(1)}</em><span>proj</span></div></div>`;
   const html=page(`<div class="ey">Week ${st.week} · last-minute streamers</div><h1>Kicker and<br><span>D/ST for Sunday.</span></h1>
    <div class="box" style="top:640px"><div class="hd">Kickers · under ${Math.round(st.cut.K*100)}% rostered</div>${K.map(row).join('')}</div>
    <div class="box" style="top:1110px"><div class="hd">D/ST · under ${Math.round(st.cut.DEF*100)}% rostered</div>${D.map(row).join('')}</div>`,
