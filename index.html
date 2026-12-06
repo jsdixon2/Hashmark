@@ -3655,7 +3655,7 @@ vGMLand=function(){const SM=sums();if(!S.leagues.length)return `<div class="empt
   const hold=[...own.values()].map(e=>({...e,v:(e.p.val||0)*e.n})).sort((a,b)=>b.v-a.v).slice(0,8),mx=Math.max(1,...hold.map(h=>h.v)),tot=[...own.values()].reduce((s,e)=>s+(e.p.val||0)*e.n,0);
   return `<div class="tiles big">
    ${rtile("moves","moves","Moves",String(mv.length),`${mv.filter(m=>m.pr>=80).length} urgent across your leagues`,mvRows)}
-   ${rtile("trade","trade","Trade Lab",String(sells.length+buys.length),"trade ideas",trRows||`<p class="sub">No clear trades right now.</p>`)}
+   ${rtile("trade","trade","Trade Lab",String(sells.length+buys.length),"trade ideas",trRows||`<p class="sub">${S.leagues.length&&S.leagues.every(L=>typeof td192Open==="function"&&!td192Open(L))?"Trade deadlines have passed in your leagues.":"No clear trades right now."}</p>`)}
    ${rtile("waivers","waiv","Players",wv.length?String(wv.length):"–",wv.length?"waiver adds that lift your lineup":"nothing worth adding",wvRows)}
    ${rtile("trends","trend","Trends",trd?PCT(tr[0].brk)+"%":"–",tr[0]?`top breakout odds · ${esc(tr[0].name)}`:"no signals",`<div class="mcap">Breakout odds</div>${trd}`)}</div>
   ${hold.length?`<section class="pan mt"><div class="row sp"><h2>Your biggest holdings</h2><span class="tag">Market value ${info("mv")}</span></div><p class="sub">Players you roster${multiL()?", counted once per league you own them in":""}. ${f0(tot)} total value${multiL()?` across ${SM.length} teams`:""}; the top ${hold.length} are ${Math.round(hold.reduce((s,h)=>s+h.v,0)/Math.max(1,tot)*100)}% of it.</p>
@@ -9167,6 +9167,32 @@ const au190={
 gateShow=(function(prev){return function(){const o=prev.apply(this,arguments);try{const g=document.getElementById("gate");if(g)brandMarks(g);}catch(e){}return o;};})(gateShow);
 document.head.insertAdjacentHTML("beforeend",`<style id="v191css">.gate .wm.v90{font-size:46px!important;gap:12px;justify-content:center;color:#fff}.gate .wm.v90 .hmk{width:46px;height:46px}</style>`);
 try{const g=document.getElementById("gate");if(g)brandMarks(g);}catch(e){}
+
+/* v192 (owner 2026-12-06: "trade targets after the deadline"): league trade deadlines. Sleeper: settings.trade_deadline =
+   the NFL week whose last game closes trading (99 or 0 = none), settings.disable_trades = 1 turns trading off; dynasty and
+   keeper leagues reopen trading when the league renews for next season. While trading is closed in a league: no Sell high /
+   Buy low / Trade target / Pre-breakout moves (tradeSignals), no trade ideas (finder, rdFinder, bigDeals, tradeOpts,
+   targetsAll, tradeTargets, fp144), no trade to-dos; "Sell high" / "Buy low" pills read "Running hot" / "Due to rise";
+   Trade Lab pages lead with a note (the calculator still works for planning). */
+function td192(L){L=L||S.L;if(!L)return {open:true};const s=L.lset||{},dyn=L.type===2||L.type===1,td=+s.trade_deadline||0;
+  if(+s.disable_trades===1)return {open:false,why:"Trading is turned off in this league.",later:""};
+  if(td>0&&td<99&&+S.week>td)return {open:false,wk:td,why:`The trade deadline (Week ${td}) has passed.`,later:dyn?"Trading reopens when the league renews for next season.":"Trading is done for the season."};
+  return {open:true,wk:td>0&&td<99?td:null};}
+const td192Open=L=>{try{return td192(L).open;}catch(e){return true;}};
+tradeSignals=(function(prev){return function(L){const r=prev.apply(this,arguments);if(r&&!td192Open(L||S.L))return Object.assign({},r,{sells:[],buys:[],pre:[]});return r;};})(tradeSignals);
+finder=(function(prev){return function(){return td192Open(S.L)?prev.apply(this,arguments):[];};})(finder);
+const td192W=f=>function(L){return td192Open(L&&L.teams?L:S.L)?f.apply(this,arguments):[];};
+rdFinder=td192W(rdFinder);bigDeals=td192W(bigDeals);tradeOpts=td192W(tradeOpts);targetsAll=td192W(targetsAll);tradeTargets=td192W(tradeTargets);fp144=td192W(fp144);
+rosTodo=(function(prev){return function(L,t){const T=prev.apply(this,arguments);if(!Array.isArray(T)||td192Open(L))return T;const c=td192(L);
+  return T.filter(x=>!/^(Sell high|Buy low|Trade target|Trade:)/.test(x.t||"")).map(x=>/^Sell before the offseason/.test(x.t||"")?Object.assign({},x,{t:(x.t||"").replace("Sell before the offseason","Sell when trading reopens"),s:(x.s||"")+" "+c.later}):x);};})(rosTodo);
+gapRows=(function(prev){return function(){const h=prev.apply(this,arguments);if(td192Open(S.L)||typeof h!=="string")return h;
+  return h.replace(/>Sell high</g,">Running hot<").replace(/>Buy low</g,">Due to rise<");};})(gapRows);
+function td192Note(){const L=S.L;if(!L||td192Open(L))return "";const c=td192(L);
+  return `<div class="card td192"><b>Trading is closed in ${esc(L.name||"this league")}</b><p>${esc(c.why)} ${esc(c.later)} Trade ideas are hidden until then; the calculator still works if you want to plan ahead.</p></div>`;}
+vTrade=(function(prev){return function(){const h=prev.apply(this,arguments);return typeof h==="string"?td192Note()+h:h;};})(vTrade);
+vTradeSub=(function(prev){return function(k){const h=prev.apply(this,arguments);return typeof h==="string"?td192Note()+h:h;};})(vTradeSub);
+(function(){const st=document.createElement("style");st.textContent=`.td192{border:1px solid color-mix(in srgb,var(--acc,#E85A0C) 40%,transparent);background:color-mix(in srgb,var(--acc,#E85A0C) 8%,var(--card,#141417));margin-bottom:14px}
+.td192 b{display:block;font-size:15px;margin-bottom:4px}.td192 p{margin:0;font-size:13.5px;color:var(--mut,#8E8E93);line-height:1.45}`;document.head.appendChild(st);})();
 
 /* ===== boot ===== */
 function boot(){Object.keys(AGE).forEach(k=>delete AGE[k]);Object.assign(AGE,JSON.parse(JSON.stringify(AGE0)));S.ageSrc="standard age-curve priors";S.mode="snapshot";S.week=8;S.season=2026;buildSnapshot();buildOpp();S.fmt={type:"dynasty",qb:"sf"};S.leagues=[buildDemo()];selectLeague("demo");}

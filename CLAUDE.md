@@ -892,6 +892,14 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   B vs A +0.006 (CI -.006..+.018, 8 of 18 weeks), recent-only C worse +0.022: the projection formula is near its ceiling;
   gains must come from new inputs, not more seasons.
 
+- v192 (owner: trade targets shown after his leagues' deadlines): `td192(L)` = closed when settings.disable_trades == 1 or
+  S.week > settings.trade_deadline (0/99 = none; Sleeper closes trading when the deadline week's last game ends; dynasty/
+  keeper reopen at renewal). Closed league: tradeSignals returns no sells/buys/pre (Huddle/GM moves, SELL pills go with
+  it), finder/rdFinder/bigDeals/tradeOpts/targetsAll/tradeTargets/fp144 return [], rosTodo drops Sell high/Buy/Trade to-dos
+  and "Sell before the offseason" -> "Sell when trading reopens", gapRows pills Sell high/Buy low -> Running hot/Due to
+  rise, vTrade/vTradeSub lead with `td192Note()` (calculator still works); GM hub Trade Lab tile says "Trade deadlines
+  have passed in your leagues." when all are closed. Tested on the built-in demo with trade_deadline forced (qa t192.js).
+
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
 experience and not have started in a lineup that season; no keeper pick cost. Co-manages one team with another owner.
