@@ -25,10 +25,10 @@ const D=await p.evaluate(async ([TR,RO])=>{const nm=x=>x.name||((x.fn||'')+' '+(
   out.trend=(TR||[]).map(t=>({t,x:PL[t.player_id]})).filter(o=>o.x&&POS.includes(o.x.pos)).slice(0,8).map(({t,x})=>{const r=typeof rosPPG==='function'?rosPPG(x):null;return {id:x.id,name:nm(x),pos:x.pos,team:x.team,adds:t.count,ros:fin(r)?+r.toFixed(1):null};}).filter(o=>o.ros!=null);
   // streamers: low-rostered players in sampled Sleeper redraft leagues, scored like the app's Streamers card
   try{if(typeof TM!=='undefined'&&!TM&&typeof loadTeams==='function')await loadTeams();}catch(e){}
-  const CUT={QB:.4,RB:.4,WR:.4,TE:.4,K:.5,DEF:.5},MIN={QB:13,RB:5.5,WR:5.5,TE:5,K:6,DEF:5};out.stream=null;
+  const CUT={QB:.4,RB:.4,WR:.4,TE:.4,K:.5,DEF:.5},MIN={QB:12,RB:4.5,WR:4.5,TE:4,K:6,DEF:5};out.stream=null;
   if(RO&&RO.pct&&typeof TM!=='undefined'&&TM){const st={week:S.week,cut:CUT,min:MIN,n:RO.n,built:RO.built,pos:{},pool:{}};
     for(const pos of ['QB','RB','WR','TE']){const xs=[];
-      for(const x of Object.values(PL)){if(x.pos!==pos||!x.team)continue;const pct=RO.pct[x.id]||0;if(pct>=CUT[pos])continue;
+      for(const x of Object.values(PL)){if(x.pos!==pos||!x.team)continue;const pct=RO.pct[x.id]||0;if(pct>CUT[pos]-.01)continue;
         if(/^(IR|Out|Doubtful|PUP|Sus|NA)/i.test(x.injury_status||x.inj||''))continue;
         let m=null,lo=null,hi=null;if(pos==='K'||pos==='DEF'){m=fin(x.proj)?x.proj:null;}else{const h=hmProj(x);if(!h||h.bye||h.out)continue;m=h.m;lo=h.lo;hi=h.hi;}
         if(!fin(m)||m<MIN[pos])continue;const e=typeof tmEnv==='function'?tmEnv(x,3):[];
@@ -50,7 +50,7 @@ if(D.stream){try{const season=D.season,wk=D.week;const get=async u=>{const r=awa
   const key=D.rec===1?'pts_ppr':D.rec===0?'pts_std':'pts_half_ppr';
   for(const pos of ['K','DEF']){const xs=[];const cut=D.stream.cut[pos],min=D.stream.min[pos];
     for(const [id,pr] of Object.entries(pjm)){const pl=PLY[id];if(!pl||pl.position!==pos||!pl.team)continue;const m=pr[key];if(typeof m!=='number'||m<min)continue;
-      const pct=(RO.pct[id]||0);if(pct>=cut)continue;if(/^(IR|Out|Doubtful|Sus)/i.test(pl.injury_status||''))continue;
+      const pct=(RO.pct[id]||0);if(pct>cut-.01)continue;if(/^(IR|Out|Doubtful|Sus)/i.test(pl.injury_status||''))continue;
       const T=TMS.teams[pl.team];if(!T)continue;const nx=(T.next||[]).slice(0,3);if(!nx.length||nx[0].wk!==wk)continue;
       const env=nx.map(z=>{const g=TMS.games.find(g=>g.wk===z.wk&&(g.h===pl.team||g.a===pl.team))||{};const allowed=pl.team===g.h?g.ia:g.ih;
         return {z,allowed,f:pos==='DEF'?(allowed?1+(21.5-allowed)/21.5*.6:1):(z.imp?1+(z.imp/22-1)*.5:1)};});

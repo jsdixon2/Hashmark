@@ -184,15 +184,15 @@ async function streamers(){const d=AD();if(!d||!d.stream)return null;const st=d.
   const checks=[C(st.week===wk,`app week ${st.week}, schedule week ${wk}`),C(wkGames.length>0,`week ${st.week} on the schedule`),...has.flatMap(p=>st.pos[p].map(x=>C(!wkGames.some(g=>(g.a===x.team||g.h===x.team)&&g.final),`${x.name}: game not played yet`))),
     C(ageH(d.built)<3,'app numbers pulled within 3 h'),C(st.n>=200,`roster % from ${st.n} Sleeper redraft leagues (need 200+)`),C(ageH(st.built)<96,`roster % ${ageH(st.built).toFixed(0)} h old`),
     C(has.length>=5,`${has.length} positions with streamers`),
-    ...has.flatMap(p=>st.pos[p].map(x=>C(x.pct<st.cut[p]&&x.m>=st.min[p]&&x.m<45&&x.name.length>2,`${lbl(p)} ${x.name}: ${pct2(x.pct)} rostered (< ${cutTxt(p)}), proj ${x.m}`))),
+    ...has.flatMap(p=>st.pos[p].map(x=>C(x.pct<=st.cut[p]-.01&&x.m>=st.min[p]&&x.m<45&&x.name.length>2,`${lbl(p)} ${x.name}: ${pct2(x.pct)} rostered (< ${cutTxt(p)}), proj ${x.m}`))),
     C(!posted(`streamers-${season}-${st.week}`),'not posted this week yet')];
   const fmt=d.rec===1?'PPR':d.rec===.5?'half-PPR':'';
-  const cover=page(`<div class="ey">Week ${st.week} · streamers</div><h1>Available in most<br><span>leagues. Worth a start.</span></h1>
-   <div class="box" style="top:410px;padding:14px 36px">${has.map(p=>`<div class="rw"><div><b>${lbl(p)}</b><small>${st.pos[p].map(x=>esc(x.name)).join(' · ')}</small></div><div class="n"><span>under ${cutTxt(p)} rostered</span></div></div>`).join('')}</div>
-   <div class="foot">Roster % = share of ${st.n} sampled Sleeper redraft leagues. Projections are Hashmark’s ${fmt} numbers for week ${st.week}, nudged by the next 3 matchups. Swipe →</div>`,ROWCSS+`.rw{height:96px}.rw small{display:block;max-width:820px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}`);
+  const cover=page(`<div class="ey">Week ${st.week} · streamers</div><h1>Best available<br><span>this week.</span></h1>
+   <div class="box" style="top:410px;padding:14px 36px">${has.map(p=>`<div class="rw"><div><b>${lbl(p)} <i>under ${cutTxt(p)} rostered</i></b><small>${st.pos[p].map(x=>esc(x.name.replace(/ D\/ST$/,''))).join(' · ')}</small></div></div>`).join('')}</div>
+   <div class="foot">Roster % = share of ${st.n} sampled Sleeper redraft leagues. Projections are Hashmark’s ${fmt} numbers for week ${st.week}, nudged by the next 3 matchups. Swipe →</div>`,ROWCSS+`.rw{height:96px}.rw b i{font-style:normal;font-size:20px;color:#8E8E93;font-weight:600;margin-left:12px}.rw small{display:block;max-width:860px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}`);
   const slide=p=>page(`<div class="ey">Week ${st.week} · ${lbl(p)} streamers</div><h1>${lbl(p)}<br><span>streamers.</span></h1>
-   <div class="box" style="top:390px;padding:10px 36px">${st.pos[p].map(x=>`<div class="sr"><div class="t"><b>${esc(x.name)}</b><em>${x.m.toFixed(1)}</em></div>
-     <div class="m"><span>${p==='DEF'?'':esc(x.team)+' '}${x.home?'vs':'@'} ${esc(x.opp)}</span><span class="pc">${pct2(x.pct)} rostered</span><span>proj${x.lo!=null?` ${x.lo}–${x.hi}`:''}</span></div>${x.why?`<p>${esc(x.why)}</p>`:''}</div>`).join('')}</div>
+   <div class="box" style="top:390px;padding:10px 36px">${[...st.pos[p]].sort((a,b)=>b.m-a.m).map(x=>`<div class="sr"><div class="t"><b>${esc(x.name)}</b><em>${x.m.toFixed(1)}</em></div>
+     <div class="m"><span>${p==='DEF'?'':esc(x.team)+' '}${x.home?'vs':'@'} ${esc(x.opp)}</span><span class="pc">${pct2(x.pct)} rostered</span>${x.lo!=null?`<span>likely ${x.lo}–${x.hi}</span>`:''}</div>${x.why?`<p>${esc(x.why)}</p>`:''}</div>`).join('')}</div>
    <div class="foot">Rostered in under ${cutTxt(p)} of ${st.n} sampled Sleeper redraft leagues. Projection = Hashmark’s most likely ${fmt} score${p==='K'||p==='DEF'?' (K and D/ST use Sleeper’s)':''}.</div>`,
    `.sr{padding:22px 0;border-bottom:1px solid #232429}.sr:last-child{border:0}.sr .t{display:flex;justify-content:space-between;align-items:baseline}.sr b{font-size:40px;font-weight:800;letter-spacing:-.02em}.sr em{font-style:normal;font-size:46px;font-weight:800;color:#FF7A2E}
    .sr .m{display:flex;gap:22px;margin-top:6px;font-size:23px;color:#8E8E93;font-weight:600}.sr .m .pc{color:#F5F5F7}.sr p{margin-top:8px;font-size:24px;color:#C7C7CC;line-height:1.35}`);
