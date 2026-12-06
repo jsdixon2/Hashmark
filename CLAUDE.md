@@ -832,6 +832,23 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   (~5h45m job, wakes each minute, workflow_dispatch's every slot at its ET time from the slot table in clock.py, then
   dispatches the next clock run; its own "11,41 * * * *" cron only restarts a broken chain, concurrency keeps one clock).
   Change posting times in clock.py. CLOCK_LIST=1 python3 scripts/ig/clock.py prints the table (239 slots).
+  LINEUPS (owner "go" 2026-12-06; scripts/ig/lineup.js): QB RB RB WR WR TE FLEX K D/ST, half-PPR. Thu 5:00 pm ET kind
+  `lineup` (IG_FRESH + IG_KD: appdata D.kd = every K/DEF with a Sleeper projection): Hashmark best lineup (hm) + waiver-wire
+  lineup (rostered <= 39%, K/DST <= 49%); also stores (not posted) Sleeper's best lineups by Sleeper's projection (sl).
+  Injury rule: Out/IR/Doubtful/Sus/PUP never; Questionable after no practice left out (43%); Q after limited/full allowed,
+  flagged with 64/70% (unknown 62%). Sat 10:30 am story `story-lineup` (story.js lucheck): re-applies the rule after the
+  final report, swaps in the best eligible player per slot (same cutoffs), same for Sleeper's lineups; swaps saved in
+  state.lineups[key].swaps. Tue 9:30 am kind `lgrade`: real best lineup from Sleeper weekly stats (pts_half_ppr, K and DEF
+  included), our lineups' real points with swaps applied, hits (finish top 5 QB/TE/K/DST, top 10 RB/WR), head to head vs
+  Sleeper's lineup, running record state.lrecord. Test lgrade with ig-auto inputs lgweek=<past week> (stand-in lineup from
+  bt/sleeper_proj.json.gz; waiver = best there because pct is fixed).
+- x28 (backtest/x28_boom.py -> x28_results.json, owner "go"): boom = half-PPR >= QB 25 / RB 20 / WR 20 / TE 15; 24,995
+  player-weeks 2018-26 (Sleeper proj >= 5, played). Projection-only logistic vs + usage from the previous 8 games (air yards,
+  aDOT, deep/RZ/EZ targets, RZ/GL carries, target share, TD share of points, volatility, best game) + over/under, spread.
+  Fit 2018-23, test 2024-26: QB AUC .666 -> .698 (gain CI +.004..+.056), log loss .412 -> .397, better in every single
+  season 2023 (fit to 2022), 2024, 2025, 2026; same-projection QBs differ 2x (proj 18.4-20.4: 11.6% vs 26.4% boom);
+  drivers: game total / implied total, QB carries + RZ carries, best game vs average. RB .774 -> .773, WR .734 -> .735,
+  TE .692 -> .694: no gain (projection already holds their boom odds). Nothing shipped yet (waiting for owner).
 
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
