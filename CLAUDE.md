@@ -816,6 +816,14 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   from injury reports x snaps 2021-26: Doubtful 1/286 played, Q full 69.7% n 478, Q limited 64.0% n 1,493, Q no practice
   43.3% n 381, Out 2/1,865), wind, revenge, restweek, history, latescratch, handcuffs, futurepicks, draftclass,
   coordinators, contracts, tradehabits. 4 slides: hook + big number, bars, what it means, how we tested.
+  Owner 2026-12-06: injury designations moved OUT of research into a weekly kind `injuries` (make.js injuries()): Fri 8:47
+  pm ET + backups (ig-auto 01:47/02:12/02:37 UTC Sat), last try Sat 9:17 am ET. Sunday games only. Game status = Sleeper
+  fetched that minute (IG_FRESH; appdata status[5] practice_participation, [6] body part); final practice = official
+  report (nflverse injuries_<season>.csv fetched at run time) once it covers >= 80% of Sunday teams (else waits; the
+  Saturday try falls back to Sleeper's practice field). Fantasy-relevant = rostered 30%+ or Sleeper proj 6+; players where
+  Sleeper and the report disagree are left out. Play odds (injury reports x snaps 2021-26, counted 2026-12-06): Q full
+  69.7% (478), limited 64.0% (1,493), no practice 43.3% (381), any 61.9% (2,391); Doubtful 1/286; Out 2/1,865. Next up
+  (Sleeper depth chart) only for QB/RB/TE. Research order now starts with wind.
 
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
