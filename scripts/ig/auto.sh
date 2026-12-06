@@ -21,7 +21,7 @@ fi
 npx playwright install --with-deps chromium >/dev/null 2>&1
 case "$KIND" in sunday|early|baseline|snap|injuries|lineup|story-lineup) export IG_FRESH=1;; esac
 case "$KIND" in lineup|story-lineup) export IG_KD=1;; esac
-case "$KIND" in story-late) ;; proj|edges|breakout|matchups|streamers|playoffs|injuries|lineup|sunday|early|baseline|snap|story*) export IG_APPDATA=/tmp/appdata.json; node scripts/ig/appdata.js $IG_APPDATA || case "$KIND" in story*) echo "app numbers unavailable: story falls back";; *) exit 1;; esac;; esac
+case "$KIND" in story-late) ;; proj|edges|breakout|matchups|streamers|playoffs|injuries|lineup|spotlight|sunday|early|baseline|snap|story*) export IG_APPDATA=/tmp/appdata.json; node scripts/ig/appdata.js $IG_APPDATA || case "$KIND" in story*) echo "app numbers unavailable: story falls back";; *) exit 1;; esac;; esac
 case "$KIND" in story*) node scripts/ig/story.js "$KIND" $OUT || exit 1;; *) node scripts/ig/make.js "$KIND" $OUT || exit 1;; esac
 # Sunday snapshots: store this run's projections + statuses for the movers slide and the slate recaps
 SNAP=$(python3 -c "import json;print(' '.join(json.load(open('$OUT/post.json')).get('snap') or []))")

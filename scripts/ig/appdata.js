@@ -22,6 +22,7 @@ const D=await p.evaluate(async ([TR,RO])=>{const nm=x=>x.name||((x.fn||'')+' '+(
   // Best edges (Gameday): the app's own exploits() list
   out.edges=(typeof exploits==='function'?exploits():[]).slice(0,12).map(e=>({id:e.p.id,name:nm(e.p),pos:e.p.pos,team:e.p.team,opp:e.m.opp,home:!!e.m.home,score:e.score,exp:+e.exp.toFixed(1),why:e.R.filter(r=>r[0]==='good').map(r=>r[1]).slice(0,2)}));
   // breakout odds (v121 model), players who haven't broken out yet
+  out.brkAll={};Object.values(PL).forEach(x=>{if(POS.includes(x.pos)&&!x.broke&&fin(x.brk)&&x.brk>=.05)out.brkAll[x.id]=+x.brk.toFixed(3);});
   out.brk=Object.values(PL).filter(x=>POS.includes(x.pos)&&!x.broke&&fin(x.brk)&&x.brk>=.1).sort((a,b)=>b.brk-a.brk).slice(0,10).map(x=>({id:x.id,name:nm(x),pos:x.pos,team:x.team,age:x.age,brk:+x.brk.toFixed(3),ppg:fin(x.ppg)?+x.ppg.toFixed(1):null}));
   // defenses by position this week: what each defense allows to the position, and who faces it
   const dv={};for(const x of Object.values(PL)){if(!POS.includes(x.pos)||!x.team)continue;const m=matchup(x);if(!m||m.bye||!fin(m.allowed))continue;const k=x.pos+'|'+m.opp;if(!dv[k])dv[k]={pos:x.pos,def:m.opp,off:x.team,allowed:+m.allowed.toFixed(1),rank:m.rank,avg:+(AVG[x.pos]||0).toFixed(1),home:!m.home,final:!!(m.g&&m.g.final)};}
