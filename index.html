@@ -1301,7 +1301,7 @@ async function loadLeague(l,week){
   const idx=id=>teams.findIndex(t=>t.id===id);
   const pairs=arr=>{const g={};for(const m of arr||[]){if(m.matchup_id==null)continue;(g[m.matchup_id]=g[m.matchup_id]||[]).push(m);}return Object.values(g).filter(x=>x.length===2);};
   const slots=(l.roster_positions||[]).filter(s=>ELIG[s]);const allSlots=(l.roster_positions||[]).filter(s=>!["BN","IR","TAXI"].includes(s));const sc=l.scoring_settings||{};
-  return {gl:/chop|guillotine/i.test(l.name||"")||Object.keys(l.settings||{}).some(k=>/chop|guillotin/i.test(k)&&(l.settings||{})[k])||((mu||[]).length>2&&(mu||[]).every(m=>m.matchup_id==null)),glMu:(mu||[]).filter(m=>(m.starters||[]).some(x=>x&&x!=="0")||m.points).map(m=>({rid:m.roster_id,pts:m.points||0,st:m.starters||[],pp:m.players_points||{}})),tp:tp||[],rounds:(l.settings&&l.settings.draft_rounds)||4,divs:(l.settings&&l.settings.divisions)||0,dmeta:l.metadata||{},lset:l.settings||{},rpos:l.roster_positions||[],id:l.league_id,name:l.name,size:l.total_rosters,slots,allSlots,type:(l.settings&&l.settings.type)||0,qb:slots.includes("SUPER_FLEX")||slots.filter(s=>s==="QB").length>1?"sf":"1qb",scoring:sc,scoringLabel:sc.rec===1?"PPR":sc.rec===.5?"Half PPR":"Standard",ps,pteams:(l.settings&&l.settings.playoff_teams)||6,teams,
+  return {gl:/chop|guillotine/i.test(l.name||"")||Object.keys(l.settings||{}).some(k=>/chop|guillotin/i.test(k)&&(l.settings||{})[k])||((mu||[]).length>2&&(mu||[]).every(m=>m.matchup_id==null)),glMu:(mu||[]).filter(m=>(m.starters||[]).some(x=>x&&x!=="0")||m.points).map(m=>({rid:m.roster_id,pts:m.points||0,st:m.starters||[],pp:m.players_points||{}})),tp:tp||[],rounds:(l.settings&&l.settings.draft_rounds)||4,divs:(l.settings&&l.settings.divisions)||0,dmeta:l.metadata||{},lset:l.settings||{},lst193:l.status||"",prev193:l.previous_league_id||null,ssn193:l.season||"",rpos:l.roster_positions||[],id:l.league_id,name:l.name,size:l.total_rosters,slots,allSlots,type:(l.settings&&l.settings.type)||0,qb:slots.includes("SUPER_FLEX")||slots.filter(s=>s==="QB").length>1?"sf":"1qb",scoring:sc,scoringLabel:sc.rec===1?"PPR":sc.rec===.5?"Half PPR":"Standard",ps,pteams:(l.settings&&l.settings.playoff_teams)||6,teams,
     matchups:pairs(mu).map(p=>p.map(m=>({i:idx(m.roster_id),pts:m.points||0,starters:m.starters||[],pp:m.players_points||{}}))),future:fut.map(a=>pairs(a).map(p=>[idx(p[0].roster_id),idx(p[1].roster_id)]).filter(x=>x[0]>=0&&x[1]>=0)).filter(x=>x.length),remWeeks:fw.length};}
 function rebuildLive(L){const sc=L.scoring;const meta=LIVE.players;const ids=new Set();
   for(const lg of S.leagues)for(const t of lg.teams)for(const id of t.players)ids.add(id);
@@ -9193,6 +9193,30 @@ vTrade=(function(prev){return function(){const h=prev.apply(this,arguments);retu
 vTradeSub=(function(prev){return function(k){const h=prev.apply(this,arguments);return typeof h==="string"?td192Note()+h:h;};})(vTradeSub);
 (function(){const st=document.createElement("style");st.textContent=`.td192{border:1px solid color-mix(in srgb,var(--acc,#E85A0C) 40%,transparent);background:color-mix(in srgb,var(--acc,#E85A0C) 8%,var(--card,#141417));margin-bottom:14px}
 .td192 b{display:block;font-size:15px;margin-bottom:4px}.td192 p{margin:0;font-size:13.5px;color:var(--mut,#8E8E93);line-height:1.45}`;document.head.appendChild(st);})();
+
+/* v193 (owner 2026-12-06 "go ahead with the trade window logic"): when does trading reopen? A Sleeper league never reopens
+   in the same season; renewing creates a new league for next season (previous_league_id -> this league), where trading
+   is open. (1) A finished league (status "complete") is closed even when Sleeper's week counter resets. (2) After
+   connecting, look for next season's leagues (state league_create_season, else season+1 once a league is complete) and
+   match them by previous_league_id: dynasty/keeper renewed -> open again (rosters carry over, so ideas still fit);
+   redraft renewed -> stays closed here (the new league has new rosters; the note says where trading is open). The note names the new season. */
+td192=(function(prev){return function(L){L=L||S.L;if(!L)return {open:true};const r=L.renew193,dyn=L.type===2||L.type===1;
+  if(r){if(dyn&&+(L.lset||{}).disable_trades!==1)return {open:true,renewed:r};
+    const drafted=/in_season|complete/.test(r.status||"");
+    return {open:false,why:`This league has been renewed for ${r.season}${drafted?" and its draft is done":""}.`,later:drafted?`Trading is open there; Hashmark switches to your ${r.season} leagues when Sleeper starts the new season.`:"Trading opens there after the new draft (rosters start empty)."};}
+  const base=prev(L);if(!base.open)return base;
+  if(L.lst193==="complete")return {open:false,why:"This league's season is over.",later:dyn?"Trading reopens when the commissioner renews the league for next season.":"Trading is done for the season."};
+  return base;};})(td192);
+const RN193={done:false,busy:false};
+async function rn193Check(){if(RN193.busy||RN193.done||!S.uid||!S.leagues||!S.leagues.length||S.demo||/^demo/.test(S.uid))return;RN193.busy=true;
+  try{const nfl=S.nfl||{},cur=+(nfl.league_season||nfl.season||S.season),cr=+(nfl.league_create_season||0);
+    const next=cr>cur?cr:(S.leagues.some(L=>L.lst193==="complete")?cur+1:0);if(!next){RN193.done=true;return;}
+    const k="hm_rn193:"+S.uid+":"+next;let lgs=null;try{const c=JSON.parse(sessionStorage.getItem(k)||"null");if(c&&Date.now()-c.t<6*36e5)lgs=c.v;}catch(e){}
+    if(!lgs){lgs=await sj(`${API}/user/${S.uid}/leagues/nfl/${next}`);try{sessionStorage.setItem(k,JSON.stringify({t:Date.now(),v:(lgs||[]).map(l=>({league_id:l.league_id,previous_league_id:l.previous_league_id,status:l.status,season:l.season,name:l.name}))}));}catch(e){}}
+    let n=0;for(const l of lgs||[]){const L=S.leagues.find(x=>x.id&&x.id===l.previous_league_id);if(L){L.renew193={id:l.league_id,season:l.season||String(next),status:l.status||"",name:l.name};L._dg=null;L._tga=null;L._rdf=null;n++;}}
+    RN193.done=true;if(n&&typeof bgRender==="function")bgRender();}catch(e){}finally{RN193.busy=false;}}
+connectSleeper=(function(prev){return async function(){const r=await prev.apply(this,arguments);RN193.done=false;setTimeout(()=>rn193Check(),4000);return r;};})(connectSleeper);
+td192Note=(function(prev){return function(){const L=S.L;if(L&&L.renew193&&td192Open(L))return `<div class="card td192"><b>Trading is open again</b><p>${esc(L.name||"This league")} has been renewed for ${esc(L.renew193.season)}. Ideas below use your current rosters, which carry over until the rookie draft.</p></div>`;return prev();};})(td192Note);
 
 /* ===== boot ===== */
 function boot(){Object.keys(AGE).forEach(k=>delete AGE[k]);Object.assign(AGE,JSON.parse(JSON.stringify(AGE0)));S.ageSrc="standard age-curve priors";S.mode="snapshot";S.week=8;S.season=2026;buildSnapshot();buildOpp();S.fmt={type:"dynasty",qb:"sf"};S.leagues=[buildDemo()];selectLeague("demo");}

@@ -900,6 +900,14 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   rise, vTrade/vTradeSub lead with `td192Note()` (calculator still works); GM hub Trade Lab tile says "Trade deadlines
   have passed in your leagues." when all are closed. Tested on the built-in demo with trade_deadline forced (qa t192.js).
 
+- v193 (owner "go ahead with the trade window logic"): L.lst193/prev193/ssn193 (league status, previous_league_id, season)
+  kept from the league object. td192 wrapper: league status "complete" = closed (Sleeper's week counter resets in the
+  offseason); renewal found (`rn193Check`, 4 s after connectSleeper: /user/<id>/leagues/nfl/<league_create_season, else
+  season+1 once a league is complete>, matched by previous_league_id, sessionStorage hm_rn193 6 h) -> dynasty/keeper open
+  again (rosters carry over; note "Trading is open again ... renewed for 2027"), redraft stays closed with a note (new
+  rosters; app moves to 2027 leagues when Sleeper's league_season flips). Field names from Sleeper's API docs, not yet
+  seen on a real renewal. Test qa t193.js (stubbed sj).
+
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
 experience and not have started in a lineup that season; no keeper pick cost. Co-manages one team with another owner.
