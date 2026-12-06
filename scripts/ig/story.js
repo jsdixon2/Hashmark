@@ -128,10 +128,15 @@ async function graded(){const E=Object.entries(STATE.streamers||{}).map(([k,v])=
   const pts=id=>{const o=M[id];return o&&typeof o.pts_half_ppr==='number'?o.pts_half_ppr:0;};
   const pickIds=new Set(e.picks.map(x=>x.id));const avg={};for(const [pos,ids] of Object.entries(e.pool||{})){const o=ids.filter(i=>!pickIds.has(i)).map(pts);avg[pos]=o.length?o.reduce((a,b)=>a+b,0)/o.length:null;}
   const R=e.picks.map(x=>({...x,pts:pts(x.id),avg:avg[x.pos]})).filter(x=>x.avg!=null);const beat=R.filter(x=>x.pts>x.avg).length;
+  // running season record (owner 2026-12-06): every earlier finished streamer week, same grading
+  let SB=beat,SN=R.length,SW=1;for(const o of E.filter(x=>x!==e&&x.season===e.season&&x.week<e.week&&done(x.week))){try{const r=await fetch(`https://cdn.hashmarkff.com/sleeper/stats/nfl/regular/${o.season}/${o.week}`,{signal:AbortSignal.timeout(20000)});if(!r.ok)continue;
+    const j=await r.json();const N={};if(Array.isArray(j))for(const q of j)N[q.player_id]=q.stats||q;else Object.assign(N,j);const pt=id=>{const q=N[id];return q&&typeof q.pts_half_ppr==='number'?q.pts_half_ppr:0;};
+    const pk=new Set(o.picks.map(x=>x.id)),av={};for(const [pos,ids] of Object.entries(o.pool||{})){const z=ids.filter(i=>!pk.has(i)).map(pt);av[pos]=z.length?z.reduce((a,b)=>a+b,0)/z.length:null;}
+    const RR=o.picks.filter(x=>av[x.pos]!=null);SB+=RR.filter(x=>pt(x.id)>av[x.pos]).length;SN+=RR.length;SW++;}catch(x){}}
   const top=[...R].sort((a,b)=>(b.pts-b.avg)-(a.pts-a.avg)).slice(0,3),lbl=p=>p==='DEF'?'D/ST':p;
   const html=page(`<div class="ey">Week ${e.week} streamers · graded</div><div class="big">${beat} of ${R.length}</div><p class="t">beat the average player you could have streamed at their position.</p>
    <div class="box" style="top:1080px">${top.map(x=>`<div class="rw"><div><b>${esc(x.name)}</b><small>${lbl(x.pos)} · avg available ${x.avg.toFixed(1)}</small></div><div class="n"><em>${x.pts.toFixed(1)}</em><span>pts</span></div></div>`).join('')}</div>
-   <div class="cta">Grading every pick, good weeks and bad · link in bio</div>`,
+   ${SW>1?`<div class="note">Season: ${SB} of ${SN} streamer picks (${pc(SB/SN)}) beat the average available player, ${SW} weeks.</div>`:''}<div class="cta">Grading every pick, good weeks and bad · link in bio</div>`,
    `.big{position:absolute;left:60px;right:60px;top:560px;text-align:center;font-size:170px;font-weight:850;letter-spacing:-.05em;color:#FF7A2E;white-space:nowrap}.t{position:absolute;left:100px;right:100px;top:800px;text-align:center;font-size:42px;line-height:1.3;font-weight:650}`);
   return {type:'graded',key:`story-${DATE}-${SLOT}`,html,checks:[C(done(e.week),`week ${e.week} finished`),C(Object.keys(M).length>=300,`${Object.keys(M).length} players in the stat file`),C(R.length>=10,`${R.length} picks graded`),C(R.every(x=>x.pts>=-5&&x.pts<70),'points in range')],title:`Story: week ${e.week} streamers graded ${beat}/${R.length}`};}
 async function kdst(){if(!AD||!AD.stream)return null;const st=AD.stream;const K=(st.pos.K||[]).slice(0,3).sort((a,b)=>b.m-a.m),D=(st.pos.DEF||[]).slice(0,3).sort((a,b)=>b.m-a.m);if(K.length<2||D.length<2)return null;
@@ -144,11 +149,11 @@ async function kdst(){if(!AD||!AD.stream)return null;const st=AD.stream;const K=
   return {type:'kdst',key:`story-${DATE}-${SLOT}`,html,checks:[C(AD.week===st.week&&ageH(AD.built)<3,'app numbers pulled within 3 h'),C(st.n>=200,`roster % from ${st.n} leagues`),C([...K,...D].every(x=>x.pct<st.cut[x.pos]&&!started(x.pos==='DEF'?x.team:x.team)),'all under the cutoff and not yet played')],title:'Story: K and D/ST streamers'};}
 
 (async()=>{let P=null;const T=KIND.replace(/^story-?/,'');
-  const pick={am:{Mon:'spot',Fri:'spot',Tue:'graded',Sat:'kdst'},pm:{Mon:'night',Thu:'night',Sun:'night',Tue:'teaser',Wed:'tot',Sat:'tot',Fri:'stat'}};
+  const pick={am:{Mon:'spot',Fri:'spot',Tue:'graded',Sat:'kdst'},pm:{Mon:'night',Thu:'night',Sun:'night',Tue:'misses',Wed:'tot',Sat:'tot',Fri:'stat'}};
   if(T==='lineup'){P=await lucheck();if(!P){fs.writeFileSync(path.join(OUT,'post.json'),JSON.stringify({none:true,kind:'story'}));console.log('no lineup to check');return;}}
   if(T==='late'){P=await late();if(!P){fs.writeFileSync(path.join(OUT,'post.json'),JSON.stringify({none:true,kind:'story'}));console.log('no late inactives to report');return;}}
-  const type=['spot','teaser','night','waivers','tot','stat','graded','kdst'].includes(T)?T:(pick[SLOT][DAY]||(SLOT==='am'?'teaser':'spot'));
-  if(!P)P=type==='graded'?await graded():type==='kdst'?await kdst():type==='teaser'?teaser():type==='night'?await nightEdges():type==='waivers'?await waivers():type==='tot'?thisOrThat():type==='stat'?await stat():null;
+  const type=['spot','teaser','night','waivers','tot','stat','graded','kdst','misses'].includes(T)?T:(pick[SLOT][DAY]||(SLOT==='am'?'teaser':'spot'));
+  if(!P)P=type==='misses'?await require('./proof.js').misses({page,C,esc,season:+ET.year-(+ET.month<3?1:0),posted,DATE,SLOT}):type==='graded'?await graded():type==='kdst'?await kdst():type==='teaser'?teaser():type==='night'?await nightEdges():type==='waivers'?await waivers():type==='tot'?thisOrThat():type==='stat'?await stat():null;
   if(!P)P=spotlight();
   P.checks.push(scan(P.html),C(!posted(P.key),`not posted in this slot yet (${P.key})`),C(P.type==='late'||P.type==='lucheck'||(((STATE.day||{})[DATE]||{}).stories||0)<2,'2 stories a day at most (late inactives exempt)'));
   const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1080,height:1920}});await pg.setContent(P.html,{waitUntil:'load'});await pg.evaluate(()=>document.fonts.ready);await pg.waitForTimeout(400);

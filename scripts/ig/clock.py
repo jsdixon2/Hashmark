@@ -14,11 +14,11 @@ def add(days, times, wf, **inp):
         for t in times.split(): S.append((d, t, wf, inp))
 A = "ig-auto.yml"; ST = "ig-story.yml"; SU = "ig-sunday.yml"
 # daily feed post + one retry 25 min later
-for d, t, k in [(SUN, "09:47", "proj"), (MON, "12:47", "playoffs"), (TUE, "11:47", "scorecard"), (WED, "11:47", "breakout"),
+for d, t, k in [(SUN, "09:47", "proj"), (MON, "12:47", "playoffs"), (TUE, "11:47", "receipts"), (WED, "11:47", "breakout"),
                 (THU, "11:47", "matchups"), (FRI, "12:47", "research"), (SAT, "11:47", "edges")]:
     h, m = map(int, t.split(":")); r = f"{h + (m + 25) // 60:02d}:{(m + 25) % 60:02d}"
     add(d, f"{t} {r}", A, kind=k, test="0")
-add(TUE, "19:00 19:25 19:50", A, kind="streamers", test="0"); add(WED, "08:30", A, kind="streamers", test="0")
+add(TUE, "19:00 19:25 19:50", A, kind="streamers", test="0"); add(MON, "17:47 18:12", A, kind="reportcard", test="0")  # proof.js: first Monday only; add(WED, "08:30", A, kind="streamers", test="0")
 add(FRI, "20:47 21:12 21:37", A, kind="injuries", test="0"); add(SAT, "09:17", A, kind="injuries", test="0")
 # weekly lineups: Thursday picks, Saturday check story (after the final injury report), Tuesday grade
 add(THU, "17:00 17:25", A, kind="lineup", test="0")

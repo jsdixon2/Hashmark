@@ -5,7 +5,7 @@
 set -uo pipefail
 reel_ready(){ command -v ffmpeg >/dev/null || sudo apt-get -qq install -y ffmpeg >/dev/null 2>&1; }
 KIND="${1:-auto}"; OUT=/tmp/ig; mkdir -p $OUT; export IG_STATE=/tmp/ig-state.json
-if [ "$KIND" = auto ]; then case $(date -u +%w) in 0) KIND=proj;; 1) KIND=playoffs;; 2) KIND=scorecard;; 3) KIND=breakout;; 4) KIND=matchups;; 5) KIND=research;; 6) KIND=edges;; *) echo "no feed post today"; exit 0;; esac; fi
+if [ "$KIND" = auto ]; then case $(date -u +%w) in 0) KIND=proj;; 1) KIND=playoffs;; 2) KIND=receipts;; 3) KIND=breakout;; 4) KIND=matchups;; 5) KIND=research;; 6) KIND=edges;; *) echo "no feed post today"; exit 0;; esac; fi
 W="npx -y wrangler@3.114.0"
 $W r2 object get hashmark-private/ig/state.json --file $IG_STATE >/dev/null 2>&1 || echo '{}' > $IG_STATE
 case "$KIND" in sunday|early|recap|baseline|snap|story-late)   # Sunday kinds: cheap time/schedule gate before any browser work

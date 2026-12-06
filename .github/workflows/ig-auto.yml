@@ -3,7 +3,7 @@ name: ig-auto
 # every number (scripts/ig/make.js addChecks + CDN image check) and posts on its own when all checks pass; otherwise the
 # post waits as an approval issue (comment /post). Every automatic post leaves a closed "Posted:" issue as a log.
 # Repo variable IG_AUTO=0 turns automatic posting off (everything becomes an approval issue).
-#   Sun 9:47 ET  Hashmark vs Sleeper projections   Tue 11:47 ET projection scorecard
+#   Sun 9:47 ET  Hashmark vs Sleeper projections   Tue 11:47 ET receipts (frozen projections graded); Mon 5:47 pm first Monday: report card
 #   Wed 11:47 ET breakout watch                    Thu 11:47 ET defenses to attack
 #   Sat 11:47 ET best edges   (buy low / sell high paused: trade deadlines have passed; manual kind "buysell")
 #   Tue 7:00 pm ET streamers (carousel, roster % from data/rostered.json)
@@ -17,7 +17,7 @@ on:
   workflow_dispatch:
     inputs:
       lgweek: {description: "test only: grade a stand-in lineup for this week (lgrade)", default: ""}
-      kind: {description: "proj, scorecard, breakout, matchups, buysell, edges, picks, power, news or seed", default: news}
+      kind: {description: "proj, receipts, reportcard, scorecard, breakout, matchups, buysell, edges, picks, power, news or seed", default: news}
       test: {description: "1 = build and check only, never post", default: "0"}
 permissions: {contents: read, issues: write}
 concurrency: {group: ig-auto, cancel-in-progress: false}

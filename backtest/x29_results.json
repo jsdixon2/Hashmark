@@ -1,0 +1,226 @@
+{
+ "2025": {
+  "QB": {
+   "hm": {
+    "spearman": 0.2278,
+    "pairs": 0.5726
+   },
+   "sleeper": {
+    "spearman": 0.2099,
+    "pairs": 0.5653
+   },
+   "experts": {
+    "spearman": 0.2384,
+    "pairs": 0.5796
+   },
+   "gap_vs_experts": [
+    -0.0106,
+    -0.0603,
+    0.0396
+   ],
+   "won_vs_experts": "7/16",
+   "players": 366,
+   "pos_weeks": 16
+  },
+  "RB": {
+   "hm": {
+    "spearman": 0.5269,
+    "pairs": 0.687
+   },
+   "sleeper": {
+    "spearman": 0.5372,
+    "pairs": 0.6911
+   },
+   "experts": {
+    "spearman": 0.507,
+    "pairs": 0.68
+   },
+   "gap_vs_experts": [
+    0.0199,
+    0.0033,
+    0.0368
+   ],
+   "won_vs_experts": "12/16",
+   "players": 751,
+   "pos_weeks": 16
+  },
+  "WR": {
+   "hm": {
+    "spearman": 0.3866,
+    "pairs": 0.6328
+   },
+   "sleeper": {
+    "spearman": 0.3909,
+    "pairs": 0.636
+   },
+   "experts": {
+    "spearman": 0.3983,
+    "pairs": 0.6388
+   },
+   "gap_vs_experts": [
+    -0.0118,
+    -0.0396,
+    0.0192
+   ],
+   "won_vs_experts": "5/16",
+   "players": 907,
+   "pos_weeks": 16
+  },
+  "TE": {
+   "hm": {
+    "spearman": 0.2555,
+    "pairs": 0.5852
+   },
+   "sleeper": {
+    "spearman": 0.2907,
+    "pairs": 0.6052
+   },
+   "experts": {
+    "spearman": 0.294,
+    "pairs": 0.6024
+   },
+   "gap_vs_experts": [
+    -0.0385,
+    -0.0847,
+    0.0096
+   ],
+   "won_vs_experts": "5/16",
+   "players": 364,
+   "pos_weeks": 16
+  },
+  "ALL": {
+   "hm": {
+    "spearman": 0.3492,
+    "pairs": 0.6428
+   },
+   "sleeper": {
+    "spearman": 0.3572,
+    "pairs": 0.6468
+   },
+   "experts": {
+    "spearman": 0.3594,
+    "pairs": 0.6453
+   },
+   "gap_vs_experts": [
+    -0.0102,
+    -0.0302,
+    0.0084
+   ],
+   "won_vs_experts": "29/64",
+   "players": 2388,
+   "pos_weeks": 64
+  }
+ },
+ "2026": {
+  "QB": {
+   "hm": {
+    "spearman": 0.3457,
+    "pairs": 0.622
+   },
+   "sleeper": {
+    "spearman": 0.3343,
+    "pairs": 0.6186
+   },
+   "experts": {
+    "spearman": 0.3293,
+    "pairs": 0.6131
+   },
+   "gap_vs_experts": [
+    0.0164,
+    -0.028,
+    0.0587
+   ],
+   "won_vs_experts": "7/11",
+   "players": 254,
+   "pos_weeks": 11
+  },
+  "RB": {
+   "hm": {
+    "spearman": 0.5555,
+    "pairs": 0.6972
+   },
+   "sleeper": {
+    "spearman": 0.5445,
+    "pairs": 0.6949
+   },
+   "experts": {
+    "spearman": 0.543,
+    "pairs": 0.696
+   },
+   "gap_vs_experts": [
+    0.0125,
+    -0.0145,
+    0.0356
+   ],
+   "won_vs_experts": "7/11",
+   "players": 498,
+   "pos_weeks": 11
+  },
+  "WR": {
+   "hm": {
+    "spearman": 0.4249,
+    "pairs": 0.6487
+   },
+   "sleeper": {
+    "spearman": 0.4311,
+    "pairs": 0.6494
+   },
+   "experts": {
+    "spearman": 0.4371,
+    "pairs": 0.6537
+   },
+   "gap_vs_experts": [
+    -0.0123,
+    -0.0439,
+    0.0171
+   ],
+   "won_vs_experts": "5/11",
+   "players": 609,
+   "pos_weeks": 11
+  },
+  "TE": {
+   "hm": {
+    "spearman": 0.336,
+    "pairs": 0.6169
+   },
+   "sleeper": {
+    "spearman": 0.3129,
+    "pairs": 0.6071
+   },
+   "experts": {
+    "spearman": 0.3482,
+    "pairs": 0.6162
+   },
+   "gap_vs_experts": [
+    -0.0123,
+    -0.0618,
+    0.0337
+   ],
+   "won_vs_experts": "5/11",
+   "players": 257,
+   "pos_weeks": 11
+  },
+  "ALL": {
+   "hm": {
+    "spearman": 0.4155,
+    "pairs": 0.6598
+   },
+   "sleeper": {
+    "spearman": 0.4057,
+    "pairs": 0.6582
+   },
+   "experts": {
+    "spearman": 0.4144,
+    "pairs": 0.6611
+   },
+   "gap_vs_experts": [
+    0.0011,
+    -0.0182,
+    0.0206
+   ],
+   "won_vs_experts": "24/44",
+   "players": 1618,
+   "pos_weeks": 44
+  }
+ }
+}
