@@ -1,9 +1,9 @@
 // Wednesday spotlight (owner 2026-12-06, picked from mockups R1 + D1): one carousel, cover + 2 redraft stashes + 2 dynasty
-// value ladders. Redraft: rostered <= 50% of Sleeper redraft leagues (data/rostered.json) with a starter-level rest-of-
-// season projection (app rosPPG, half-PPR, floors QB 14 / RB 9 / WR 9 / TE 7), position rank, a more-rostered player at
+// value ladders. Redraft: rostered <= 50% of Sleeper redraft leagues (data/rostered.json) with a rest-of-season rank inside
+// QB20 / RB36 / WR40 / TE14 (app rosPPG, half-PPR), position rank, a more-rostered player at
 // the same position who projects less, and the fantasy-playoff schedule. Dynasty: market value = mean of the public
 // Superflex sources in data/values.json (DD, FantasyCalc, RosterAudit, DynastyProcess), position rank, two players above
-// and below, the nearest next-draft pick, FantasyCalc's 30-day change; one "buy window" (young, falling 12%+) and one
+// and below, the nearest next-draft pick (on Dynasty Dealer's scale, the only source pricing picks), FantasyCalc's 30-day change; one "buy window" (young, falling 12%+) and one
 // "rising" (12%+) player, both 2,000-7,000. Breakout odds (app) added when 10%+. Market numbers are the market's, said so.
 const SRC=['dd','fc_sf','ra_sf','dp_sf'],POS=['QB','RB','WR','TE'],MIN={QB:14,RB:9,WR:9,TE:7};
 const f1=x=>x.toFixed(1),pc=x=>Math.round(x*100)+'%',n0=x=>Math.round(x).toLocaleString('en-US');
@@ -16,21 +16,21 @@ async function spotlight({page,C,esc,TAGS,ROWCSS,posted,data,players,AD,curWeek}
   const fac=(t,pos)=>{const e=((T.teams[t]||{}).env||{})[pos]||[];const v=FW.map(w=>(e.find(x=>x.wk===w)||{}).f).filter(x=>typeof x==='number');return v.length?v.reduce((a,b)=>a+b,0)/v.length:null;};
   const ok=x=>!/^(IR|Out|PUP|Sus|Doubtful)/i.test(x.inj||'');const rk={};
   for(const p of POS)d.ros.filter(x=>x.pos===p).sort((a,b)=>b.ros-a.ros).forEach((x,i)=>rk[x.id]=i+1);
-  const cand=d.ros.filter(x=>POS.includes(x.pos)&&x.ros>=MIN[x.pos]&&pct[x.id]!=null&&pct[x.id]<=.5&&ok(x)).sort((a,b)=>rk[a.id]-rk[b.id]||b.ros-a.ros);
+  const RK={QB:20,RB:36,WR:40,TE:14};const _c=0;const cand=d.ros.filter(x=>POS.includes(x.pos)&&rk[x.id]<=RK[x.pos]&&pct[x.id]!=null&&pct[x.id]<=.5&&ok(x)).sort((a,b)=>rk[a.id]-rk[b.id]||b.ros-a.ros);
   const RD=[];for(const x of cand){if(RD.length>=2)break;if(RD.some(y=>y.pos===x.pos))continue;
-    const cmp=d.ros.filter(y=>y.pos===x.pos&&y.id!==x.id&&(pct[y.id]||0)>=.75&&y.ros<=x.ros).sort((a,b)=>b.ros-a.ros)[0]||null;
+    const cmp=d.ros.filter(y=>y.pos===x.pos&&y.id!==x.id&&(pct[y.id]||0)>=.75&&y.ros<=x.ros-.5).sort((a,b)=>b.ros-a.ros)[0]||null;
     const f=fac(x.team,x.pos);RD.push({...x,rank:rk[x.id],pct:pct[x.id],cmp,cmpPct:cmp?pct[cmp.id]:null,sch:sch(x.team),f});}
   // ---------- dynasty ----------
   const mk=k=>{const x=V.v[k];if(!x)return null;const v=SRC.map(s=>x[s]).filter(y=>typeof y==='number'&&y>0);return v.length>=2?v.reduce((a,b)=>a+b,0)/v.length:null;};
   const U=[];for(const k of Object.keys(V.v)){const p=PL[k];if(!p||!POS.includes(p.position))continue;const m=mk(k);if(!m||m<800)continue;const x=V.v[k];
     const tr=typeof x.fc_tr==='number'&&typeof x.fc_sf==='number'&&x.fc_sf-x.fc_tr>300?x.fc_tr/(x.fc_sf-x.fc_tr):null;
-    U.push({id:k,name:`${p.first_name} ${p.last_name}`,pos:p.position,team:p.team||'FA',age:p.age,m,tr,ecr:x.ecr_dsf,brk:(d.brkAll||{})[k]||null});}
+    U.push({dd:x.dd,id:k,name:`${p.first_name} ${p.last_name}`,pos:p.position,team:p.team||'FA',age:p.age,m,tr,ecr:x.ecr_dsf,brk:(d.brkAll||{})[k]||null});}
   const byPos={};for(const p of POS){byPos[p]=U.filter(x=>x.pos===p).sort((a,b)=>b.m-a.m);byPos[p].forEach((x,i)=>x.rk=i+1);}
-  const ny=+season+1,picks=[];for(const r of [1,2,3,4])for(const s of ['early','mid','late']){const v=mk(`pick_${ny}_${r}_${s}`);if(v)picks.push({lab:`${s} ${ny} ${['1st','2nd','3rd','4th'][r-1]}`,v});}
+  const ny=+season+1,picks=[];for(const r of [1,2,3,4])for(const s of ['early','mid','late']){const v=(V.v[`pick_${ny}_${r}_${s}`]||{}).dd;if(v)picks.push({lab:`${s} ${ny} ${['1st','2nd','3rd','4th'][r-1]}`,v});}
   const pickOf=v=>{if(!picks.length)return null;const top=picks.reduce((a,b)=>b.v>a.v?b:a);if(v>top.v*1.15)return `more than an ${top.lab}`;const n=picks.reduce((a,b)=>Math.abs(b.v-v)<Math.abs(a.v-v)?b:a);return Math.abs(n.v-v)/v<.35?`about a${/^e/.test(n.lab)?'n':''} ${n.lab}`:null;};
   const band=U.filter(x=>x.m>=2000&&x.m<=7000&&x.tr!=null&&x.team!=='FA');
   const buy=band.filter(x=>x.tr<=-.12&&(x.age||30)<=26).sort((a,b)=>a.tr-b.tr)[0],rise=band.filter(x=>x.tr>=.12&&(!buy||x.id!==buy.id)).sort((a,b)=>b.tr-a.tr)[0];
-  const DY=[buy&&{...buy,kind:'buy'},rise&&{...rise,kind:'rise'}].filter(Boolean).map(x=>{const L=byPos[x.pos],i=L.findIndex(y=>y.id===x.id);return {...x,lad:L.slice(Math.max(0,i-2),i+3),pick:pickOf(x.m)};});
+  const DY=[buy&&{...buy,kind:'buy'},rise&&{...rise,kind:'rise'}].filter(Boolean).map(x=>{const L=byPos[x.pos],i=L.findIndex(y=>y.id===x.id);return {...x,lad:L.slice(Math.max(0,i-2),i+3),pick:x.dd?pickOf(x.dd):null};});
   if(!RD.length&&!DY.length)return null;
   // ---------- slides ----------
   const CSS=ROWCSS+`.rw{height:auto;min-height:84px;padding:12px 0}.rw small{display:block}.rw em{font-style:normal;font-size:38px;font-weight:800;color:#FF7A2E}.rw em.g{color:#8E8E93}
