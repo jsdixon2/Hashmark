@@ -284,7 +284,14 @@ async function lineups(){const d=AD();if(!d||!d.projAll||!d.status||!d.kd)return
     caption:`Hashmark's week ${wk} lineups, before kickoff.\n\nBest lineup (projected ${tb}):\n${best.map(x=>`${x.slot==='DEF'?'D/ST':x.slot} ${x.name.replace(/ D\/ST$/,'')} (${x.team}) ${x.hm.toFixed(1)}${x.pl.q?' Q':''}`).join('\n')}\n\nWaiver-wire lineup, all under 40% rostered (projected ${tw}):\n${wv.map(x=>`${x.slot==='DEF'?'D/ST':x.slot} ${x.name.replace(/ D\/ST$/,'')} (${x.team}, ${Math.round(x.pct*100)}%) ${x.hm.toFixed(1)}${x.pl.q?' Q':''}`).join('\n')}\n\nHalf-PPR, Hashmark projections (K and D/ST from Sleeper). No doubtful or out players; questionable ones only after practising, marked Q. Tuesday we grade every pick against the real best lineup and against the lineup Sleeper's projections would have picked. Link in bio.\n\n${TAGS} #fantasylineup`};}
 
 // Tuesday: grade last week's lineups (picks after Saturday swaps) on real half-PPR points.
-async function lgrade(){const {wk:cw,season}=await curWeek();const L=Object.values(STATE.lineups||{}).filter(x=>x.season===season&&x.wk<(cw||99)).sort((a,b)=>b.wk-a.wk)[0];if(!L)return null;
+async function lgrade(){const {wk:cw,season}=await curWeek();let L=Object.values(STATE.lineups||{}).filter(x=>x.season===season&&x.wk<(cw||99)).sort((a,b)=>b.wk-a.wk)[0];
+  // test only (LG_TEST_WK=12): build a stand-in lineup from that week's archived Sleeper projections (hm = sl)
+  if(process.env.LG_TEST_WK){const w=+process.env.LG_TEST_WK;const PJ=JSON.parse(require('zlib').gunzipSync(fs.readFileSync(path.join(ROOT,'bt','sleeper_proj.json.gz'))).toString()).w[`${season}-${w}`]||{};
+    const r=await fetch('https://api.sleeper.app/v1/players/nfl');const PLX=await r.json();const pool=[];for(const [id,pr] of Object.entries(PJ)){const p=PLX[id];if(!p||!['QB','RB','WR','TE','K','DEF'].includes(p.position)||typeof pr.pts_half_ppr!=='number')continue;
+      pool.push({id,name:p.position==='DEF'?`${p.first_name} ${p.last_name} D/ST`:`${p.first_name} ${p.last_name}`,pos:p.position,team:p.team||id,hm:pr.pts_half_ppr,sl:pr.pts_half_ppr*(.9+.2*((+id.replace(/\D/g,'')||7)%10)/10),pct:.3});}
+    const b=LU.pick(pool,'hm'),wv=LU.pick(pool,'hm',{cut:.39,cutKD:.49}),sb=LU.pick(pool,'sl');const proj={};for(const X of [b,wv,sb])for(const x of X)if(!x.missing)proj[x.id]=[x.hm,x.sl,x.name,x.pos,x.team];
+    L={key:'test',season,wk:w,hm:{best:b.map(x=>x.id),waiver:wv.map(x=>x.id)},sl:{best:sb.map(x=>x.id),waiver:[]},proj};}
+  if(!L)return null;
   const wk=L.wk,key=`lgrade-${season}-${wk}`;if(posted(key))return null;const SC=JSON.parse(fs.readFileSync(path.join(ROOT,'data','sched.json'),'utf8'));const G=SC.games.filter(g=>g.wk===wk);
   const get=async(u,v)=>{for(const x of [u,v]){try{const r=await fetch(x,{signal:AbortSignal.timeout(90000),cache:'no-store'});if(r.ok)return {j:await r.json(),lm:r.headers.get('last-modified')};}catch(e){}}return {j:null};};
   const S=await get(`https://cdn.hashmarkff.com/sleeper/stats/nfl/regular/${season}/${wk}`,`https://api.sleeper.app/v1/stats/nfl/regular/${season}/${wk}`);
