@@ -52,6 +52,30 @@ function pose(t,dur){const A=window.A,cl=x=>Math.max(0,Math.min(1,x)),ease=x=>1-
   for(const b of A.bars){const p=ease((t-st(Math.max(0,b.it))-.1)/.7);b.e.style.width=`calc(${b.w} * ${p})`;}
   for(const n of A.nums){const p=ease((t-(n.it>=0?st(n.it):.5))/.8);let v=(n.v*p).toFixed(n.dec);if(n.comma)v=Number(v).toLocaleString('en-US',{minimumFractionDigits:n.dec,maximumFractionDigits:n.dec});n.e.textContent=n.sign+v+n.pct;}
   document.getElementById('f').style.opacity=t>dur-.25?cl((dur-t)/.25):cl(t/.2);}
+// Cover image (owner 2026-12-06: reels showed as black tiles on the Reels tab): <dir>/cover.jpg, 1080x1920, everything that
+// matters inside the middle 1080x1440 (the profile grid crops reels to 3:4). Logo, what the post is (from its key), the
+// post's title and its first headline.
+const KL={proj:'Projections',receipts:'Receipts',reportcard:'Report card',playoffs:'Playoff schedules',research:'Research',injuries:'Injury report',
+  lineup:'Lineups',lgrade:'Lineup grades',streamers:'Streamers',sunday:'Gameday',early:'Early slate',recap:'Slate recap',breakout:'Breakouts',
+  matchups:'Matchups',edges:'Edges',scorecard:'Scorecard',picks:'NFL picks',power:'Power rankings',buysell:'Buy low · sell high'};
+async function cover(){let P={};try{P=JSON.parse(fs.readFileSync(path.join(DIR,'post.json'),'utf8'));}catch(e){}
+  const kind=String(P.key||'').split('-')[0],lab=KL[kind]||'Hashmark';const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  const title=String(P.title||lab).replace(/^Story:\s*/,'');const h=(slides[0].match(/<h1[^>]*>([\s\S]*?)<\/h1>/)||[])[1]||'';
+  const sub=h.replace(/<br\s*\/?>/g,' ').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();const ts=title.length>22?118:title.length>14?140:160;
+  const MARK=`<svg viewBox="10 10 80 80" width="92" height="92"><rect x="12" y="44.5" width="76" height="11" rx="5.5" fill="#F5F5F7"/><rect x="20" y="12.5" width="14" height="27" rx="3" fill="#E85A0C"/><rect x="66" y="12.5" width="14" height="27" rx="3" fill="#E85A0C"/><rect x="20" y="60.5" width="14" height="27" rx="3" fill="#E85A0C"/><rect x="66" y="60.5" width="14" height="27" rx="3" fill="#E85A0C"/></svg>`;
+  const html=`<!doctype html><html><head><meta charset="utf-8"><style>${FONT}*{margin:0;box-sizing:border-box}body{width:1080px;height:1920px;background:#06070A;overflow:hidden;position:relative;font-family:Inter,system-ui,sans-serif;color:#F5F5F7}
+   .g{position:absolute;inset:0;background:radial-gradient(70% 34% at 50% 108%,rgba(232,90,12,.42),transparent 70%),radial-gradient(55% 26% at 0% 12%,rgba(232,90,12,.2),transparent 70%)}
+   .in{position:absolute;left:96px;right:96px;top:300px;bottom:300px;display:flex;flex-direction:column;justify-content:center}
+   .lg{display:flex;align-items:center;gap:22px;font-size:66px;font-weight:800;letter-spacing:-.04em;margin-bottom:96px}
+   .ey{display:inline-block;align-self:flex-start;font-size:34px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#FF7A2E;border:3px solid rgba(255,122,46,.5);border-radius:999px;padding:14px 30px;margin-bottom:44px}
+   h1{font-size:${ts}px;line-height:.98;font-weight:800;letter-spacing:-.045em}.sub{margin-top:48px;font-size:50px;line-height:1.2;font-weight:700;color:#A1A1A6;letter-spacing:-.02em}
+   .bar{width:140px;height:12px;border-radius:6px;background:linear-gradient(90deg,#B8430A,#FF7A2E);margin-top:60px}.ft{position:absolute;left:96px;bottom:330px;font-size:32px;color:#8E8E93;font-weight:600}</style></head>
+   <body><div class="g"></div><div class="in"><div class="lg">${MARK}hashmark</div><div class="ey">${esc(lab)}</div><h1>${esc(title)}</h1>${sub&&sub.toLowerCase()!==title.toLowerCase()?`<div class="sub">${esc(sub)}</div>`:''}<div class="bar"></div></div></body></html>`;
+  const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1080,height:1920}});await pg.setContent(html);await pg.evaluate(()=>document.fonts.ready);
+  // keep the text block inside the 3:4 crop: shrink the title until it fits
+  await pg.evaluate(()=>{const i=document.querySelector('.in'),h=document.querySelector('h1');let s=parseFloat(getComputedStyle(h).fontSize);while(i.scrollHeight>i.clientHeight&&s>70){s-=6;h.style.fontSize=s+'px';}});
+  await pg.screenshot({path:path.join(DIR,'cover.jpg'),type:'jpeg',quality:92});await b.close();
+  if(process.env.IG_TEST==='1')console.log('COVERB64 '+fs.readFileSync(path.join(DIR,'cover.jpg')).toString('base64'));}
 (async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1080,height:1920}});await pg.setContent(SHELL);await pg.addScriptTag({content:prep.toString()+'\n'+pose.toString()});let fr=0,total=0;
   const shot=async()=>{await pg.screenshot({path:path.join(FR,String(fr++).padStart(5,'0')+'.jpg'),type:'jpeg',quality:90});};
   for(const [i,h0] of slides.entries()){const nat=/class="box"/.test(h0);const h=nat?h0.replace('</style>',REELCSS+'</style>').replace('<body>','<body data-reel="1">'):h0;
@@ -66,6 +90,6 @@ function pose(t,dur){const A=window.A,cl=x=>Math.max(0,Math.min(1,x)),ease=x=>1-
   total+=2.5;await b.close();
   execFileSync('ffmpeg',['-y','-loglevel','error','-framerate',String(FPS),'-i',path.join(FR,'%05d.jpg'),'-f','lavfi','-i','anullsrc=channel_layout=stereo:sample_rate=48000',
     '-shortest','-c:v','libx264','-preset','veryfast','-crf','20','-pix_fmt','yuv420p','-r',String(FPS),'-c:a','aac','-b:a','128k','-movflags','+faststart',path.join(DIR,'reel.mp4')]);
-  const mb=fs.statSync(path.join(DIR,'reel.mp4')).size/1e6;console.log(`reel ${path.join(DIR,'reel.mp4')} ${total.toFixed(1)} s, ${fr} frames, ${mb.toFixed(1)} MB`);
+  await cover();const mb=fs.statSync(path.join(DIR,'reel.mp4')).size/1e6;console.log(`reel ${path.join(DIR,'reel.mp4')} ${total.toFixed(1)} s, ${fr} frames, ${mb.toFixed(1)} MB`);
   if(process.env.IG_TEST==='1')for(const k of [Math.round(FPS*4.5),Math.round(fr*.3),Math.round(fr*.6),fr-30])console.log(`REELB64 ${k} `+fs.readFileSync(path.join(FR,String(Math.max(0,Math.min(fr-1,k))).padStart(5,'0')+'.jpg')).toString('base64'));
 })().catch(e=>{console.error(e);process.exit(1);});

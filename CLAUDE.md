@@ -863,6 +863,18 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   44 position-weeks, gap CI -.018..+.021); 2025 (in fit) .349 vs .359. RB ahead both years, WR/TE behind. A tie with the
   experts: no "we beat the experts" post.
 
+- x30 (backtest/x30_division.py -> x30_results.json, owner: division-game trends): TEAM points vs closing implied total
+  2016-25 (schedules start 2016) and PLAYER PPR minus Sleeper 2018-26. Players: nothing (division -0.07, second meeting
+  +0.03, rematch after a loss/win ~0, first-meeting residual -> rematch corr +.010 vs +.016 for his last other game; WR on
+  7+ division underdogs +0.45 CI crosses 0; TE dogs flip sign by half). Teams: the one steady pattern is FIRST division
+  meetings scoring 1.4 pts under the closing total vs same-week non-division games (CI -2.57..-0.33, both halves -1.5/-1.4;
+  over rate 45.7% vs 53.2% in rematches) - worth ~0.15 fantasy pts per player, not a projection change. "Won the first
+  meeting by 14+ -> +1.46 in the rematch" is one of ~15 cuts, halves cross 0: noise. Nothing shipped; research-post material.
+- Reel covers (owner 2026-12-06: reels showed black on the Reels tab): reel.js also renders <dir>/cover.jpg (logo, label
+  from the post key via KL, post title, slide 1 headline; text kept in the middle 3:4 for the grid); auto.sh uploads it to
+  R2 ig/<id>/cover.jpg and publish.js reel passes it as cover_url (4th arg). Reels already posted keep their old cover
+  (the API can't edit a published reel; change it in the app).
+
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
 experience and not have started in a lineup that season; no keeper pick cost. Co-manages one team with another owner.

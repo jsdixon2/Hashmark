@@ -37,7 +37,7 @@ function parse(body){const m=body.match(/<!--\s*ig:(\{.*?\})\s*-->/s);if(!m)thro
   // node publish.js reel <video url> <caption file>: Reels tab only (share_to_feed false), so the grid keeps the carousel
   if(CMD==='reel'){let uid=(process.env.IG_USER_ID||'').trim();if(!uid){if(FB())throw new Error('IG_USER_ID is required with a Facebook-type token');uid=String((await call('GET','/me',{fields:'user_id'})).user_id);}
     const cap=fs.readFileSync(B,'utf8').trim();if(cap.length>2200)throw new Error('caption is over 2,200 characters');
-    const c=(await call('POST',`/${uid}/media`,{media_type:'REELS',video_url:A,caption:cap,share_to_feed:'false'})).id;await ready(c,80,6000);
+    const cov=process.argv[5];const c=(await call('POST',`/${uid}/media`,{media_type:'REELS',video_url:A,caption:cap,share_to_feed:'false',...(cov?{cover_url:cov}:{})})).id;await ready(c,80,6000);
     const pub=await call('POST',`/${uid}/media_publish`,{creation_id:c});let link='';try{link=(await call('GET','/'+pub.id,{fields:'permalink'})).permalink||'';}catch(e){}
     console.log(JSON.stringify({id:pub.id,permalink:link}));return;}
   if(CMD==='refresh'){if(FB()){console.log(JSON.stringify({skip:'facebook-type token: no Instagram refresh needed'}));return;}const j=await call('GET','https://graph.instagram.com/refresh_access_token',{grant_type:'ig_refresh_token',access_token:TOK()});
