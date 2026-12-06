@@ -78,7 +78,7 @@ async function build(KIND,H){const {page,C,ageH,esc,posted,TAGS,ROWCSS,AD}=H;con
   const ceil=POS.flatMap(p=>pool.filter(x=>x.pos===p).sort((a,b)=>b.hi-a.hi).slice(0,2)),floor=POS.flatMap(p=>pool.filter(x=>x.pos===p).sort((a,b)=>b.lo-a.lo).slice(0,2));
   // ---- game environment ----
   const env=slotG.map(g=>{const fav=g.sp>=0?g.h:g.a,dog=fav===g.h?g.a:g.h,sp=Math.abs(g.sp||0);const ih=(g.tot||0)/2+(g.sp||0)/2,ia=(g.tot||0)/2-(g.sp||0)/2;
-    const out=g.roof&&g.roof!=='dome'&&g.roof!=='closed';const wx=out&&g.wx?[g.wx.w>=15?`wind ${Math.round(g.wx.w)} mph`:'',g.wx.pop>=50?`${g.wx.pop}% rain`:'',g.wx.t<=25?`${Math.round(g.wx.t)}°F`:''].filter(Boolean).join(', '):'';
+    const out=g.roof&&g.roof!=='dome'&&g.roof!=='closed';const wx=out&&g.wx?[g.wx.w>=15?`wind ${Math.round(g.wx.w)} mph`:'',g.wx.pop>=50?`rain chance ${g.wx.pop}%`:'',g.wx.t<=25?`${Math.round(g.wx.t)}°F`:''].filter(Boolean).join(', '):'';
     return {g,fav,dog,sp,tot:g.tot,ih,ia,wx};}).filter(x=>x.tot);
   const hiTot=[...env].sort((a,b)=>b.tot-a.tot).slice(0,early?1:3),loTot=early?[]:[...env].sort((a,b)=>a.tot-b.tot).slice(0,2),wxG=env.filter(x=>x.wx);
   // ---- slides ----
@@ -88,13 +88,14 @@ async function build(KIND,H){const {page,C,ageH,esc,posted,TAGS,ROWCSS,AD}=H;con
    .cv{font-size:30px;line-height:1.35;font-weight:650;padding:18px 0;border-bottom:1px solid #232429}.cv:last-child{border:0}.cv i{font-style:normal;color:#FF7A2E}`;
   const slate=early?'Early game':'Sunday';const eyb=`Week ${wk} · ${early?`${firstG.map(g=>g.a+' @ '+g.h).join(', ')} · `:''}`;
   const S1=[];const cap=[];
-  if(showInact){const rows=outs.map(o=>R(o.name,`${o.pos} · ${esc(o.team)} · ${esc(o.st)} · was ${o.was.toFixed(1)}${o.g?` · next up ${esc(o.g.name)} ${bp[o.g.id][0].toFixed(1)} → ${o.g.hm.toFixed(1)}`:''}`,'0','proj now'));
+  if(showInact&&(outs.length||cleared.length)){const rows=outs.map(o=>R(o.name,`${o.pos} · ${esc(o.team)} · ${esc(o.st)} · was ${o.was.toFixed(1)}${o.g?` · next up ${esc(o.g.name)} ${bp[o.g.id][0].toFixed(1)} → ${o.g.hm.toFixed(1)}`:''}`,'0','proj now'));
     S1.push(page(`<div class="ey">${eyb}inactives</div><h1>Ruled out<br><span>today.</span></h1>
      <div class="box" style="top:390px;padding:14px 36px">${rows.join('')||'<div class="note">No fantasy-relevant surprises: every player projected 5+ on Saturday night is active.</div>'}
      ${cleared.length?`<div class="note">Questionable, now cleared to play</div><div class="chips">${cleared.slice(0,8).map(id=>`<span>${esc(P[id].name)} ${P[id].hm.toFixed(1)}</span>`).join('')}</div>`:''}</div>
      <div class="foot">${early?'This game':'1 pm games'} only: ${early?'the 1 pm':'4 pm and night'} inactives come out about 90 minutes before those kickoffs. Status from Sleeper at ${E.hm.replace(/^0/,'')} ET; projections are Hashmark’s ${fmt} numbers.</div>`,CSS));
     cap.push(outs.length?`Ruled out today${early?'':' (1 pm games)'}:\n${outs.map(o=>`${o.name} (${o.pos}, ${o.team})${o.g?`: next up ${o.g.name}, ${bp[o.g.id][0].toFixed(1)} → ${o.g.hm.toFixed(1)}`:''}`).join('\n')}`:`No fantasy-relevant surprise inactives${early?'':' in the 1 pm games'}.`);
     if(cleared.length)cap.push(`Questionable, now active: ${cleared.slice(0,8).map(id=>P[id].name).join(', ')}.`);}
+  else if(showInact)cap.push(`No fantasy-relevant surprise inactives${early?'':' in the 1 pm games'}: every player projected 5+ on Saturday night is active.`);
   else cap.push(`Sleeper hadn't processed today's inactives when this went out, so they're not in this post. Check your league before kickoff.`);
   if(movers.length>=3){S1.push(page(`<div class="ey">${eyb}since last night</div><h1>Projections<br><span>on the move.</span></h1>
      <div class="box" style="top:390px;padding:14px 36px">${movers.map(x=>R(x.name,`${x.pos} · ${esc(x.team)} · ${tlab(x.team)} · was ${x.was.toFixed(1)}${x.why?' · '+esc(x.why):''}`,x.hm.toFixed(1),`${x.dd>0?'+':''}${x.dd}`)).join('')}</div>
@@ -108,10 +109,7 @@ async function build(KIND,H){const {page,C,ageH,esc,posted,TAGS,ROWCSS,AD}=H;con
   if(ceil.length>=6){S1.push(page(`<div class="ey">${eyb}ceilings</div><h1>Need a big week?<br><span>Highest ceilings.</span></h1>
      <div class="box" style="top:390px;padding:10px 36px">${ceil.map(x=>R(x.name,rng(x),x.hi.toFixed(1),'top of range')).join('')}</div>
      <div class="foot">Top of each player’s likely range (8 in 10 scores land inside it, tested on 2025–26 games). Two per position.</div>`,CSS+`.rw{height:72px}`));
-    S1.push(page(`<div class="ey">${eyb}floors</div><h1>Protecting a lead?<br><span>Safest floors.</span></h1>
-     <div class="box" style="top:390px;padding:10px 36px">${floor.map(x=>R(x.name,rng(x),x.lo.toFixed(1),'bottom of range')).join('')}</div>
-     <div class="foot">Bottom of each player’s likely range: the highest floors on the board. Two per position.</div>`,CSS+`.rw{height:72px}`));
-    cap.push(`Highest ceilings: ${ceil.map(x=>`${x.name} ${x.hi.toFixed(1)}`).join(', ')}.\nSafest floors: ${floor.map(x=>`${x.name} ${x.lo.toFixed(1)}`).join(', ')}.`);}
+    cap.push(`Highest ceilings (top of the likely range): ${ceil.map(x=>`${x.name} ${x.hi.toFixed(1)}`).join(', ')}.`);}
   const envRow=x=>R(`${x.g.a} @ ${x.g.h}`,`${tlab(x.g.h)} · ${x.fav} by ${x.sp} · ${x.g.h} ${x.ih.toFixed(1)}, ${x.g.a} ${x.ia.toFixed(1)} implied${x.wx?' · '+esc(x.wx):''}`,x.tot,'over/under');
   if(env.length&&!early){S1.push(page(`<div class="ey">${eyb}game environment</div><h1>Shootouts,<br><span>slogs and weather.</span></h1>
      <div class="box" style="top:390px;padding:10px 36px"><div class="hd2 g">Highest totals</div>${hiTot.map(envRow).join('')}<div class="hd2 r" style="margin-top:12px">Lowest totals</div>${loTot.map(envRow).join('')}
@@ -134,10 +132,10 @@ async function build(KIND,H){const {page,C,ageH,esc,posted,TAGS,ROWCSS,AD}=H;con
   const key=`${early?'early':'sunday'}-${season}-${wk}`;const all=[...S1.map(()=>0)];
   const checks=[C(d.week===wk,`app week ${d.week}, schedule week ${wk}`),C(ageH(d.built)<1,`app numbers ${(ageH(d.built)*60).toFixed(0)} min old (max 60)`),C(!!d.fresh,'Sleeper player list fetched fresh for this run'),
     C(!!base,base?`Saturday-night baseline from ${base.t}`:'no Saturday-night baseline saved'),C(firstG.length>0,`${firstG.length} ${early?'early':'1 pm'} game(s), none started`),
-    C(nSl>=(early?2:4),`${nSl} slides`),C(showInact,showInact?`inactives processed: ${changed.length} of ${Q.length} questionable players updated, ${newOut.length} new outs`:'inactives not processed by Sleeper yet: slide left out'),
+    C(nSl>=(early?2:3),`${nSl} slides`),C(showInact,showInact?`inactives processed: ${changed.length} of ${Q.length} questionable players updated, ${newOut.length} new outs`:'inactives not processed by Sleeper yet: slide left out'),
     ...outs.map(o=>C(OUTRX.test(o.st)&&o.was>=5&&first.has(o.team),`${o.name}: ${o.st}, ${o.team} plays ${early?'early':'at 1 pm'}, was ${o.was.toFixed(1)}`)),
     ...movers.map(x=>C(Math.abs(x.hm-x.was-x.dd)<.06&&x.hm<60,`${x.name}: ${x.was} → ${x.hm}`)),
-    ...[...ceil,...floor,...board].map(x=>C(live.has(x.team)&&!x.out&&x.lo<=x.hm+.01&&x.hm<=x.hi+.01,`${x.name}: ${x.lo}–${x.hi}, proj ${x.hm}`)),
+    ...[...ceil,...board].map(x=>C(live.has(x.team)&&!x.out&&x.lo<=x.hm+.01&&x.hm<=x.hi+.01,`${x.name}: ${x.lo}–${x.hi}, proj ${x.hm}`)),
     ...edges.map(x=>C(x.score>=1&&x.score<=99&&live.has(x.team),`${x.name} edge ${x.score}, game not started`)),C(!posted(key),'not posted yet')];
   return {key,checks,title:`Week ${wk} ${early?'early game':'Sunday'}: final word before kickoff`,html:[cover,...S1],snap:early?['early']:['s1','s4','sn'],
     caption:`Final word before ${early?'the early game':'kickoff'}, week ${wk}.\n\n${cap.join('\n\n')}\n\nProjections are Hashmark's ${fmt} numbers, live from the app at ${E.hm.replace(/^0/,'')} ET. ${early?'The 1 pm slate gets its own post at noon, after those inactives are out.':'4 pm and night inactives come out about 90 minutes before those kickoffs.'} Your own lineup, with the same numbers: link in bio.\n\n${TAGS} #fantasyfootballsunday`};}

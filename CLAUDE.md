@@ -775,6 +775,22 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   pick half-PPR pts from cdn sleeper stats vs the mean of the rest of that position's eligible pool; "N of M beat the
   average player you could have streamed"). Week 13 test: QB Rattler 23% 14.3 / Penix 36% / DeVito 21%; RB/WR thin
   (Wilson 5.97, Kupp 4.74); TE Otton, Engram; K Bates/McLaughlin/Stevens; DST GB/PHI/WAS. Not shown in the app yet.
+  SUNDAYS (owner 2026-12-06: busiest day): ig-sunday.yml + scripts/ig/sunday.js (own concurrency group; every slot has
+  EST and EDT crons, `node scripts/ig/sunday.js gate <kind>` decides by ET time). Sat 10-11:45 pm `baseline` (no post);
+  8:30-9:15 am `early` only when a Sunday game kicks off before noon, that game's teams only; 12:00-12:45 pm `sunday`
+  "Final word before kickoff" (inactives for 1 pm games, movers since Saturday, best edges, ceilings, game environment);
+  3:40/3:55 and 7:40/7:55 pm `snap` (no post); every 15 min from 3 pm `recap` once a slate (early/1 pm/4 pm/night) is
+  final on ESPN and 3.5 h past its last kickoff: Hashmark vs Sleeper avg miss, players closer, inside likely range,
+  2+ point disagreements, beat/missed (half-PPR, Sleeper live stats, players Sleeper projected 5+).
+  Inactives: Sleeper flips statuses between 11:30 and ~12:50 ET (Nov logs: ~20 None->Out, ~10 Q->None by 12:49). The noon
+  post WAITS (returns nothing) until 60%+ of the 1 pm teams' questionable players changed status vs the Saturday baseline
+  (or 2+ new outs when none were Q); the 12:38+ run posts without the inactives slide and says so. Sunday kinds run
+  appdata with IG_FRESH=1: the app gets a player list fetched from Sleeper that minute (page.route on /players/nfl;
+  the shared cdn copy is up to 6 h old) and D.status / D.projAll (all projected QB-TE, out=1 for outs) are saved.
+  Snapshots: private R2 hashmark-private/ig/snaps.json {"<season>-<wk>":{base|early|s1|s4|sn:{t,proj,status}}}, last 2
+  weeks kept. Floors slide dropped: E30 ranges depend only on projection + position, so floors = projection order.
+  Approval issues are not duplicated (same open title). Test: dispatch ig-sunday with now=<ISO>, force=1, forceinact=1
+  (test=1 default); snapwrite=1 stores the snapshot in a test. Recap tested on synthetic data only so far.
 
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
