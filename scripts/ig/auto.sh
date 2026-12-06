@@ -13,7 +13,7 @@ if [ "$KIND" = news ]; then   # cheap pass first: no browser unless there is a c
   python3 -c "import json,sys;d=json.load(open('$OUT/post.json'));sys.exit(0 if d.get('ok') else 1)" || { echo "news candidate held back:"; cat $OUT/post.json; [ "${IG_TEST:-}" = 1 ] || exit 0; }
 fi
 npx playwright install --with-deps chromium >/dev/null 2>&1
-case "$KIND" in proj|edges|breakout|matchups|story*) export IG_APPDATA=/tmp/appdata.json; node scripts/ig/appdata.js $IG_APPDATA || case "$KIND" in story*) echo "app numbers unavailable: story falls back";; *) exit 1;; esac;; esac
+case "$KIND" in proj|edges|breakout|matchups|streamers|story*) export IG_APPDATA=/tmp/appdata.json; node scripts/ig/appdata.js $IG_APPDATA || case "$KIND" in story*) echo "app numbers unavailable: story falls back";; *) exit 1;; esac;; esac
 case "$KIND" in story*) node scripts/ig/story.js "$KIND" $OUT || exit 1;; *) node scripts/ig/make.js "$KIND" $OUT || exit 1;; esac
 python3 -c "import json,sys;d=json.load(open('$OUT/post.json'));sys.exit(1 if d.get('none') else 0)" || exit 0
 python3 -c "import json,sys;d=json.load(open('$OUT/post.json'));s=json.load(open('$IG_STATE'));sys.exit(1 if d.get('key') in (s.get('posted') or {}) else 0)" 2>/dev/null || { echo "already posted: nothing to do"; exit 0; }
@@ -45,6 +45,7 @@ s.setdefault('posted',{})[k]={'t':int(time.time()),'url':link,'img':img};d=s.set
 if news:d['news']=d.get('news',0)+1
 if post.get('story'):d['stories']=d.get('stories',0)+1
 if post.get('spot'):s['spot']=post['spot']
+if post.get('picks'):s.setdefault('streamers',{})[k]=post['picks']
 json.dump(s,open(p,'w'))
 PY
     $W r2 object put hashmark-private/ig/state.json --file $IG_STATE --content-type application/json >/dev/null 2>&1

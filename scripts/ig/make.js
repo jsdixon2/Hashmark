@@ -176,6 +176,31 @@ async function matchups(){const d=AD();if(!d||!d.dvp)return null;const {wk,seaso
   <div class="foot">Fantasy points each defense allows per game to the position this season. Start the players facing them with confidence.</div>`,ROWCSS+`.rw{height:86px}`);
   return {key:`dvp-${season}-${wk}`,checks,title:`Week ${wk} defenses to attack`,html:[html],caption:`Week ${wk}: the defenses giving up the most to each position.\n\n${rows.map(x=>`${x.pos}s vs ${x.def}: ${x.allowed.toFixed(1)} a game (avg ${x.avgp.toFixed(1)}), ${x.off} ${x.home?'hosts':'visits'} them`).join('\n')}\n\nHashmark turns these into a 1-99 edge for every player in your lineup. Link in bio.\n\n${TAGS}`};}
 
+// Streamers of the week: carousel (cover + one slide per position). Roster % = sampled Sleeper redraft leagues.
+async function streamers(){const d=AD();if(!d||!d.stream)return null;const st=d.stream;const {T,wk,season}=await curWeek();
+  const ORDER=['QB','RB','WR','TE','K','DEF'],LBL={DEF:'D/ST'};const has=ORDER.filter(p=>(st.pos[p]||[]).length);
+  const lbl=p=>LBL[p]||p,pct2=x=>x<.005?'<1%':Math.round(x*100)+'%',cutTxt=p=>Math.round(st.cut[p]*100)+'%';
+  const wkGames=T.games.filter(g=>g.wk===st.week);
+  const checks=[C(st.week===wk,`app week ${st.week}, schedule week ${wk}`),C(wkGames.length&&wkGames.every(g=>!g.final),`week ${st.week} games not started`),
+    C(ageH(d.built)<3,'app numbers pulled within 3 h'),C(st.n>=200,`roster % from ${st.n} Sleeper redraft leagues (need 200+)`),C(ageH(st.built)<96,`roster % ${ageH(st.built).toFixed(0)} h old`),
+    C(has.length>=5,`${has.length} positions with streamers`),
+    ...has.flatMap(p=>st.pos[p].map(x=>C(x.pct<st.cut[p]&&x.m>=st.min[p]&&x.m<45&&x.name.length>2,`${lbl(p)} ${x.name}: ${pct2(x.pct)} rostered (< ${cutTxt(p)}), proj ${x.m}`))),
+    C(!posted(`streamers-${season}-${st.week}`),'not posted this week yet')];
+  const fmt=d.rec===1?'PPR':d.rec===.5?'half-PPR':'';
+  const cover=page(`<div class="ey">Week ${st.week} · streamers</div><h1>Available in most<br><span>leagues. Worth a start.</span></h1>
+   <div class="box" style="top:410px;padding:14px 36px">${has.map(p=>`<div class="rw"><div><b>${lbl(p)}</b><small>${st.pos[p].map(x=>esc(x.name)).join(' · ')}</small></div><div class="n"><span>under ${cutTxt(p)} rostered</span></div></div>`).join('')}</div>
+   <div class="foot">Roster % = share of ${st.n} sampled Sleeper redraft leagues. Projections are Hashmark’s ${fmt} numbers for week ${st.week}, nudged by the next 3 matchups. Swipe →</div>`,ROWCSS+`.rw{height:96px}.rw small{display:block;max-width:820px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}`);
+  const slide=p=>page(`<div class="ey">Week ${st.week} · ${lbl(p)} streamers</div><h1>${lbl(p)}<br><span>streamers.</span></h1>
+   <div class="box" style="top:390px;padding:10px 36px">${st.pos[p].map(x=>`<div class="sr"><div class="t"><b>${esc(x.name)}</b><em>${x.m.toFixed(1)}</em></div>
+     <div class="m"><span>${p==='DEF'?'':esc(x.team)+' '}${x.home?'vs':'@'} ${esc(x.opp)}</span><span class="pc">${pct2(x.pct)} rostered</span><span>proj${x.lo!=null?` ${x.lo}–${x.hi}`:''}</span></div>${x.why?`<p>${esc(x.why)}</p>`:''}</div>`).join('')}</div>
+   <div class="foot">Rostered in under ${cutTxt(p)} of ${st.n} sampled Sleeper redraft leagues. Projection = Hashmark’s most likely ${fmt} score${p==='K'||p==='DEF'?' (K and D/ST use Sleeper’s)':''}.</div>`,
+   `.sr{padding:22px 0;border-bottom:1px solid #232429}.sr:last-child{border:0}.sr .t{display:flex;justify-content:space-between;align-items:baseline}.sr b{font-size:40px;font-weight:800;letter-spacing:-.02em}.sr em{font-style:normal;font-size:46px;font-weight:800;color:#FF7A2E}
+   .sr .m{display:flex;gap:22px;margin-top:6px;font-size:23px;color:#8E8E93;font-weight:600}.sr .m .pc{color:#F5F5F7}.sr p{margin-top:8px;font-size:24px;color:#C7C7CC;line-height:1.35}`);
+  const line=x=>`${x.name}${x.pos==='DEF'?'':` (${x.team})`} ${x.home?'vs':'at'} ${x.opp}: ${x.m.toFixed(1)} proj, ${pct2(x.pct)} rostered`;
+  return {key:`streamers-${season}-${st.week}`,checks,title:`Week ${st.week} streamers`,html:[cover,...has.map(slide)],
+    picks:{season,week:st.week,cut:st.cut,picks:has.flatMap(p=>st.pos[p].map(x=>({id:x.id,pos:p,name:x.name,m:x.m}))),pool:st.pool},
+    caption:`Week ${st.week} streamers: players rostered in under ${cutTxt('QB')} of Sleeper redraft leagues (K and D/ST under ${cutTxt('K')}) who are worth a start.\n\n${has.map(p=>`${lbl(p)}\n${st.pos[p].map(line).join('\n')}`).join('\n\n')}\n\nRoster % comes from ${st.n} sampled public Sleeper redraft leagues. Projections are Hashmark's ${fmt} numbers, nudged by each player's next three matchups. We grade these picks every week, good or bad.\n\nFor your own league, Hashmark ranks every free agent by the points he adds to YOUR lineup. Link in bio.\n\n${TAGS} #streamers #waiverwire`};}
+
 function scan(P){const txt=(P.caption||'')+(P.html||[]).join('');const bad=txt.match(/\b(NaN|undefined|null|Infinity)\b/);return C(!bad,bad?`text contains "${bad[0]}"`:'no NaN/undefined/null in the text');}
 async function addChecks(P){const {T,wk,season}=await curWeek();const k=P.kind;const c=P.checks=P.checks||[];
   if(k==='picks'){const G=T.games.filter(g=>!g.final&&g.wk===wk);P.key=`picks-${season}-${wk}`;
@@ -191,7 +216,7 @@ async function addChecks(P){const {T,wk,season}=await curWeek();const k=P.kind;c
 
 (async()=>{const now=new Date(),day=now.getUTCDay(),wkNo=Math.floor(now/6048e5);
   if(KIND==='auto')KIND={0:'proj',2:'scorecard',3:'breakout',4:'matchups',6:'edges'}[day]||'none';
-  let P=KIND==='picks'?await picks():KIND==='scorecard'?await scorecard():KIND==='power'?await power():KIND==='buysell'?await buysell():KIND==='news'?await news():KIND==='proj'?await projs():KIND==='edges'?await edges():KIND==='breakout'?await breakout():KIND==='matchups'?await matchups():KIND==='feature'?feature(+(process.env.IG_FEATURE||wkNo)):null;
+  let P=KIND==='picks'?await picks():KIND==='scorecard'?await scorecard():KIND==='power'?await power():KIND==='buysell'?await buysell():KIND==='news'?await news():KIND==='streamers'?await streamers():KIND==='proj'?await projs():KIND==='edges'?await edges():KIND==='breakout'?await breakout():KIND==='matchups'?await matchups():KIND==='feature'?feature(+(process.env.IG_FEATURE||wkNo)):null;
   if(!P){fs.writeFileSync(path.join(OUT,'post.json'),JSON.stringify({none:true,kind:KIND}));console.log('nothing to post for',KIND);return;}
   P.kind=KIND;await addChecks(P);
   if(process.env.IG_DRY){fs.writeFileSync(path.join(OUT,'post.json'),JSON.stringify({dry:true,kind:KIND,key:P.key,ok:P.checks.every(x=>x.ok),checks:P.checks}));console.log('dry run',KIND,P.key,P.checks.filter(x=>!x.ok).map(x=>x.msg).join('; '));return;}
@@ -199,7 +224,9 @@ async function addChecks(P){const {T,wk,season}=await curWeek();const k=P.kind;c
   if(P.html){const b=await chromium.launch();for(const [i,h] of P.html.entries()){const pg=await b.newPage({viewport:{width:1080,height:1350}});await pg.setContent(h,{waitUntil:'load'});
       await pg.evaluate(()=>document.fonts.ready);await pg.waitForTimeout(200);
       const over=await pg.evaluate(()=>[...document.querySelectorAll('.box,.foot,h1')].some(e=>e.getBoundingClientRect().bottom>1350||e.scrollWidth>e.clientWidth+2));P.checks.push(C(!over,over?'something runs off the image':'layout fits the image'));
-      const f=path.join(OUT,`${i+1}.png`);await pg.screenshot({path:f});images.push(f);await pg.close();}await b.close();}
+      const f=path.join(OUT,`${i+1}.png`);await pg.screenshot({path:f});images.push(f);
+      if(process.env.IG_TEST==='1'){await pg.evaluate(()=>{document.body.style.zoom='.5';});await pg.setViewportSize({width:540,height:675});console.log(`POSTB64 ${i+1} `+(await pg.screenshot({type:'jpeg',quality:55})).toString('base64'));}
+      await pg.close();}await b.close();}
   else for(const [i,f] of P.files.entries()){const t=path.join(OUT,`${i+1}.png`);fs.copyFileSync(f,t);images.push(t);}
-  const post={kind:KIND,key:P.key||`${KIND}-${now.toISOString().slice(0,10)}`,news:!!P.news,title:P.title,caption:P.caption,images:images.map(f=>path.basename(f)),checks:P.checks,ok:P.checks.every(x=>x.ok)};
+  const post={kind:KIND,picks:P.picks||null,key:P.key||`${KIND}-${now.toISOString().slice(0,10)}`,news:!!P.news,title:P.title,caption:P.caption,images:images.map(f=>path.basename(f)),checks:P.checks,ok:P.checks.every(x=>x.ok)};
   fs.writeFileSync(path.join(OUT,'post.json'),JSON.stringify(post,null,1));console.log(JSON.stringify({...post,caption:post.caption.slice(0,160)+'…'},null,1));})().catch(e=>{console.error(e);process.exit(1);});

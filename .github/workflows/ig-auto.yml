@@ -6,6 +6,7 @@ name: ig-auto
 #   Sun 9:47 ET  Hashmark vs Sleeper projections   Tue 11:47 ET projection scorecard
 #   Wed 11:47 ET breakout watch                    Thu 11:47 ET defenses to attack
 #   Sat 11:47 ET best edges   (buy low / sell high paused: trade deadlines have passed; manual kind "buysell")
+#   Tue 7:00 pm ET streamers (carousel, roster % from data/rostered.json)
 #   (picks and power rankings stay available as manual kinds)
 #   hourly 7:17 am-10:17 pm ET: breaking news (2+ outlets, matched to Sleeper, max 2 a day)
 on:
@@ -18,6 +19,11 @@ on:
     - {cron: "47 16 * * 2,3,4,6"}
     - {cron: "12 17 * * 2,3,4,6"}
     - {cron: "37 17 * * 2,3,4,6"}
+    # streamers: Tue 7:00 pm ET (00:00 UTC Wed) + backups, last try Wed 8:30 am ET (Sleeper's week can flip late)
+    - {cron: "0 0 * * 3"}
+    - {cron: "25 0 * * 3"}
+    - {cron: "50 0 * * 3"}
+    - {cron: "30 13 * * 3"}
     - {cron: "17 12-23,0-3 * * *"}
   workflow_dispatch:
     inputs:
@@ -45,7 +51,8 @@ jobs:
       - name: Pick the slot
         run: |
           case "${{ github.event.schedule }}" in
-            "17 12-23,0-3 * * *") k=news;; "") k="${{ inputs.kind }}";; *) k=auto;; esac
+            "17 12-23,0-3 * * *") k=news;; "0 0 * * 3"|"25 0 * * 3"|"50 0 * * 3"|"30 13 * * 3") k=streamers;;
+            "") k="${{ inputs.kind }}";; *) k=auto;; esac
           echo "KIND=$k" >> "$GITHUB_ENV"; echo "slot: $k"
       - name: Seed state (one-time)
         if: env.KIND == 'seed'

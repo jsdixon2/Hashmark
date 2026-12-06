@@ -7,8 +7,9 @@ p.on('pageerror',e=>console.log('pageerror',e.message));
 await p.goto('https://hashmarkff.com/',{waitUntil:'domcontentloaded'});await p.waitForSelector('#gDemo',{timeout:60000});await p.click('#gDemo');
 for(let i=0;i<60;i++){await p.waitForTimeout(3000);const ok=await p.evaluate(()=>typeof S!=='undefined'&&S.demo184&&S.mode==='live'&&!document.querySelector('#gate.on'));if(ok)break;if(i===59)throw new Error('demo did not open');}
 await p.waitForTimeout(15000);
+let RO=null;try{RO=JSON.parse(fs.readFileSync(require('path').join(__dirname,'..','..','data','rostered.json'),'utf8'));}catch(e){}
 let TR=[];try{const r=await fetch('https://cdn.hashmarkff.com/sleeper/players/nfl/trending/add');if(r.ok)TR=await r.json();}catch(e){}
-const D=await p.evaluate((TR)=>{const nm=x=>x.name||((x.fn||'')+' '+(x.ln||'')).trim();const POS=['QB','RB','WR','TE'];const fin=v=>typeof v==='number'&&isFinite(v);
+const D=await p.evaluate(async ([TR,RO])=>{const nm=x=>x.name||((x.fn||'')+' '+(x.ln||'')).trim();const POS=['QB','RB','WR','TE'];const fin=v=>typeof v==='number'&&isFinite(v);
   const rec=S.L&&S.L.scoring?S.L.scoring.rec:null;const out={built:new Date().toISOString(),week:S.week,season:S.season,rec,slate:typeof slateIsCurrent==='function'?slateIsCurrent():null};
   // projections: Hashmark's weekly number vs Sleeper's for players Sleeper projects 8+
   out.proj=Object.values(PL).filter(x=>POS.includes(x.pos)&&fin(x.proj)&&x.proj>=8).map(x=>{const h=hmProj(x);const m=typeof matchup==='function'?matchup(x):null;
@@ -22,6 +23,23 @@ const D=await p.evaluate((TR)=>{const nm=x=>x.name||((x.fn||'')+' '+(x.ln||'')).
   out.dvp=Object.values(dv);
   out.edgesAll=(typeof exploits==='function'?exploits():[]).slice(0,120).map(e=>({id:e.p.id,name:nm(e.p),pos:e.p.pos,team:e.p.team,opp:e.m.opp,home:!!e.m.home,score:e.score,why:e.R.filter(r=>r[0]==='good').map(r=>r[1]).slice(0,1)}));
   out.trend=(TR||[]).map(t=>({t,x:PL[t.player_id]})).filter(o=>o.x&&POS.includes(o.x.pos)).slice(0,8).map(({t,x})=>{const r=typeof rosPPG==='function'?rosPPG(x):null;return {id:x.id,name:nm(x),pos:x.pos,team:x.team,adds:t.count,ros:fin(r)?+r.toFixed(1):null};}).filter(o=>o.ros!=null);
-  return out;},TR);
+  // streamers: low-rostered players in sampled Sleeper redraft leagues, scored like the app's Streamers card
+  try{if(typeof TM!=='undefined'&&!TM&&typeof loadTeams==='function')await loadTeams();}catch(e){}
+  const CUT={QB:.4,RB:.4,WR:.4,TE:.4,K:.5,DEF:.5},MIN={QB:14,RB:8,WR:8,TE:6,K:7,DEF:6};out.stream=null;
+  if(RO&&RO.pct&&typeof TM!=='undefined'&&TM){const st={week:S.week,cut:CUT,min:MIN,n:RO.n,built:RO.built,pos:{},pool:{}};
+    for(const pos of Object.keys(CUT)){const xs=[];
+      for(const x of Object.values(PL)){if(x.pos!==pos||!x.team)continue;const pct=RO.pct[x.id]||0;if(pct>=CUT[pos])continue;
+        if(/^(IR|Out|Doubtful|PUP|Sus|NA)/i.test(x.injury_status||x.inj||''))continue;
+        let m=null,lo=null,hi=null;if(pos==='K'||pos==='DEF'){m=fin(x.proj)?x.proj:null;}else{const h=hmProj(x);if(!h||h.bye||h.out)continue;m=h.m;lo=h.lo;hi=h.hi;}
+        if(!fin(m)||m<MIN[pos])continue;const e=typeof tmEnv==='function'?tmEnv(x,3):[];
+        const fs=e.map(z=>pos==='DEF'?(z.allowed?1+(21.5-z.allowed)/21.5*.6:1):pos==='K'?(z.imp?1+(z.imp/22-1)*.5:1):(z.f||1));
+        const score=m*(.6+.4*(fs.length?fs.reduce((a,b)=>a+b,0)/fs.length:1));const mu=typeof matchup==='function'?matchup(x):null;const n0=e[0]||{};
+        const why=pos==='DEF'?(fin(n0.allowed)?`opponent projected for ${n0.allowed.toFixed(1)} pts`:''):pos==='K'?(fin(n0.imp)?`team projected for ${n0.imp.toFixed(1)} pts`:''):
+          (mu&&mu.rank&&mu.rank<=10&&fin(mu.allowed)?`${mu.opp} allows ${mu.allowed.toFixed(1)} a game to ${pos}s (#${mu.rank} most)`:n0.f&&n0.f>1.03?`good scoring outlook next 3 weeks`:'');
+        xs.push({id:x.id,name:pos==='DEF'?(x.name||x.team+' D/ST'):nm(x),pos,team:x.team,opp:(mu&&mu.opp)||n0.o||'',home:mu?!!mu.home:!!n0.home,m:+m.toFixed(2),lo:fin(lo)?+lo.toFixed(1):null,hi:fin(hi)?+hi.toFixed(1):null,pct,score:+score.toFixed(2),why});}
+      xs.sort((a,b)=>b.score-a.score);st.pos[pos]=xs.slice(0,3);st.pool[pos]=xs.map(z=>z.id);}
+    out.stream=st;}
+  return out;},[TR,RO]);
+console.log('streamers',D.stream?Object.entries(D.stream.pos).map(([k,v])=>k+':'+v.map(z=>z.name+' '+Math.round(z.pct*100)+'% '+z.m).join(', ')).join(' | '):'none');
 console.log('week',D.week,'rec',D.rec,'slate',D.slate,'proj',D.proj.length,'edges',D.edges.length,'brk',D.brk.length,'dvp',D.dvp.length);
 fs.writeFileSync(OUT,JSON.stringify(D));await b.close();})().catch(e=>{console.error(e);process.exit(1);});
