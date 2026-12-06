@@ -812,9 +812,7 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   bars fill, numbers count up, end card) -> ffmpeg H.264 + silent AAC -> R2 ig/<id>/reel.mp4 -> publish.js reel
   (media_type REELS, share_to_feed false: Reels tab only). Never blocks the post; IG_REELS=0 turns it off. Posts approved
   by hand (/post) get no reel. Test runs build the reel and print REELB64 frames. (3) kind `research` Fri 12:47 pm ET
-  (auto map day 5): scripts/ig/research.js topics in order, each once (key research-<id>): doubtful (counted 2026-12-06
-  from injury reports x snaps 2021-26: Doubtful 1/286 played, Q full 69.7% n 478, Q limited 64.0% n 1,493, Q no practice
-  43.3% n 381, Out 2/1,865), wind, revenge, restweek, history, latescratch, handcuffs, futurepicks, draftclass,
+  (auto map day 5): scripts/ig/research.js topics in order, each once (key research-<id>): wind, revenge, restweek, history, latescratch, handcuffs, futurepicks, draftclass,
   coordinators, contracts, tradehabits. 4 slides: hook + big number, bars, what it means, how we tested.
   Owner 2026-12-06: injury designations moved OUT of research into a weekly kind `injuries` (make.js injuries()): Fri 8:47
   pm ET + backups (ig-auto 01:47/02:12/02:37 UTC Sat), last try Sat 9:17 am ET. Sunday games only. Game status = Sleeper
