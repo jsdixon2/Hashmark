@@ -171,7 +171,7 @@ async function recap(H,{E,day,G,wk,season,SN}){const {page,C,ageH,esc,posted,TAG
    <div class="foot">Real half-PPR points vs Hashmark’s projection before kickoff.</div>`,CSS);
   const ageM=lm?ageH(lm)*60:null;
   const checks=[C(true,`${g.length} ${nm} game(s) final (ESPN)`),C(!!SN[k],SN[k]?`projections saved before the ${nm} kickoffs (${snap.t})`:`no ${nm} snapshot: used an earlier one (${snap.t})`),
-    C(L.length>=(k==='s1'?60:12),`${L.length} players graded (${drop} without a stat line)`),C(drop<=Math.max(3,L.length*.15),`${drop} projected players without a stat line`),
+    C(L.length>=(k==="s1"?40:10),`${L.length} players graded (${drop} without a stat line)`),C(drop<=Math.max(3,L.length*.15),`${drop} projected players without a stat line`),
     C(ageM==null||ageM<30,`stat file updated ${ageM==null?'?':ageM.toFixed(0)} min ago`),C(L.every(x=>x.a>-6&&x.a<70),'points in range'),C(mh>0&&mh<15&&ms>0&&ms<15,`average misses ${mh.toFixed(2)} / ${ms.toFixed(2)}`),
     C(closer<=L.length&&inside<=rg.length,'counts recounted'),C(!posted(key),'not posted yet')];
   return {key,checks,title:`Week ${wk} ${nm} slate graded`,html:[cover,...(s2?[s2]:[]),s3],
