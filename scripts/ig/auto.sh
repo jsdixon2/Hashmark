@@ -12,8 +12,8 @@ if [ "$KIND" = news ]; then   # cheap pass first: no browser unless there is a c
   python3 -c "import json,sys;d=json.load(open('$OUT/post.json'));sys.exit(0 if d.get('ok') else 1)" || { echo "news candidate held back:"; cat $OUT/post.json; [ "${IG_TEST:-}" = 1 ] || exit 0; }
 fi
 npx playwright install --with-deps chromium >/dev/null 2>&1
-case "$KIND" in proj|edges|breakout|matchups) export IG_APPDATA=/tmp/appdata.json; node scripts/ig/appdata.js $IG_APPDATA || exit 1;; esac
-node scripts/ig/make.js "$KIND" $OUT || exit 1
+case "$KIND" in proj|edges|breakout|matchups|story*) export IG_APPDATA=/tmp/appdata.json; node scripts/ig/appdata.js $IG_APPDATA || case "$KIND" in story*) echo "app numbers unavailable: story falls back";; *) exit 1;; esac;; esac
+case "$KIND" in story*) node scripts/ig/story.js "$KIND" $OUT || exit 1;; *) node scripts/ig/make.js "$KIND" $OUT || exit 1;; esac
 python3 -c "import json,sys;d=json.load(open('$OUT/post.json'));sys.exit(1 if d.get('none') else 0)" || exit 0
 if [ "${IG_TEST:-}" = 1 ]; then python3 -c "import json;d=json.load(open('$OUT/post.json'));print(d['title'],'| ok' if d['ok'] else '| REVIEW');[print(' ','OK ' if c['ok'] else 'NO ',c['msg']) for c in d['checks']];print(d['caption'])"; exit 0; fi
 read -r KEY KINDR OK NEWS <<<"$(python3 -c "import json;d=json.load(open('$OUT/post.json'));print(d['key'],d['kind'],int(d['ok']),int(d['news']))")"
@@ -33,15 +33,21 @@ if [ "$OK" = 1 ] && [ "${IG_AUTO:-1}" != 0 ]; then
   bash scripts/ig/token.sh && source <(grep '^IG_TOKEN=' "$GITHUB_ENV" | tail -1 | sed 's/^/export /')
   if res=$(node scripts/ig/publish.js post /tmp/body.md 2>&1); then
     link=$(echo "$res" | tail -1 | python3 -c "import json,sys;print(json.load(sys.stdin).get('permalink',''))")
-    python3 - "$KEY" "$NEWS" "$link" <<'PY'
-import json,sys,time;k,news,link=sys.argv[1],sys.argv[2]=='1',sys.argv[3];p='/tmp/ig-state.json';s=json.load(open(p))
-s.setdefault('posted',{})[k]={'t':int(time.time()),'url':link};d=s.setdefault('day',{}).setdefault(time.strftime('%Y-%m-%d'),{});d['posts']=d.get('posts',0)+1
+    $W r2 object get hashmark-private/ig/state.json --file $IG_STATE >/dev/null 2>&1 || true   # re-read: another run may have written since
+    python3 - "$KEY" "$NEWS" "$link" "https://cdn.hashmarkff.com/ig/$ID/1.png" "$OUT/post.json" <<'PY'
+import json,sys,time,datetime,zoneinfo;k,news,link,img,pj=sys.argv[1],sys.argv[2]=='1',sys.argv[3],sys.argv[4],sys.argv[5];p='/tmp/ig-state.json'
+try:s=json.load(open(p))
+except Exception:s={}
+post=json.load(open(pj));day=datetime.datetime.now(zoneinfo.ZoneInfo('America/New_York')).strftime('%Y-%m-%d')
+s.setdefault('posted',{})[k]={'t':int(time.time()),'url':link,'img':img};d=s.setdefault('day',{}).setdefault(day,{});d['posts']=d.get('posts',0)+1
 if news:d['news']=d.get('news',0)+1
+if post.get('story'):d['stories']=d.get('stories',0)+1
+if post.get('spot'):s['spot']=post['spot']
 json.dump(s,open(p,'w'))
 PY
     $W r2 object put hashmark-private/ig/state.json --file $IG_STATE --content-type application/json >/dev/null 2>&1
-    n=$(printf '%s\n\n**Checks**\n%s\n\nPosted automatically: %s\n' "$(sed '/^To post it/d' /tmp/body.md)" "$CHECKS" "$link" | gh issue create --title "Posted: $TITLE" --label ig-posted --body-file - | grep -o '[0-9]*$')
-    gh issue close "$n" >/dev/null; echo "posted $KEY $link"
+    if [ "$KINDR" != story ]; then n=$(printf '%s\n\n**Checks**\n%s\n\nPosted automatically: %s\n' "$(sed '/^To post it/d' /tmp/body.md)" "$CHECKS" "$link" | gh issue create --title "Posted: $TITLE" --label ig-posted --body-file - | grep -o '[0-9]*$')
+    gh issue close "$n" >/dev/null; fi; echo "posted $KEY $link"
   else echo "$res"; OK=0; CHECKS="$CHECKS
 - ❌ Instagram refused it: $(echo "$res" | grep -m1 ERROR | cut -c1-300)"; fi
 fi

@@ -21,13 +21,14 @@ function parse(body){const m=body.match(/<!--\s*ig:(\{.*?\})\s*-->/s);if(!m)thro
   return {...meta,caption:c[1].trim()};}
 (async()=>{
   if(CMD==='draft'){const post=JSON.parse(fs.readFileSync(path.join(A,'post.json'),'utf8'));const urls=post.images.map(f=>B.replace(/\/$/,'')+'/'+f);
-    const meta={kind:post.kind,key:post.key||'',images:urls};
+    const meta={kind:post.kind,key:post.key||'',images:urls,story:!!post.story};
     process.stdout.write(`**${post.title}** · ${post.kind} post for @hashmark_ff\n\n${urls.map((u,i)=>`<img src="${u}" width="360" alt="image ${i+1}">`).join(' ')}\n\n`+
       `To post it, comment **/post**. To drop it, comment **/skip** (or just close the issue). Edit the caption below first if you want: the post uses whatever is in the box when you comment.\n\n`+
       `<!-- CAPTION -->\n\`\`\`text\n${post.caption}\n\`\`\`\n<!-- /CAPTION -->\n\n<!-- ig:${JSON.stringify(meta)} -->\n`);return;}
   if(CMD==='post'){const P=parse(fs.readFileSync(A,'utf8'));let uid=(process.env.IG_USER_ID||'').trim();if(!uid){if(FB())throw new Error('IG_USER_ID is required with a Facebook-type token');uid=String((await call('GET','/me',{fields:'user_id'})).user_id);}
     if(P.caption.length>2200)throw new Error('caption is over 2,200 characters');let creation;
-    if(P.images.length===1){creation=(await call('POST',`/${uid}/media`,{image_url:P.images[0],caption:P.caption})).id;}
+    if(P.story){creation=(await call('POST',`/${uid}/media`,{image_url:P.images[0],media_type:'STORIES'})).id;}
+    else if(P.images.length===1){creation=(await call('POST',`/${uid}/media`,{image_url:P.images[0],caption:P.caption})).id;}
     else{const kids=[];for(const u of P.images.slice(0,10)){const k=(await call('POST',`/${uid}/media`,{image_url:u,is_carousel_item:'true'})).id;await ready(k);kids.push(k);}
       creation=(await call('POST',`/${uid}/media`,{media_type:'CAROUSEL',children:kids.join(','),caption:P.caption})).id;}
     await ready(creation);const pub=await call('POST',`/${uid}/media_publish`,{creation_id:creation});

@@ -1,0 +1,85 @@
+// Instagram stories (1080x1920): two a day, picked by Eastern day + slot (am/pm). Same checks as feed posts.
+//   am: teaser of today's feed post (Mon/Fri: feature spotlight)    pm: Mon/Thu/Sun night-game edges, Tue waiver risers,
+//   Wed/Sat start-sit "this or that", Fri stat of the week. Anything without data falls back to a feature spotlight.
+// Usage: node scripts/ig/story.js <story|story-am|story-pm|story-<type>> <out dir>   (env IG_STATE, IG_APPDATA)
+const {chromium}=require('playwright');const fs=require('fs');const path=require('path');
+const ROOT=path.join(__dirname,'..','..');let [KIND,OUT]=[process.argv[2]||'story',process.argv[3]||'/tmp/ig'];fs.mkdirSync(OUT,{recursive:true});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));const pc=x=>Math.round(x*100)+'%';
+const C=(ok,msg)=>({ok:!!ok,msg});const ageH=t=>(Date.now()-new Date(t).getTime())/36e5;
+const STATE=(()=>{try{return JSON.parse(fs.readFileSync(process.env.IG_STATE||'/tmp/ig-state.json','utf8'));}catch(e){return {};}})();
+const AD=(()=>{try{return JSON.parse(fs.readFileSync(process.env.IG_APPDATA||'/tmp/appdata.json','utf8'));}catch(e){return null;}})();
+async function data(n){try{const r=await fetch('https://hashmarkff.com/data/'+n,{signal:AbortSignal.timeout(15000)});if(r.ok)return await r.json();}catch(e){}return JSON.parse(fs.readFileSync(path.join(ROOT,'data',n),'utf8'));}
+// Eastern date/day/hour
+const ET=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'short',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hour12:false}).formatToParts(new Date()).reduce((o,p)=>(o[p.type]=p.value,o),{});
+const DAY=ET.weekday,DATE=`${ET.year}-${ET.month}-${ET.day}`,HOUR=+ET.hour%24,SLOT=KIND==='story-am'?'am':KIND==='story-pm'?'pm':HOUR<15?'am':'pm';
+const MARK=s=>`<svg viewBox="10 10 80 80" width="${s}" height="${s}"><rect x="12" y="44.5" width="76" height="11" rx="5.5" fill="#F5F5F7"/><rect x="20" y="12.5" width="14" height="27" rx="3" fill="#E85A0C"/><rect x="66" y="12.5" width="14" height="27" rx="3" fill="#E85A0C"/><rect x="20" y="60.5" width="14" height="27" rx="3" fill="#E85A0C"/><rect x="66" y="60.5" width="14" height="27" rx="3" fill="#E85A0C"/></svg>`;
+const FONT='data:font/woff2;base64,'+fs.readFileSync(path.join(ROOT,'fonts','inter-latin-wght-normal.woff2')).toString('base64');
+const page=(body,extra='')=>`<!doctype html><html><head><meta charset="utf-8"><style>@font-face{font-family:Inter;font-weight:100 900;src:url(${FONT}) format("woff2")}
+*{box-sizing:border-box;margin:0}body{width:1080px;height:1920px;font-family:Inter;background:#06070A;color:#F5F5F7;overflow:hidden;position:relative}
+.glow{position:absolute;inset:0;background:radial-gradient(70% 35% at 50% 100%,rgba(232,90,12,.24),transparent 70%),radial-gradient(60% 25% at 0% 0%,rgba(232,90,12,.14),transparent 70%)}
+.top{position:absolute;left:80px;right:80px;top:250px;display:flex;justify-content:space-between;align-items:center}.wm{display:flex;align-items:center;gap:14px;font-weight:750;font-size:44px;letter-spacing:-.035em}
+.ey{position:absolute;left:80px;right:80px;top:350px;font-size:30px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#FF7A2E}
+h1{position:absolute;left:80px;right:80px;top:400px;font-weight:800;font-size:84px;letter-spacing:-.045em;line-height:1.02}h1 span{color:#FF7A2E}
+.box{position:absolute;left:80px;right:80px;background:#111215;border:2px solid #212227;border-radius:40px;padding:20px 40px}
+.rw{display:flex;justify-content:space-between;align-items:center;height:104px;border-bottom:1px solid #232429}.rw:last-child{border:0}.rw b{display:block;font-size:38px;font-weight:800;letter-spacing:-.02em}
+.rw small{display:block;font-size:25px;color:#8E8E93;font-weight:600;max-width:640px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rw .n{text-align:right}.rw em{display:block;font-style:normal;font-size:46px;font-weight:800}.rw span{font-size:23px;color:#8E8E93;font-weight:600}
+.cta{position:absolute;left:80px;right:80px;bottom:330px;text-align:center;background:linear-gradient(90deg,#D9500B,#FF7A2E);border-radius:999px;padding:28px;font-size:38px;font-weight:800;box-shadow:0 20px 60px rgba(232,90,12,.35)}
+.note{position:absolute;left:80px;right:80px;bottom:440px;font-size:26px;line-height:1.4;color:#8E8E93;font-weight:500;text-align:center}${extra}</style></head>
+<body><div class="glow"></div><div class="top"><div class="wm">${MARK(46)}hashmark</div></div>${body}</body></html>`;
+const posted=k=>!!((STATE.posted||{})[k]);
+const scan=h=>{const m=h.replace(/<[^>]+>/g,' ').match(/\b(NaN|undefined|null|Infinity)\b/);return C(!m,m?`text contains "${m[0]}"`:'no NaN/undefined/null in the text');};
+const frame=(src,label,cta)=>page(`<div class="ey" style="text-align:center">${esc(label)}</div><div class="ph"><img src="${src}"></div><div class="cta">${esc(cta)}</div>`,
+  `.ph{position:absolute;left:150px;right:150px;top:430px;border-radius:36px;overflow:hidden;box-shadow:0 0 0 2px #2c2c30,0 40px 90px rgba(0,0,0,.6),0 0 120px rgba(232,90,12,.2)}.ph img{display:block;width:100%}`);
+
+// ---------- story types ----------
+function spotlight(){const L=[];const add=(d,re)=>{const dir=path.join(ROOT,d);if(fs.existsSync(dir))for(const f of fs.readdirSync(dir).filter(f=>re.test(f)).sort())L.push(path.join(dir,f));};
+  add('marketing/instagram',/^0[1-6]-.*\.png$/);add('marketing/instagram/drafts',/^\d\d-.*\.png$/);add('marketing/instagram/promo',/^01-promo\.png$/);
+  const i=((STATE.spot||0)%L.length+L.length)%L.length,f=L[i];
+  return {type:'spotlight',key:`story-${DATE}-${SLOT}`,spot:i+1,html:frame('data:image/png;base64,'+fs.readFileSync(f).toString('base64'),'What hashmark does','Free for your Sleeper leagues · link in bio'),checks:[C(L.length>=6,`${L.length} feature images to rotate`)],title:`Story: spotlight ${path.basename(f)}`};}
+function teaser(){const today=Object.entries(STATE.posted||{}).filter(([k,v])=>v&&v.img&&!/^story|^news|^launch/.test(k)&&new Date(v.t*1000).toLocaleDateString('en-CA',{timeZone:'America/New_York'})===DATE).sort((a,b)=>b[1].t-a[1].t)[0];
+  if(!today)return null;return {type:'teaser',key:`story-${DATE}-${SLOT}`,html:frame(today[1].img,'New post','Tap our profile for the full post'),checks:[C(/^https:\/\/cdn\.hashmarkff\.com\/ig\//.test(today[1].img),`teases ${today[0]}`)],title:`Story: teaser for ${today[0]}`};}
+async function nightEdges(){if(!AD||!AD.edgesAll)return null;const S=await data('sched.json');const night=S.games.filter(g=>g.day===DATE&&g.time>='19:00'&&!g.final);if(!night.length)return null;
+  const teams=new Set(night.flatMap(g=>[g.a,g.h]));const E=AD.edgesAll.filter(e=>teams.has(e.team)).slice(0,5);if(E.length<3)return null;const g=night[0];
+  const lbl=DAY==='Mon'?'Monday night':DAY==='Thu'?'Thursday night':DAY==='Sun'?'Sunday night':'Tonight';
+  const html=page(`<div class="ey">${lbl} · ${esc(g.a)} @ ${esc(g.h)}</div><h1>Tonight’s<br><span>best edges.</span></h1>
+   <div class="box" style="top:640px">${E.map(e=>`<div class="rw"><div><b>${esc(e.name)}</b><small>${e.pos} · ${esc(e.team)} ${e.home===false?'@':'vs'} ${esc(e.opp)}${e.why[0]?` · ${esc(e.why[0].replace(/\s*\(#\d+\)/,''))}`:''}</small></div><div class="n"><em>${e.score}</em><span>edge</span></div></div>`).join('')}</div>
+   <div class="note">Edge 1–99 (50 = average): what the defense allows to his position, team points, over/under, weather and form.</div><div class="cta">Your whole lineup's edges · link in bio</div>`);
+  return {type:'night',key:`story-${DATE}-${SLOT}`,html,checks:[C(AD.week&&ageH(AD.built)<3,'app numbers pulled within 3 h'),C(E.every(e=>e.score>=1&&e.score<=99),'edge scores 1-99'),C(E.every(e=>teams.has(e.team)),'every player is in tonight’s game')],title:`Story: ${lbl} edges`};}
+async function waivers(){if(!AD||!AD.trend||AD.trend.length<4)return null;const T=AD.trend.slice(0,5);
+  const html=page(`<div class="ey">Waiver risers · week ${AD.week}</div><h1>Sleeper’s most added,<br><span>graded.</span></h1>
+   <div class="box" style="top:640px">${T.map(t=>`<div class="rw"><div><b>${esc(t.name)}</b><small>${t.pos} · ${esc(t.team||'FA')} · ${Number(t.adds).toLocaleString('en-US')} adds in 24 h</small></div><div class="n"><em>${t.ros.toFixed(1)}</em><span>pts/wk rest of season</span></div></div>`).join('')}</div>
+   <div class="note">Hashmark’s rest-of-season points per week. In your league it ranks every add by lineup points, with the drop and a bid.</div><div class="cta">Your best adds · link in bio</div>`);
+  return {type:'waivers',key:`story-${DATE}-${SLOT}`,html,checks:[C(ageH(AD.built)<3,'app numbers pulled within 3 h'),C(T.every(t=>t.adds>0&&t.ros>=0&&t.ros<40),'adds and projections in range')],title:'Story: waiver risers'};}
+function thisOrThat(){if(!AD||!AD.proj)return null;let best=null;const L=AD.proj.filter(x=>x.sl>=10);
+  for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];if(a.pos!==b.pos||Math.abs(a.sl-b.sl)>.8)continue;const d=Math.abs(a.hm-b.hm);if(d>=1.5&&(!best||d>best.d))best={a,b,d};}
+  if(!best)return null;const [w,l]=best.a.hm>=best.b.hm?[best.a,best.b]:[best.b,best.a];
+  const card=(x,win,top)=>`<div class="pl${win?' w':''}" style="top:${top}px"><small>${x.pos} · ${esc(x.team)} ${x.home===false?'@':'vs'} ${esc(x.opp||'')}</small><b>${esc(x.name)}</b><div class="nums"><div><em>${x.sl.toFixed(1)}</em><span>Sleeper</span></div><div><em class="h">${x.hm.toFixed(1)}</em><span>hashmark</span></div></div></div>`;
+  const html=page(`<div class="ey">Start / sit · week ${AD.week}</div><h1>This<br><span>or that?</span></h1>${card(w,1,640)}<div class="or">or</div>${card(l,0,1070)}
+   <div class="note">Sleeper has them ${Math.abs(w.sl-l.sl)<.15?'even':'within a point'}. Hashmark starts <b style="color:#fff">${esc(w.name)}</b> by ${best.d.toFixed(1)} points.</div><div class="cta">Every start/sit call · link in bio</div>`,
+   `.pl{position:absolute;left:80px;right:80px;background:#111215;border:2px solid #212227;border-radius:40px;padding:34px 40px}.pl.w{border-color:rgba(255,122,46,.6);box-shadow:0 0 60px rgba(232,90,12,.2)}
+   .pl small{font-size:26px;color:#8E8E93;font-weight:600}.pl b{display:block;font-size:52px;font-weight:800;letter-spacing:-.03em;margin:6px 0 18px}.nums{display:flex;gap:60px}.nums em{display:block;font-style:normal;font-size:56px;font-weight:800}.nums em.h{color:#FF7A2E}.nums span{font-size:22px;color:#8E8E93;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+   .or{position:absolute;left:0;right:0;top:985px;text-align:center;font-size:34px;font-weight:800;color:#636366;text-transform:uppercase;letter-spacing:.1em}`);
+  return {type:'tot',key:`story-${DATE}-${SLOT}`,html,checks:[C(ageH(AD.built)<3,'app numbers pulled within 3 h'),C(w.pos===l.pos&&Math.abs(w.sl-l.sl)<=.8&&w.hm-l.hm>=1.5,`${w.name} ${w.hm} vs ${l.name} ${l.hm}, Sleeper ${w.sl} / ${l.sl}`)],title:`Story: ${w.name} or ${l.name}`};}
+async function stat(){const R=await data('report.json');const pj=R.projections,wo=R.win_odds,wv=(R.tested||{}).waivers,sg=(R.signals||{}).breakout_next||{};
+  const b75=wo&&wo.calib?wo.calib.reduce((a,c)=>Math.abs(c.said-.75)<Math.abs(a.said-.75)?c:a):null;
+  const S=[pj&&pj.n_weeks&&[`${pj.weeks_beat}/${pj.n_weeks}`,'weeks this season Hashmark’s projections landed closer to real scores than Sleeper’s.',pj.weeks_beat<=pj.n_weeks],
+    b75&&[`${pc(b75.said)} → ${pc(b75.won)}`,`When Hashmark gives a team ${pc(b75.said)}, it wins ${pc(b75.won)} of the time. Checked on ${Number(wo.n).toLocaleString('en-US')} real matchups.`,Math.abs(b75.said-b75.won)<.05],
+    wv&&[`+${wv.pts.toFixed(1)}`,`lineup points from Hashmark’s waiver picks over three weeks. Managers’ own claims: +${wv.managers_pts.toFixed(1)}.`,wv.pts>wv.managers_pts],
+    sg.new&&sg.new.calls30_hit&&[`${pc(sg.new.calls30_hit)}`,`of players given 30%+ breakout odds really broke out. For everyone else: ${pc(sg.base_rate)}.`,sg.new.calls30_hit>sg.base_rate]].filter(Boolean);
+  if(!S.length)return null;const i=Math.floor(Date.now()/6048e5)%S.length,[big,txt,ok]=S[i];
+  const html=page(`<div class="ey">Stat of the week</div><div class="big">${esc(big)}</div><p class="t">${esc(txt)}</p><div class="note">Graded on seasons the models never saw. Every number is in the app’s report card.</div><div class="cta">See the report card · link in bio</div>`,
+   `.big{position:absolute;left:60px;right:60px;top:620px;text-align:center;font-size:190px;font-weight:850;letter-spacing:-.05em;color:#FF7A2E;text-shadow:0 0 80px rgba(232,90,12,.35);white-space:nowrap}.t{position:absolute;left:100px;right:100px;top:900px;text-align:center;font-size:44px;line-height:1.3;font-weight:650}`);
+  return {type:'stat',key:`story-${DATE}-${SLOT}`,html,checks:[C(ok,`stat holds up: ${big}`),C(ageH(R.built)<72,'report fresh')],title:`Story: stat of the week ${big}`};}
+
+(async()=>{let P=null;const T=KIND.replace(/^story-?/,'');
+  const pick={am:{Mon:'spot',Fri:'spot'},pm:{Mon:'night',Thu:'night',Sun:'night',Tue:'waivers',Wed:'tot',Sat:'tot',Fri:'stat'}};
+  const type=['spot','teaser','night','waivers','tot','stat'].includes(T)?T:(pick[SLOT][DAY]||(SLOT==='am'?'teaser':'spot'));
+  P=type==='teaser'?teaser():type==='night'?await nightEdges():type==='waivers'?await waivers():type==='tot'?thisOrThat():type==='stat'?await stat():null;
+  if(!P)P=spotlight();
+  P.checks.push(scan(P.html),C(!posted(P.key),`not posted in this slot yet (${P.key})`),C((((STATE.day||{})[DATE]||{}).stories||0)<2,'2 stories a day at most'));
+  const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1080,height:1920}});await pg.setContent(P.html,{waitUntil:'load'});await pg.evaluate(()=>document.fonts.ready);await pg.waitForTimeout(400);
+  const over=await pg.evaluate(()=>[...document.querySelectorAll('.box,.pl,.cta,.note,h1,.big,.t,.ph')].some(e=>{const r=e.getBoundingClientRect();return r.bottom>1700||e.scrollWidth>e.clientWidth+2;}));
+  P.checks.push(C(!over,over?'something runs into the bottom of the screen':'layout fits the story safe area'));
+  await pg.screenshot({path:path.join(OUT,'1.png')});await b.close();
+  const post={kind:'story',story:true,type:P.type,key:P.key,spot:P.spot||null,news:false,title:P.title,caption:'',images:['1.png'],checks:P.checks,ok:P.checks.every(c=>c.ok)};
+  fs.writeFileSync(path.join(OUT,'post.json'),JSON.stringify(post,null,1));console.log(JSON.stringify({...post},null,1));})().catch(e=>{console.error(e);process.exit(1);});
