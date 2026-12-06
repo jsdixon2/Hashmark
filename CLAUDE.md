@@ -759,6 +759,10 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   API can't add links/polls). Stories skip the closed log issue; state.day[ET date].stories cap 2. State writes re-read
   R2 first (feed/story/news runs can overlap). Test: dispatch ig-story with test=1 (default for manual runs); the log
   prints "STORYB64 <jpeg>" previews.
+  2026-12-05: the first scheduled story (00:30 UTC) never ran (GitHub skipped it; workflow added minutes before). Now every
+  feed/story slot has backup crons +25 and +50 min; auto.sh exits quietly when the slot key is already in state; ig-auto
+  passes kind "auto" (auto.sh maps the UTC weekday). If drops keep happening: trigger from the edge Worker cron instead
+  (needs a GitHub token with actions:write as a Worker secret).
 
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
