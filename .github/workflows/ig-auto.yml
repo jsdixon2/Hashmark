@@ -7,6 +7,7 @@ name: ig-auto
 #   Wed 11:47 ET breakout watch                    Thu 11:47 ET defenses to attack
 #   Sat 11:47 ET best edges   (buy low / sell high paused: trade deadlines have passed; manual kind "buysell")
 #   Tue 7:00 pm ET streamers (carousel, roster % from data/rostered.json)
+#   Fri 8:47 pm ET (last try Sat 9:17 am) final injury report: questionable play odds, doubtful/out + next up
 #   Mon 12:47 pm ET fantasy playoff schedules (until the last playoff week)   Fri 12:47 pm ET research series
 #   Every carousel that posts automatically also goes up as a Reel (Reels tab only; scripts/ig/reel.js)
 #   (picks and power rankings stay available as manual kinds)
@@ -20,6 +21,11 @@ on:
     - {cron: "37 15 * * 0"}
     - {cron: "47 16 * * 2,3,4,6"}
     - {cron: "47 17 * * 1,5"}
+    # final injury report: Fri 8:47 / 9:12 / 9:37 pm ET (Sat 01:47-02:37 UTC), last try Sat 9:17 am ET
+    - {cron: "47 1 * * 6"}
+    - {cron: "12 2 * * 6"}
+    - {cron: "37 2 * * 6"}
+    - {cron: "17 14 * * 6"}
     - {cron: "12 18 * * 1,5"}
     - {cron: "37 18 * * 1,5"}
     - {cron: "12 17 * * 2,3,4,6"}
@@ -56,7 +62,7 @@ jobs:
       - name: Pick the slot
         run: |
           case "${{ github.event.schedule }}" in
-            "17 12-23,0-3 * * *") k=news;; "0 0 * * 3"|"25 0 * * 3"|"50 0 * * 3"|"30 13 * * 3") k=streamers;;
+            "17 12-23,0-3 * * *") k=news;; "0 0 * * 3"|"25 0 * * 3"|"50 0 * * 3"|"30 13 * * 3") k=streamers;; "47 1 * * 6"|"12 2 * * 6"|"37 2 * * 6"|"17 14 * * 6") k=injuries;;
             "") k="${{ inputs.kind }}";; *) k=auto;; esac
           echo "KIND=$k" >> "$GITHUB_ENV"; echo "slot: $k"
       - name: Seed state (one-time)

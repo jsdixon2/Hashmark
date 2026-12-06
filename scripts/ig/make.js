@@ -203,6 +203,54 @@ async function playoffs(){const d=AD();if(!d||!d.ros)return null;const T=await d
     C(Object.keys(T.teams).length===32&&Object.values(T.teams).every(t=>t.env&&t.env.QB),'32 teams with schedule factors'),C(!posted(key),'not posted this week yet')];
   return {key,checks,title:`Fantasy playoff schedules, ${wl}`,html:[cover,...slides],
     caption:`Fantasy playoff schedules, ${wl}.\n\n${POS.map(p=>`${lbl[p]}: ${L[p].best.slice(0,3).map(x=>`${x.name} ${pct(x.f)}`).join(', ')}. Toughest: ${L[p].worst.map(x=>x.name).join(', ')}.`).join('\n')}${byeAll.length?`\n\nBye during the playoffs: ${byeAll.map(x=>x.name).join(', ')}.`:''}\n\nThe % is how much better or worse each player's team is expected to score in those games than it normally does, weighted by how much team scoring moves each position (measured on 2021–25 games). Betting lines where posted, Hashmark's team ratings otherwise. Updated every Monday through the playoffs. Your own roster's playoff schedule: link in bio.\n\n${TAGS} #fantasyplayoffs`};}
+// Final injury report (owner 2026-12-06: Friday night / Saturday morning, after the last practices). Sunday games only.
+// Game status from Sleeper fetched this minute (appdata IG_FRESH); final practice status from the official NFL report
+// (nflverse injuries file, fetched now) once it covers most Sunday teams, else Sleeper's practice field (Saturday try).
+// Play odds = share of QB/RB/WR/TE with that tag + practice who played 2021-26 (injury reports x snap counts, counted
+// 2026-12-06): Q full 69.7% (478), Q limited 64.0% (1,493), Q no practice 43.3% (381), Q any 61.9% (2,391), Doubtful 1/286.
+const PLAYR={FP:[.697,478],LP:[.640,1493],DNP:[.433,381],Q:[.619,2391]};
+async function injuries(){const d=AD();if(!d||!d.status||!d.projAll)return null;const {wk,season}=await curWeek();if(!wk)return null;
+  const et=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'short',hour:'2-digit',hourCycle:'h23'}).formatToParts(new Date());const WD=et.find(x=>x.type==='weekday').value,HR=+et.find(x=>x.type==='hour').value;
+  const lastTry=process.env.IG_TEST==='1'||WD==='Sat'&&HR>=9;
+  const SC=JSON.parse(fs.readFileSync(path.join(ROOT,'data','sched.json'),'utf8'));const sun=SC.games.filter(g=>g.wk===wk&&g.when.startsWith('Sun')&&!g.final);if(!sun.length)return null;
+  const teams=new Set(sun.flatMap(g=>[g.a,g.h]));let RO={pct:{}};try{RO=JSON.parse(fs.readFileSync(path.join(ROOT,'data','rostered.json'),'utf8'));}catch(e){}
+  let rows=[];try{const r=await fetch(`https://github.com/nflverse/nflverse-data/releases/download/injuries/injuries_${season}.csv`,{signal:AbortSignal.timeout(60000)});if(r.ok){const L=(await r.text()).trim().split(/\r?\n/);const H=L.shift().split(',');
+    const cells=l=>{const o=[];let c='',q=false;for(const ch of l){if(ch==='"')q=!q;else if(ch===','&&!q){o.push(c);c='';}else c+=ch;}o.push(c);return o;};
+    rows=L.map(l=>Object.fromEntries(cells(l).map((v,i)=>[H[i],v]))).filter(x=>+x.week===wk&&teams.has(x.team)&&x.report_status);}}catch(e){console.log('nflverse injuries unavailable',e.message);}
+  const covered=new Set(rows.map(x=>x.team)).size,official=covered>=Math.min(20,teams.size*.8);
+  if(!official&&!lastTry){console.log(`official report covers ${covered} of ${teams.size} Sunday teams: waiting`);return null;}
+  const nk=s=>String(s||'').toLowerCase().replace(/[^a-z]/g,'').replace(/(jr|sr|ii|iii|iv)$/,'');
+  const off={};for(const x of rows)off[nk(x.full_name)+'|'+x.team]=x;
+  const P=Object.fromEntries(d.projAll.map(x=>[x.id,x]));const prc=s=>/full/i.test(s||'')?'FP':/limit/i.test(s||'')?'LP':/did not|dnp/i.test(s||'')?'DNP':null;
+  const PRN={FP:'full practice',LP:'limited practice',DNP:'no practice'};let disagree=0;
+  const L=[];for(const [id,s] of Object.entries(d.status)){if(!teams.has(s[1]))continue;const st=s[0]||'';if(!/^(Questionable|Doubtful|Out)/i.test(st))continue;
+    const rp=RO.pct[id]||0,pj=P[id]?P[id].sl:0;if(!(rp>=.3||pj>=6))continue;const o=off[nk(s[4])+'|'+s[1]];
+    if(official&&o&&o.report_status.split(' ')[0]!==st.split(' ')[0]){disagree++;continue;}
+    L.push({id,name:s[4],team:s[1],pos:s[2],st:st.split(' ')[0],inj:(o&&o.report_primary_injury)||s[6]||'',pr:o?prc(o.practice_status):prc(s[5]),rp,pj,hm:P[id]?P[id].hm:0,imp:Math.max(rp,pj/20)});}
+  L.sort((a,b)=>b.imp-a.imp);const Q=L.filter(x=>x.st==='Questionable'),D=L.filter(x=>x.st!=='Questionable');
+  const next=x=>Object.entries(d.status).filter(([id,s])=>id!==x.id&&s[1]===x.team&&s[2]===x.pos&&s[3]&&!/^(Out|IR|Doubtful|PUP|Sus)/i.test(s[0]||'')).sort((a,b)=>a[1][3]-b[1][3])[0];
+  const odds=x=>PLAYR[x.pr||'Q'];const pc=v=>`${Math.round(v*100)}%`;
+  const R=(name,sub,num,lab)=>`<div class="rw"><div><b>${esc(name)}</b><small>${sub}</small></div><div class="n"><em>${num}</em><span>${lab}</span></div></div>`;
+  const CSS=ROWCSS+`.rw{height:80px}.rw small{display:block;max-width:640px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}`;
+  const qs=Q.slice(0,9),ds=D.slice(0,9);const ey=`Week ${wk} · final injury report`;const slides=[];
+  if(qs.length)slides.push(page(`<div class="ey">${ey}</div><h1>Questionable:<br><span>how often they play.</span></h1>
+    <div class="box" style="top:390px;padding:10px 36px">${qs.map(x=>R(x.name,`${x.pos} · ${esc(x.team)}${x.inj?' · '+esc(x.inj):''} · ${x.pr?PRN[x.pr]:'practice not listed'}`,pc(odds(x)[0]),'played*')).join('')}</div>
+    <div class="foot">*Share of questionable players with the same final practice who played, 2021–26 (official injury reports + snap counts). Full practice 70%, limited 64%, none 43%.</div>`,CSS));
+  if(ds.length)slides.push(page(`<div class="ey">${ey}</div><h1>Doubtful or out:<br><span>plan around them.</span></h1>
+    <div class="box" style="top:390px;padding:10px 36px">${ds.map(x=>{const n=next(x);return R(x.name,`${x.pos} · ${esc(x.team)}${x.inj?' · '+esc(x.inj):''}${n?' · next up '+esc(n[1][4]):''}`,x.st==='Doubtful'?'DOUBT':'OUT',x.st==='Doubtful'?'1 of 286 played':'');}).join('')}</div>
+    <div class="foot">Doubtful means out: since 2021, 1 of 286 QBs, RBs, WRs and TEs listed doubtful on the final report played. Next up = Sleeper’s depth chart.</div>`,CSS));
+  const bars=[['Questionable, full practice',.697,'478 players'],['Questionable, limited practice',.640,'1,493'],['Questionable, no practice',.433,'381'],['Doubtful',.003,'286']];
+  slides.push(page(`<div class="ey">${ey}</div><h1>What the tags<br><span>really mean.</span></h1><div class="box" style="top:420px;padding:10px 40px">${bars.map(b=>`<div class="br"><div class="bl"><b>${b[0]}</b><small>${b[2]}</small></div><div class="bt"><i style="width:${Math.max(1.5,b[1]*100)}%"></i></div><em>${b[1]<.01?(b[1]*100).toFixed(1):Math.round(b[1]*100)}%</em></div>`).join('')}</div>
+    <div class="foot">Who actually played, 2021–26: every QB, RB, WR and TE on the final official injury report, matched to snap counts.</div>`,CSS+`.br{display:grid;grid-template-columns:1fr 330px 120px;align-items:center;gap:22px;padding:22px 0;border-bottom:1px solid #232429}.br:last-child{border:0}.bl b{display:block;font-size:27px;font-weight:750}.bl small{font-size:20px;color:#8E8E93;font-weight:600}.bt{position:relative;height:22px;background:#1C1D21;border-radius:11px;overflow:hidden}.bt i{position:absolute;top:0;bottom:0;left:0;border-radius:11px;background:linear-gradient(90deg,#E85A0C,#FF7A2E)}em{font-style:normal;font-size:34px;font-weight:800;text-align:right;color:#FF7A2E}`));
+  const cover=page(`<div class="ey">${ey}</div><h1>Who’s really<br><span>playing Sunday?</span></h1>
+    <div class="box" style="top:420px;padding:10px 36px">${R('Questionable',`fantasy-relevant players · most play`,Q.length,'players')}${R('Doubtful or out',`plan as if they sit`,D.length,'players')}${Q[0]?R(Q[0].name,`${Q[0].pos} · ${esc(Q[0].team)} · ${Q[0].pr?PRN[Q[0].pr]:'questionable'}`,pc(odds(Q[0])[0]),'usually play'):''}</div>
+    <div class="foot">Final practices are done. Sunday games only (Monday-night teams report Saturday). Status from Sleeper; practice from the official NFL report. Swipe →</div>`,CSS);
+  const key=`injuries-${season}-${wk}`;
+  const checks=[C(ageH(d.built)<3,'app numbers pulled within 3 h'),C(!!d.fresh,'Sleeper player list fetched fresh for this run'),C(official||lastTry,official?`official report covers ${covered} of ${teams.size} Sunday teams`:`official report covers only ${covered} of ${teams.size} teams: practice from Sleeper`),
+    C(disagree<=3,`${disagree} players where Sleeper and the official report disagree (left out)`),C(L.length>=4,`${Q.length} questionable, ${D.length} doubtful/out fantasy-relevant players`),
+    ...L.slice(0,18).map(x=>C(teams.has(x.team)&&/^(Questionable|Doubtful|Out)$/.test(x.st),`${x.name}: ${x.st}${x.pr?', '+x.pr:''}, plays Sunday`)),C(!posted(key),'not posted this week yet')];
+  return {key,checks,title:`Week ${wk} final injury report`,html:[cover,...slides],
+    caption:`Week ${wk} final injury report: who's really playing Sunday?\n\nQuestionable (share of players with the same final practice who played since 2021):\n${Q.slice(0,12).map(x=>`${x.name} (${x.pos}, ${x.team}${x.inj?', '+x.inj:''}): ${x.pr?PRN[x.pr]:'practice not listed'}, ${pc(odds(x)[0])}`).join('\n')||'none'}\n\nDoubtful or out:\n${D.slice(0,12).map(x=>{const n=next(x);return `${x.name} (${x.pos}, ${x.team}) ${x.st.toLowerCase()}${n?`: next up ${n[1][4]}`:''}`;}).join('\n')||'none'}\n\nDoubtful means out: 1 of 286 doubtful QBs, RBs, WRs and TEs has played since 2021. Questionable players play 62% of the time: 70% after a full practice, 64% limited, 43% after missing practice.\n\nSunday games only. Late scratches go up in our story about 90 minutes before kickoff. Link in bio.\n\n${TAGS} #fantasyinjuries`};}
 async function streamers(){const d=AD();if(!d||!d.stream)return null;const st=d.stream;const {T,wk,season}=await curWeek();
   const ORDER=['QB','RB','WR','TE','K','DEF'],LBL={DEF:'D/ST'};const has=ORDER.filter(p=>(st.pos[p]||[]).length>=2),thin=ORDER.filter(p=>!has.includes(p));
   const lbl=p=>LBL[p]||p,pct2=x=>x<.005?'<1%':Math.round(x*100)+'%',cutTxt=p=>Math.round(st.cut[p]*100)+'%';
@@ -242,7 +290,7 @@ async function addChecks(P){const {T,wk,season}=await curWeek();const k=P.kind;c
 
 (async()=>{const now=new Date(),day=now.getUTCDay(),wkNo=Math.floor(now/6048e5);
   if(KIND==='auto')KIND={0:'proj',1:'playoffs',2:'scorecard',3:'breakout',4:'matchups',5:'research',6:'edges'}[day]||'none';
-  let P=KIND==='picks'?await picks():KIND==='scorecard'?await scorecard():KIND==='power'?await power():KIND==='buysell'?await buysell():KIND==='news'?await news():KIND==='streamers'?await streamers():KIND==='proj'?await projs():KIND==='edges'?await edges():KIND==='breakout'?await breakout():KIND==='matchups'?await matchups():KIND==='playoffs'?await playoffs():KIND==='research'?require('./research.js').build({page,C,esc,TAGS,ROWCSS},posted):KIND==='feature'?feature(+(process.env.IG_FEATURE||wkNo)):['sunday','early','recap','baseline','snap'].includes(KIND)?await require('./sunday.js').build(KIND,{page,C,ageH,esc,posted,TAGS,ROWCSS,AD}):null;
+  let P=KIND==='picks'?await picks():KIND==='scorecard'?await scorecard():KIND==='power'?await power():KIND==='buysell'?await buysell():KIND==='news'?await news():KIND==='streamers'?await streamers():KIND==='proj'?await projs():KIND==='edges'?await edges():KIND==='breakout'?await breakout():KIND==='matchups'?await matchups():KIND==='playoffs'?await playoffs():KIND==='injuries'?await injuries():KIND==='research'?require('./research.js').build({page,C,esc,TAGS,ROWCSS},posted):KIND==='feature'?feature(+(process.env.IG_FEATURE||wkNo)):['sunday','early','recap','baseline','snap'].includes(KIND)?await require('./sunday.js').build(KIND,{page,C,ageH,esc,posted,TAGS,ROWCSS,AD}):null;
   if(!P||P.none){fs.writeFileSync(path.join(OUT,'post.json'),JSON.stringify({none:true,kind:KIND,snap:P&&P.snap||null}));console.log('nothing to post for',KIND);return;}
   P.kind=KIND;await addChecks(P);
   if(process.env.IG_DRY){fs.writeFileSync(path.join(OUT,'post.json'),JSON.stringify({dry:true,kind:KIND,key:P.key,ok:P.checks.every(x=>x.ok),checks:P.checks}));console.log('dry run',KIND,P.key,P.checks.filter(x=>!x.ok).map(x=>x.msg).join('; '));return;}

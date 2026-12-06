@@ -1,14 +1,8 @@
 // "What the data says" research series (owner 2026-12-06): one finding a week from Hashmark's own tests, Fridays.
 // Every number here comes from a backtest noted in CLAUDE.md (test id in `src`) or, for `doubtful`, from a direct count
-// of the official injury reports (2021-26) checked on 2026-12-06. Topics post in this order, each once
+// (injury designations live in the weekly Friday-night injury post, make.js injuries()). Topics post in this order, each once
 // (key research-<id>); add new ones at the end. Do not change a number without re-running its test.
 const T=[
- {id:'doubtful',src:'nflverse injury reports x snap counts 2021-26 (QB/RB/WR/TE, regular season), counted 2026-12-06',
-  ey:'Injury tags',h1:'Doubtful means out.<br><span>1 of 286 played.</span>',big:['0.3%','of players listed doubtful played'],
-  bars:{h:'Who actually played',rows:[['Questionable, full practice',.697,'478 players'],['Questionable, limited practice',.640,'1,493'],['Questionable, no practice',.433,'381 players'],['Doubtful',.003,'286'],['Out',.001,'1,865']],pct:true},
-  take:['Doubtful on the final report: plan as if he’s out.','Questionable and sat out the last practice of the week: fewer than half play. Have a backup from a later game.','Questionable but practiced in full by the end of the week: 7 in 10 play.'],
-  how:'Every QB, RB, WR and TE on the final official NFL injury report of the week, 2021–26 regular seasons, matched to snap counts. “Played” = at least one offensive snap. Practice = the last practice listed that week.',
-  cap:'Doubtful means out. Of 286 QBs, RBs, WRs and TEs listed doubtful on the final injury report since 2021, one played.\n\nQuestionable is different: 70% of questionable players who practiced in full played, 64% after limited practice, 43% after missing practice.\n\nSource: official NFL injury reports and snap counts 2021–26 (nflverse).'},
  {id:'wind',src:'x27 (28,174 player-weeks 2018-26 vs Sleeper projection, halves 2018-22 / 2023-26)',
   ey:'Weather',h1:'Wind is real.<br><span>Cold, a little.</span>',big:['−1.7','points vs projection for QBs in 15+ mph wind'],
   bars:{h:'Real points minus projection',rows:[['QB, wind 15+ mph',-1.73,'294 games'],['WR/TE, wind 15+ mph',-0.90,'1,063'],['RB, wind 15+ mph',-0.18,'474 · no real effect'],['WR/TE, 25°F or colder',-0.87,'219'],['RB, 25°F or colder',0.18,'100 · no real effect']],diff:true},

@@ -19,8 +19,8 @@ if [ "$KIND" = news ]; then   # cheap pass first: no browser unless there is a c
   python3 -c "import json,sys;d=json.load(open('$OUT/post.json'));sys.exit(0 if d.get('ok') else 1)" || { echo "news candidate held back:"; cat $OUT/post.json; [ "${IG_TEST:-}" = 1 ] || exit 0; }
 fi
 npx playwright install --with-deps chromium >/dev/null 2>&1
-case "$KIND" in sunday|early|baseline|snap) export IG_FRESH=1;; esac
-case "$KIND" in story-late) ;; proj|edges|breakout|matchups|streamers|playoffs|sunday|early|baseline|snap|story*) export IG_APPDATA=/tmp/appdata.json; node scripts/ig/appdata.js $IG_APPDATA || case "$KIND" in story*) echo "app numbers unavailable: story falls back";; *) exit 1;; esac;; esac
+case "$KIND" in sunday|early|baseline|snap|injuries) export IG_FRESH=1;; esac
+case "$KIND" in story-late) ;; proj|edges|breakout|matchups|streamers|playoffs|injuries|sunday|early|baseline|snap|story*) export IG_APPDATA=/tmp/appdata.json; node scripts/ig/appdata.js $IG_APPDATA || case "$KIND" in story*) echo "app numbers unavailable: story falls back";; *) exit 1;; esac;; esac
 case "$KIND" in story*) node scripts/ig/story.js "$KIND" $OUT || exit 1;; *) node scripts/ig/make.js "$KIND" $OUT || exit 1;; esac
 # Sunday snapshots: store this run's projections + statuses for the movers slide and the slate recaps
 SNAP=$(python3 -c "import json;print(' '.join(json.load(open('$OUT/post.json')).get('snap') or []))")

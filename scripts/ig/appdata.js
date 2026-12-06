@@ -50,7 +50,7 @@ const D=await p.evaluate(async ([TR,RO])=>{const nm=x=>x.name||((x.fn||'')+' '+(
   out.projAll=Object.values(PL).filter(x=>POS.includes(x.pos)&&x.team&&fin(x.proj)&&x.proj>=1).map(x=>{const h=hmProj(x);if(h&&h.bye)return null;const m=typeof matchup==='function'?matchup(x):null;const o=!h||!!h.out||!fin(h.m);
     return {id:x.id,name:nm(x),pos:x.pos,team:x.team,opp:m&&m.opp||'',home:m?!!m.home:null,hm:o?0:+h.m.toFixed(2),sl:+x.proj.toFixed(2),lo:!o&&fin(h.lo)?+h.lo.toFixed(1):null,hi:!o&&fin(h.hi)?+h.hi.toFixed(1):null,out:o};}).filter(Boolean);
   return out;},[TR,RO]);
-if(FRESH){D.fresh=true;const J=JSON.parse(FRESH);D.status={};for(const [id,x] of Object.entries(J))if(x.team&&['QB','RB','WR','TE'].includes(x.position))D.status[id]=[x.injury_status||null,x.team,x.position,x.depth_chart_order||null,`${x.first_name} ${x.last_name}`];}
+if(FRESH){D.fresh=true;const J=JSON.parse(FRESH);D.status={};for(const [id,x] of Object.entries(J))if(x.team&&['QB','RB','WR','TE'].includes(x.position))D.status[id]=[x.injury_status||null,x.team,x.position,x.depth_chart_order||null,`${x.first_name} ${x.last_name}`,x.practice_participation||null,x.injury_body_part||null];}
 // K and D/ST: the demo league has no K/DST slots, so score them here from Sleeper's projections (same formula as the
 // app's Streamers card: projection x (.6 + .4 x average of the next 3 weeks' factor))
 if(D.stream){try{const season=D.season,wk=D.week;const get=async u=>{const r=await fetch(u,{signal:AbortSignal.timeout(60000)});if(!r.ok)throw new Error(u+' '+r.status);return r.json();};
