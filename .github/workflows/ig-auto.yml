@@ -10,11 +10,14 @@ name: ig-auto
 #   hourly 7:17 am-10:17 pm ET: breaking news (2+ outlets, matched to Sleeper, max 2 a day)
 on:
   schedule:
+    # feed posts: first try + two backups 25 and 50 min later (GitHub can delay or drop scheduled runs; a backup that
+    # finds the post already up exits quietly)
     - {cron: "47 14 * * 0"}
-    - {cron: "47 16 * * 2"}
-    - {cron: "47 16 * * 3"}
-    - {cron: "47 16 * * 4"}
-    - {cron: "47 16 * * 6"}
+    - {cron: "12 15 * * 0"}
+    - {cron: "37 15 * * 0"}
+    - {cron: "47 16 * * 2,3,4,6"}
+    - {cron: "12 17 * * 2,3,4,6"}
+    - {cron: "37 17 * * 2,3,4,6"}
     - {cron: "17 12-23,0-3 * * *"}
   workflow_dispatch:
     inputs:
@@ -42,9 +45,7 @@ jobs:
       - name: Pick the slot
         run: |
           case "${{ github.event.schedule }}" in
-            "47 14 * * 0") k=proj;; "47 16 * * 2") k=scorecard;; "47 16 * * 3") k=breakout;; "47 16 * * 4") k=matchups;;
-            "47 16 * * 6") k=edges;;
-            "17 12-23,0-3 * * *") k=news;; *) k="${{ inputs.kind }}";; esac
+            "17 12-23,0-3 * * *") k=news;; "") k="${{ inputs.kind }}";; *) k=auto;; esac
           echo "KIND=$k" >> "$GITHUB_ENV"; echo "slot: $k"
       - name: Seed state (one-time)
         if: env.KIND == 'seed'

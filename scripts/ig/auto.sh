@@ -4,6 +4,7 @@
 # next hour, e.g. once a second outlet confirms). State (what was posted, posts per day) lives in the private R2 bucket.
 set -uo pipefail
 KIND="${1:-auto}"; OUT=/tmp/ig; mkdir -p $OUT; export IG_STATE=/tmp/ig-state.json
+if [ "$KIND" = auto ]; then case $(date -u +%w) in 0) KIND=proj;; 2) KIND=scorecard;; 3) KIND=breakout;; 4) KIND=matchups;; 6) KIND=edges;; *) echo "no feed post today"; exit 0;; esac; fi
 W="npx -y wrangler@3.114.0"
 $W r2 object get hashmark-private/ig/state.json --file $IG_STATE >/dev/null 2>&1 || echo '{}' > $IG_STATE
 if [ "$KIND" = news ]; then   # cheap pass first: no browser unless there is a candidate
@@ -15,6 +16,7 @@ npx playwright install --with-deps chromium >/dev/null 2>&1
 case "$KIND" in proj|edges|breakout|matchups|story*) export IG_APPDATA=/tmp/appdata.json; node scripts/ig/appdata.js $IG_APPDATA || case "$KIND" in story*) echo "app numbers unavailable: story falls back";; *) exit 1;; esac;; esac
 case "$KIND" in story*) node scripts/ig/story.js "$KIND" $OUT || exit 1;; *) node scripts/ig/make.js "$KIND" $OUT || exit 1;; esac
 python3 -c "import json,sys;d=json.load(open('$OUT/post.json'));sys.exit(1 if d.get('none') else 0)" || exit 0
+python3 -c "import json,sys;d=json.load(open('$OUT/post.json'));s=json.load(open('$IG_STATE'));sys.exit(1 if d.get('key') in (s.get('posted') or {}) else 0)" 2>/dev/null || { echo "already posted: nothing to do"; exit 0; }
 if [ "${IG_TEST:-}" = 1 ]; then python3 -c "import json;d=json.load(open('$OUT/post.json'));print(d['title'],'| ok' if d['ok'] else '| REVIEW');[print(' ','OK ' if c['ok'] else 'NO ',c['msg']) for c in d['checks']];print(d['caption'])"; exit 0; fi
 read -r KEY KINDR OK NEWS <<<"$(python3 -c "import json;d=json.load(open('$OUT/post.json'));print(d['key'],d['kind'],int(d['ok']),int(d['news']))")"
 ID=$(date -u +%Y%m%d-%H%M)-$KINDR; CHK=""
