@@ -795,6 +795,15 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   posts without inactives; build() refuses after 12:25, early after 9:25). After that, story-late (12:28/12:38/12:48,
   story.js late()): roster-worthy (rostered 50%+ in rostered.json or Saturday proj 8+) 1 pm players newly Out or
   questionable-now-active that the noon post didn't name (state.announced[date]); exempt from the 2-stories cap.
+- x27 (backtest/x27_narratives.py -> x27_results.json, owner "test 6-8"): real PPR minus Sleeper projection, 28,174
+  player-weeks 2018-26 (proj >= 5, played), position x season adjusted, CIs by resampling games; X27_Y=2018-2022 etc. for
+  halves. Revenge games (n 438): -0.23 (CI -.88..+.38), none by position except QB -1.9 (n 102; same sign both halves,
+  small; the OPPOSITE of the story). History vs opponent: corr +.008 (2+ games), +.010 (4+); "owns" (past PPG 30%+ above
+  his avg) +0.42 pooled, neither half significant; road stadium history weak (+.07 slope, 2nd half 0). Off a bye -0.55
+  (1st half -.82 real, 2nd -.22 ns): no bye boost. Short week (<= 5 days) +0.56 (+.42 / +.71, 2nd half real): players
+  beat projections. West Coast at 1 pm ET, division, Monday night last week, rest advantage: nothing. Weather: wind 15+
+  real both halves (QB -1.4 / -2.5, WR/TE -.9 / -1.0, RB ~0); 25F or colder -0.69 pooled (same sign both halves, ns each).
+  Hashmark already trims wind x.94. Nothing shipped; content use: weather warnings + "we tested it" myth checks.
 
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
