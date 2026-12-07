@@ -57,7 +57,7 @@ function pose(t,dur){const A=window.A,cl=x=>Math.max(0,Math.min(1,x)),ease=x=>1-
 // post's title and its first headline.
 const KL={proj:'Projections',receipts:'Receipts',reportcard:'Report card',playoffs:'Playoff schedules',spotlight:'Spotlight',devy:'Devy spotlight',nflresults:'NFL results',research:'Research',injuries:'Injury report',
   lineup:'Lineups',lgrade:'Lineup grades',streamers:'Streamers',sunday:'Gameday',early:'Early slate',recap:'Slate recap',breakout:'Breakouts',
-  matchups:'Matchups',edges:'Edges',scorecard:'Scorecard',picks:'NFL picks',power:'Power rankings',buysell:'Buy low · sell high'};
+  matchups:'Matchups',edges:'Edges',scorecard:'Scorecard',picks:'NFL picks',power:'Power rankings',buysell:'Buy low · sell high',twins:'Historical twins',redraft:'Rookie re-draft',ask:'You ask, we test'};
 async function cover(){let P={};try{P=JSON.parse(fs.readFileSync(path.join(DIR,'post.json'),'utf8'));}catch(e){}
   const kind=String(P.key||'').split('-')[0],lab=KL[kind]||'Hashmark';const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
   const title=String(P.title||lab).replace(/^Story:\s*/,'');const h=(slides[0].match(/<h1[^>]*>([\s\S]*?)<\/h1>/)||[])[1]||'';

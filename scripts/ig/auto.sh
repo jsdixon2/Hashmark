@@ -8,6 +8,22 @@ KIND="${1:-auto}"; OUT=/tmp/ig; mkdir -p $OUT; export IG_STATE=/tmp/ig-state.jso
 if [ "$KIND" = auto ]; then case $(date -u +%w) in 0) KIND=proj;; 1) KIND=playoffs;; 2) KIND=receipts;; 3) KIND=breakout;; 4) KIND=matchups;; 5) KIND=research;; 6) KIND=edges;; *) echo "no feed post today"; exit 0;; esac; fi
 W="npx -y wrangler@3.114.0"
 $W r2 object get hashmark-private/ig/state.json --file $IG_STATE >/dev/null 2>&1 || echo '{}' > $IG_STATE
+if [ "$KIND" = takes ]; then   # comments on recent posts -> "Takes to test" issue (text only, no usernames); the owner picks one to test
+  bash scripts/ig/token.sh && source <(grep '^IG_TOKEN=' "$GITHUB_ENV" | tail -1 | sed 's/^/export /')
+  node scripts/ig/publish.js comments 14 > /tmp/takes.json || { echo "could not read comments (the token may need the instagram_manage_comments permission)"; exit 1; }
+  python3 - <<'PY' > /tmp/takes.md
+import json;C=json.load(open('/tmp/takes.json'));E=[c for c in C if c.get('err')];C=[c for c in C if c.get('text')]
+C.sort(key=lambda c:(-c['likes'],c['t']),reverse=False)
+print(f"Comments on @hashmark_ff posts from the last 14 days ({len(C)}). Pick a take and ask Claude to test it; the result goes into scripts/ig/asks.js and posts on a Monday.\n")
+for c in C:print(f"- {c['text'].replace(chr(10),' ')[:300]}  \n  <sub>{c['t'][:10]} · {c['likes']} likes · on [{c['postcap'] or 'post'}]({c['post']})</sub>")
+if not C:print("_No comments yet._")
+if E:print(f"\n{len(E)} posts could not be read: {E[0]['err'][:200]}")
+PY
+  gh label create ig-takes --color E85A0C --description "Follower takes to test" --force >/dev/null
+  n=$(gh issue list --label ig-takes --state open --limit 1 --json number -q '.[0].number')
+  if [ -n "$n" ]; then gh issue edit "$n" --body-file /tmp/takes.md >/dev/null; else gh issue create --title "Takes to test" --label ig-takes --assignee "$GITHUB_REPOSITORY_OWNER" --body-file /tmp/takes.md >/dev/null; fi
+  cat /tmp/takes.md; exit 0
+fi
 case "$KIND" in sunday|early|recap|baseline|snap|story-late)   # Sunday kinds: cheap time/schedule gate before any browser work
   node scripts/ig/sunday.js gate "$KIND" || [ "${IG_FORCE:-}" = 1 ] || exit 0
   export IG_SNAPS=/tmp/ig-snaps.json; $W r2 object get hashmark-private/ig/snaps.json --file $IG_SNAPS >/dev/null 2>&1 || echo '{}' > $IG_SNAPS;;
@@ -22,7 +38,8 @@ npx playwright install --with-deps chromium >/dev/null 2>&1
 case "$KIND" in sunday|early|baseline|snap|injuries|lineup|story-lineup) export IG_FRESH=1;; esac
 case "$KIND" in lineup|story-lineup) export IG_KD=1;; esac
 case "$KIND" in devy) export IG_DEVY=1;; esac
-case "$KIND" in story-late) ;; proj|edges|breakout|matchups|streamers|playoffs|injuries|lineup|spotlight|devy|sunday|early|baseline|snap|story*) export IG_APPDATA=/tmp/appdata.json; node scripts/ig/appdata.js $IG_APPDATA || case "$KIND" in story*) echo "app numbers unavailable: story falls back";; *) exit 1;; esac;; esac
+case "$KIND" in story-late|story-history|story-askprompt) ;; proj|edges|breakout|matchups|streamers|playoffs|injuries|lineup|spotlight|devy|sunday|early|baseline|snap|story*) export IG_APPDATA=/tmp/appdata.json; node scripts/ig/appdata.js $IG_APPDATA || case "$KIND" in story*) echo "app numbers unavailable: story falls back";; *) exit 1;; esac;; esac
+[ "$KIND" = race ] && reel_ready
 case "$KIND" in story*) node scripts/ig/story.js "$KIND" $OUT || exit 1;; *) node scripts/ig/make.js "$KIND" $OUT || exit 1;; esac
 # Sunday snapshots: store this run's projections + statuses for the movers slide and the slate recaps
 SNAP=$(python3 -c "import json;print(' '.join(json.load(open('$OUT/post.json')).get('snap') or []))")
@@ -46,6 +63,30 @@ python3 -c "import json,sys;d=json.load(open('$OUT/post.json'));sys.exit(1 if d.
 python3 -c "import json,sys;d=json.load(open('$OUT/post.json'));s=json.load(open('$IG_STATE'));sys.exit(1 if d.get('key') in (s.get('posted') or {}) else 0)" 2>/dev/null || { echo "already posted: nothing to do"; exit 0; }
 if [ "${IG_TEST:-}" = 1 ]; then python3 -c "import json;d=json.load(open('$OUT/post.json'));print(d['title'],'| ok' if d['ok'] else '| REVIEW');[print(' ','OK ' if c['ok'] else 'NO ',c['msg']) for c in d['checks']];print(d['caption'])"; save_snap
   if [ -f $OUT/1.html ] && ! grep -q '"story": *true' $OUT/post.json; then reel_ready; node scripts/ig/reel.js $OUT || echo "reel build failed"; fi; exit 0; fi
+# reel-only posts (kind race): upload the video + cover, publish to the feed and Reels, record the key
+if python3 -c "import json,sys;sys.exit(0 if json.load(open('$OUT/post.json')).get('reel') else 1)"; then
+  RK=$(python3 -c "import json;d=json.load(open('$OUT/post.json'));print(d['key'] if d['ok'] else '')"); [ -z "$RK" ] && { echo "reel checks failed:"; python3 -c "import json;[print(' -',c['msg']) for c in json.load(open('$OUT/post.json'))['checks'] if not c['ok']]"; exit 1; }
+  [ "${IG_AUTO:-1}" = 0 ] && { echo "IG_AUTO=0: reel not posted"; exit 0; }
+  RID=$(date -u +%Y%m%d-%H%M)-reel
+  $W r2 object put "hashmark-data/ig/$RID/reel.mp4" --file $OUT/reel.mp4 --content-type video/mp4 --cache-control "public, max-age=31536000, immutable" >/dev/null 2>&1
+  $W r2 object put "hashmark-data/ig/$RID/cover.jpg" --file $OUT/cover.jpg --content-type image/jpeg --cache-control "public, max-age=31536000, immutable" >/dev/null 2>&1
+  [ "$(curl -s -o /dev/null -w "%{http_code}" "https://cdn.hashmarkff.com/ig/$RID/reel.mp4")" = 200 ] || { echo "reel not served by the CDN"; exit 1; }
+  python3 -c "import json;open('/tmp/reelcap.txt','w').write(json.load(open('$OUT/post.json'))['caption'])"
+  bash scripts/ig/token.sh && source <(grep '^IG_TOKEN=' "$GITHUB_ENV" | tail -1 | sed 's/^/export /')
+  rr=$(REEL_FEED=1 node scripts/ig/publish.js reel "https://cdn.hashmarkff.com/ig/$RID/reel.mp4" /tmp/reelcap.txt "https://cdn.hashmarkff.com/ig/$RID/cover.jpg" 2>&1) || { echo "reel not posted: $rr"; exit 1; }
+  link=$(echo "$rr" | tail -1 | python3 -c "import json,sys;print(json.load(sys.stdin).get('permalink',''))")
+  $W r2 object get hashmark-private/ig/state.json --file $IG_STATE >/dev/null 2>&1 || true
+  python3 - "$RK" "$link" <<'PY'
+import json,sys,time,datetime,zoneinfo;p='/tmp/ig-state.json'
+try:s=json.load(open(p))
+except Exception:s={}
+s.setdefault('posted',{})[sys.argv[1]]={'t':int(time.time()),'url':sys.argv[2]};day=datetime.datetime.now(zoneinfo.ZoneInfo('America/New_York')).strftime('%Y-%m-%d');d=s.setdefault('day',{}).setdefault(day,{});d['posts']=d.get('posts',0)+1
+json.dump(s,open(p,'w'))
+PY
+  $W r2 object put hashmark-private/ig/state.json --file $IG_STATE --content-type application/json >/dev/null 2>&1
+  n=$(printf 'Reel posted automatically: %s\n\n![cover](https://cdn.hashmarkff.com/ig/%s/cover.jpg)\n' "$link" "$RID" | gh issue create --title "Posted: $(python3 -c "import json;print(json.load(open('$OUT/post.json'))['title'])")" --label ig-posted --body-file - | grep -o '[0-9]*$'); gh issue close "$n" >/dev/null
+  echo "posted reel $RK $link"; exit 0
+fi
 read -r KEY KINDR OK NEWS <<<"$(python3 -c "import json;d=json.load(open('$OUT/post.json'));print(d['key'],d['kind'],int(d['ok']),int(d['news']))")"
 ID=$(date -u +%Y%m%d-%H%M)-$KINDR; CHK=""
 for f in $OUT/*.png; do
@@ -75,6 +116,8 @@ if post.get('story'):d['stories']=d.get('stories',0)+1
 if post.get('spot'):s['spot']=post['spot']
 if post.get('picks'):s.setdefault('streamers',{})[k]=post['picks']
 if post.get('devy'):s['devy']=(s.get('devy',[])+post['devy'])[-300:]
+if post.get('twins'):s['twins']=(s.get('twins',[])+post['twins'])[-100:]
+if post.get('hist'):s['hist']=(s.get('hist',[])+post['hist'])[-500:]
 if post.get('nflpicks'):np_=s.setdefault('nflpicks',{});np_[k]=post['nflpicks'];[np_.pop(x) for x in sorted(np_,key=lambda z:np_[z]['t'])[:-20]]
 if post.get('lineups'):lu=s.setdefault('lineups',{});lu[post['lineups']['key']]=post['lineups'];[lu.pop(x) for x in sorted(lu,key=lambda z:lu[z]['t'])[:-6]]
 if post.get('lrecord'):s['lrecord']=post['lrecord']

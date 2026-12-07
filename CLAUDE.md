@@ -931,6 +931,18 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   luck +-1.5, PF #1, efficiency #1, most moves, fewest, winning record, dynasty/redraft losing). Tap right/left, arrows,
   Share = 1080x1920 story PNG (`wr194Img`, content centred between y 400-1560). Huddle card from week pws-1 or complete
   (`wr194Ready`); Locker link always. Page in data-nolink (no auto team tags). Test: scratchpad wr/t.js (built-in demo).
+- Content set 2 (owner 2026-12-06 "lets go with your suggestions"; scripts/ig/extra.js, asks.js, race.js, build_history.py):
+  history story Wed 9 pm ET (story-history: data/history.json = top 30 PPR games per week number 1999-2025 + single-game
+  records, rebuilt yearly by build-tm.yml; one unused game per week, state.hist; exempt from the 2-story cap), twins
+  carousel 2nd Monday + rookie re-draft 3rd Monday (clock kind `monthly` 7:47 pm ET; twins = top-PPG player per position
+  this season (6+ games, never repeated, state.twins) matched to tm.json seasons (per-game z distance, PPR x2) + their
+  next season; redraft = SF rookie drafts in bt/leagues.json.gz whose picks all have DynastyProcess draft_year == class,
+  players picked in 25%+, today's order = mean dd/fc_sf/ra_sf/dp_sf; classes rotate season-2/-3/-1 by month, IG_CLASS
+  overrides), race reel Tue 1:47 pm (kind `race`, reel only, shared to feed: REEL_FEED=1; auto.sh reel branch), you ask
+  we test Mon 3:47 pm (kind `ask`: next unposted entry of asks.js; entry 1 = call for takes, 2 = rookie wall: 2018-25
+  rookies weeks 13-17 +0.27 vs projection (CI -.17..+.68), WRs +.73, vets 0.0; 8+ PPG rookies +0.34/g late vs vets -0.69),
+  call-for-takes story Thu 9 pm, kind `takes` Mon 8:40 am: publish.js comments 14 -> "Takes to test" issue (text only, no
+  usernames; needs instagram_manage_comments on the token). New takes: owner picks one, Claude tests it, appends to asks.js.
 
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of

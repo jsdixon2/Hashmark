@@ -151,16 +151,22 @@ async function kdst(){if(!AD||!AD.stream)return null;const st=AD.stream;const K=
 (async()=>{let P=null;const T=KIND.replace(/^story-?/,'');
   const pick={am:{Mon:'spot',Fri:'spot',Tue:'graded',Sat:'kdst'},pm:{Mon:'night',Thu:'night',Sun:'night',Tue:'misses',Wed:'tot',Sat:'tot',Fri:'stat'}};
   if(T==='lineup'){P=await lucheck();if(!P){fs.writeFileSync(path.join(OUT,'post.json'),JSON.stringify({none:true,kind:'story'}));console.log('no lineup to check');return;}}
+  if(T==='history'){const T2=await data('teams.json');const open=(T2.games||[]).filter(g=>!g.final);const wk=open.length?Math.min(...open.map(g=>g.wk)):null;
+    P=require('./extra.js').history({page,C,esc,STATE,wk,season:T2.season,DATE});if(!P){fs.writeFileSync(path.join(OUT,'post.json'),JSON.stringify({none:true,kind:'story'}));console.log('no history story (no current week)');return;}}
+  if(T==='askprompt'){P={type:'askprompt',key:`story-askprompt-${DATE}`,title:'Story: you ask, we test (call for takes)',checks:[C(true,'no numbers')],
+    html:page(`<div class="ey">You ask, we test</div><h1>Got a fantasy take?<br><span>We’ll test it.</span></h1>
+     <div class="box" style="top:760px;padding:50px 56px"><div style="font-size:40px;line-height:1.45;font-weight:600;color:#D1D1D6">“Never start a rookie in December.”<br>“He always torches that defense.”<br><br>Comment the take you hear every Sunday on our latest post. We run the best ones through real games and post the verdict.</div></div>
+     <div class="cta">Comment on our latest post</div>`)};}
   if(T==='late'){P=await late();if(!P){fs.writeFileSync(path.join(OUT,'post.json'),JSON.stringify({none:true,kind:'story'}));console.log('no late inactives to report');return;}}
   const type=['spot','teaser','night','waivers','tot','stat','graded','kdst','misses'].includes(T)?T:(pick[SLOT][DAY]||(SLOT==='am'?'teaser':'spot'));
   if(!P)P=type==='misses'?await require('./proof.js').misses({page,C,esc,season:+ET.year-(+ET.month<3?1:0),posted,DATE,SLOT}):type==='graded'?await graded():type==='kdst'?await kdst():type==='teaser'?teaser():type==='night'?await nightEdges():type==='waivers'?await waivers():type==='tot'?thisOrThat():type==='stat'?await stat():null;
   if(!P)P=spotlight();
-  P.checks.push(scan(P.html),C(!posted(P.key),`not posted in this slot yet (${P.key})`),C(P.type==='late'||P.type==='lucheck'||(((STATE.day||{})[DATE]||{}).stories||0)<2,'2 stories a day at most (late inactives exempt)'));
+  P.checks.push(scan(P.html),C(!posted(P.key),`not posted in this slot yet (${P.key})`),C(['late','lucheck','history','askprompt'].includes(P.type)||(((STATE.day||{})[DATE]||{}).stories||0)<2,'2 stories a day at most (late inactives, lineup check, history and call for takes exempt)'));
   const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1080,height:1920}});await pg.setContent(P.html,{waitUntil:'load'});await pg.evaluate(()=>document.fonts.ready);await pg.waitForTimeout(400);
   const over=await pg.evaluate(()=>[...document.querySelectorAll('.box,.pl,.cta,.note,h1,.big,.t,.ph')].some(e=>{const r=e.getBoundingClientRect();return r.bottom>1700||e.scrollWidth>e.clientWidth+2;}));
   P.checks.push(C(!over,over?'something runs into the bottom of the screen':'layout fits the story safe area'));
   await pg.screenshot({path:path.join(OUT,'1.png')});
   if(process.env.IG_TEST==='1'){await pg.evaluate(()=>{document.body.style.zoom='.5';});await pg.setViewportSize({width:540,height:960});const j=await pg.screenshot({type:'jpeg',quality:55});console.log('STORYB64 '+j.toString('base64'));}
   await b.close();
-  const post={kind:'story',story:true,type:P.type,key:P.key,lswap:P.lswap||null,announced:P.announced||null,spot:P.spot||null,news:false,title:P.title,caption:'',images:['1.png'],checks:P.checks,ok:P.checks.every(c=>c.ok)};
+  const post={kind:'story',story:true,type:P.type,key:P.key,lswap:P.lswap||null,announced:P.announced||null,hist:P.hist||null,spot:P.spot||null,news:false,title:P.title,caption:'',images:['1.png'],checks:P.checks,ok:P.checks.every(c=>c.ok)};
   fs.writeFileSync(path.join(OUT,'post.json'),JSON.stringify(post,null,1));console.log(JSON.stringify({...post},null,1));})().catch(e=>{console.error(e);process.exit(1);});

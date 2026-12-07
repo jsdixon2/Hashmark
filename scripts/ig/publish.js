@@ -37,9 +37,15 @@ function parse(body){const m=body.match(/<!--\s*ig:(\{.*?\})\s*-->/s);if(!m)thro
   // node publish.js reel <video url> <caption file>: Reels tab only (share_to_feed false), so the grid keeps the carousel
   if(CMD==='reel'){let uid=(process.env.IG_USER_ID||'').trim();if(!uid){if(FB())throw new Error('IG_USER_ID is required with a Facebook-type token');uid=String((await call('GET','/me',{fields:'user_id'})).user_id);}
     const cap=fs.readFileSync(B,'utf8').trim();if(cap.length>2200)throw new Error('caption is over 2,200 characters');
-    const cov=process.argv[5];const c=(await call('POST',`/${uid}/media`,{media_type:'REELS',video_url:A,caption:cap,share_to_feed:'false',...(cov?{cover_url:cov}:{})})).id;await ready(c,80,6000);
+    const cov=process.argv[5];const c=(await call('POST',`/${uid}/media`,{media_type:'REELS',video_url:A,caption:cap,share_to_feed:process.env.REEL_FEED==='1'?'true':'false',...(cov?{cover_url:cov}:{})})).id;await ready(c,80,6000);
     const pub=await call('POST',`/${uid}/media_publish`,{creation_id:c});let link='';try{link=(await call('GET','/'+pub.id,{fields:'permalink'})).permalink||'';}catch(e){}
     console.log(JSON.stringify({id:pub.id,permalink:link}));return;}
+  // node publish.js comments [days]: comments on our posts from the last N days (text + time + post link; no usernames kept)
+  if(CMD==='comments'){const id=(process.env.IG_USER_ID||'').trim()||String((await call('GET','/me',{fields:'user_id'})).user_id);const days=+(A||14),since=Date.now()-days*864e5;
+    const M=(await call('GET',`/${id}/media`,{fields:'id,caption,timestamp,permalink,comments_count',limit:'40'})).data||[];const out=[];
+    for(const m of M){if(new Date(m.timestamp).getTime()<since||!m.comments_count)continue;let C=[];try{C=(await call('GET',`/${m.id}/comments`,{fields:'text,timestamp,like_count',limit:'100'})).data||[];}catch(e){out.push({err:e.message,post:m.permalink});continue;}
+      for(const c of C)out.push({text:c.text,t:c.timestamp,likes:c.like_count||0,post:m.permalink,postcap:(m.caption||'').split('\n')[0].slice(0,80)});}
+    console.log(JSON.stringify(out));return;}
   if(CMD==='refresh'){if(FB()){console.log(JSON.stringify({skip:'facebook-type token: no Instagram refresh needed'}));return;}const j=await call('GET','https://graph.instagram.com/refresh_access_token',{grant_type:'ig_refresh_token',access_token:TOK()});
     console.log(JSON.stringify({access_token:j.access_token,expires_in:j.expires_in,refreshed:new Date().toISOString()}));return;}
   if(CMD==='check'){if(FB()){const id=(process.env.IG_USER_ID||'').trim();if(!id)throw new Error('IG_USER_ID is required with a Facebook-type token');const j=await call('GET','/'+id,{fields:'username,id'});console.log(`token works for @${j.username}, user id ${j.id} (Facebook-type token)`);try{const d=(await call('GET','/debug_token',{input_token:TOK()})).data||{};const f=x=>!x?'never':new Date(x*1000).toISOString().slice(0,10);console.log(`token type ${d.type||'?'}, expires ${f(d.expires_at)}, data access expires ${f(d.data_access_expires_at)}, scopes ${(d.scopes||[]).join(' ')}`);}catch(e){console.log('debug_token: '+e.message);}return;}const j=await call('GET','/me',{fields:'user_id,username,account_type'});console.log(`token works for @${j.username} (${j.account_type}), user id ${j.user_id}`);

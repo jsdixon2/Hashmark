@@ -70,8 +70,9 @@ const T=[
   how:'Real trades from our archive of Sleeper leagues: who traded in weeks 1–8 and who traded again in weeks 9–17.',
   cap:'Want a trade? Ask the traders. Managers with 2+ trades in the first 8 weeks traded again 43% of the time later in the season, vs 12% of managers with none. A past trade partner: 45%.'},
 ];
-function build(H,posted){const {page,C,esc,TAGS,ROWCSS}=H;const t=T.find(x=>!posted('research-'+x.id));if(!t)return null;const n=T.indexOf(t)+1;
-  const ey=`What the data says · ${t.ey}`;const B=t.bars;
+function build(H,posted,list){const {page,C,esc,TAGS,ROWCSS}=H;const L=list||T,ask=!!list,PRE=ask?'ask-':'research-';const t=L.find(x=>!posted(PRE+x.id));if(!t)return null;const n=L.filter(x=>!x.html).indexOf(t)+1;
+  if(t.html)return t.html(H,n);
+  const ey=ask?'You ask, we test':`What the data says · ${t.ey}`;const B=t.bars;
   const fmtv=v=>B.pct?(v<.01?`${(v*100).toFixed(1)}%`:`${Math.round(v*100)}%`):B.corr?v.toFixed(2):B.diff?`${v>0?'+':v<0?'−':''}${Math.abs(v).toFixed(B.dec||2)}`:String(v);
   const max=B.max||(B.corr?1:0)||Math.max(...B.rows.map(r=>Math.abs(r[1])))||1;
   const bar=r=>{const w=Math.max(1.5,Math.abs(r[1])/max*100);const neg=r[1]<0;
@@ -84,14 +85,14 @@ function build(H,posted){const {page,C,esc,TAGS,ROWCSS}=H;const t=T.find(x=>!pos
    .tk{display:flex;gap:22px;padding:22px 0;border-bottom:1px solid #232429;font-size:30px;line-height:1.35;font-weight:600}.tk:last-child{border:0}.tk i{font-style:normal;flex:0 0 52px;height:52px;border-radius:26px;background:#2A1608;color:#FF7A2E;font-weight:800;display:flex;align-items:center;justify-content:center}
    .hw{font-size:30px;line-height:1.5;color:#D1D1D6;font-weight:500}`;
   const s1=page(`<div class="ey">${esc(ey)}</div><h1>${t.h1}</h1><div class="box" style="top:500px;padding:56px 56px"><div class="big">${esc(t.big[0])}</div><div class="bigs">${esc(t.big[1])}</div></div>
-    <div class="foot">Research #${n} · from Hashmark’s own tests on real games and real Sleeper leagues. Swipe →</div>`,CSS);
+    <div class="foot">${ask?`You ask, we test #${n} · a follower’s take, run through real games. Swipe →`:`Research #${n} · from Hashmark’s own tests on real games and real Sleeper leagues. Swipe →`}</div>`,CSS);
   const s2=page(`<div class="ey">${esc(ey)}</div><h1 style="font-size:58px">${esc(B.h)}</h1><div class="box" style="top:420px;padding:10px 40px">${B.rows.map(bar).join('')}</div>
     <div class="foot">${B.diff?'Bars: real PPR points minus the pregame projection. Orange = beat it, grey = fell short.':B.corr?'Scale: 0 = no link, 1 = a perfect match.':''}</div>`,CSS);
   const s3=page(`<div class="ey">${esc(ey)}</div><h1>What it means<br><span>for your lineup.</span></h1><div class="box" style="top:420px;padding:16px 40px">${t.take.map((x,i)=>`<div class="tk"><i>${i+1}</i><div>${esc(x)}</div></div>`).join('')}</div>
     <div class="foot">Hashmark runs every claim through tests like this before it goes in the app.</div>`,CSS);
   const s4=page(`<div class="ey">${esc(ey)}</div><h1>How we<br><span>tested it.</span></h1><div class="box" style="top:420px;padding:44px 48px"><div class="hw">${esc(t.how)}</div></div>
-    <div class="foot">Free for your Sleeper leagues, read-only, no password · link in bio</div>`,CSS);
-  const checks=[C(true,`topic ${n} of ${T.length}: ${t.id} (source: ${t.src})`),C(B.rows.every(r=>typeof r[1]==='number'&&isFinite(r[1])),'every bar has a number'),C(!posted('research-'+t.id),'not posted yet')];
-  return {key:'research-'+t.id,checks,title:`Research #${n}: ${t.h1.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim()}`,html:[s1,s2,s3,s4],
-    caption:`${t.cap}\n\nWhat the data says, #${n}: every week we test a piece of fantasy wisdom on real results. Hashmark only puts what holds up into the app. Link in bio.\n\n${TAGS} #fantasyfootballresearch`};}
+    <div class="foot">${ask?'Got a take? Comment it. We test the best ones.':'Free for your Sleeper leagues, read-only, no password · link in bio'}</div>`,CSS);
+  const checks=[C(true,`topic ${n} of ${L.filter(x=>!x.html).length}: ${t.id} (source: ${t.src})`),C(B.rows.every(r=>typeof r[1]==='number'&&isFinite(r[1])),'every bar has a number'),C(!posted(PRE+t.id),'not posted yet')];
+  return {key:PRE+t.id,checks,title:`${ask?'You ask, we test':'Research'} #${n}: ${t.h1.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim()}`,html:[s1,s2,s3,s4],
+    caption:ask?`${t.cap}\n\nYou ask, we test #${n}. Got a fantasy take you want checked against real games? Comment it on any post and we’ll test the best ones.\n\n${TAGS} #fantasyfootballresearch`:`${t.cap}\n\nWhat the data says, #${n}: every week we test a piece of fantasy wisdom on real results. Hashmark only puts what holds up into the app. Got a take you want tested? Comment it. Link in bio.\n\n${TAGS} #fantasyfootballresearch`};}
 module.exports={build,T};
