@@ -101,7 +101,7 @@ async function nightEdges(){if(!AD||!AD.edgesAll)return null;const S=await data(
    <div class="note">Edge 1–99 (50 = average): what the defense allows to his position, team points, over/under, weather and form.</div><div class="cta">Your whole lineup's edges · link in bio</div>`);
   return {type:'night',key:`story-${DATE}-${SLOT}`,html,checks:[C(AD.week&&ageH(AD.built)<3,'app numbers pulled within 3 h'),C(E.every(e=>e.score>=1&&e.score<=99),'edge scores 1-99'),C(E.every(e=>teams.has(e.team)),'every player is in tonight’s game')],title:`Story: ${lbl} edges`};}
 async function waivers(){if(!AD||!AD.trend)return null;const seen=recent('waivers',3);const T=AD.trend.filter(t=>!seen.has(t.name)).slice(0,5);if(T.length<4)return null;
-  const html=page(`<div class="ey">Waiver risers · week ${AD.week}</div><h1>Sleeper’s most added,<br><span>graded.</span></h1>
+  const html=page(`<div class="ey">Waiver risers · last 24 hours</div><h1>Sleeper’s most added,<br><span>graded.</span></h1>
    <div class="box" style="top:640px">${T.map(t=>`<div class="rw"><div><b>${esc(t.name)}</b><small>${t.pos} · ${esc(t.team||'FA')} · ${Number(t.adds).toLocaleString('en-US')} adds in 24 h</small></div><div class="n"><em>${t.ros.toFixed(1)}</em><span>pts/wk rest of season</span></div></div>`).join('')}</div>
    <div class="note">Hashmark’s rest-of-season points per week. In your league it ranks every add by lineup points, with the drop and a bid.</div><div class="cta">Your best adds · link in bio</div>`);
   return {type:'waivers',names:T.map(t=>t.name),key:`story-${DATE}-${SLOT}`,html,checks:[C(ageH(AD.built)<3,'app numbers pulled within 3 h'),C(T.every(t=>t.adds>0&&t.ros>=0&&t.ros<40),'adds and projections in range')],title:'Story: waiver risers'};}
