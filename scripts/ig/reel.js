@@ -14,7 +14,8 @@ const REELCSS=`body{width:1080px!important;height:1920px!important}.top{display:
 h1{top:306px!important;left:118px!important;right:118px!important;font-size:86px!important;line-height:1.02!important}
 .box{top:var(--bt,560px)!important;left:110px!important;right:160px!important;transform-origin:50% 0;padding:18px 34px!important}
 .foot{bottom:auto!important;top:var(--ft,1500px)!important;left:118px!important;right:170px!important;font-size:28px!important}
-.rw{height:auto!important;min-height:108px;padding:14px 0!important}.rw b{font-size:38px!important}.rw small{font-size:25px!important;max-width:560px!important}
+.box{height:auto!important;bottom:auto!important}.ey{line-height:1.25!important;white-space:normal!important}
+.rw{height:auto!important;min-height:108px;padding:14px 0!important}.rw b{font-size:38px!important}.rw small{font-size:25px!important;max-width:620px!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.3!important}
 .rw .n em,.rw em{font-size:44px!important}.rw .n span,.rw span{font-size:22px!important}.hd2{font-size:27px!important}
 .cv{font-size:38px!important;padding:24px 0!important}.tk{font-size:36px!important}.tk i{flex:0 0 60px!important;height:60px!important}.hw{font-size:36px!important}
 .big{font-size:200px!important}.bigs{font-size:36px!important}.chips span{font-size:27px!important}.note{font-size:27px!important}
@@ -40,6 +41,8 @@ function prep(){const d=document.getElementById('f').contentDocument;const q=s=>
   // native layout: box right under the headline, shrunk only if it would run past y 1480; footnote under the box or hidden
   let bs=1;const bx=d.querySelector('.box'),h=d.querySelector('h1'),ft=d.querySelector('.foot');
   if(ft&&d.body.dataset.reel)ft.innerHTML=ft.innerHTML.replace(/\s*Swipe[^.→]*(→|\.)?/g,'').trim();
+  // owner 2026-12-07: a long eyebrow wrapped onto the headline; the headline now starts under the eyebrow's last line
+  const ey=d.querySelector('.ey');if(ey&&h&&d.body.dataset.reel){const eb=ey.getBoundingClientRect().bottom;if(h.getBoundingClientRect().top<eb+16)h.style.setProperty('top',(eb+18)+'px','important');}
   if(bx&&d.body.dataset.reel){const hb=h?h.getBoundingClientRect().bottom:500;d.documentElement.style.setProperty('--bt',(hb+44)+'px');
     const r=bx.getBoundingClientRect();if(r.bottom>1560)bs=Math.max(.6,(1560-r.top)/r.height);const bot=r.top+r.height*bs;
     if(ft){d.documentElement.style.setProperty('--ft',(bot+30)+'px');if(bot+30+ft.getBoundingClientRect().height>1640)ft.style.display='none';}}
