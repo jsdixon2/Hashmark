@@ -18,7 +18,7 @@ for d, t, k in [(SUN, "09:47", "proj"), (MON, "12:47", "playoffs"), (TUE, "11:47
                 (THU, "11:47", "matchups"), (FRI, "12:47", "research"), (SAT, "11:47", "edges")]:
     h, m = map(int, t.split(":")); r = f"{h + (m + 25) // 60:02d}:{(m + 25) % 60:02d}"
     add(d, f"{t} {r}", A, kind=k, test="0")
-add(TUE, "19:00 19:25 19:50", A, kind="streamers", test="0"); add(MON, "17:47 18:12", A, kind="reportcard", test="0"); add(WED, "17:47 18:12", A, kind="spotlight", test="0")  # proof.js: first Monday only; add(WED, "08:30", A, kind="streamers", test="0")
+add(TUE, "19:00 19:25 19:50", A, kind="streamers", test="0"); add(MON, "17:47 18:12", A, kind="reportcard", test="0"); add(WED, "17:47 18:12", A, kind="spotlight", test="0"); add(SAT, "15:47 16:12", A, kind="devy", test="0")  # proof.js: first Monday only; add(WED, "08:30", A, kind="streamers", test="0")
 add(FRI, "20:47 21:12 21:37", A, kind="injuries", test="0"); add(SAT, "09:17", A, kind="injuries", test="0")
 # NFL picks (Thursday, before the night game) and results (Tuesday, graded on what was posted)
 add(THU, "15:00 15:25", A, kind="picks", test="0"); add(TUE, "15:00 15:25", A, kind="nflresults", test="0")

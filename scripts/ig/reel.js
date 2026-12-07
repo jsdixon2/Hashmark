@@ -55,7 +55,7 @@ function pose(t,dur){const A=window.A,cl=x=>Math.max(0,Math.min(1,x)),ease=x=>1-
 // Cover image (owner 2026-12-06: reels showed as black tiles on the Reels tab): <dir>/cover.jpg, 1080x1920, everything that
 // matters inside the middle 1080x1440 (the profile grid crops reels to 3:4). Logo, what the post is (from its key), the
 // post's title and its first headline.
-const KL={proj:'Projections',receipts:'Receipts',reportcard:'Report card',playoffs:'Playoff schedules',spotlight:'Spotlight',nflresults:'NFL results',research:'Research',injuries:'Injury report',
+const KL={proj:'Projections',receipts:'Receipts',reportcard:'Report card',playoffs:'Playoff schedules',spotlight:'Spotlight',devy:'Devy spotlight',nflresults:'NFL results',research:'Research',injuries:'Injury report',
   lineup:'Lineups',lgrade:'Lineup grades',streamers:'Streamers',sunday:'Gameday',early:'Early slate',recap:'Slate recap',breakout:'Breakouts',
   matchups:'Matchups',edges:'Edges',scorecard:'Scorecard',picks:'NFL picks',power:'Power rankings',buysell:'Buy low · sell high'};
 async function cover(){let P={};try{P=JSON.parse(fs.readFileSync(path.join(DIR,'post.json'),'utf8'));}catch(e){}

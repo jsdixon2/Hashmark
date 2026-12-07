@@ -51,6 +51,15 @@ const D=await p.evaluate(async ([TR,RO])=>{const nm=x=>x.name||((x.fn||'')+' '+(
   out.projAll=Object.values(PL).filter(x=>POS.includes(x.pos)&&x.team&&fin(x.proj)&&x.proj>=1).map(x=>{const h=hmProj(x);if(h&&h.bye)return null;const m=typeof matchup==='function'?matchup(x):null;const o=!h||!!h.out||!fin(h.m);
     return {id:x.id,name:nm(x),pos:x.pos,team:x.team,opp:m&&m.opp||'',home:m?!!m.home:null,hm:o?0:+h.m.toFixed(2),sl:+x.proj.toFixed(2),lo:!o&&fin(h.lo)?+h.lo.toFixed(1):null,hi:!o&&fin(h.hi)?+h.hi.toFixed(1):null,out:o};}).filter(Boolean);
   return out;},[TR,RO]);
+// IG_DEVY=1 (devy spotlight): load the college file the way the Devy Lab does and export every undrafted prospect with the
+// app's own starter odds (dvOdds, DVM124 pwr + pwu), score, projected draft slot, key stat line and profile comps.
+if(process.env.IG_DEVY==='1'){try{await p.evaluate(()=>{if(typeof loadCfb==='function')loadCfb();});for(let i=0;i<40;i++){await p.waitForTimeout(1500);if(await p.evaluate(()=>typeof CFBst!=='undefined'&&(CFBst==='ready'||CFBst==='error')))break;}
+  D.devy=await p.evaluate(()=>{if(!CFB)return null;const fin=v=>typeof v==='number'&&isFinite(v);
+    return {season:+CFB.season,asof:CFB.asof,p:Object.values(CFB.p).filter(x=>!x.drafted&&['QB','RB','WR','TE'].includes(x.pos)).map(x=>{let o=null;try{o=dvOdds(x);}catch(e){}
+      return {id:x.id,n:x.n,pos:x.pos,school:x.school,conf:x.conf||'',cls:typeof CLS==='function'?CLS(x.cls):'',dclass:x.dclass,score:x.score,trend:x.trend,odds:fin(o)?+o.toFixed(3):null,
+        txt:fin(o)?dvOddsTxt(o,true):null,proj:x.proj||null,key:typeof keyLine==='function'?keyLine(x):'',projTxt:typeof projLine==='function'?projLine(x):'',stars:x.rec&&x.rec.stars||null,
+        use:x.use&&fin(x.use.overall)?x.use.overall:null,ppa:x.ppa&&fin(x.ppa.tot)?x.ppa.tot:null,ht:x.ht,wt:x.wt,comps:(x.comps||[]).slice(0,3)};})};});
+}catch(e){console.log('devy failed',e.message);}}
 if(FRESH){D.fresh=true;const J=JSON.parse(FRESH);D.status={};for(const [id,x] of Object.entries(J))if(x.team&&['QB','RB','WR','TE'].includes(x.position))D.status[id]=[x.injury_status||null,x.team,x.position,x.depth_chart_order||null,`${x.first_name} ${x.last_name}`,x.practice_participation||null,x.injury_body_part||null];}
 // K and D/ST: the demo league has no K/DST slots, so score them here from Sleeper's projections (same formula as the
 // app's Streamers card: projection x (.6 + .4 x average of the next 3 weeks' factor))

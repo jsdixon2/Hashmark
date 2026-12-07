@@ -21,7 +21,8 @@ fi
 npx playwright install --with-deps chromium >/dev/null 2>&1
 case "$KIND" in sunday|early|baseline|snap|injuries|lineup|story-lineup) export IG_FRESH=1;; esac
 case "$KIND" in lineup|story-lineup) export IG_KD=1;; esac
-case "$KIND" in story-late) ;; proj|edges|breakout|matchups|streamers|playoffs|injuries|lineup|spotlight|sunday|early|baseline|snap|story*) export IG_APPDATA=/tmp/appdata.json; node scripts/ig/appdata.js $IG_APPDATA || case "$KIND" in story*) echo "app numbers unavailable: story falls back";; *) exit 1;; esac;; esac
+case "$KIND" in devy) export IG_DEVY=1;; esac
+case "$KIND" in story-late) ;; proj|edges|breakout|matchups|streamers|playoffs|injuries|lineup|spotlight|devy|sunday|early|baseline|snap|story*) export IG_APPDATA=/tmp/appdata.json; node scripts/ig/appdata.js $IG_APPDATA || case "$KIND" in story*) echo "app numbers unavailable: story falls back";; *) exit 1;; esac;; esac
 case "$KIND" in story*) node scripts/ig/story.js "$KIND" $OUT || exit 1;; *) node scripts/ig/make.js "$KIND" $OUT || exit 1;; esac
 # Sunday snapshots: store this run's projections + statuses for the movers slide and the slate recaps
 SNAP=$(python3 -c "import json;print(' '.join(json.load(open('$OUT/post.json')).get('snap') or []))")
@@ -73,6 +74,7 @@ if news:d['news']=d.get('news',0)+1
 if post.get('story'):d['stories']=d.get('stories',0)+1
 if post.get('spot'):s['spot']=post['spot']
 if post.get('picks'):s.setdefault('streamers',{})[k]=post['picks']
+if post.get('devy'):s['devy']=(s.get('devy',[])+post['devy'])[-300:]
 if post.get('nflpicks'):np_=s.setdefault('nflpicks',{});np_[k]=post['nflpicks'];[np_.pop(x) for x in sorted(np_,key=lambda z:np_[z]['t'])[:-20]]
 if post.get('lineups'):lu=s.setdefault('lineups',{});lu[post['lineups']['key']]=post['lineups'];[lu.pop(x) for x in sorted(lu,key=lambda z:lu[z]['t'])[:-6]]
 if post.get('lrecord'):s['lrecord']=post['lrecord']
