@@ -952,7 +952,7 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   check is now "no repeat of a story type already posted today" (state.day[date].types, spot/teaser exempt); new
   afternoon slot story-mid Mon-Sat 4:30 pm ET picks the first of waivers/tot/stat/spot not used by today's am/pm plan.
 - Reel layout fix (owner 2026-12-07: Sunday-night recap reel's two-line eyebrow ran into the headline): reel.js prep() moves
-  the h1 under the eyebrow's last line; reel rows' grey sub-lines wrap only between their " · " pieces (never inside "Hashmark closer"); boxes take
+  the h1 under the eyebrow's last line; reel rows' grey sub-lines wrap only between their " · " pieces (never inside "Hashmark closer"); the "Hashmark/Sleeper closer" verdict always gets its own second line (reels + the Sunday recap feed slide); boxes take
   their content height (the recap box had a fixed height with empty space). Checked on a copy of that slide.
 
 ## Owner's leagues

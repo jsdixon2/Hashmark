@@ -163,7 +163,7 @@ async function recap(H,{E,day,G,wk,season,SN}){const {page,C,ageH,esc,posted,TAG
    ${dis.length?R('Where we disagreed by 2+',`Hashmark closer on ${disR} of ${dis.length}`,Math.round(100*disR/dis.length)+'%','right'):''}</div>
    <div class="foot">${L.length} players Sleeper projected 5+ in the ${g.map(x=>x.a+'-'+x.h).join(', ')} games. Half-PPR, live stats before NFL corrections. We post this every slate, good or bad. Swipe →</div>`,CSS);
   const s2=dis.length>=3?page(`<div class="ey">Week ${wk} · ${nm} slate · disagreements</div><h1>Hashmark vs Sleeper:<br><span>who was right?</span></h1>
-   <div class="box" style="top:390px;padding:10px 36px">${dis.slice(0,8).map(x=>R(x.name,`${x.pos} · ${esc(x.team)} · Hashmark ${x.hm.toFixed(1)} · Sleeper ${x.sl.toFixed(1)} · ${x.right?'Hashmark closer':'Sleeper closer'}`,x.a.toFixed(1),'scored')).join('')}</div>
+   <div class="box" style="top:390px;padding:10px 36px">${dis.slice(0,8).map(x=>R(x.name,`${x.pos} · ${esc(x.team)} · Hashmark ${x.hm.toFixed(1)} · Sleeper ${x.sl.toFixed(1)}<br>${x.right?'Hashmark closer':'Sleeper closer'}`,x.a.toFixed(1),'scored')).join('')}</div>
    <div class="foot">The biggest gaps between the two projections before kickoff, and what each player really scored.</div>`,CSS):null;
   const s3=page(`<div class="ey">Week ${wk} · ${nm} slate · surprises</div><h1>Beat the projection,<br><span>and missed it.</span></h1>
    <div class="box" style="top:390px;padding:10px 36px"><div class="hd2 g">Beat it</div>${beat.map(x=>R(x.name,`${x.pos} · ${esc(x.team)} · projected ${x.hm.toFixed(1)}`,x.a.toFixed(1),'scored')).join('')}

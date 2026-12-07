@@ -42,7 +42,8 @@ function prep(){const d=document.getElementById('f').contentDocument;const q=s=>
   let bs=1;const bx=d.querySelector('.box'),h=d.querySelector('h1'),ft=d.querySelector('.foot');
   // owner 2026-12-07: a row's detail line only breaks between its " · " pieces, never inside one ("Hashmark closer" stays together)
   if(d.body.dataset.reel)for(const sm of d.querySelectorAll('.rw small')){if(sm.children.length)continue;const parts=sm.textContent.split(' · ');if(parts.length<2)continue;
-    sm.innerHTML=parts.map(t=>`<span style="white-space:nowrap">${t.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</span>`).join(' · ');}
+    const last=/^(Hashmark|Sleeper) closer$/.test(parts[parts.length-1])?parts.pop():null;   // the verdict always gets its own line (owner 2026-12-07)
+    sm.innerHTML=parts.map(t=>`<span style="white-space:nowrap">${t.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</span>`).join(' · ')+(last?`<br><span style="white-space:nowrap">${last}</span>`:'');}
   if(ft&&d.body.dataset.reel)ft.innerHTML=ft.innerHTML.replace(/\s*Swipe[^.→]*(→|\.)?/g,'').trim();
   // owner 2026-12-07: a long eyebrow wrapped onto the headline; the headline now starts under the eyebrow's last line
   const ey=d.querySelector('.ey');if(ey&&h&&d.body.dataset.reel){const eb=ey.getBoundingClientRect().bottom;if(h.getBoundingClientRect().top<eb+16)h.style.setProperty('top',(eb+18)+'px','important');}
