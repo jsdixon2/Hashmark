@@ -410,6 +410,9 @@ async function addChecks(P){const {T,wk,season}=await curWeek();const k=P.kind;c
   P.kind=KIND;await addChecks(P);
   if(process.env.IG_DRY){fs.writeFileSync(path.join(OUT,'post.json'),JSON.stringify({dry:true,kind:KIND,key:P.key,ok:P.checks.every(x=>x.ok),checks:P.checks}));console.log('dry run',KIND,P.key,P.checks.filter(x=>!x.ok).map(x=>x.msg).join('; '));return;}
   const images=[];
+  // owner 2026-12-07: research and you-ask-we-test topics post as reels (reels2 research scene); the call-for-takes stays a carousel
+  if(P&&P.reelData&&(KIND==='research'||KIND==='ask')&&process.env.IG_RESEARCH_CAROUSEL!=='1'){const r=await require('./reels2.js').render('research',P.reelData,OUT);
+    P.checks.push(C(!r.over.length,`reel layout fits (${r.over.join(',')||'ok'})`));P.reel=true;P.html=[];}
   if(P.html){const b=await chromium.launch();for(const [i,h] of P.html.entries()){const pg=await b.newPage({viewport:{width:1080,height:1350}});await pg.setContent(h,{waitUntil:'load'});
       await pg.evaluate(()=>document.fonts.ready);await pg.waitForTimeout(200);
       const over=await pg.evaluate(()=>[...document.querySelectorAll('.box,.foot,h1')].some(e=>e.getBoundingClientRect().bottom>1350||e.scrollWidth>e.clientWidth+2));P.checks.push(C(!over,over?'something runs off the image':'layout fits the image'));
@@ -417,8 +420,5 @@ async function addChecks(P){const {T,wk,season}=await curWeek();const k=P.kind;c
       if(process.env.IG_TEST==='1'){await pg.evaluate(()=>{document.body.style.zoom='.5';});await pg.setViewportSize({width:540,height:675});console.log(`POSTB64 ${i+1} `+(await pg.screenshot({type:'jpeg',quality:55})).toString('base64'));}
       await pg.close();}await b.close();}
   else for(const [i,f] of P.files.entries()){const t=path.join(OUT,`${i+1}.png`);fs.copyFileSync(f,t);images.push(t);}
-  // owner 2026-12-07: research and you-ask-we-test topics post as reels (reels2 research scene); the call-for-takes stays a carousel
-  if(P&&P.reelData&&(KIND==='research'||KIND==='ask')&&process.env.IG_RESEARCH_CAROUSEL!=='1'){const r=await require('./reels2.js').render('research',P.reelData,OUT);
-    P.checks.push(C(!r.over.length,`reel layout fits (${r.over.join(',')||'ok'})`));P.reel=true;P.html=[];}
   const post={kind:KIND,reel:!!P.reel,hist:P.hist||null,calls:P.calls||null,twins:P.twins||null,lineups:P.lineups||null,lrecord:P.lrecord||null,snap:P.snap||null,announced:P.announced||null,picks:P.picks||null,devy:P.devy||null,nflpicks:P.nflpicks||null,key:P.key||`${KIND}-${now.toISOString().slice(0,10)}`,news:!!P.news,title:P.title,caption:P.caption,images:images.map(f=>path.basename(f)),checks:P.checks,ok:P.checks.every(x=>x.ok)};
   fs.writeFileSync(path.join(OUT,'post.json'),JSON.stringify(post,null,1));console.log(JSON.stringify({...post,caption:post.caption.slice(0,160)+'…'},null,1));})().catch(e=>{console.error(e);process.exit(1);});
