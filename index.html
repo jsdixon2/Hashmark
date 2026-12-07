@@ -9218,6 +9218,173 @@ async function rn193Check(){if(RN193.busy||RN193.done||!S.uid||!S.leagues||!S.le
 connectSleeper=(function(prev){return async function(){const r=await prev.apply(this,arguments);RN193.done=false;setTimeout(()=>rn193Check(),4000);return r;};})(connectSleeper);
 td192Note=(function(prev){return function(){const L=S.L;if(L&&L.renew193&&td192Open(L))return `<div class="card td192"><b>Trading is open again</b><p>${esc(L.name||"This league")} has been renewed for ${esc(L.renew193.season)}. Ideas below use your current rosters, which carry over until the rookie draft.</p></div>`;return prev();};})(td192Note);
 
+/* ===== v194: Hashmark Wrapped (owner "lets build that"). Season recap deck, route "wrapped": one deck per
+   league-season from the history archive (HX): the season (record, finish, points rank), luck (all-play record),
+   best week, MVP (points started for you), best pickup, best trade (points each side scored in lineups after the
+   deal), the bench (lineup efficiency, the one that got away), moments (record in games decided by < 7, biggest
+   upset, closest win, toughest loss) and your type. Each card shares as a 1080x1920 story image (wr194Img). Huddle
+   card from the last regular-season week (or when the league is complete); Locker link always. ===== */
+try{KN181.add("wrapped");}catch(e){}
+const WR194={i:0,key:""};
+const wr194Ord=n=>{const s=["th","st","nd","rd"],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0]);};
+function wr194Opts(){const G=HX.data;if(!G)return [];const out=[];
+  for(const x of G.LS){if(x.gl)continue;const R=x.rosters.find(r=>r.uid===G.uid||(r.co||[]).includes(G.uid));if(!R)continue;
+    if(!G.curChains.includes(x.chain))continue;if(x.season<+S.season-1)continue;
+    const g=x.weeks.filter(wk=>(wk.find(m=>+m.rid===+R.rid)||{}).pts>0).length;if(g<3)continue;out.push({x,rid:R.rid,g});}
+  return out.sort((a,b)=>b.x.season-a.x.season||String(a.x.name).localeCompare(b.x.name));}
+function wr194Deck(x,rid){const G=HX.data,u0=x.rid2u[rid]||G.uid,M0=G.M[u0]||G.me||{},tn=r=>awTeamName(x,r),n=x.rosters.length;
+  const reg=x.weeks.slice(0,Math.max(1,x.pws-1)),T={};x.rosters.forEach(r=>T[r.rid]={rid:r.rid,w:0,l:0,t:0,pf:0,ap:0,g:0,all:[]});
+  reg.forEach(wk=>{const al=wk.filter(m=>m.pts>0);if(al.length<2)return;for(const m of al){const t=T[m.rid];if(!t)continue;const op=wk.find(o=>o.mid!=null&&o.mid===m.mid&&o.rid!==m.rid);
+    t.pf+=m.pts;t.g++;t.ap+=al.filter(o=>o.pts<m.pts).length/(al.length-1);if(op&&op.pts>0){m.pts>op.pts?t.w++:m.pts<op.pts?t.l++:t.t++;}}});
+  x.weeks.forEach(wk=>wk.forEach(m=>{if(m.pts>0&&T[m.rid])T[m.rid].all.push(m.pts);}));
+  const Ts=Object.values(T).filter(t=>t.g),me=T[rid];if(!me||me.g<3)return null;
+  const rk=(f,hi=true)=>1+Ts.filter(t=>hi?f(t)>f(me):f(t)<f(me)).length;
+  const sOf=u=>((G.M[u]||{}).scores||[]).filter(q=>q.s===x.season&&q.lg===x.chain);
+  const sc=sOf(u0).sort((a,b)=>a.w-b.w),sea=(M0.seasons||[]).find(q=>q.s===x.season&&q.chain===x.chain)||{};
+  const live=!x.complete,lastW=Math.max(...x.weeks.map((wk,i)=>(wk.find(m=>+m.rid===+rid)||{}).pts>0?i+1:0));
+  const stand=1+Ts.filter(t=>t.w+t.t/2>me.w+me.t/2||(t.w+t.t/2===me.w+me.t/2&&t.pf>me.pf)).length;
+  const rec=`${me.w}-${me.l}${me.t?"-"+me.t:""}`,luck=me.w+me.t/2-me.ap,luckRank=rk(t=>t.w+t.t/2-t.ap);
+  const fin=sea.champ?"Champion":sea.ru?"Runner-up":sea.final?`Finished ${wr194Ord(sea.final)}`:sea.po?"Made the playoffs":live?`${wr194Ord(stand)} place right now`:"Missed the playoffs";
+  const cards=[];const C=(k,h,s,rows,note)=>cards.push({k,h,s,rows:(rows||[]).filter(Boolean),note});
+  C("Hashmark Wrapped",String(x.season),x.name,[["Team",tn(rid)],["Games",`${me.g} regular season${sea.po?" + playoffs":""}`]],live?`Through week ${lastW}: the season isn't over yet, so this is your season so far.`:"Your season, by the numbers.");
+  C("The season",rec,fin,[["Regular-season finish",`${wr194Ord(stand)} of ${n}`],["Points for",`${f0(me.pf)} · ${wr194Ord(rk(t=>t.pf))} of ${n}`],["Points a game",`${f1(me.pf/me.g)} (league ${f1(Ts.reduce((s,t)=>s+t.pf,0)/Ts.reduce((s,t)=>s+t.g,0))})`]]);
+  const apW=Math.round(me.ap);
+  C("Luck",`${luck>=0?"+":"−"}${f1(Math.abs(luck))} wins`,Math.abs(luck)<.5?"your record matches your scores":luck>0?"more than your scores earned":"fewer than your scores earned",
+    [["Real record",rec],["All-play record",`${apW}-${me.g-apW}`],["Luck",luckRank===1?"Luckiest team in the league":luckRank===Ts.length?"Unluckiest team in the league":`${wr194Ord(luckRank)} luckiest of ${Ts.length}`]],
+    "All-play: your record if you had played every team every week.");
+  /* best week (any week, playoffs included) */
+  let bw=null;x.weeks.forEach((wk,i)=>{const m=wk.find(q=>+q.rid===+rid);if(m&&m.pts>0&&(!bw||m.pts>bw.m.pts))bw={m,w:i+1,op:wk.find(o=>o.mid!=null&&o.mid===m.mid&&o.rid!==m.rid)};});
+  if(bw){const allS=Ts.flatMap(t=>t.all).sort((a,b)=>b-a),pos=1+allS.filter(v=>v>bw.m.pts).length,top=Object.entries(bw.m.pp||{}).filter(([p])=>(bw.m.st||[]).includes(p)).sort((a,b)=>b[1]-a[1]).slice(0,3);
+    C("Best week",f1(bw.m.pts),`Week ${bw.w}${bw.op&&bw.op.pts>0?`: ${bw.m.pts>bw.op.pts?"beat":"lost to"} ${tn(bw.op.rid)} by ${f1(Math.abs(bw.m.pts-bw.op.pts))}`:""}`,
+      [pos===1?["League","Highest score in the league this season"]:["League",`${wr194Ord(pos)} highest of ${allS.length} scores this season`],...top.map(([p,v])=>[`${hxPos(p)||""} ${hxName(p)}`.trim(),f1(+v)])]);}
+  /* MVP: points in your starting lineup, every week */
+  const stP={},stG={},best={};let tot=0;x.weeks.forEach((wk,i)=>{const m=wk.find(q=>+q.rid===+rid);if(!m||!(m.pts>0))return;for(const p of (m.st||[])){if(!p||p==="0")continue;const v=+((m.pp||{})[p])||0;stP[p]=(stP[p]||0)+v;stG[p]=(stG[p]||0)+1;tot+=v;if(!best[p]||v>best[p][0])best[p]=[v,i+1];}});
+  const mv=Object.entries(stP).sort((a,b)=>b[1]-a[1]);
+  if(mv.length){const [p,v]=mv[0];C("Your MVP",hxName(p),`${hxPos(p)||""} · ${f1(v)} points in your lineup`.replace(/^ · /,""),
+    [["Share of your points",pc(v/Math.max(1,tot))],["Weeks started",String(stG[p])],["Best game",`${f1(best[p][0])} in week ${best[p][1]}`],mv[1]?["Runner-up",`${hxName(mv[1][0])} · ${f1(mv[1][1])}`]:null]);}
+  /* best pickup */
+  const ad=(M0.adds||[]).filter(a=>a.s===x.season&&a.lg===x.name),ba=ad.slice().sort((a,b)=>b.started-a.started)[0];
+  if(ba&&ba.started>=15)C("Best pickup",ba.name,`${ba.pos||""} · added week ${ba.wk}${ba.bid?` for $${ba.bid}`:""}`.replace(/^ · /,""),
+    [["Points in your lineup",f1(ba.started)],["Weeks started",String(ba.stW)],["Pickups this season",String(ad.length)]],"Counts only the points he scored while in your starting lineup.");
+  /* trades: points each side scored in lineups after the deal */
+  const pkN=k=>`${k.season} ${wr194Ord(k.round)}`;
+  const trs=(x.tx||[]).filter(t=>t.type==="trade"&&(t.rids||[]).map(Number).includes(+rid)).map(t=>{
+    const rec=Object.entries(t.adds||{}).filter(([,r])=>+r===+rid).map(([p])=>p),gave=Object.entries(t.adds||{}).filter(([p,r])=>+r!==+rid&&+((t.drops||{})[p])===+rid).map(([p])=>p);
+    let inS=0,outS=0;for(let w=t.wk;w<=x.weeks.length;w++)for(const m of (x.weeks[w-1]||[])){for(const p of rec)if(+m.rid===+rid&&(m.st||[]).includes(p))inS+=+((m.pp||{})[p])||0;for(const p of gave)if(+m.rid!==+rid&&(m.st||[]).includes(p))outS+=+((m.pp||{})[p])||0;}
+    const dp=t.dp||[];return {t,rec,gave,rk:dp.filter(k=>+k.to===+rid),gk:dp.filter(k=>+k.from===+rid),inS,outS,net:inS-outS,with:(t.rids||[]).filter(r=>+r!==+rid).map(tn).join(", ")};}).filter(z=>z.rec.length+z.gave.length+z.rk.length+z.gk.length>0);
+  if(trs.length){const b=trs.slice().sort((a,b)=>b.net-a.net)[0],nm=(ps,ks)=>[...ps.map(hxName),...ks.map(pkN)].join(", ")||"nothing";
+    C(b.net>0?"Best trade":"Your trades",b.net>0?`+${f1(b.net)}`:`${trs.length} trade${trs.length>1?"s":""}`,b.net>0?`lineup points: what you got minus what you gave`:"none has paid off in your lineup yet",
+      [["Week",String(b.t.wk)],["With",b.with],["You got",nm(b.rec,b.rk)],["You gave",nm(b.gave,b.gk)],b.net>0?["Points started",`${f1(b.inS)} for you · ${f1(b.outS)} for them`]:null,trs.length>1?["Trades this season",String(trs.length)]:null],
+      "Points each player scored in a starting lineup after the trade. Picks count once they become players.");}
+  /* bench */
+  const bn=sc.reduce((s,q)=>s+(q.bn||0),0),act=sc.reduce((s,q)=>s+q.v,0),eff=act/Math.max(1,act+bn);
+  const effOf=u=>{const z=sOf(u);const a=z.reduce((s,q)=>s+q.v,0),b=z.reduce((s,q)=>s+(q.bn||0),0);return a/Math.max(1,a+b);};
+  const effs=x.rosters.map(r=>x.rid2u[r.rid]).filter(u=>sOf(u).length>=3).map(effOf),effRk=1+effs.filter(e=>e>eff+1e-9).length;
+  const ow=sc.filter(q=>!q.won&&q.v!==q.opp&&q.ow),ga=ow.slice().sort((a,b)=>(b.bn||0)-(a.bn||0))[0];
+  let gaTxt=null;if(ga&&ga.sw&&ga.sw.i&&ga.sw.i.length){const i=ga.sw.i.slice().sort((a,b)=>b[1]-a[1])[0],o=(ga.sw.o||[]).slice().sort((a,b)=>a[1]-b[1])[0];
+    gaTxt=`Week ${ga.w}: ${hxName(i[0])} scored ${f1(i[1])} on your bench${o?` while ${hxName(o[0])} scored ${f1(o[1])}`:""}. You lost by ${f1(ga.opp-ga.v)}.`;}
+  if(sc.length)C("The bench",f1(bn),"points left on your bench",[["Lineup efficiency",`${pc(eff)} · ${wr194Ord(effRk)} of ${effs.length}`],["Losses a better lineup would have won",String(ow.length)],gaTxt?["The one that got away",gaTxt]:null],
+    "Efficiency: your points divided by your best possible lineup each week.");
+  /* moments */
+  if(sc.length){const cl=sc.filter(q=>Math.abs(q.v-q.opp)<7&&q.v!==q.opp),cw=cl.filter(q=>q.won).length,up=sc.filter(q=>q.won&&q.p!=null&&q.p<.4).sort((a,b)=>a.p-b.p)[0],
+      cwin=sc.filter(q=>q.won).sort((a,b)=>(a.v-a.opp)-(b.v-b.opp))[0],closs=sc.filter(q=>!q.won&&q.v!==q.opp).sort((a,b)=>(b.v-b.opp)-(a.v-a.opp))[0];
+    const on=q=>{const r=x.rosters.find(z=>z.uid===q.op);return r?tn(r.rid):((G.M[q.op]||{}).name||"them");};
+    C("Moments",`${cw}-${cl.length-cw}`,"in games decided by less than 7 points",[up?["Biggest upset",`Week ${up.w}: a ${pc(up.p)} chance, beat ${on(up)} ${f1(up.v)}–${f1(up.opp)}`]:null,
+      cwin?["Closest win",`Week ${cwin.w}: by ${f1(cwin.v-cwin.opp)} over ${on(cwin)}`]:null,closs?["Toughest loss",`Week ${closs.w}: by ${f1(closs.opp-closs.v)} to ${on(closs)}`]:null],
+      up?"Win chances are Hashmark's pregame odds for each game.":"");}
+  /* type */
+  const mvT=Object.values(T).map(t=>(x.tx||[]).filter(q=>(q.type==="waiver"||q.type==="free_agent"||q.type==="trade")&&Object.values(q.adds||{}).some(r=>+r===+t.rid)).length),myMv=(x.tx||[]).filter(q=>(q.type==="waiver"||q.type==="free_agent"||q.type==="trade")&&Object.values(q.adds||{}).some(r=>+r===+rid)).length;
+  const pfRk=rk(t=>t.pf);let ty;
+  if(sea.champ)ty=["The Champion","You won it all. Nothing else on these cards matters."];
+  else if(sea.ru)ty=["The Runner-up","One game from the title."];
+  else if(luck>=1.5)ty=["The Escape Artist",`You won ${f1(luck)} more games than your scores earned.`];
+  else if(luck<=-1.5)ty=["Snakebitten",`Your scores earned ${f1(-luck)} more wins than you got.`];
+  else if(pfRk===1)ty=["The Juggernaut","Most points in the league."];
+  else if(effRk===1&&effs.length>2)ty=["The Lineup Whisperer","Best lineup efficiency in the league."];
+  else if(myMv>=12&&myMv>=Math.max(...mvT))ty=["The Tinkerer",`${myMv} moves, the most in the league.`];
+  else if(myMv<=Math.min(...mvT)&&myMv<=3)ty=["Set and Forget",`${myMv} move${myMv===1?"":"s"} all season.`];
+  else if(me.w>me.l)ty=["The Grinder","A winning record, built week by week."];
+  else ty=[x.type===2?"The Long Game":"Next Year's Problem",x.type===2?"A losing season in a dynasty league. The rebuild starts now.":"Not your year. The draft is a clean slate."];
+  C("Your type",ty[0],ty[1],[["Record",`${rec} · ${fin}`],["Points",`${wr194Ord(pfRk)} of ${n}`],mv.length?["MVP",hxName(mv[0][0])]:null,ba&&ba.started>=15?["Best pickup",ba.name]:null,["Lineup efficiency",pc(eff)]]);
+  return {x,rid,cards,live,lastW,team:tn(rid)};}
+function wr194Cur(){const O=wr194Opts();if(!O.length)return {O,d:null};let o=O.find(z=>z.x.id+"|"+z.rid===WR194.key);
+  if(!o){const L=S.L;o=O.find(z=>L&&z.x.id===L.id)||O.find(z=>z.x.season===+S.season)||O[0];WR194.key=o.x.id+"|"+o.rid;WR194.i=0;}
+  return {O,d:wr194Deck(o.x,o.rid)};}
+function wr194CardHTML(c,i,N,d){const big=String(c.h).length>9?(String(c.h).length>16?"s":"m"):"";
+  return `<div class="wr194c" data-wr194tap>
+   <div class="wr194bars">${Array.from({length:N},(_,j)=>`<i class="${j<i?"on":j===i?"cur":""}"></i>`).join("")}</div>
+   <div class="wr194hd"><span class="wr194lg">hashmark</span><span>${d.x.season} Wrapped</span></div>
+   <div class="wr194bd"><div class="wr194k">${esc(c.k)}</div><div class="wr194h ${big}">${esc(c.h)}</div>${c.s?`<div class="wr194s">${esc(c.s)}</div>`:""}
+   ${c.rows.length?`<div class="wr194rows">${c.rows.map(([l,v])=>`<div class="wr194r${String(v).length>22?" st":""}"><span>${esc(l)}</span><b>${esc(v)}</b></div>`).join("")}</div>`:""}
+   ${c.note?`<div class="wr194n">${esc(c.note)}</div>`:""}</div>
+   <div class="wr194ft">${esc(d.x.name)} · hashmarkff.com</div></div>`;}
+function vWrapped(){if(HX.st!=="ready"){if(HX.st==="idle"&&S.mode)setTimeout(()=>{try{hxLoad();}catch(e){}},0);return `<section class="pan"><p class="sub">Loading your league history…</p></section>`;}
+  const {O,d}=wr194Cur();if(!d)return `<section class="pan"><h2>Nothing to wrap yet</h2><p class="sub">Wrapped needs at least 3 games played in a league this season or last.</p></section>`;
+  const N=d.cards.length,i=Math.max(0,Math.min(N-1,WR194.i));WR194.i=i;
+  const chips=O.length>1?`<div class="chips wr194ch">${O.map(o=>`<button class="chip${o.x.id+"|"+o.rid===WR194.key?" on":""}" data-wr194k="${esc(o.x.id+"|"+o.rid)}">${esc(o.x.name)} · ${o.x.season}</button>`).join("")}</div>`:"";
+  return `${chips}<div class="wr194st">${wr194CardHTML(d.cards[i],i,N,d)}</div>
+   <div class="wr194nav"><button class="btn sm ghost" data-wr194m="-1" ${i===0?"disabled":""} aria-label="Previous card">‹</button><button class="btn sm" data-wr194share="card">Share · ${i+1} of ${N}</button><button class="btn sm ghost" data-wr194m="1" ${i===N-1?"disabled":""} aria-label="Next card">›</button></div>
+   ${i===N-1?"":`<div class="row wr194sh"><button class="btn sm ghost" data-wr194share="type">Share my type</button></div>`}
+   <p class="sub wr194foot">Tap the right side of the card for the next one, the left side to go back. ${d.live?"The season isn't finished: these cards update every week.":""}</p>`;}
+vHome=(function(prev){return function(){if(route()==="wrapped")return `<div data-nolink>${vWrapped()}</div>`;return prev();};})(vHome);
+pageTitle=(function(prev){return function(r){if(r==="wrapped")return {eb:["Locker"],h:"Wrapped"};return prev(r);};})(pageTitle);
+LABEL=(function(prev){return function(r){return r==="wrapped"?"Wrapped":prev(r);};})(LABEL);
+PAGES.push(["wrapped","Wrapped","Locker","season recap wrapped year in review mvp luck share"]);
+function wr194Go(di){const {d}=wr194Cur();if(!d)return;const n=Math.max(0,Math.min(d.cards.length-1,WR194.i+di));if(n===WR194.i)return;WR194.i=n;render();}
+document.addEventListener("click",async e=>{const t=e.target.closest&&e.target.closest("[data-wr194k],[data-wr194m],[data-wr194tap],[data-wr194share]");if(!t||route()!=="wrapped")return;e.preventDefault();e.stopPropagation();
+  if(t.dataset.wr194k!=null){WR194.key=t.dataset.wr194k;WR194.i=0;render();return;}
+  if(t.dataset.wr194m!=null){wr194Go(+t.dataset.wr194m);return;}
+  if(t.hasAttribute("data-wr194tap")){const r=t.getBoundingClientRect();wr194Go(e.clientX-r.left<r.width*.3?-1:1);return;}
+  if(t.dataset.wr194share){const {d}=wr194Cur();if(!d)return;const c=t.dataset.wr194share==="type"?d.cards[d.cards.length-1]:d.cards[WR194.i];const blob=await wr194Img(c,d);if(!blob)return;
+    const file=new File([blob],"hashmark-wrapped.png",{type:"image/png"});try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"My Hashmark Wrapped"});return;}}catch(err){if(err&&err.name==="AbortError")return;}
+    const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="hashmark-wrapped.png";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);}},true);
+document.addEventListener("keydown",e=>{if(route()!=="wrapped")return;if(e.key==="ArrowRight")wr194Go(1);else if(e.key==="ArrowLeft")wr194Go(-1);});
+/* story image 1080x1920: text kept between y 250 and 1640 (Instagram's story bars) */
+async function wr194Img(c,d){const W=1080,H=1920,cv=document.createElement("canvas");cv.width=W;cv.height=H;const g=cv.getContext("2d");try{await document.fonts.ready;}catch(e){}
+  const F1='"Space Grotesk",system-ui,sans-serif',F2='Inter,system-ui,sans-serif',TX="#F2F1EC",MU="#9BA1A9",AC="#FF6B1A";
+  g.fillStyle="#0B0C0E";g.fillRect(0,0,W,H);const rg=g.createRadialGradient(W*.92,160,0,W*.92,160,900);rg.addColorStop(0,"rgba(255,107,26,.32)");rg.addColorStop(1,"rgba(255,107,26,0)");g.fillStyle=rg;g.fillRect(0,0,W,H);
+  g.fillStyle="#2A2D33";for(let i=0;i<W;i+=54)g.fillRect(i,H-150,4,18);g.fillStyle=AC;g.fillRect(270,H-150,4,18);
+  const mark=(x0,y0,s)=>{g.fillStyle=TX;g.beginPath();g.roundRect(x0+12*s,y0+44.5*s,76*s,11*s,5.5*s);g.fill();g.fillStyle=AC;for(const [a,b] of [[20,12.5],[66,12.5],[20,60.5],[66,60.5]]){g.beginPath();g.roundRect(x0+a*s,y0+b*s,14*s,27*s,3*s);g.fill();}};
+  mark(80,250,.8);g.fillStyle=TX;g.font=`700 46px ${F1}`;g.fillText("hashmark",172,310);g.fillStyle=MU;g.font=`600 30px ${F2}`;g.textAlign="right";g.fillText(`${d.x.season} Wrapped`,W-80,306);g.textAlign="left";
+  const wrap=(t,font,maxW)=>{g.font=font;const out=[];let line="";for(const w of String(t).split(/\s+/)){const tt=line?line+" "+w:w;if(g.measureText(tt).width>maxW&&line){out.push(line);line=w;}else line=tt;}if(line)out.push(line);return out;};
+  const body=(y,dry)=>{const ft=g.fillText.bind(g),fr=g.fillRect.bind(g);if(dry){g.fillText=()=>{};g.fillRect=()=>{};}try{g.fillStyle=AC;g.font=`700 34px ${F2}`;y+=34;g.fillText(String(c.k).toUpperCase(),80,y);y+=30;
+  let fs=200;g.font=`700 ${fs}px ${F1}`;while(g.measureText(String(c.h)).width>W-160&&fs>70){fs-=6;g.font=`700 ${fs}px ${F1}`;}
+  let hl=[String(c.h)];if(fs<=70){hl=wrap(c.h,`700 90px ${F1}`,W-160);fs=90;}g.fillStyle=TX;g.font=`700 ${fs}px ${F1}`;for(const l of hl){y+=fs*.92;g.fillText(l,80,y);}y+=26;
+  if(c.s){for(const l of wrap(c.s,`500 40px ${F2}`,W-160)){y+=52;g.fillStyle=MU;g.font=`500 40px ${F2}`;g.fillText(l,80,y);}}y+=50;
+  for(const [l,v] of c.rows){if(y>1500)break;g.fillStyle="#24272D";g.fillRect(80,y,W-160,2);y+=58;g.fillStyle=MU;g.font=`500 32px ${F2}`;
+    const vs=String(v);g.font=`700 40px ${F1}`;const fits=g.measureText(vs).width+g.measureText(l).width*0.85<W-220;g.font=`500 32px ${F2}`;g.fillText(l,80,y);
+    if(fits){g.fillStyle=TX;g.font=`700 40px ${F1}`;g.textAlign="right";g.fillText(vs,W-80,y+2);g.textAlign="left";y+=34;}
+    else{for(const ln of wrap(vs,`600 36px ${F2}`,W-160).slice(0,3)){y+=50;g.fillStyle=TX;g.font=`600 36px ${F2}`;g.fillText(ln,80,y);}y+=30;}}
+  if(c.note&&y<1540){y+=60;for(const l of wrap(c.note,`500 28px ${F2}`,W-160).slice(0,3)){g.fillStyle=MU;g.font=`500 28px ${F2}`;g.fillText(l,80,y);y+=38;}}
+  }finally{g.fillText=ft;g.fillRect=fr;}return y;};
+  {const h0=body(0,true);body(Math.max(400,Math.min(560,400+(1560-400-h0)/2)),false);}
+  g.fillStyle=MU;g.font=`500 28px ${F2}`;g.fillText(`${d.x.name} · hashmarkff.com`.slice(0,60),80,1660);
+  return await new Promise(r=>cv.toBlob(r,"image/png"));}
+/* entry points: Huddle card once the regular season is done, Locker link always */
+function wr194Ready(){const O=wr194Opts();return O.find(o=>o.x.season===+S.season&&(o.x.complete||+S.week>=o.x.pws-1))||null;}
+vHuddle=(function(prev){return function(){let h=prev();try{if(HX.st==="ready"&&wr194Ready())h+=`<section class="pan tap wr194hub" data-go="wrapped" role="link" tabindex="0"><div class="row sp"><h2>Your ${S.season} Wrapped</h2><span class="tag t159">New</span></div><p class="sub" style="margin-top:2px">Your season in cards: luck, your MVP, best pickup, the one that got away, and your type. Share any card.</p></section>`;}catch(e){console.error(e);}return h;};})(vHuddle);
+vStats=(function(prev){return function(){let h=prev();try{h+=`<section class="pan mt tap" data-go="wrapped" role="link" tabindex="0"><div class="row sp"><h2>Wrapped</h2><span class="tag">${S.season}</span></div><p class="sub" style="margin-top:2px">Your season in shareable cards: record, luck, MVP, best pickup, bench and your type.</p></section>`;}catch(e){}return h;};})(vStats);
+document.head.insertAdjacentHTML("beforeend",`<style>
+.wr194ch{margin-bottom:12px}
+.wr194st{display:flex;justify-content:center}
+.wr194c{container-type:inline-size;position:relative;width:min(100%,420px,calc((100dvh - 340px)*9/16));aspect-ratio:9/16;border-radius:22px;overflow:hidden;cursor:pointer;user-select:none;-webkit-user-select:none;
+  background:radial-gradient(circle at 92% 8%,rgba(255,107,26,.32),rgba(255,107,26,0) 47%),#0B0C0E;color:#F2F1EC;display:flex;flex-direction:column;padding:6.5cqw 7.4cqw 5cqw;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.wr194bars{display:flex;gap:1cqw;margin-bottom:5cqw}.wr194bars i{flex:1;height:.6cqw;min-height:2px;border-radius:2px;background:#2A2D33}.wr194bars i.on{background:#9BA1A9}.wr194bars i.cur{background:#FF6B1A}
+.wr194hd{display:flex;justify-content:space-between;align-items:baseline;font:600 3.4cqw Inter,system-ui,sans-serif;color:#9BA1A9}.wr194lg{font:700 5cqw "Space Grotesk",system-ui,sans-serif;color:#F2F1EC}
+.wr194bd{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0}
+.wr194k{font:700 3.6cqw Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#FF6B1A}
+.wr194h{font:700 17cqw/1 "Space Grotesk",system-ui,sans-serif;letter-spacing:-.03em;margin:2cqw 0 1cqw;overflow-wrap:anywhere}.wr194h.m{font-size:11cqw}.wr194h.s{font-size:8.4cqw;line-height:1.05}
+.wr194s{font:500 4.4cqw/1.3 Inter,system-ui,sans-serif;color:#9BA1A9}
+.wr194rows{margin-top:4.5cqw}.wr194r{display:flex;justify-content:space-between;align-items:baseline;gap:3cqw;padding:2.4cqw 0;border-top:1px solid #24272D;font:500 3.7cqw Inter,system-ui,sans-serif;color:#9BA1A9}
+.wr194r b{font:700 4.4cqw "Space Grotesk",system-ui,sans-serif;color:#F2F1EC;text-align:right}.wr194r.st{flex-direction:column;align-items:flex-start;gap:.8cqw}.wr194r.st b{font:600 3.9cqw/1.35 Inter,system-ui,sans-serif;text-align:left}
+.wr194n{margin-top:4cqw;font:500 3.2cqw/1.35 Inter,system-ui,sans-serif;color:#9BA1A9}
+.wr194ft{font:500 3cqw Inter,system-ui,sans-serif;color:#6E747C}
+.wr194nav{display:flex;justify-content:center;align-items:center;gap:12px;margin:12px 0 4px}.wr194nav .btn{min-width:48px;font-size:20px}
+.wr194sh{justify-content:center;gap:8px;margin-top:6px}.wr194foot{text-align:center;margin-top:10px}
+.wr194hub{background:radial-gradient(circle at 100% 0,rgba(255,107,26,.16),transparent 55%),var(--card,inherit)}
+</style>`);
+/* /v194 */
+
 /* ===== boot ===== */
 function boot(){Object.keys(AGE).forEach(k=>delete AGE[k]);Object.assign(AGE,JSON.parse(JSON.stringify(AGE0)));S.ageSrc="standard age-curve priors";S.mode="snapshot";S.week=8;S.season=2026;buildSnapshot();buildOpp();S.fmt={type:"dynasty",qb:"sf"};S.leagues=[buildDemo()];selectLeague("demo");}
 setInterval(()=>{if(route()!=="home"||!$("#newsH")||!$("#sheet").hidden||!$("#pal").hidden)return;S.newsI=(S.newsI+1)%NEWS.length;const n=NEWS[S.newsI];const h=$("#newsH");h.classList.remove("fadein");void h.offsetWidth;h.classList.add("fadein");h.textContent=n.h;$("#newsS").textContent=n.src;$("#newsD").textContent=n.d;$("#newsDots").innerHTML=NEWS.map((_,i)=>`<i class="${i===S.newsI?"on":""}"></i>`).join("");},6500);

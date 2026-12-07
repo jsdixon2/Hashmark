@@ -923,6 +923,14 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   repeats (state.devy ids, last 300). Cover + 1 slide each. Test run: Jeremiah Smith, Trey'Dez Green, Nate Sheppard.
   Offseason plan given to the owner (season wrap, devy, combine TEST first, free agency market reaction, draft landing
   spots, rookie drafts, redraft prep TEST first); next suggested builds: combine test (Feb), FA market-reaction posts.
+- v194 Hashmark Wrapped (owner "lets build that" 2026-12-06): route `wrapped` (KN181), deck per league-season from HX
+  (current leagues, this season + last, 3+ games): cover, the season (record, finish, PF rank), luck (all-play), best
+  week, MVP (points started), best pickup (started pts), best/your trades (points each side scored in lineups after the
+  deal, from x.tx), bench (efficiency rank, losses a better lineup would have won, the one that got away from scores.sw),
+  moments (record in games < 7 pts, upset by pregame p, closest win/loss), type (`wr194Deck` rules: champion, runner-up,
+  luck +-1.5, PF #1, efficiency #1, most moves, fewest, winning record, dynasty/redraft losing). Tap right/left, arrows,
+  Share = 1080x1920 story PNG (`wr194Img`, content centred between y 400-1560). Huddle card from week pws-1 or complete
+  (`wr194Ready`); Locker link always. Page in data-nolink (no auto team tags). Test: scratchpad wr/t.js (built-in demo).
 
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
