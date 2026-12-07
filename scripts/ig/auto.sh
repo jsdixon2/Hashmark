@@ -62,7 +62,7 @@ PY
 python3 -c "import json,sys;d=json.load(open('$OUT/post.json'));sys.exit(1 if d.get('none') else 0)" || { save_snap; exit 0; }
 python3 -c "import json,sys;d=json.load(open('$OUT/post.json'));s=json.load(open('$IG_STATE'));sys.exit(1 if d.get('key') in (s.get('posted') or {}) else 0)" 2>/dev/null || { echo "already posted: nothing to do"; exit 0; }
 if [ "${IG_TEST:-}" = 1 ]; then python3 -c "import json;d=json.load(open('$OUT/post.json'));print(d['title'],'| ok' if d['ok'] else '| REVIEW');[print(' ','OK ' if c['ok'] else 'NO ',c['msg']) for c in d['checks']];print(d['caption'])"; save_snap
-  if [ -f $OUT/1.html ] && ! grep -q '"story": *true' $OUT/post.json; then reel_ready; node scripts/ig/reel.js $OUT || echo "reel build failed"; fi; exit 0; fi
+  if [ "${IG_REELS:-0}" = 1 ] && [ -f $OUT/1.html ] && ! grep -q '"story": *true' $OUT/post.json; then reel_ready; node scripts/ig/reel.js $OUT || echo "reel build failed"; fi; exit 0; fi
 # reel-only posts (race, histreel, call, research, ask): upload the video + cover, publish to the feed and Reels, record the key
 if python3 -c "import json,sys;sys.exit(0 if json.load(open('$OUT/post.json')).get('reel') else 1)"; then
   RK=$(python3 -c "import json;d=json.load(open('$OUT/post.json'));print(d['key'] if d['ok'] else '')"); [ -z "$RK" ] && { echo "reel checks failed:"; python3 -c "import json;[print(' -',c['msg']) for c in json.load(open('$OUT/post.json'))['checks'] if not c['ok']]"; exit 1; }
