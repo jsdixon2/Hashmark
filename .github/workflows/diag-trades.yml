@@ -1,0 +1,9 @@
+name: diag-trades
+on: {workflow_dispatch: {inputs: {user: {description: "Sleeper username", default: "jackdixon"}}}}
+permissions: {contents: read}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 scripts/diag/trade_settings.py "${{ inputs.user }}"
