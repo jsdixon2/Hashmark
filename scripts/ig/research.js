@@ -93,6 +93,8 @@ function build(H,posted,list){const {page,C,esc,TAGS,ROWCSS}=H;const L=list||T,a
   const s4=page(`<div class="ey">${esc(ey)}</div><h1>How we<br><span>tested it.</span></h1><div class="box" style="top:420px;padding:44px 48px"><div class="hw">${esc(t.how)}</div></div>
     <div class="foot">${ask?'Got a take? Comment it. We test the best ones.':'Free for your Sleeper leagues, read-only, no password · link in bio'}</div>`,CSS);
   const checks=[C(true,`topic ${n} of ${L.filter(x=>!x.html).length}: ${t.id} (source: ${t.src})`),C(B.rows.every(r=>typeof r[1]==='number'&&isFinite(r[1])),'every bar has a number'),C(!posted(PRE+t.id),'not posted yet')];
-  return {key:PRE+t.id,checks,title:`${ask?'You ask, we test':'Research'} #${n}: ${t.h1.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim()}`,html:[s1,s2,s3,s4],
+  // owner 2026-12-07: research and you-ask-we-test post as a reel (reels2.js research scene) instead of this carousel
+  const reel={ey,claim:t.h1,verdict:t.big[0],sub:t.big[1],cap:(t.take||[])[0]||'',bars:{h:B.h,diff:!!B.diff,dec:B.dec||2,max:B.diff?null:max,rows:B.rows.slice(0,3).map(r=>[r[0],r[1],r[2]||'',fmtv(r[1])])}};
+  return {reelData:reel,key:PRE+t.id,checks,title:`${ask?'You ask, we test':'Research'} #${n}: ${t.h1.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim()}`,html:[s1,s2,s3,s4],
     caption:ask?`${t.cap}\n\nYou ask, we test #${n}. Got a fantasy take you want checked against real games? Comment it on any post and we’ll test the best ones.\n\n${TAGS} #fantasyfootballresearch`:`${t.cap}\n\nWhat the data says, #${n}: every week we test a piece of fantasy wisdom on real results. Hashmark only puts what holds up into the app. Got a take you want tested? Comment it. Link in bio.\n\n${TAGS} #fantasyfootballresearch`};}
 module.exports={build,T};

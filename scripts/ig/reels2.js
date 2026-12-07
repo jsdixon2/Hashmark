@@ -1,0 +1,101 @@
+// Reel-native series (owner 2026-12-07: "any content that can be a reel should be a reel", no duplicate posts):
+//   call      the one big call (Hashmark vs Sleeper vs the real score on a number line), Mondays from Sunday's recaps
+//   history   this week in fantasy history (count-up + tally), Wednesdays
+//   research  myth vs data for research.js / asks.js topics (claim, "We tested it", verdict number, honest bars)
+// render(kind, data, outDir) -> outDir/reel.mp4 + cover.jpg; IG_TEST=1 prints REELB64 preview frames.
+const {chromium}=require('playwright');const fs=require('fs'),path=require('path');const {execSync}=require('child_process');
+const F=f=>'data:font/woff2;base64,'+fs.readFileSync(path.join(__dirname,'..','..','fonts',f)).toString('base64');
+const MARK=s=>`<svg viewBox="10 10 80 80" width="${s}" height="${s}"><rect x="12" y="44.5" width="76" height="11" rx="5.5" fill="#F5F5F7"/><rect x="20" y="12.5" width="14" height="27" rx="3" fill="#E85A0C"/><rect x="66" y="12.5" width="14" height="27" rx="3" fill="#E85A0C"/><rect x="20" y="60.5" width="14" height="27" rx="3" fill="#E85A0C"/><rect x="66" y="60.5" width="14" height="27" rx="3" fill="#E85A0C"/></svg>`;
+const BASE=`@font-face{font-family:Inter;font-weight:100 900;src:url(${F('inter-latin-wght-normal.woff2')})}@font-face{font-family:SG;font-weight:300 700;src:url(${F('space-grotesk-latin-wght-normal.woff2')})}
+*{box-sizing:border-box;margin:0}body{width:1080px;height:1920px;background:#06070A;color:#F5F5F7;font-family:Inter;overflow:hidden;position:relative;font-feature-settings:"tnum"}
+.glow{position:absolute;inset:0;background:radial-gradient(60% 25% at 100% 0%,rgba(232,90,12,.22),transparent 70%),radial-gradient(70% 25% at 0% 100%,rgba(232,90,12,.12),transparent 70%)}
+.top{position:absolute;left:96px;right:96px;top:250px;display:flex;justify-content:space-between;align-items:center}.wm{display:flex;gap:12px;align-items:center;font:700 40px SG;letter-spacing:-.02em}.url{font:600 26px Inter;color:#8E8E93}
+.ey{position:absolute;left:96px;right:150px;top:350px;font:800 30px/1.3 Inter;letter-spacing:.1em;text-transform:uppercase;color:#FF7A2E}
+.a{opacity:0;will-change:transform,opacity}
+.end{position:absolute;inset:0;background:#06070A;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:26px;opacity:0}.end b{font:700 120px SG;letter-spacing:-.04em;display:flex;gap:20px;align-items:center}.end p{font:700 42px Inter;color:#FF7A2E}.end small{font:600 32px Inter;color:#8E8E93}`;
+const END=`<div class="end" id="end"><b>${MARK(110)}hashmark</b><p>Win the week. Build the dynasty.</p><small>Free for your Sleeper leagues · link in bio</small></div>`;
+const shell=(css,body)=>`<!doctype html><html><head><meta charset="utf-8"><style>${BASE}${css}</style></head><body><div class="glow"></div><div class="top"><div class="wm">${MARK(44)}hashmark</div><div class="url">hashmarkff.com</div></div>${body}${END}</body></html>`;
+// shared timeline helpers (run in page)
+const HELP=`const cl=(x)=>Math.max(0,Math.min(1,x));const ez=t=>1-Math.pow(1-t,3);
+window.inn=(id,t,t0,d=.45,dy=40)=>{const e=document.getElementById(id);if(!e)return 0;const p=ez(cl((t-t0)/d));e.style.opacity=p;e.style.transform='translateY('+((1-p)*dy)+'px)';return p;};
+window.cnt=(id,t,t0,d,to,dec=1,pre='')=>{const e=document.getElementById(id);const p=ez(cl((t-t0)/d));e.textContent=pre+(to*p).toFixed(dec);return p;};
+window.endc=(t,t0)=>{document.getElementById('end').style.opacity=cl((t-t0)/.4);};`;
+
+const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const f1=v=>(+v).toFixed(1);
+const SC={};
+/* the one big call: d = {wk, name, pos, team, slate, hm, sl, a, right, foot} */
+SC.call=d=>{const vals=[d.hm,d.sl,d.a];let lo=Math.floor(Math.min(...vals)/4)*4-2,hi=Math.ceil(Math.max(...vals)/4)*4+2;if(hi-lo<12)hi=lo+12;
+  const x=v=>235+(v-lo)/(hi-lo)*550,step=(hi-lo)>24?8:4,ticks=[];for(let v=Math.ceil((lo-20)/step)*step;v<=hi+20;v+=step)if(x(v)>=110&&x(v)<=860&&Math.abs(x(v)-x(d.a))>60)ticks.push(v);   // labels (300px wide) stay inside x 96..934
+  const gap=Math.abs(Math.abs(d.a-d.sl)-Math.abs(d.a-d.hm)),near=Math.abs(x(d.hm)-x(d.sl))<230;
+  return {dur:10.5,css:`
+ h1{position:absolute;left:96px;right:150px;top:400px;font:800 96px/1 Inter;letter-spacing:-.04em}h1 small{display:block;font:600 34px Inter;color:#8E8E93;letter-spacing:0;margin-top:16px}
+ .line{position:absolute;left:96px;width:780px;top:1000px;height:6px;border-radius:3px;background:#2A2D33}
+ .tick{position:absolute;top:1030px;font:600 24px Inter;color:#6E6E73;transform:translateX(-50%)}
+ .mk{position:absolute;transform:translateX(-50%);text-align:center;width:300px}.mk .pin{width:6px;height:70px;margin:0 auto;border-radius:3px}
+ .mk b{display:block;font:800 64px SG;letter-spacing:-.03em}.mk span{display:block;font:700 26px Inter;letter-spacing:.06em;text-transform:uppercase}
+ #sl{top:${near?660:780}px}#sl b{color:#C7C7CC}#sl span{color:#8E8E93}#sl .pin{background:#8E8E93;height:${near?190:70}px}
+ #hm{top:780px}#hm b{color:#FF7A2E}#hm span{color:#FF7A2E}#hm .pin{background:#FF7A2E}
+ #ac{top:1006px}#ac .pin{background:#F5F5F7;height:70px}#ac b{font-size:110px;color:#F5F5F7}#ac span{color:#F5F5F7}
+ #q{position:absolute;left:96px;right:150px;top:1280px;font:700 56px Inter;color:#C7C7CC}
+ #v{position:absolute;left:96px;right:150px;top:1380px;padding:34px 40px;border-radius:32px;background:#1A120C;border:2px solid rgba(255,122,46,.45)}
+ #v.s{background:#15161A;border-color:#3A3D45}#v.s b{color:#F5F5F7}
+ #v b{display:block;font:800 54px Inter;color:#FF7A2E}#v small{display:block;font:600 30px/1.4 Inter;color:#C7C7CC;margin-top:10px}`,
+  body:`<div class="ey a" id="ey">Week ${d.wk} · the one big call</div><h1 class="a" id="h">${esc(d.name)}<small>${esc(d.pos)} · ${esc(d.team)} · ${esc(d.slate)}</small></h1>
+  <div class="line a" id="ln"></div>${ticks.map(v=>`<div class="tick a tk" style="left:${x(v)}px">${v}</div>`).join('')}
+  <div class="mk a" id="sl" style="left:${x(d.sl)}px"><span>Sleeper said</span><b>${f1(d.sl)}</b><div class="pin"></div></div>
+  <div class="mk a" id="hm" style="left:${x(d.hm)}px"><span>We said</span><b>${f1(d.hm)}</b><div class="pin"></div></div>
+  <div class="mk a" id="ac" style="left:${x(Math.max(lo,d.a))}px"><div class="pin"></div><b id="acn">0.0</b><span>he scored</span></div>
+  <div class="a" id="q">He scored…</div>
+  <div class="a${d.right?'':' s'}" id="v"><b>${d.right?`Hashmark closer by ${f1(gap)}`:`Sleeper closer by ${f1(gap)}`}</b><small>Our miss ${f1(Math.abs(d.a-d.hm))} points, Sleeper’s ${f1(Math.abs(d.a-d.sl))}. ${esc(d.foot||'Every call is graded in Tuesday’s receipts post, wins and losses.')}</small></div>`,
+  js:`window.pose=t=>{inn('ey',t,.1);inn('h',t,.3);inn('ln',t,.8,.4,0);document.querySelectorAll('.tk').forEach(e=>{e.style.opacity=cl((t-.9)/.4)});
+  inn('sl',t,1.4,.5,-40);inn('hm',t,2.8,.5,-40);const q=inn('q',t,4.2,.4,20);document.getElementById('q').style.opacity=q*(1-cl((t-5.6)/.3));
+  inn('ac',t,5.6,.35,60);cnt('acn',t,5.6,1.1,${+d.a},1);inn('v',t,7.0,.5);endc(t,9.6);};`,coverAt:8.8};};
+/* this week in history: d = {wk, year, name, pos, team, opp, big, bigLabel, rows:[[label,value,dec]], fact} */
+SC.history=d=>{const n=Math.round(d.big),tally=n<=40;
+  return {dur:11,css:`
+ h1{position:absolute;left:96px;right:150px;top:400px;font:800 92px/1 Inter;letter-spacing:-.04em}h1 small{display:block;font:600 34px Inter;color:#8E8E93;letter-spacing:0;margin-top:16px}
+ #big{position:absolute;left:96px;top:620px;font:800 300px/1 SG;letter-spacing:-.05em;color:#FF7A2E}#bigl{position:absolute;left:100px;top:930px;font:700 44px Inter;color:#C7C7CC}
+ #tal{position:absolute;left:96px;right:150px;top:1020px;display:grid;grid-template-columns:repeat(${n>22?14:11},1fr);gap:12px}#tal i{height:${n>22?56:70}px;border-radius:12px;background:#1C1D21}#tal i.on{background:linear-gradient(180deg,#FF7A2E,#E85A0C)}
+ .st{position:absolute;left:96px;right:150px;display:flex;justify-content:space-between;font:600 40px Inter;color:#8E8E93;padding:22px 0;border-bottom:1px solid #232429}.st b{font:800 48px SG;color:#F5F5F7}
+ #fact{position:absolute;left:96px;right:150px;top:1480px;padding:30px 38px;border-radius:30px;background:#1A120C;border:2px solid rgba(255,122,46,.45);font:700 36px/1.35 Inter;color:#F5F5F7}`,
+  body:`<div class="ey a" id="ey">This week in fantasy history · Week ${d.wk}</div><h1 class="a" id="h">${esc(d.name)}<small>${d.year} · ${esc(d.pos)} · ${esc(d.team)} vs ${esc(d.opp)}</small></h1>
+  <div class="a" id="big">0</div><div class="a" id="bigl">${esc(d.bigLabel)}</div>${tally?`<div id="tal">${Array.from({length:n},()=>'<i class="c"></i>').join('')}</div>`:''}
+  ${d.rows.slice(0,3).map((r,i)=>`<div class="st a" id="s${i}" style="top:${(tally?1210:1060)+i*90}px;${i===2?'border:0':''}"><span>${esc(r[0])}</span><b id="s${i}n">0</b></div>`).join('')}
+  <div class="a" id="fact">${esc(d.fact)}</div>`,
+  js:`window.pose=t=>{inn('ey',t,.1);inn('h',t,.3);inn('big',t,1.0,.3);inn('bigl',t,1.0,.3);const n=Math.round(${n}*cl((t-1.2)/3.2));document.getElementById('big').textContent=n;
+  document.querySelectorAll('#tal i.c').forEach((e,i)=>e.classList.toggle('on',i<n));
+  ${d.rows.slice(0,3).map((r,i)=>`inn('s${i}',t,${4.7+i*.6});cnt('s${i}n',t,${4.7+i*.6},1,${+r[1]},${r[2]||0});`).join('')}inn('fact',t,7.2);endc(t,10.1);};`,coverAt:9.5};};
+/* myth vs data: d = {ey, claim (html allowed: <br>), verdict, sub, bars:{h, rows:[[label,v,note]], diff, dec, scale}, cap} */
+SC.research=d=>{const B=d.bars||{rows:[]},rows=B.rows.slice(0,3),dec=B.dec==null?1:B.dec,diff=!!B.diff;const mx=Math.max(...rows.map(r=>Math.abs(+r[1])),1e-9);
+  const sc=diff?Math.max(2,Math.ceil(mx*1.25)):(B.max||mx*1.15);const fmt=v=>(diff&&v>0?'+':'')+(+v).toFixed(dec).replace('-','−');
+  const vlen=String(d.verdict).length,vs=vlen<=4?260:vlen<=7?190:130;
+  return {dur:11.5,css:`
+ #quote{position:absolute;left:96px;right:150px;top:450px;font:800 ${String(d.claim).length>40?84:100}px/1.04 Inter;letter-spacing:-.04em}#quote span{color:#FF7A2E}
+ #stamp{position:absolute;left:96px;top:850px;font:800 38px Inter;letter-spacing:.12em;text-transform:uppercase;color:#FF7A2E;border:4px solid #FF7A2E;border-radius:18px;padding:14px 26px;transform-origin:left center}
+ #flow{position:absolute;left:96px;right:150px;top:950px;display:flex;flex-direction:column}#no{font:800 ${vs}px/1 SG;letter-spacing:-.05em;color:#FF7A2E}#sub{margin-top:16px;font:700 36px/1.3 Inter;color:#C7C7CC}
+ #ch{margin-top:44px}.br{display:grid;grid-template-columns:380px 1fr 130px;align-items:center;gap:20px;margin-bottom:22px}.br span{font:700 30px/1.2 Inter;color:#C7C7CC}.br small{display:block;font:600 22px Inter;color:#8E8E93}
+ .bt{height:40px;border-radius:12px;background:#1C1D21;position:relative;overflow:hidden}${diff?'.bt:after{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;width:3px;background:#6E6E73}':''}.bt i{position:absolute;top:0;bottom:0;background:#3A3D45}.br.o .bt i{background:linear-gradient(90deg,#E85A0C,#FF7A2E)}.br em{font:800 40px SG;font-style:normal;text-align:right}
+ #cap{margin-top:22px;font:600 28px/1.4 Inter;color:#8E8E93}`,
+  body:`<div class="ey a" id="ey">${esc(d.ey)}</div><div class="a" id="quote">${d.claim}</div>
+  <div class="a" id="stamp">We tested it</div><div id="flow"><div class="a" id="no">${esc(d.verdict)}</div><div class="a" id="sub">${esc(d.sub||'')}</div>
+  <div class="a" id="ch"><div style="font:700 26px Inter;color:#8E8E93;margin-bottom:12px;letter-spacing:.06em;text-transform:uppercase">${esc(B.h||'')}</div>
+   ${diff?`<div style="display:grid;grid-template-columns:380px 1fr 130px;gap:20px;font:600 22px Inter;color:#6E6E73;margin-bottom:8px"><span></span><span style="display:flex;justify-content:space-between"><span>−${sc}</span><span>0</span><span>+${sc}</span></span><span></span></div>`:''}
+   ${rows.map((r,i)=>`<div class="br${i===0?' o':''}"><span>${esc(r[0])}${r[2]?`<small>${esc(r[2])}</small>`:''}</span><div class="bt"><i id="b${i}"></i></div><em>${esc(r[3]!=null?r[3]:fmt(+r[1]))}</em></div>`).join('')}</div>
+  <div class="a" id="cap">${esc(d.cap||'')}</div></div>`,
+  js:`{const f=document.getElementById('flow'),q=document.getElementById('quote');f.style.top=(q.getBoundingClientRect().bottom+150)+'px';document.getElementById('stamp').style.top=(q.getBoundingClientRect().bottom+50)+'px';f.style.transformOrigin='0 0';let z=1;while(f.getBoundingClientRect().bottom>1660&&z>.62){z-=.04;f.style.transform='scale('+z+')';}}
+  window.pose=t=>{inn('ey',t,.1);inn('quote',t,.4,.6);const s=document.getElementById('stamp');const p=cl((t-2.6)/.25);s.style.opacity=p;s.style.transform='scale('+(1.6-.6*ez(p))+') rotate(-3deg)';
+  inn('no',t,3.4,.35,30);inn('sub',t,3.9);inn('ch',t,5.0);
+  ${rows.map((r,i)=>{const v=+r[1],w=Math.abs(v)/sc*(diff?50:100);return `{const e=document.getElementById('b${i}'),q=ez(cl((t-${5.4+i*.35})/.8));e.style.width=(q*${w})+'%';${diff?(v>=0?"e.style.left='50%';e.style.borderRadius='0 12px 12px 0';":"e.style.right='50%';e.style.borderRadius='12px 0 0 12px';"):"e.style.left='0';e.style.borderRadius='12px';"}}`;}).join('')}
+  inn('cap',t,7.4);endc(t,10.6);};`,coverAt:8.6};};
+async function render(kind,d,dir){const S=SC[kind](d);const fr=path.join(dir,'rframes');fs.rmSync(fr,{recursive:true,force:true});fs.mkdirSync(fr,{recursive:true});
+  const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1080,height:1920}});await pg.setContent(shell(S.css,S.body));await pg.evaluate(HELP+S.js);await pg.evaluate(()=>document.fonts.ready);
+  const FPS=30,N=Math.round(S.dur*FPS);for(let i=0;i<N;i++){await pg.evaluate(t=>pose(t),i/FPS);await pg.screenshot({path:path.join(fr,String(i).padStart(5,'0')+'.jpg'),type:'jpeg',quality:88});}
+  await pg.evaluate(t=>pose(t),S.coverAt);await pg.screenshot({path:path.join(dir,'cover.jpg'),type:'jpeg',quality:92});
+  // overflow check: nothing may run past the safe area (x 96..930, y 240..1680) at the cover moment
+  const over=await pg.evaluate(()=>[...document.querySelectorAll('.a,#tal,#flow')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&(r.right>934||r.bottom>1690||r.left<90);}).map(e=>e.id||e.className));
+  await b.close();
+  execSync(`ffmpeg -y -loglevel error -framerate ${FPS} -i ${fr}/%05d.jpg -f lavfi -i anullsrc=r=44100:cl=stereo -shortest -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p -c:a aac -b:a 64k ${path.join(dir,'reel.mp4')}`);
+  if(process.env.IG_TEST==='1')for(const f of [Math.round(N*.35),Math.round(S.coverAt*FPS)]){const p=path.join(fr,String(f).padStart(5,'0')+'.jpg');if(fs.existsSync(p))console.log('REELB64 '+fs.readFileSync(p).toString('base64'));}
+  return {frames:N,over};}
+module.exports={render};

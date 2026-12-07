@@ -954,6 +954,15 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
 - Reel layout fix (owner 2026-12-07: Sunday-night recap reel's two-line eyebrow ran into the headline): reel.js prep() moves
   the h1 under the eyebrow's last line; reel rows' grey sub-lines wrap only between their " · " pieces (never inside "Hashmark closer"); the "Hashmark/Sleeper closer" verdict always gets its own second line (reels + the Sunday recap feed slide); boxes take
   their content height (the recap box had a fixed height with empty space). Checked on a copy of that slide.
+- Reels (owner 2026-12-07: "any content that can be a reel should be a reel", no duplicate posts, keep all planned content):
+  the automatic reel COPY of every carousel is off (IG_REELS default 0; =1 turns it back on). Reel-native series in
+  scripts/ig/reels2.js render(kind,data,dir) -> reel.mp4 + cover.jpg, posted via the auto.sh reel branch (share to feed):
+  `call` Mon 10:00 ET (biggest Hashmark-vs-Sleeper gap from Sunday's recaps: sunday.js recap returns `calls`, saved to
+  state.calls[ET date], last 4 days; caption + verdict say who was closer, wins and losses), `histreel` Wed 9 pm (replaces
+  the story-history slot; same data/history.json pick + state.hist), research Fri 12:47 and ask Mon 3:47 now post as
+  "myth vs data" reels (research.build returns reelData; diff bars on a zero line scaled to max(2, 1.25 x biggest);
+  IG_RESEARCH_CAROUSEL=1 restores carousels; the call-for-takes entry stays a carousel), race Tue 1:47 (unchanged).
+  Sunday recap carousels stay carousels (no copy). render() reports layout overflow (safe area x 96..934, y <= 1690).
 
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of

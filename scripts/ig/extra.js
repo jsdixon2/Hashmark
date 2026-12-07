@@ -34,6 +34,35 @@ function history({page,C,esc,STATE,wk,season,DATE}){if(!wk)return null;let H;try
   return {type:'history',key:`story-history-${season}-w${wk}`,hist:[id(g)],html,title:`Story: this week in history, week ${wk} (${g[0]} ${g[1]})`,
     checks:[C(g[5]>20&&g[5]<80,`${g[5]} PPR points`),C(H.games>100000,`${H.games} games in the history file (${H.first}-${H.last})`),C(!used.has(id(g)),'not used before')]};}
 
+/* ---------- history as a reel (owner 2026-12-07: content that can be a reel is a reel; replaces the Wednesday story) ---------- */
+async function histreel({C,STATE,wk,season,OUT,TAGS,posted}){if(!wk)return null;let H;try{H=rj('data/history.json');}catch(e){return null;}
+  const key=`histreel-${season}-w${wk}`;if(posted(key)&&!process.env.IG_TEST)return null;
+  const L=H.weeks[String(wk)];if(!L||!L.length)return null;const col=k=>H.cols.indexOf(k),used=new Set(STATE.hist||[]);
+  const id=g=>`${g[0]}|${wk}|${g[1]}`;const i=L.findIndex(g=>!used.has(id(g)));if(i<0)return null;const g=L[i],v=k=>g[col(k)];
+  const recs=Object.entries(H.records).filter(([k,r])=>k!=='fantasy_points_ppr'&&r.season===g[0]&&r.week===wk&&r.names.includes(g[1])&&v(k)===r.v);
+  const pos=g[2];let big,bigLabel,rows;
+  if(pos==='QB'){big=v('passing_tds')+v('rushing_tds');bigLabel='touchdowns';rows=[['Passing yards',v('passing_yards'),0],['Rushing yards',v('rushing_yards'),0],['PPR points',g[5],1]];}
+  else if(pos==='RB'){big=v('rushing_yards')+v('receiving_yards');bigLabel='yards from scrimmage';rows=[['Carries',v('carries'),0],['Touchdowns',v('rushing_tds')+v('receiving_tds'),0],['PPR points',g[5],1]];}
+  else{big=v('receptions');bigLabel='catches';rows=[['Receiving yards',v('receiving_yards'),0],['Touchdowns',v('receiving_tds'),0],['PPR points',g[5],1]];}
+  if(recs.length&&recs[0][0]==='receiving_yards'){big=v('receiving_yards');bigLabel='receiving yards';rows=[['Catches',v('receptions'),0],['Touchdowns',v('receiving_tds'),0],['PPR points',g[5],1]];}
+  if(recs.length&&recs[0][0]==='rushing_yards'){big=v('rushing_yards');bigLabel='rushing yards';rows=[['Carries',v('carries'),0],['Touchdowns',v('rushing_tds')+v('receiving_tds'),0],['PPR points',g[5],1]];}
+  const fact=recs.length?`The most ${recs[0][1].label} in any regular-season game since ${H.first}${recs[0][1].names.length>1?' (tied)':''}.`:`Week ${wk}’s ${i===0?'biggest':ord(i+1)+'-biggest'} fantasy game since ${H.first}.`;
+  const d={wk,year:g[0],name:g[1],pos,team:g[3],opp:g[4],big,bigLabel,rows,fact};const r=await require('./reels2.js').render('history',d,OUT);
+  const checks=[C(g[5]>20&&g[5]<80,`${g[5]} PPR points`),C(H.games>100000,`${H.games} games in the history file`),C(!used.has(id(g)),'game not used before'),C(!r.over.length,`layout fits (${r.over.join(',')||'ok'})`)];
+  return {key,reel:true,hist:[id(g)],checks,html:[],title:`This week in fantasy history: week ${wk}, ${g[0]} ${g[1]}`,
+    caption:`This week in fantasy history: Week ${wk}, ${g[0]}. ${g[1]} (${pos}, ${g[3]}) vs ${g[4]}: ${big} ${bigLabel}, ${rows.map(r=>`${r[2]?(+r[1]).toFixed(1):r[1]} ${r[0].replace(/^PPR/,'PPR').toLowerCase().replace('ppr','PPR')}`).join(', ')}.\n\n${fact}\n\nStats: nflverse (CC-BY 4.0), every regular-season game since ${H.first}.\n\n${TAGS}`};}
+
+/* ---------- the one big call (Mondays, from Sunday's recap disagreements saved in state.calls) ---------- */
+async function call({C,STATE,OUT,TAGS,posted}){const et=ET();const y=new Date(Date.UTC(+et.year,+et.month-1,+et.day)-864e5).toISOString().slice(0,10);
+  const day=process.env.IG_CALLDAY||y,rows=((STATE.calls||{})[day])||[];const key=`call-${day}`;if(posted(key)&&!process.env.IG_TEST)return null;if(!rows.length)return null;
+  const x=rows.slice().sort((a,b)=>Math.abs(b.hm-b.sl)-Math.abs(a.hm-a.sl))[0];const R=rows.filter(r=>r.right).length;
+  const d={wk:x.wk,name:x.name,pos:x.pos,team:x.team,slate:x.slate,hm:x.hm,sl:x.sl,a:x.a,right:Math.abs(x.a-x.hm)<Math.abs(x.a-x.sl),
+    foot:`Across Sunday’s 2+ point disagreements we were closer on ${R} of ${rows.length}.`};
+  const r=await require('./reels2.js').render('call',d,OUT);
+  const checks=[C(Math.abs(x.hm-x.sl)>=2,`gap ${Math.abs(x.hm-x.sl).toFixed(1)} pts`),C(x.a>-6&&x.a<70,`scored ${x.a}`),C(d.right===!!x.right,'verdict matches the recap'),C(!r.over.length,`layout fits (${r.over.join(',')||'ok'})`)];
+  return {key,reel:true,checks,html:[],title:`The one big call: ${x.name}, week ${x.wk}`,
+    caption:`The one big call from Sunday: ${x.name} (${x.pos}, ${x.team}).\n\nSleeper projected ${x.sl.toFixed(1)}. Hashmark projected ${x.hm.toFixed(1)}. He scored ${x.a.toFixed(1)} (half-PPR).\n\n${d.right?'Hashmark was closer.':'Sleeper was closer this time.'} Across Sunday’s 2+ point disagreements, Hashmark was closer on ${R} of ${rows.length}. We post every one, wins and losses.\n\n${TAGS}`};}
+
 /* ---------- twins ---------- */
 async function twins({page,C,esc,TAGS,ROWCSS,posted,players,stats,season,wk,STATE}){const et=ET(),d=+et.day;if(!process.env.IG_TEST&&(d<8||d>14))return null;
   const key=`twins-${et.year}-${et.month}`;if(posted(key)&&!process.env.IG_TEST)return null;if(!wk||wk<7)return null;
@@ -103,4 +132,4 @@ async function race({C,esc,TAGS,posted,players,stats,season,wk,OUT}){if(!wk||wk<
   const checks=[C(Wk.length===last,`${last} weeks of stats`),C(fin[ld[0]]>20*last&&fin[ld[0]]<45*last,`leader ${D.P[ld[0]]?.[0]} ${fin[ld[0]].toFixed(1)}`),C(r.frames>300,`${r.frames} frames`)];
   const cap=`${season} fantasy points leaders, week by week, through week ${last}.\n\n${ld.slice(0,5).map((id,i)=>`${i+1}. ${P[id].first_name} ${P[id].last_name} (${P[id].position}) ${fin[id].toFixed(1)}`).join('\n')}\n\nFull PPR, QB/RB/WR/TE, total points. Source: Sleeper stat lines.\n\n${TAGS}`;
   return {key,reel:true,checks,title:`Season race through week ${last}`,caption:cap,html:[]};}
-module.exports={history,twins,redraft,race};
+module.exports={history,histreel,call,twins,redraft,race};

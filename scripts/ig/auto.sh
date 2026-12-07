@@ -39,7 +39,7 @@ case "$KIND" in sunday|early|baseline|snap|injuries|lineup|story-lineup) export 
 case "$KIND" in lineup|story-lineup) export IG_KD=1;; esac
 case "$KIND" in devy) export IG_DEVY=1;; esac
 case "$KIND" in story-late|story-history|story-askprompt) ;; proj|edges|breakout|matchups|streamers|playoffs|injuries|lineup|spotlight|devy|sunday|early|baseline|snap|story*) export IG_APPDATA=/tmp/appdata.json; node scripts/ig/appdata.js $IG_APPDATA || case "$KIND" in story*) echo "app numbers unavailable: story falls back";; *) exit 1;; esac;; esac
-[ "$KIND" = race ] && reel_ready
+case "$KIND" in race|histreel|call|research|ask|auto) reel_ready;; esac
 case "$KIND" in story*) node scripts/ig/story.js "$KIND" $OUT || exit 1;; *) node scripts/ig/make.js "$KIND" $OUT || exit 1;; esac
 # Sunday snapshots: store this run's projections + statuses for the movers slide and the slate recaps
 SNAP=$(python3 -c "import json;print(' '.join(json.load(open('$OUT/post.json')).get('snap') or []))")
@@ -63,7 +63,7 @@ python3 -c "import json,sys;d=json.load(open('$OUT/post.json'));sys.exit(1 if d.
 python3 -c "import json,sys;d=json.load(open('$OUT/post.json'));s=json.load(open('$IG_STATE'));sys.exit(1 if d.get('key') in (s.get('posted') or {}) else 0)" 2>/dev/null || { echo "already posted: nothing to do"; exit 0; }
 if [ "${IG_TEST:-}" = 1 ]; then python3 -c "import json;d=json.load(open('$OUT/post.json'));print(d['title'],'| ok' if d['ok'] else '| REVIEW');[print(' ','OK ' if c['ok'] else 'NO ',c['msg']) for c in d['checks']];print(d['caption'])"; save_snap
   if [ -f $OUT/1.html ] && ! grep -q '"story": *true' $OUT/post.json; then reel_ready; node scripts/ig/reel.js $OUT || echo "reel build failed"; fi; exit 0; fi
-# reel-only posts (kind race): upload the video + cover, publish to the feed and Reels, record the key
+# reel-only posts (race, histreel, call, research, ask): upload the video + cover, publish to the feed and Reels, record the key
 if python3 -c "import json,sys;sys.exit(0 if json.load(open('$OUT/post.json')).get('reel') else 1)"; then
   RK=$(python3 -c "import json;d=json.load(open('$OUT/post.json'));print(d['key'] if d['ok'] else '')"); [ -z "$RK" ] && { echo "reel checks failed:"; python3 -c "import json;[print(' -',c['msg']) for c in json.load(open('$OUT/post.json'))['checks'] if not c['ok']]"; exit 1; }
   [ "${IG_AUTO:-1}" = 0 ] && { echo "IG_AUTO=0: reel not posted"; exit 0; }
@@ -73,6 +73,7 @@ if python3 -c "import json,sys;sys.exit(0 if json.load(open('$OUT/post.json')).g
   [ "$(curl -s -o /dev/null -w "%{http_code}" "https://cdn.hashmarkff.com/ig/$RID/reel.mp4")" = 200 ] || { echo "reel not served by the CDN"; exit 1; }
   python3 -c "import json;open('/tmp/reelcap.txt','w').write(json.load(open('$OUT/post.json'))['caption'])"
   bash scripts/ig/token.sh && source <(grep '^IG_TOKEN=' "$GITHUB_ENV" | tail -1 | sed 's/^/export /')
+  cp $OUT/post.json /tmp/ig-reelpost.json
   rr=$(REEL_FEED=1 node scripts/ig/publish.js reel "https://cdn.hashmarkff.com/ig/$RID/reel.mp4" /tmp/reelcap.txt "https://cdn.hashmarkff.com/ig/$RID/cover.jpg" 2>&1) || { echo "reel not posted: $rr"; exit 1; }
   link=$(echo "$rr" | tail -1 | python3 -c "import json,sys;print(json.load(sys.stdin).get('permalink',''))")
   $W r2 object get hashmark-private/ig/state.json --file $IG_STATE >/dev/null 2>&1 || true
@@ -80,7 +81,9 @@ if python3 -c "import json,sys;sys.exit(0 if json.load(open('$OUT/post.json')).g
 import json,sys,time,datetime,zoneinfo;p='/tmp/ig-state.json'
 try:s=json.load(open(p))
 except Exception:s={}
-s.setdefault('posted',{})[sys.argv[1]]={'t':int(time.time()),'url':sys.argv[2]};day=datetime.datetime.now(zoneinfo.ZoneInfo('America/New_York')).strftime('%Y-%m-%d');d=s.setdefault('day',{}).setdefault(day,{});d['posts']=d.get('posts',0)+1
+s.setdefault('posted',{})[sys.argv[1]]={'t':int(time.time()),'url':sys.argv[2]};P=json.load(open('/tmp/ig-reelpost.json'))
+if P.get('hist'):s['hist']=(s.get('hist',[])+P['hist'])[-500:]
+day=datetime.datetime.now(zoneinfo.ZoneInfo('America/New_York')).strftime('%Y-%m-%d');d=s.setdefault('day',{}).setdefault(day,{});d['posts']=d.get('posts',0)+1
 json.dump(s,open(p,'w'))
 PY
   $W r2 object put hashmark-private/ig/state.json --file $IG_STATE --content-type application/json >/dev/null 2>&1
@@ -117,6 +120,9 @@ if post.get('story') and post.get('type'):d.setdefault('types',[]).append(post['
 if post.get('spot'):s['spot']=post['spot']
 if post.get('picks'):s.setdefault('streamers',{})[k]=post['picks']
 if post.get('devy'):s['devy']=(s.get('devy',[])+post['devy'])[-300:]
+if post.get('calls'):
+  import datetime as _d,zoneinfo as _z;_k=_d.datetime.now(_z.ZoneInfo('America/New_York')).strftime('%Y-%m-%d');_c=s.setdefault('calls',{});_c[_k]=(_c.get(_k,[])+post['calls'])[-40:]
+  for _o in sorted(_c)[:-4]:_c.pop(_o,None)
 if post.get('twins'):s['twins']=(s.get('twins',[])+post['twins'])[-100:]
 if post.get('hist'):s['hist']=(s.get('hist',[])+post['hist'])[-500:]
 if post.get('nflpicks'):np_=s.setdefault('nflpicks',{});np_[k]=post['nflpicks'];[np_.pop(x) for x in sorted(np_,key=lambda z:np_[z]['t'])[:-20]]
@@ -130,7 +136,7 @@ PY
     if [ "$KINDR" != story ]; then n=$(printf '%s\n\n**Checks**\n%s\n\nPosted automatically: %s\n' "$(sed '/^To post it/d' /tmp/body.md)" "$CHECKS" "$link" | gh issue create --title "Posted: $TITLE" --label ig-posted --body-file - | grep -o '[0-9]*$')
     gh issue close "$n" >/dev/null; fi; echo "posted $KEY $link"
     # Reel of the same carousel (Reels tab only); never blocks or undoes the post
-    if [ "$KINDR" != story ] && [ -f $OUT/1.html ] && [ "${IG_REELS:-1}" != 0 ]; then
+    if [ "$KINDR" != story ] && [ -f $OUT/1.html ] && [ "${IG_REELS:-0}" = 1 ]; then
       reel_ready; if node scripts/ig/reel.js $OUT && $W r2 object put "hashmark-data/ig/$ID/reel.mp4" --file $OUT/reel.mp4 --content-type video/mp4 --cache-control "public, max-age=31536000, immutable" >/dev/null 2>&1; then
         python3 -c "import json;open('/tmp/reelcap.txt','w').write(json.load(open('$OUT/post.json'))['caption'])"
         code=$(curl -s -o /dev/null -w "%{http_code}" "https://cdn.hashmarkff.com/ig/$ID/reel.mp4"); COV=""
