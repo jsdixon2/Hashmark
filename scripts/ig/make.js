@@ -415,7 +415,8 @@ async function addChecks(P){const {T,wk,season}=await curWeek();const k=P.kind;c
     P.checks.push(C(!r.over.length,`reel layout fits (${r.over.join(',')||'ok'})`));P.reel=true;P.html=[];}
   if(P.html){const b=await chromium.launch();for(const [i,h] of P.html.entries()){const pg=await b.newPage({viewport:{width:1080,height:1350}});await pg.setContent(h,{waitUntil:'load'});
       await pg.evaluate(()=>document.fonts.ready);await pg.waitForTimeout(200);
-      const over=await pg.evaluate(()=>[...document.querySelectorAll('.box,.foot,h1')].some(e=>e.getBoundingClientRect().bottom>1350||e.scrollWidth>e.clientWidth+2));P.checks.push(C(!over,over?'something runs off the image':'layout fits the image'));
+      const over=await pg.evaluate(()=>[...document.querySelectorAll('.box,.foot,h1')].some(e=>e.getBoundingClientRect().bottom>1350||e.scrollWidth>e.clientWidth+2));
+      const clash=await pg.evaluate(()=>{const e=document.querySelector('.ey'),h=document.querySelector('h1');if(!e||!h)return false;const a=e.getBoundingClientRect(),b=h.getBoundingClientRect();return a.bottom>b.top+2;});P.checks.push(C(!clash,clash?'eyebrow runs into the headline':'eyebrow clear of the headline'));P.checks.push(C(!over,over?'something runs off the image':'layout fits the image'));
       const f=path.join(OUT,`${i+1}.png`);await pg.screenshot({path:f});images.push(f);fs.writeFileSync(path.join(OUT,`${i+1}.html`),h);
       if(process.env.IG_TEST==='1'){await pg.evaluate(()=>{document.body.style.zoom='.5';});await pg.setViewportSize({width:540,height:675});console.log(`POSTB64 ${i+1} `+(await pg.screenshot({type:'jpeg',quality:55})).toString('base64'));}
       await pg.close();}await b.close();}
