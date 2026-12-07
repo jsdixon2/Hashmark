@@ -916,6 +916,14 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   the DD scale since only DD prices picks; app breakout odds via appdata out.brkAll when 10%+). Test run week 13: 1 stash
   (Mayfield QB17, 43%), Kyren Williams -32% (about a late 2027 1st), Blake Corum +56%. Late-season weeks may have 0-1 stashes.
 
+- Devy spotlight (owner "yes" 2026-12-06; scripts/ig/devy.js, kind `devy`, Sat 3:47 pm ET + 4:12 retry): appdata IG_DEVY=1 loads
+  cfb.json in the live app and exports every undrafted QB-TE prospect with dvOdds/dvOddsTxt (40%+ cap), score, trend,
+  projLine/keyLine, usage/PPA, stars, comps (out.devy). Picks: 2 best odds in the next class (different positions) + 1
+  riser (trend >= .35 = key share metric up 35%+ on last season, score >= 60) else the best of the class after; never
+  repeats (state.devy ids, last 300). Cover + 1 slide each. Test run: Jeremiah Smith, Trey'Dez Green, Nate Sheppard.
+  Offseason plan given to the owner (season wrap, devy, combine TEST first, free agency market reaction, draft landing
+  spots, rookie drafts, redraft prep TEST first); next suggested builds: combine test (Feb), FA market-reaction posts.
+
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
 experience and not have started in a lineup that season; no keeper pick cost. Co-manages one team with another owner.
