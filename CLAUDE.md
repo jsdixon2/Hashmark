@@ -964,6 +964,17 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   IG_RESEARCH_CAROUSEL=1 restores carousels; the call-for-takes entry stays a carousel), race Tue 1:47 (unchanged).
   Sunday recap carousels stay carousels (no copy). render() reports layout overflow (safe area x 96..934, y <= 1690).
 
+- IG audit (owner 2026-12-07 "double check everything"): Thu 9 pm story-askprompt slot restored (lost in a clock.py comment);
+  Sat injuries last try 09:02 (09:17 is the news minute; ig-auto keeps one pending run); ig-sunday snaps have their own
+  concurrency group. No-repeat rules: story-mid per-day order (`MID` in story.js: Mon waivers, Tue tot, Wed stat, Thu
+  waivers, Fri tot, Sat stat, skipping today's types); state.storynames {t,type,names} (last 60) keeps this-or-that pairs
+  (6 days), waiver risers (3 days) and stat-of-the-week numbers (6 days) from repeating; feed posts with `names` go to
+  state.feednames (edges), and Sunday noon's edges slide leaves out Saturday's edges ("More edges beyond Saturday's
+  list"). Waiver risers story labelled "last 24 hours". Lineup caption handles an unfilled slot; devy eyebrow is a short
+  tag (riser reason has its own row); make.js check "eyebrow runs into the headline" holds such posts. All feed kinds
+  test-ran in Actions on 2026-12-07 (nflresults / lgrade / call had nothing yet: first picks, lineups and saved calls come
+  this week). Owner's schedule page: claude.ai artifact "Hashmark posting schedule" (update it when clock.py changes).
+
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
 experience and not have started in a lineup that season; no keeper pick cost. Co-manages one team with another owner.
