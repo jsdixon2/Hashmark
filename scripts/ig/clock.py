@@ -37,6 +37,7 @@ add(ALL, " ".join(f"{h:02d}:17" for h in range(7, 23)), A, kind="news", test="0"
 # stories: am (Sun 10:15) and pm, each with retries; story.js picks am/pm by the ET time
 add([MON, TUE, WED, THU, FRI, SAT], "12:30 12:55 13:20", ST, kind="story", test="0"); add(SUN, "10:15 10:40 11:05", ST, kind="story", test="0")
 add(ALL, "19:30 19:55 20:20", ST, kind="story", test="0")
+add([MON, TUE, WED, THU, FRI, SAT], "16:30 16:55", ST, kind="story-mid", test="0")   # owner 2026-12-06: more stories, no repeats (Sunday has its own slate)
 # Sundays
 add(SAT, "22:15 23:15", SU, kind="baseline", test="0")
 add(SUN, "08:30 08:45 09:00 09:15", SU, kind="early", test="0")

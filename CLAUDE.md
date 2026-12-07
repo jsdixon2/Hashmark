@@ -943,6 +943,14 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   rookies weeks 13-17 +0.27 vs projection (CI -.17..+.68), WRs +.73, vets 0.0; 8+ PPG rookies +0.34/g late vs vets -0.69),
   call-for-takes story Thu 9 pm, kind `takes` Mon 8:40 am: publish.js comments 14 -> "Takes to test" issue (text only, no
   usernames; needs instagram_manage_comments on the token). New takes: owner picks one, Claude tests it, appends to asks.js.
+- v195 (owner 2026-12-06: Huddle "Sell high: DeMario Douglas" after trading closed): scripts/diag/trade_settings.py (manual
+  diag-trades.yml, numbers only, hashed ids) showed his 2026 leagues: deadlines 11/12/10 (closed in week 13), one
+  disable_trades, and the KEEPER league trade_deadline 14 (Sleeper keeps trading open through the deadline week's last
+  game: support.sleeper.com 2435411) -> the move was correct. v195 `td195Txt` adds "Trade deadline: after next week's
+  games (Week N)" / "Last week to trade" to trade moves (leagueDigest wrapper) and a Trade Lab banner, from 2 weeks out.
+- Stories (owner 2026-12-06: no 2-a-day cap, "the more content the better, as long as it's not redundant"): cap removed;
+  check is now "no repeat of a story type already posted today" (state.day[date].types, spot/teaser exempt); new
+  afternoon slot story-mid Mon-Sat 4:30 pm ET picks the first of waivers/tot/stat/spot not used by today's am/pm plan.
 
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of

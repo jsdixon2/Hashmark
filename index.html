@@ -9385,6 +9385,17 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 </style>`);
 /* /v194 */
 
+/* ===== v195 (owner 2026-12-06: "still showing sell high even though trading is closed"): Sleeper's settings show every
+   league but one closed (deadlines 10-12, one turned off); the keeper league's deadline is Week 14, and Sleeper keeps
+   trading open through all of the deadline week's games. So trade moves stay, but say when the window ends: the move's
+   line, the hero card and trade cards name the deadline once it is 2 weeks away or less. ===== */
+function td195Txt(L){try{const c=td192(L||S.L);if(!c.open||!c.wk)return "";const left=c.wk-(+S.week||0);if(left>1)return left===2?`Trade deadline: after Week ${c.wk} (2 weeks)`:"";
+  return left===1?`Trade deadline: after next week's games (Week ${c.wk})`:`Last week to trade: closes after Week ${c.wk}'s final game`;}catch(e){return "";}}
+leagueDigest=(function(prev){return function(L){const v=prev.apply(this,arguments);try{const t=td195Txt(L);if(!t||!v||!v.mv)return v;
+  return Object.assign({},v,{mv:v.mv.map(m=>/^(Sell high|Buy low|Buy before return|Trade target|Pre-breakout)$/.test(m.k)&&!(m.s||"").includes("Trade deadline")&&!(m.s||"").includes("Last week to trade")?Object.assign({},m,{s:(m.s?m.s+" · ":"")+t}):m)});}catch(e){return v;}};})(leagueDigest);
+vTrade=(function(prev){return function(){const h=prev.apply(this,arguments);try{const t=td195Txt(S.L);if(t&&typeof h==="string")return `<div class="card td192"><b>${esc(t)}</b><p>${esc(S.L.name||"")}: Sleeper keeps trading open through every game of the deadline week, then locks it.</p></div>`+h;}catch(e){}return h;};})(vTrade);
+/* /v195 */
+
 /* ===== boot ===== */
 function boot(){Object.keys(AGE).forEach(k=>delete AGE[k]);Object.assign(AGE,JSON.parse(JSON.stringify(AGE0)));S.ageSrc="standard age-curve priors";S.mode="snapshot";S.week=8;S.season=2026;buildSnapshot();buildOpp();S.fmt={type:"dynasty",qb:"sf"};S.leagues=[buildDemo()];selectLeague("demo");}
 setInterval(()=>{if(route()!=="home"||!$("#newsH")||!$("#sheet").hidden||!$("#pal").hidden)return;S.newsI=(S.newsI+1)%NEWS.length;const n=NEWS[S.newsI];const h=$("#newsH");h.classList.remove("fadein");void h.offsetWidth;h.classList.add("fadein");h.textContent=n.h;$("#newsS").textContent=n.src;$("#newsD").textContent=n.d;$("#newsDots").innerHTML=NEWS.map((_,i)=>`<i class="${i===S.newsI?"on":""}"></i>`).join("");},6500);

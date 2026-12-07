@@ -11,7 +11,7 @@ const AD=(()=>{try{return JSON.parse(fs.readFileSync(process.env.IG_APPDATA||'/t
 async function data(n){try{const r=await fetch('https://hashmarkff.com/data/'+n,{signal:AbortSignal.timeout(15000)});if(r.ok)return await r.json();}catch(e){}return JSON.parse(fs.readFileSync(path.join(ROOT,'data',n),'utf8'));}
 // Eastern date/day/hour
 const ET=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'short',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hour12:false}).formatToParts(new Date()).reduce((o,p)=>(o[p.type]=p.value,o),{});
-const DAY=ET.weekday,DATE=`${ET.year}-${ET.month}-${ET.day}`,HOUR=+ET.hour%24,SLOT=KIND==='story-am'?'am':KIND==='story-pm'?'pm':HOUR<15?'am':'pm';
+const DAY=ET.weekday,DATE=`${ET.year}-${ET.month}-${ET.day}`,HOUR=+ET.hour%24,SLOT=KIND==='story-am'?'am':KIND==='story-pm'?'pm':KIND==='story-mid'?'mid':HOUR<15?'am':'pm';
 const MARK=s=>`<svg viewBox="10 10 80 80" width="${s}" height="${s}"><rect x="12" y="44.5" width="76" height="11" rx="5.5" fill="#F5F5F7"/><rect x="20" y="12.5" width="14" height="27" rx="3" fill="#E85A0C"/><rect x="66" y="12.5" width="14" height="27" rx="3" fill="#E85A0C"/><rect x="20" y="60.5" width="14" height="27" rx="3" fill="#E85A0C"/><rect x="66" y="60.5" width="14" height="27" rx="3" fill="#E85A0C"/></svg>`;
 const FONT='data:font/woff2;base64,'+fs.readFileSync(path.join(ROOT,'fonts','inter-latin-wght-normal.woff2')).toString('base64');
 const page=(body,extra='')=>`<!doctype html><html><head><meta charset="utf-8"><style>@font-face{font-family:Inter;font-weight:100 900;src:url(${FONT}) format("woff2")}
@@ -158,10 +158,13 @@ async function kdst(){if(!AD||!AD.stream)return null;const st=AD.stream;const K=
      <div class="box" style="top:760px;padding:50px 56px"><div style="font-size:40px;line-height:1.45;font-weight:600;color:#D1D1D6">“Never start a rookie in December.”<br>“He always torches that defense.”<br><br>Comment the take you hear every Sunday on our latest post. We run the best ones through real games and post the verdict.</div></div>
      <div class="cta">Comment on our latest post</div>`)};}
   if(T==='late'){P=await late();if(!P){fs.writeFileSync(path.join(OUT,'post.json'),JSON.stringify({none:true,kind:'story'}));console.log('no late inactives to report');return;}}
-  const type=['spot','teaser','night','waivers','tot','stat','graded','kdst','misses'].includes(T)?T:(pick[SLOT][DAY]||(SLOT==='am'?'teaser':'spot'));
+  // owner 2026-12-06: no daily cap, but no repeats: the afternoon slot takes a type that neither today's am nor pm story uses
+  let type=['spot','teaser','night','waivers','tot','stat','graded','kdst','misses'].includes(T)?T:SLOT==='mid'?null:(pick[SLOT][DAY]||(SLOT==='am'?'teaser':'spot'));
+  if(SLOT==='mid'){const used=new Set([...(((STATE.day||{})[DATE]||{}).types||[]),pick.am[DAY]||'teaser',pick.pm[DAY]||'spot']);
+    for(const c of ['waivers','tot','stat','spot']){if(used.has(c))continue;const q=c==='waivers'?await waivers():c==='tot'?thisOrThat():c==='stat'?await stat():spotlight();if(q){P=q;type=c;break;}}}
   if(!P)P=type==='misses'?await require('./proof.js').misses({page,C,esc,season:+ET.year-(+ET.month<3?1:0),posted,DATE,SLOT}):type==='graded'?await graded():type==='kdst'?await kdst():type==='teaser'?teaser():type==='night'?await nightEdges():type==='waivers'?await waivers():type==='tot'?thisOrThat():type==='stat'?await stat():null;
   if(!P)P=spotlight();
-  P.checks.push(scan(P.html),C(!posted(P.key),`not posted in this slot yet (${P.key})`),C(['late','lucheck','history','askprompt'].includes(P.type)||(((STATE.day||{})[DATE]||{}).stories||0)<2,'2 stories a day at most (late inactives, lineup check, history and call for takes exempt)'));
+  P.checks.push(scan(P.html),C(!posted(P.key),`not posted in this slot yet (${P.key})`),C(!(((STATE.day||{})[DATE]||{}).types||[]).includes(P.type)||['spot','teaser'].includes(P.type),`no repeat of a story type already posted today (${P.type})`));
   const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1080,height:1920}});await pg.setContent(P.html,{waitUntil:'load'});await pg.evaluate(()=>document.fonts.ready);await pg.waitForTimeout(400);
   const over=await pg.evaluate(()=>[...document.querySelectorAll('.box,.pl,.cta,.note,h1,.big,.t,.ph')].some(e=>{const r=e.getBoundingClientRect();return r.bottom>1700||e.scrollWidth>e.clientWidth+2;}));
   P.checks.push(C(!over,over?'something runs into the bottom of the screen':'layout fits the story safe area'));

@@ -113,6 +113,7 @@ post=json.load(open(pj));day=datetime.datetime.now(zoneinfo.ZoneInfo('America/Ne
 s.setdefault('posted',{})[k]={'t':int(time.time()),'url':link,'img':img};d=s.setdefault('day',{}).setdefault(day,{});d['posts']=d.get('posts',0)+1
 if news:d['news']=d.get('news',0)+1
 if post.get('story'):d['stories']=d.get('stories',0)+1
+if post.get('story') and post.get('type'):d.setdefault('types',[]).append(post['type'])
 if post.get('spot'):s['spot']=post['spot']
 if post.get('picks'):s.setdefault('streamers',{})[k]=post['picks']
 if post.get('devy'):s['devy']=(s.get('devy',[])+post['devy'])[-300:]
