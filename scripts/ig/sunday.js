@@ -27,6 +27,7 @@ function sunday(){const E=et();const S=sched();let day=E.date;
   const G=S.games.filter(g=>g.day===day&&g.when.startsWith('Sun'));return {E,S,day,G,wk:G.length?G[0].wk:null,season:S.season};}
 const started=(g,E)=>g.final||kick(g)<=E.ms;
 function snaps(){try{return JSON.parse(fs.readFileSync(process.env.IG_SNAPS||'/tmp/ig-snaps.json','utf8'));}catch(e){return {};}}
+function satEdges(){try{const s=JSON.parse(fs.readFileSync(process.env.IG_STATE||'/tmp/ig-state.json','utf8'));const cut=Date.now()-3*864e5;return new Set((s.feednames||[]).filter(o=>o.kind==='edges'&&o.t*1000>=cut).flatMap(o=>o.names||[]));}catch(e){return new Set();}}
 function stateP(){try{return JSON.parse(fs.readFileSync(process.env.IG_STATE||'/tmp/ig-state.json','utf8')).posted||{};}catch(e){return {};}}
 async function espnFinal(){let j=null;for(const u of['https://cdn.hashmarkff.com/espn/scoreboard','https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard']){
     try{const r=await fetch(u,{signal:AbortSignal.timeout(20000),cache:'no-store'});if(r.ok){j=await r.json();break;}}catch(e){}}
@@ -75,7 +76,8 @@ async function build(KIND,H){const {page,C,ageH,esc,posted,TAGS,ROWCSS,AD}=H;con
   const movers=d.projAll.filter(x=>live.has(x.team)&&!x.out&&bp[x.id]&&!bp[x.id][4]&&Math.max(x.hm,bp[x.id][0])>=6&&Math.abs(x.hm-bp[x.id][0])>=1).map(x=>{const w=bp[x.id][0];
     const why=newOut.find(o=>now[o][1]===x.team);return {...x,was:w,dd:+(x.hm-w).toFixed(1),why:why?`${nmOf(why)} out`:''};}).sort((a,b)=>Math.abs(b.dd)-Math.abs(a.dd)).slice(0,6);
   // ---- edges, ceilings, floors (games not started) ----
-  const edges=(d.edgesAll||[]).filter(x=>live.has(x.team)&&!(P[x.id]&&P[x.id].out)).slice(0,early?5:7);
+  const SAT=satEdges();   // owner 2026-12-06 no repeats: players already in Saturday's edges post are left out
+  const edges=(d.edgesAll||[]).filter(x=>live.has(x.team)&&!(P[x.id]&&P[x.id].out)&&!SAT.has(x.name)).slice(0,early?5:7);
   const POS=['QB','RB','WR','TE'];const pool=d.projAll.filter(x=>live.has(x.team)&&!x.out&&x.lo!=null&&x.hi!=null&&x.hm>=(early?4:8));
   const ceil=POS.flatMap(p=>pool.filter(x=>x.pos===p).sort((a,b)=>b.hi-a.hi).slice(0,2)),floor=POS.flatMap(p=>pool.filter(x=>x.pos===p).sort((a,b)=>b.lo-a.lo).slice(0,2));
   // ---- game environment ----
@@ -103,10 +105,10 @@ async function build(KIND,H){const {page,C,ageH,esc,posted,TAGS,ROWCSS,AD}=H;con
      <div class="box" style="top:390px;padding:14px 36px">${movers.map(x=>R(x.name,`${x.pos} · ${esc(x.team)} · ${tlab(x.team)} · was ${x.was.toFixed(1)}${x.why?' · '+esc(x.why):''}`,x.hm.toFixed(1),`${x.dd>0?'+':''}${x.dd}`)).join('')}</div>
      <div class="foot">Hashmark’s ${fmt} projection now vs Saturday night, after injury news, inactives and Sleeper’s own updates.</div>`,CSS));
     cap.push(`Biggest projection moves since Saturday night:\n${movers.map(x=>`${x.name} ${x.was.toFixed(1)} → ${x.hm.toFixed(1)}${x.why?` (${x.why})`:''}`).join('\n')}`);}
-  if(edges.length>=(early?3:5)){S1.push(page(`<div class="ey">${eyb}best edges</div><h1>The best<br><span>matchups left.</span></h1>
+  if(edges.length>=(early?3:5)){S1.push(page(`<div class="ey">${eyb}best edges</div><h1>${SAT.size?'More edges<br><span>beyond Saturday’s list.</span>':'The best<br><span>matchups left.</span>'}</h1>
      <div class="box" style="top:390px;padding:14px 36px">${edges.map(x=>R(x.name,`${x.pos} · ${esc(x.team)} ${x.home===false?'@':'vs'} ${esc(x.opp)} · ${tlab(x.team)}${x.why[0]?' · '+esc(x.why[0].replace(/\s*\(#\d+\)/,'')):''}`,x.score,'edge')).join('')}</div>
      <div class="foot">Edge 1–99 blends what the defense allows to his position, his team’s implied points, the over/under, weather and form. 50 = average.</div>`,CSS));
-    cap.push(`Best edges: ${edges.map(x=>`${x.name} ${x.score}`).join(', ')}.`);}
+    cap.push(`${SAT.size?'More edges beyond Saturday’s list':'Best edges'}: ${edges.map(x=>`${x.name} ${x.score}`).join(', ')}.`);}
   const rng=x=>`${x.pos} · ${esc(x.team)} · ${tlab(x.team)} · proj ${x.hm.toFixed(1)}`;
   if(ceil.length>=6){S1.push(page(`<div class="ey">${eyb}ceilings</div><h1>Need a big week?<br><span>Highest ceilings.</span></h1>
      <div class="box" style="top:390px;padding:10px 36px">${ceil.map(x=>R(x.name,rng(x),x.hi.toFixed(1),'top of range')).join('')}</div>

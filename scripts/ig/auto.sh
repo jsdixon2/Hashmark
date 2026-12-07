@@ -117,6 +117,8 @@ s.setdefault('posted',{})[k]={'t':int(time.time()),'url':link,'img':img};d=s.set
 if news:d['news']=d.get('news',0)+1
 if post.get('story'):d['stories']=d.get('stories',0)+1
 if post.get('story') and post.get('type'):d.setdefault('types',[]).append(post['type'])
+if post.get('story') and post.get('names'):s['storynames']=(s.get('storynames',[])+[{'t':int(time.time()),'type':post['type'],'names':post['names']}])[-60:]
+if not post.get('story') and post.get('names'):s['feednames']=(s.get('feednames',[])+[{'t':int(time.time()),'kind':post.get('kind'),'names':post['names']}])[-30:]
 if post.get('spot'):s['spot']=post['spot']
 if post.get('picks'):s.setdefault('streamers',{})[k]=post['picks']
 if post.get('devy'):s['devy']=(s.get('devy',[])+post['devy'])[-300:]

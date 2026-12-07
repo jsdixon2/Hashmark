@@ -19,7 +19,8 @@ on:
       snapwrite: {description: "1 = store the snapshot even in a test run", default: "0"}
       forceinact: {description: "1 = show the inactives slide even if Sleeper has not processed them", default: "0"}
 permissions: {contents: read, issues: write}
-concurrency: {group: ig-sunday, cancel-in-progress: false}
+# snapshots get their own queue: a long recap run plus the next recap dispatch would otherwise replace a pending snap
+concurrency: {group: "ig-sunday-${{ inputs.kind == 'snap' && 'snap' || 'post' }}", cancel-in-progress: false}
 jobs:
   post:
     runs-on: ubuntu-latest

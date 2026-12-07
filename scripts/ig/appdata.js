@@ -28,7 +28,7 @@ const D=await p.evaluate(async ([TR,RO])=>{const nm=x=>x.name||((x.fn||'')+' '+(
   const dv={};for(const x of Object.values(PL)){if(!POS.includes(x.pos)||!x.team)continue;const m=matchup(x);if(!m||m.bye||!fin(m.allowed))continue;const k=x.pos+'|'+m.opp;if(!dv[k])dv[k]={pos:x.pos,def:m.opp,off:x.team,allowed:+m.allowed.toFixed(1),rank:m.rank,avg:+(AVG[x.pos]||0).toFixed(1),home:!m.home,final:!!(m.g&&m.g.final)};}
   out.dvp=Object.values(dv);
   out.edgesAll=(typeof exploits==='function'?exploits():[]).slice(0,120).map(e=>({id:e.p.id,name:nm(e.p),pos:e.p.pos,team:e.p.team,opp:e.m.opp,home:!!e.m.home,score:e.score,why:e.R.filter(r=>r[0]==='good').map(r=>r[1]).slice(0,1)}));
-  out.trend=(TR||[]).map(t=>({t,x:PL[t.player_id]})).filter(o=>o.x&&POS.includes(o.x.pos)).slice(0,8).map(({t,x})=>{const r=typeof rosPPG==='function'?rosPPG(x):null;return {id:x.id,name:nm(x),pos:x.pos,team:x.team,adds:t.count,ros:fin(r)?+r.toFixed(1):null};}).filter(o=>o.ros!=null);
+  out.trend=(TR||[]).map(t=>({t,x:PL[t.player_id]})).filter(o=>o.x&&POS.includes(o.x.pos)).slice(0,15).map(({t,x})=>{const r=typeof rosPPG==='function'?rosPPG(x):null;return {id:x.id,name:nm(x),pos:x.pos,team:x.team,adds:t.count,ros:fin(r)?+r.toFixed(1):null};}).filter(o=>o.ros!=null);
   // streamers: low-rostered players in sampled Sleeper redraft leagues, scored like the app's Streamers card
   try{if(typeof TM!=='undefined'&&!TM&&typeof loadTeams==='function')await loadTeams();}catch(e){}
   const CUT={QB:.4,RB:.4,WR:.4,TE:.4,K:.5,DEF:.5},MIN={QB:12,RB:4.5,WR:4.5,TE:4,K:6,DEF:5};out.stream=null;

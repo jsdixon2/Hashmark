@@ -25,9 +25,10 @@ add(TUE, "19:00 19:25 19:50", A, kind="streamers", test="0"); add(MON, "17:47 18
 add(MON, "19:47 20:12", A, kind="monthly", test="0")   # make.js: days 8-14 twins, 15-21 redraft
 add(TUE, "13:47 14:12", A, kind="race", test="0"); add(MON, "15:47 16:12", A, kind="ask", test="0")
 add(WED, "21:00 21:25", A, kind="histreel", test="0")   # owner 2026-12-07: history is a reel now (was a story)
-add(MON, "10:00 10:25", A, kind="call", test="0")      # the one big call from Sunday's recaps; add(THU, "21:00 21:25", ST, kind="story-askprompt", test="0")
+add(MON, "10:00 10:25", A, kind="call", test="0")      # the one big call from Sunday's recaps
+add(THU, "21:00 21:25", ST, kind="story-askprompt", test="0")   # call for takes (story)
 add(MON, "08:40", A, kind="takes", test="0")
-add(FRI, "20:47 21:12 21:37", A, kind="injuries", test="0"); add(SAT, "09:17", A, kind="injuries", test="0")
+add(FRI, "20:47 21:12 21:37", A, kind="injuries", test="0"); add(SAT, "09:02", A, kind="injuries", test="0")   # not 09:17: news runs then and ig-auto keeps one pending run
 # NFL picks (Thursday, before the night game) and results (Tuesday, graded on what was posted)
 add(THU, "15:00 15:25", A, kind="picks", test="0"); add(TUE, "15:00 15:25", A, kind="nflresults", test="0")
 # weekly lineups: Thursday picks, Saturday check story (after the final injury report), Tuesday grade
