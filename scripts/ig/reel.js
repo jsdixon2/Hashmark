@@ -15,7 +15,7 @@ h1{top:306px!important;left:118px!important;right:118px!important;font-size:86px
 .box{top:var(--bt,560px)!important;left:110px!important;right:160px!important;transform-origin:50% 0;padding:18px 34px!important}
 .foot{bottom:auto!important;top:var(--ft,1500px)!important;left:118px!important;right:170px!important;font-size:28px!important}
 .box{height:auto!important;bottom:auto!important}.ey{line-height:1.25!important;white-space:normal!important}
-.rw{height:auto!important;min-height:108px;padding:14px 0!important}.rw b{font-size:38px!important}.rw small{font-size:25px!important;max-width:620px!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.3!important}
+.rw{height:auto!important;min-height:108px;padding:14px 0!important}.rw b{font-size:38px!important}.rw{gap:36px!important}.rw>div:first-child{min-width:0}.rw small{font-size:25px!important;max-width:580px!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.3!important}
 .rw .n em,.rw em{font-size:44px!important}.rw .n span,.rw span{font-size:22px!important}.hd2{font-size:27px!important}
 .cv{font-size:38px!important;padding:24px 0!important}.tk{font-size:36px!important}.tk i{flex:0 0 60px!important;height:60px!important}.hw{font-size:36px!important}
 .big{font-size:200px!important}.bigs{font-size:36px!important}.chips span{font-size:27px!important}.note{font-size:27px!important}
