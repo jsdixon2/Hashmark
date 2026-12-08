@@ -9,6 +9,11 @@ p.on('pageerror',e=>console.log('pageerror',e.message));
 let FRESH=null;if(process.env.IG_FRESH==='1'){try{const r=await fetch('https://api.sleeper.app/v1/players/nfl',{signal:AbortSignal.timeout(90000)});if(r.ok)FRESH=await r.text();}catch(e){console.log('fresh players failed',e.message);}
   if(FRESH&&FRESH.length>1e6)await p.route(u=>/\/(sleeper|v1)\/players\/nfl$/.test(u.pathname),r=>r.fulfill({status:200,contentType:'application/json',body:FRESH,
     headers:{'access-control-allow-origin':'*','cache-control':'no-store','last-modified':new Date().toUTCString(),'x-fetched':new Date().toISOString()}}));else FRESH=null;}
+// Posts look ahead: on Tuesdays Sleeper's display_week still shows the finished week while week has moved on, so the app
+// would build streamers / this-or-that for games already played. Serve the app the upcoming week (owner 2026-12-08).
+try{const st=await (await fetch('https://api.sleeper.app/v1/state/nfl',{signal:AbortSignal.timeout(20000)})).json();
+  if(st&&st.week&&+st.week>+(st.display_week||0)&&st.season_type==='regular'){const fixed=JSON.stringify({...st,display_week:st.week});console.log('state: display_week',st.display_week,'->',st.week);
+    await p.route(u=>/\/state\/nfl$/.test(u.pathname),r=>r.fulfill({status:200,contentType:'application/json',body:fixed,headers:{'access-control-allow-origin':'*','cache-control':'no-store','last-modified':new Date().toUTCString(),'x-fetched':new Date().toISOString()}}));}}catch(e){console.log('state check failed',e.message);}
 await p.goto('https://hashmarkff.com/',{waitUntil:'domcontentloaded'});await p.waitForSelector('#gDemo',{timeout:60000});await p.click('#gDemo');
 for(let i=0;i<60;i++){await p.waitForTimeout(3000);const ok=await p.evaluate(()=>typeof S!=='undefined'&&S.demo184&&S.mode==='live'&&!document.querySelector('#gate.on'));if(ok)break;if(i===59)throw new Error('demo did not open');}
 await p.waitForTimeout(15000);
