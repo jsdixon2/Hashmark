@@ -975,6 +975,19 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   test-ran in Actions on 2026-12-07 (nflresults / lgrade / call had nothing yet: first picks, lineups and saved calls come
   this week). Owner's schedule page: claude.ai artifact "Hashmark posting schedule" (update it when clock.py changes).
 
+- v196 (owner 2026-12-07: "extremely slow and laggy" after signing in, also for a friend): perf-live.yml (manual,
+  scripts/perf/live_perf.js: real site, real Sleeper, CPU slowdown input, 1 s pings with 4 s limits, request counts,
+  CPU profile, call counts after launch) showed the app FROZEN for good on first launch at 4x CPU. Cause: v132/v165 expired
+  every league summary after 1.5 s, so each render re-warmed all leagues (rebuildLive + computeAll each), and on a phone
+  the warm took longer than 1.5 s. Now summaries stay valid until data changes (`GEN196` moves on every computeAll outside
+  withLeague/wl165Warm; explicit _sum resets still apply; 90 s backstop); a page needing another league's summary or
+  digest warms all leagues in one pass (`nd196`, launch rebuilds 22 -> 11); score() uses compiled non-zero scoring keys
+  + per-stat-line memo (`SC196`/`SM196`; 135 -> 6 ms per 26k lines on repeat); relStatus cached by player/name/team/news
+  version (`RS196`; was on the player object, lost on every rebuild); p196 rebuildLive rank loop uses a week map. Output
+  checked identical on the fake Sleeper (PL hash). Real site at 4x: first launch frozen indefinitely -> ~5 s of freezes in
+  seconds 7-12, then smooth; Locker in ~1 s. Still heavy: history analysis at launch (hxLoad/analyze/dayOne ~3-4 s at
+  4x, every launch), first sign-in downloads ~700 Sleeper history calls (cached after).
+
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
 experience and not have started in a lineup that season; no keeper pick cost. Co-manages one team with another owner.

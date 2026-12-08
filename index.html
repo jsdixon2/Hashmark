@@ -9417,6 +9417,11 @@ wl165Need=function(L){return !L._sum||L._sum.gen196!==GEN196||Date.now()-(L._sum
 function nd196(L){return S.mode==="live"&&L&&S.L&&L!==S.L&&!WD196&&S.leagues&&S.leagues.length>1&&wl165Need(L);}
 leagueSummary=(function(prev){return function(L){if(nd196(L)){try{wl165Warm();}catch(e){}}return prev(L);};})(leagueSummary);
 leagueDigest=(function(prev){return function(L){if(nd196(L)){try{wl165Warm();}catch(e){}}return prev(L);};})(leagueDigest);
+/* relStatus (release check: every news story against the player's name) cached its answer on the player object, which
+   every league rebuild replaces: keep it by player, name, team and news version instead. */
+const RS196={k:"",m:new Map()};
+relStatus=(function(prev){return function(p){if(!p)return prev(p);const nk=(NW.built||0)+"|"+((NW.items||[]).length);if(RS196.k!==nk){RS196.k=nk;RS196.m.clear();}
+  const k=p.id+"|"+p.name+"|"+(p.team||"");if(RS196.m.has(k))return RS196.m.get(k);const v=prev(p);RS196.m.set(k,v);return v;};})(relStatus);
 /* score(): the same sum over the league's non-zero scoring keys, kept as an array per scoring object (for-in over all ~100
    Sleeper keys, mostly zero or IDP, for every player-week of every season was the top CPU cost at launch). Same order
    of additions, zeros skipped, so the result is identical. */
