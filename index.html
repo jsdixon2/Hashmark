@@ -1313,8 +1313,8 @@ function rebuildLive(L){const sc=L.scoring;const meta=LIVE.players;const ids=new
     PL[id]={id,name:m.full_name||((m.first_name||"")+" "+(m.last_name||"")).trim(),pos:mp,team:m.team||"FA",pts,g:log.length||null,ppg:log.length?pts/log.length:null,last:log.length?log[log.length-1].pts:null,age:m.age||null,col:m.college||"",draft:m.years_exp!=null?(m.years_exp===0?"Rookie":m.years_exp+" yrs exp"):"",
       proj:pr?score(pr,sc):null,dc:m.depth_chart_order||null,inj:m.injury_status?m.injury_status+(m.injury_body_part?" ("+m.injury_body_part+")":""):null,tgt:log.length?log.reduce((t,x)=>t+(x.raw.rec_tgt||0),0):null,py:log.length&&m.position==="QB"?log.reduce((t,x)=>t+(x.raw.pass_yd||0),0):null,log:log.length?log:null,fin:null,sched:null,ht:+m.height||null,wt:m.weight,num:m.number,nu:m.news_updated||null,prac:m.practice_participation||null};}
   const wks=LIVE.stats.map(x=>x[0]);
-  for(const pos of ["QB","RB","WR","TE"]){const g=Object.values(PL).filter(p=>p.pos===pos);const cum={};
-    for(const w of wks){for(const p of g){const e=(p.log||[]).find(x=>x.wk===w);cum[p.id]=(cum[p.id]||0)+(e?e.pts:0);}g.slice().sort((a,b)=>cum[b.id]-cum[a.id]).forEach((p,i)=>{(p.rk=p.rk||{})[w]=i+1;});}
+  for(const pos of ["QB","RB","WR","TE"]){const g=Object.values(PL).filter(p=>p.pos===pos);const cum={};const LM=new Map(g.map(p=>{const m=new Map();for(const x of (p.log||[]))if(!m.has(x.wk))m.set(x.wk,x.pts);return [p.id,m];}));/* p196: week lookup map, was log.find per player-week */
+    for(const w of wks){for(const p of g){const e=LM.get(p.id).get(w);cum[p.id]=(cum[p.id]||0)+(e!==undefined?e:0);}g.slice().sort((a,b)=>cum[b.id]-cum[a.id]).forEach((p,i)=>{(p.rk=p.rk||{})[w]=i+1;});}
     for(const p of g){if(!p.rk||!p.pts)continue;const last=wks[wks.length-1];const cur=p.rk[last];let since=last;for(let i=wks.length-1;i>=0;i--){if(p.rk[wks[i]]<=cur)since=wks[i];else break;}p.since={rank:cur,wk:since};}}buildHistory(sc);}
 function buildHistory(sc){const meta=LIVE.players,H=LIVE.hist||[],cur=+LIVE.season,P4=["QB","RB","WR","TE"];const all={};
   for(const [y,st] of H)for(const id in st){const m=meta[id];if(!m||!POSI.hasOwnProperty(fpos(m)))continue;const s=st[id];if(!s||!(s.gp>0))continue;(all[id]=all[id]||{})[y]={pts:score(s,sc),gp:s.gp};}
@@ -9402,8 +9402,7 @@ vTrade=(function(prev){return function(){const h=prev.apply(this,arguments);try{
    takes longer than 1.5 s, so each async load (transactions, data files, history progress) set off another full warm.
    Now a summary stays valid until the data changes: GEN196 moves on every computeAll outside a league switch (data
    loads, refreshes, roster changes) and explicit resets still clear it; 90 s at most as a backstop.
-   score() memoised per stat line and scoring settings (rebuildLive/buildHistory re-scored every player-week of every
-   season for each league on every warm). ===== */
+   Pages that need other leagues warm them all in one pass; score() skips zero scoring keys. ===== */
 let GEN196=1,WD196=0;
 computeAll=(function(prev){return function(){const r=prev.apply(this,arguments);if(!WD196)GEN196++;return r;};})(computeAll);
 withLeague=(function(prev){return function(L,fn){WD196++;try{return prev(L,fn);}finally{WD196--;}};})(withLeague);
@@ -9412,16 +9411,20 @@ leagueSummary=(function(prev){return function(L){
   if(L&&L._sum){if(L._sum.gen196!==GEN196||Date.now()-(L._sum.t196||0)>90000)L._sum=null;else L._sum.at=Date.now();}
   const r=prev(L);if(L&&L._sum&&L._sum.gen196==null){L._sum.gen196=GEN196;L._sum.t196=Date.now();}return r;};})(leagueSummary);
 wl165Need=function(L){return !L._sum||L._sum.gen196!==GEN196||Date.now()-(L._sum.t196||0)>90000;};
-/* score memo: same stat object + same scoring settings -> same points. Scoring settings are keyed by their content, so
-   leagues with identical scoring share results. A changed stat line is a new object (live refreshes parse new JSON);
-   the gp / pts_ppr check guards against in-place edits. */
-const SC196=new WeakMap(),SM196=new WeakMap();
+/* A page that needs another league's summary or digest used withLeague (rebuild that league, then rebuild the current
+   one again: 2 rebuilds per league). When the cached copy is out of date, warm every league in one pass instead
+   (one rebuild per league + one restore), as the Huddle does. */
+function nd196(L){return S.mode==="live"&&L&&S.L&&L!==S.L&&!WD196&&S.leagues&&S.leagues.length>1&&wl165Need(L);}
+leagueSummary=(function(prev){return function(L){if(nd196(L)){try{wl165Warm();}catch(e){}}return prev(L);};})(leagueSummary);
+leagueDigest=(function(prev){return function(L){if(nd196(L)){try{wl165Warm();}catch(e){}}return prev(L);};})(leagueDigest);
+/* score(): the same sum over the league's non-zero scoring keys, kept as an array per scoring object (for-in over all ~100
+   Sleeper keys, mostly zero or IDP, for every player-week of every season was the top CPU cost at launch). Same order
+   of additions, zeros skipped, so the result is identical. */
+const SC196=new WeakMap();
 score=(function(prev){return function(s,sc){
-  if(!s||typeof s!=="object"||!sc||typeof sc!=="object")return prev(s,sc);
-  let sig=SC196.get(sc);if(sig==null){sig=JSON.stringify(Object.keys(sc).sort().map(k=>[k,sc[k]]));SC196.set(sc,sig);}
-  let m=SM196.get(s);const chk=(s.gp||0)+"|"+(s.pts_ppr||0)+"|"+(s.pts_half_ppr||0);
-  if(m&&m.chk!==chk)m=null;if(!m){m={chk,v:new Map()};SM196.set(s,m);}
-  let v=m.v.get(sig);if(v===undefined){v=prev(s,sc);m.v.set(sig,v);}return v;};})(score);
+  if(!s||!sc||typeof sc!=="object")return prev(s,sc);
+  let e=SC196.get(sc);if(!e){e=[];for(const k in sc){const w=sc[k];if(typeof w==="number"&&w!==0)e.push(k,w);else if(typeof w!=="number"&&w)e.push(k,w);}SC196.set(sc,e);}
+  let t=0;for(let i=0;i<e.length;i+=2){const v=s[e[i]];if(typeof v==="number")t+=v*e[i+1];}return Math.round(t*100)/100;};})(score);
 /* /v196 */
 /* ===== boot ===== */
 function boot(){Object.keys(AGE).forEach(k=>delete AGE[k]);Object.assign(AGE,JSON.parse(JSON.stringify(AGE0)));S.ageSrc="standard age-curve priors";S.mode="snapshot";S.week=8;S.season=2026;buildSnapshot();buildOpp();S.fmt={type:"dynasty",qb:"sf"};S.leagues=[buildDemo()];selectLeague("demo");}
