@@ -1003,6 +1003,19 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   wkProj (Sleeper's weekly projection, else ROS) is under max(3, 35% of the PPG base). All edge lists use it (Edges,
   Gameday, Huddle tiles, IG edges post, Sunday noon slide, night-edges stories via appdata edgesAll).
 
+- Availability checks (owner 2026-12-08 "we need to check for these type of things, it hurts trust"): (1) scripts/ig/verify.js
+  runs in auto.sh on every post/story before it can publish: finds each NFL player named in the caption + slide HTML
+  (story.js now writes 1.html) and checks Sleeper fetched that minute. Week kinds (proj, edges, matchups, streamers,
+  lineup, stories night/tot/kdst/lucheck): no Out/IR/PUP/Sus/NA/Doubtful tag and Sleeper week projection >= 3 half-PPR;
+  season kinds (playoffs, breakout, spotlight, story waivers): no IR/PUP/Sus/NA. Fail -> held as an approval issue.
+  Past-tense kinds (recaps, receipts, injuries, research, history...) are not checked. (2) Every appdata run uses a
+  fresh Sleeper player list (IG_FRESH=1), and appdata serves the app Sleeper's `week` when display_week still shows the
+  finished week (Tuesdays: streamers/this-or-that were built on last week's games). (3) make.js curWeek: a game counts
+  as played once final or 5 h after kickoff (teams.json lagged MNF). (4) scripts/qa/avail_audit.js + avail-audit.yml
+  (ig-clock 10:05 + 18:05 ET daily, Sun 12:40): live app demo league with a fresh player list; Best edges (week rule)
+  and waiver adds (season rule) vs Sleeper; failures -> one open "Availability check" issue (label avail-check), closed
+  when clean. First run 2026-12-08: all clear (week 13, 6 edges, 12 adds).
+
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
 experience and not have started in a lineup that season; no keeper pick cost. Co-manages one team with another owner.
