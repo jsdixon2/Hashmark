@@ -9466,6 +9466,16 @@ wl165Need=(function(prev){return function(L){if(L&&L._sum&&L._sum.gen196!==GEN19
 leagueSummary=(function(prev){return function(L){if(L&&L._sum&&L!==S.L&&!WD196&&L._sum.gen196!==GEN196&&g197Grace()&&Date.now()-(L._sum.t196||0)<90000){g197Later();L._sum.at=Date.now();
   const keep=L._sum.gen196,o=L._sum;o.gen196=GEN196;const r=prev(L);if(L._sum===o)o.gen196=keep;return r;}return prev(L);};})(leagueSummary);
 /* /v197 */
+/* ===== v198 (owner 2026-12-08: Monday-night edges story listed Drew Lock, who is on IR, as a top edge; Sam Darnold had
+   returned and started). exploits() scored every player with 9+ points a game against his matchup and only took 0.10
+   off for an injury tag, so a backup with a good per-game average from his spot starts (or a player on IR) still ranked.
+   Edges now need the player to be expected to play: no Out / IR / PUP / suspended / doubtful tag, and this week's
+   projection (Sleeper's, else rest of season) at least 3 points and 35% of the per-game base the edge is built on.
+   Feeds every edges list (Edges page, matchup cards, Huddle, and the Instagram edges posts and stories). ===== */
+exploits=(function(prev){return function(){const out=prev.apply(this,arguments);return out.filter(e=>{const p=e.p;if(!p)return false;
+  if(p.inj&&(ABS.test(p.inj)||(typeof OUTRX!=="undefined"&&OUTRX.test(p.inj))))return false;
+  const base=p.ppg??p.proj;const w=wkProj(p);return w!=null&&w>=Math.max(3,.35*(base||0));});};})(exploits);
+/* /v198 */
 /* ===== boot ===== */
 function boot(){Object.keys(AGE).forEach(k=>delete AGE[k]);Object.assign(AGE,JSON.parse(JSON.stringify(AGE0)));S.ageSrc="standard age-curve priors";S.mode="snapshot";S.week=8;S.season=2026;buildSnapshot();buildOpp();S.fmt={type:"dynasty",qb:"sf"};S.leagues=[buildDemo()];selectLeague("demo");}
 setInterval(()=>{if(route()!=="home"||!$("#newsH")||!$("#sheet").hidden||!$("#pal").hidden)return;S.newsI=(S.newsI+1)%NEWS.length;const n=NEWS[S.newsI];const h=$("#newsH");h.classList.remove("fadein");void h.offsetWidth;h.classList.add("fadein");h.textContent=n.h;$("#newsS").textContent=n.src;$("#newsD").textContent=n.d;$("#newsDots").innerHTML=NEWS.map((_,i)=>`<i class="${i===S.newsI?"on":""}"></i>`).join("");},6500);
