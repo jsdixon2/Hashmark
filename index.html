@@ -9456,6 +9456,15 @@ function d1197Save(){clearTimeout(D1197t);D1197t=setTimeout(()=>{try{const k=Obj
 dayOne=(function(prev){return function(x,t,sd){try{if(!x||!t||!sd||t.id==null)return prev(x,t,sd);const ty=+x.type||0;
   const k=["v"+HX.v,x.id,t.id,sd.rid,ty,x.season,typeof HV!=="undefined"&&HV?1:0,ty===1?new Date().toISOString().slice(0,10):"",(t.wk||0)>=(+S.week||0)&&+x.season===+S.season?S.week:""].join("|");
   if(Object.prototype.hasOwnProperty.call(D1197,k))return D1197[k];const v=prev(x,t,sd);if(v===null||typeof v==="number"||(v&&typeof v==="object")){D1197[k]=v;d1197Save();}return v;}catch(e){return prev(x,t,sd);}};})(dayOne);
+/* Data files (values, news, usage) land one after another just after launch; each computeAll moved GEN196 and the next
+   Huddle redraw re-warmed every league (3 warms of 5 leagues in the first seconds on the real site). For 2.5 s after a
+   data change, other leagues keep their previous summary, then one redraw warms them all once. */
+let GEN197t=0,GEN197q=0,GEN197last=GEN196;
+function g197Grace(){if(GEN196!==GEN197last){GEN197last=GEN196;GEN197t=Date.now();}return Date.now()-GEN197t<2500;}
+function g197Later(){if(GEN197q)return;GEN197q=setTimeout(()=>{GEN197q=0;try{(typeof bgRender==="function"?bgRender:render)();}catch(e){}},2600);}
+wl165Need=(function(prev){return function(L){if(L&&L._sum&&L._sum.gen196!==GEN196&&g197Grace()&&Date.now()-(L._sum.t196||0)<90000){g197Later();return false;}return prev(L);};})(wl165Need);
+leagueSummary=(function(prev){return function(L){if(L&&L._sum&&L!==S.L&&!WD196&&L._sum.gen196!==GEN196&&g197Grace()&&Date.now()-(L._sum.t196||0)<90000){g197Later();L._sum.at=Date.now();
+  const keep=L._sum.gen196,o=L._sum;o.gen196=GEN196;const r=prev(L);if(L._sum===o)o.gen196=keep;return r;}return prev(L);};})(leagueSummary);
 /* /v197 */
 /* ===== boot ===== */
 function boot(){Object.keys(AGE).forEach(k=>delete AGE[k]);Object.assign(AGE,JSON.parse(JSON.stringify(AGE0)));S.ageSrc="standard age-curve priors";S.mode="snapshot";S.week=8;S.season=2026;buildSnapshot();buildOpp();S.fmt={type:"dynasty",qb:"sf"};S.leagues=[buildDemo()];selectLeague("demo");}
