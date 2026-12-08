@@ -9396,6 +9396,33 @@ leagueDigest=(function(prev){return function(L){const v=prev.apply(this,argument
 vTrade=(function(prev){return function(){const h=prev.apply(this,arguments);try{const t=td195Txt(S.L);if(t&&typeof h==="string")return `<div class="card td192"><b>${esc(t)}</b><p>${esc(S.L.name||"")}: Sleeper keeps trading open through every game of the deadline week, then locks it.</p></div>`+h;}catch(e){}return h;};})(vTrade);
 /* /v195 */
 
+/* ===== v196: launch freezes (owner 2026-12-07: "extremely slow and laggy" after signing in; perf-live.yml on the real
+   site at 4x CPU froze for good on first launch). Cause: every Huddle render re-warmed all leagues (rebuildLive +
+   computeAll per league) whenever a league summary was older than 1.5 s (v132/v165) - and on a phone the warm itself
+   takes longer than 1.5 s, so each async load (transactions, data files, history progress) set off another full warm.
+   Now a summary stays valid until the data changes: GEN196 moves on every computeAll outside a league switch (data
+   loads, refreshes, roster changes) and explicit resets still clear it; 90 s at most as a backstop.
+   score() memoised per stat line and scoring settings (rebuildLive/buildHistory re-scored every player-week of every
+   season for each league on every warm). ===== */
+let GEN196=1,WD196=0;
+computeAll=(function(prev){return function(){const r=prev.apply(this,arguments);if(!WD196)GEN196++;return r;};})(computeAll);
+withLeague=(function(prev){return function(L,fn){WD196++;try{return prev(L,fn);}finally{WD196--;}};})(withLeague);
+wl165Warm=(function(prev){return function(){WD196++;try{return prev.apply(this,arguments);}finally{WD196--;}};})(wl165Warm);
+leagueSummary=(function(prev){return function(L){
+  if(L&&L._sum){if(L._sum.gen196!==GEN196||Date.now()-(L._sum.t196||0)>90000)L._sum=null;else L._sum.at=Date.now();}
+  const r=prev(L);if(L&&L._sum&&L._sum.gen196==null){L._sum.gen196=GEN196;L._sum.t196=Date.now();}return r;};})(leagueSummary);
+wl165Need=function(L){return !L._sum||L._sum.gen196!==GEN196||Date.now()-(L._sum.t196||0)>90000;};
+/* score memo: same stat object + same scoring settings -> same points. Scoring settings are keyed by their content, so
+   leagues with identical scoring share results. A changed stat line is a new object (live refreshes parse new JSON);
+   the gp / pts_ppr check guards against in-place edits. */
+const SC196=new WeakMap(),SM196=new WeakMap();
+score=(function(prev){return function(s,sc){
+  if(!s||typeof s!=="object"||!sc||typeof sc!=="object")return prev(s,sc);
+  let sig=SC196.get(sc);if(sig==null){sig=JSON.stringify(Object.keys(sc).sort().map(k=>[k,sc[k]]));SC196.set(sc,sig);}
+  let m=SM196.get(s);const chk=(s.gp||0)+"|"+(s.pts_ppr||0)+"|"+(s.pts_half_ppr||0);
+  if(m&&m.chk!==chk)m=null;if(!m){m={chk,v:new Map()};SM196.set(s,m);}
+  let v=m.v.get(sig);if(v===undefined){v=prev(s,sc);m.v.set(sig,v);}return v;};})(score);
+/* /v196 */
 /* ===== boot ===== */
 function boot(){Object.keys(AGE).forEach(k=>delete AGE[k]);Object.assign(AGE,JSON.parse(JSON.stringify(AGE0)));S.ageSrc="standard age-curve priors";S.mode="snapshot";S.week=8;S.season=2026;buildSnapshot();buildOpp();S.fmt={type:"dynasty",qb:"sf"};S.leagues=[buildDemo()];selectLeague("demo");}
 setInterval(()=>{if(route()!=="home"||!$("#newsH")||!$("#sheet").hidden||!$("#pal").hidden)return;S.newsI=(S.newsI+1)%NEWS.length;const n=NEWS[S.newsI];const h=$("#newsH");h.classList.remove("fadein");void h.offsetWidth;h.classList.add("fadein");h.textContent=n.h;$("#newsS").textContent=n.src;$("#newsD").textContent=n.d;$("#newsDots").innerHTML=NEWS.map((_,i)=>`<i class="${i===S.newsI?"on":""}"></i>`).join("");},6500);
