@@ -4,12 +4,12 @@ on:
   workflow_dispatch:
     inputs:
       user: {description: "Sleeper username", required: true, default: "jackdixon"}
-      cpu: {description: "CPU slowdown (4 = mid phone)", required: false, default: "4"}
+      cpu: {description: "CPU slowdown (4 = mid phone)", required: false, default: "1"}
       site: {description: "site URL", required: false, default: "https://hashmarkff.com/"}
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v4
