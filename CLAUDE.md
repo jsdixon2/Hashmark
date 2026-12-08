@@ -988,6 +988,15 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   seconds 7-12, then smooth; Locker in ~1 s. Still heavy: history analysis at launch (hxLoad/analyze/dayOne ~3-4 s at
   4x, every launch), first sign-in downloads ~700 Sleeper history calls (cached after).
 
+- v197 (owner 2026-12-07: signed out and into a friend's account, the Locker still showed his own stats): HX (history) is
+  per user but stayed "ready" after the user changed (Locker/Huddle cards/Wrapped/Wire check only HX.st), and a load
+  running for the old user stamped HX.key with the NEW user's key at the end. `hx197Reset` on every render where HX.key's
+  mode|uid differs from the current one and on Sign out; hxLoad drops a result whose user/generation changed (`g197`);
+  the Huddle launch snapshot (hm_snap) carries its username (u) and is cleared on Sign out. Perf: lgCal fired one
+  render per caller while a league's calibration loaded (64 renders in the first minute) -> one bgRender per league;
+  day-one trade grades kept in LS hm_d1_197 (key v|league|trade|side|type|season|HV|date for keeper|week for this
+  week's trades), so analyze() stops re-running 12 lineup sims + 2x1,200 title sims per trade every launch.
+
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
 experience and not have started in a lineup that season; no keeper pick cost. Co-manages one team with another owner.

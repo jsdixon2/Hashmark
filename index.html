@@ -2331,15 +2331,16 @@ async function idbPut(k,v){try{const d=await idb();d.transaction("k","readwrite"
 
 /* ---------- data access (live = Sleeper; demo = generated history) ---------- */
 async function hxGet(path){if(S.mode==="live")return sj(API+path);return demoHx(path);}
-async function hxLoad(force){if(HX.st==="loading")return;if(HX.st==="ready"&&!force&&HX.key===hxKey())return;HX.st="loading";HX.done=0;HX.tot=0;HX.err=null;rerenderStats();
+async function hxLoad(force){if(HX.st==="loading")return;if(HX.st==="ready"&&!force&&HX.key===hxKey())return;HX.st="loading";HX.done=0;HX.tot=0;HX.err=null;rerenderStats();const g197=HX.gen197;
   try{const uid=S.mode==="live"?S.uid:"demo-me";if(!uid)throw new Error("Sign in with your Sleeper username to build your profile.");
     const cur=+S.season,yrs=[];for(let y=Math.max(2017,cur-9);y<=cur;y++)yrs.push(y);HX.tot=yrs.length;
     const lists=await poolRun(yrs.map(y=>()=>hxGet(`/user/${uid}/leagues/nfl/${y}`)),4);
     const lgs=[];lists.forEach(a=>(a||[]).forEach(l=>{if(l&&l.status!=="pre_draft"&&(l.sport||"nfl")==="nfl")lgs.push(l);}));
     HX.tot+=lgs.length;const seasons=await poolRun(lgs.map(l=>()=>loadLeagueSeason(l)),3);
     const played=x=>x&&(x.weeks||[]).some(wk=>(wk||[]).some(m=>m.pts>0));HX.skipped=seasons.filter(x=>x&&!played(x)).length;
-    try{await loadHV();}catch(e){}HX.data=analyze(uid,seasons.filter(played));HX.key=hxKey();HX.st="ready";}
-  catch(e){console.error(e);HX.err=e.message||"Couldn’t read your history.";HX.st="error";}
+    try{await loadHV();}catch(e){}if(g197!==HX.gen197||(S.mode==="live"?S.uid:"demo-me")!==uid)return; /* v197: user changed while loading */
+    HX.data=analyze(uid,seasons.filter(played));HX.key=hxKey();HX.st="ready";}
+  catch(e){if(g197!==HX.gen197)return;console.error(e);HX.err=e.message||"Couldn’t read your history.";HX.st="error";}
   rerenderStats();}
 const hxKey=()=>S.mode+"|"+(S.uid||"demo")+"|"+S.season+"|"+S.week;
 function rerenderStats(){const r=route();if(r==="stats"||r==="tx")render();}
@@ -6477,8 +6478,8 @@ openSheet=(function(prev){return function(t,h){const r=prev(t,h);try{const b=$("
   addEventListener("touchend",async()=>{if(y0==null)return;y0=null;if(dy<80){el.style.opacity=0;el.style.transform="translate(-50%,-60px)";return;}busy=true;el.classList.add("go");
     try{if(typeof refreshLive==="function"&&S.mode==="live")await refreshLive();render();}catch(e){}el.classList.remove("go");el.style.opacity=0;el.style.transform="translate(-50%,-60px)";busy=false;},{passive:true});})();
 /* ---- instant open: show the last Huddle while your leagues reload ---- */
-function m99Snap(){try{if(route()!=="home"||S.mode!=="live")return;const v=$("#view");if(!v||v.classList.contains("snap"))return;const h=v.innerHTML;if(h.length<200||h.length>180000)return;LS.set("hm_snap",JSON.stringify({t:Date.now(),h}));}catch(e){}}
-gateShow=(function(prev){return function(st,msg){try{if(st==="restore"&&!S._snapShown){const s=JSON.parse(LS.get("hm_snap")||"null");if(s&&s.h&&Date.now()-s.t<7*864e5){S._snapShown=1;const v=$("#view");
+function m99Snap(){try{if(route()!=="home"||S.mode!=="live")return;const v=$("#view");if(!v||v.classList.contains("snap"))return;const h=v.innerHTML;if(h.length<200||h.length>180000)return;LS.set("hm_snap",JSON.stringify({t:Date.now(),h,u:LS.get("hm_user")||""}));}catch(e){}}
+gateShow=(function(prev){return function(st,msg){try{if(st==="restore"&&!S._snapShown){const s=JSON.parse(LS.get("hm_snap")||"null");if(s&&s.h&&Date.now()-s.t<7*864e5&&s.u===(LS.get("hm_user")||"")){S._snapShown=1;const v=$("#view");
     v.innerHTML=`<div class="snapbar">Updating your leagues…</div>`+s.h;v.classList.add("snap");S._snapOn=true;return;}}}catch(e){}if(st!=="restore"&&S._snapOn){S._snapOn=false;const v=$("#view");if(v)v.classList.remove("snap");render();}return prev(st,msg);};})(gateShow);
 gateHide=(function(prev){return function(){S._snapOn=false;const v=$("#view");if(v)v.classList.remove("snap");return prev.apply(this,arguments);};})(gateHide);
 /* /v99 */
@@ -9436,6 +9437,26 @@ score=(function(prev){return function(s,sc){
   let t=0;for(let i=0;i<e.length;i+=2){const v=s[e[i]];if(typeof v==="number")t+=v*e[i+1];}const r=Math.round(t*100)/100;
   if(!m){m=[];SM196.set(s,m);}else if(m.length>=40)m.length=0;m.push(e,g,q,r);return r;};})(score);
 /* /v196 */
+/* ===== v197 (owner 2026-12-07): (1) signed out of his league and into a friend's: the Locker still showed his own
+   stats. The history (HX) is per Sleeper user but stayed "ready" after the user changed (the Locker, Huddle cards,
+   Wrapped and The Wire only check HX.st), and a load still running for the old user stamped its result with the NEW
+   user's key. Now HX resets whenever the user (or demo/live) changes, a stale load throws its result away, and the
+   Huddle snapshot shown at launch belongs to one username. (2) Fewer launch freezes: one redraw per league
+   calibration load (every render added another .then(render) while it loaded: 64 renders in the first minute), and
+   day-one trade grades (12 lineup sims + 2x1,200 title sims per trade, every launch) are kept on the device. ===== */
+const hx197Who=()=>(S.mode||"")+"|"+(S.uid||"demo");
+function hx197Reset(){HX.gen197=(HX.gen197||0)+1;Object.assign(HX,{st:"idle",done:0,tot:0,data:null,err:null,key:null});
+  HXLS=null;HXC={};HXONE=[];HXUID=null;S._pvBoot=0;}
+render=(function(prev){return function(){try{if(HX.key&&HX.key.split("|").slice(0,2).join("|")!==hx197Who())hx197Reset();}catch(e){}return prev.apply(this,arguments);};})(render);
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#dOut")){try{hx197Reset();LS.set("hm_snap","");}catch(x){}}},true);
+lgCal=function(L){if(!L)return 0;if(L._cal==null){if(!L._calR197){L._calR197=1;lgCalLoad(L).then(v=>{if(v)(typeof bgRender==="function"?bgRender():render());});}return 0;}return L._cal;};
+/* day-one trade grade cache: the grade is fixed at the trade (keeper grades use today's keeper values: kept one day) */
+const D1197=(()=>{try{return JSON.parse(LS.get("hm_d1_197")||"{}")||{};}catch(e){return {};}})();let D1197t=0;
+function d1197Save(){clearTimeout(D1197t);D1197t=setTimeout(()=>{try{const k=Object.keys(D1197);if(k.length>4000)k.slice(0,k.length-3000).forEach(x=>delete D1197[x]);LS.set("hm_d1_197",JSON.stringify(D1197));}catch(e){}},3000);}
+dayOne=(function(prev){return function(x,t,sd){try{if(!x||!t||!sd||t.id==null)return prev(x,t,sd);const ty=+x.type||0;
+  const k=["v"+HX.v,x.id,t.id,sd.rid,ty,x.season,typeof HV!=="undefined"&&HV?1:0,ty===1?new Date().toISOString().slice(0,10):"",(t.wk||0)>=(+S.week||0)&&+x.season===+S.season?S.week:""].join("|");
+  if(Object.prototype.hasOwnProperty.call(D1197,k))return D1197[k];const v=prev(x,t,sd);if(v===null||typeof v==="number"||(v&&typeof v==="object")){D1197[k]=v;d1197Save();}return v;}catch(e){return prev(x,t,sd);}};})(dayOne);
+/* /v197 */
 /* ===== boot ===== */
 function boot(){Object.keys(AGE).forEach(k=>delete AGE[k]);Object.assign(AGE,JSON.parse(JSON.stringify(AGE0)));S.ageSrc="standard age-curve priors";S.mode="snapshot";S.week=8;S.season=2026;buildSnapshot();buildOpp();S.fmt={type:"dynasty",qb:"sf"};S.leagues=[buildDemo()];selectLeague("demo");}
 setInterval(()=>{if(route()!=="home"||!$("#newsH")||!$("#sheet").hidden||!$("#pal").hidden)return;S.newsI=(S.newsI+1)%NEWS.length;const n=NEWS[S.newsI];const h=$("#newsH");h.classList.remove("fadein");void h.offsetWidth;h.classList.add("fadein");h.textContent=n.h;$("#newsS").textContent=n.src;$("#newsD").textContent=n.d;$("#newsDots").innerHTML=NEWS.map((_,i)=>`<i class="${i===S.newsI?"on":""}"></i>`).join("");},6500);
