@@ -19,11 +19,13 @@ const race=(pr,ms)=>Promise.race([pr,new Promise(r=>setTimeout(()=>r('TIMEOUT'),
   for(let s=1;s<=SECS;s++){await new Promise(r=>setTimeout(r,1000));const ts=Date.now();
     const st=await race(p.evaluate(()=>({m:typeof S!=='undefined'&&S.mode,n:typeof S!=='undefined'&&(S.leagues||[]).length,r:location.hash,h:typeof HX!=='undefined'&&HX&&HX.data?1:0,txt:(document.querySelector('#view')||{}).innerText?.slice(0,0)})),4000);
     const dt=Date.now()-ts;pings.push(st==='TIMEOUT'?'X':dt);
-    if(st!=='TIMEOUT'){if(st.m==='live'&&live==null){live=Date.now()-t0;console.log(run,'live with',st.n,'leagues at',live,'ms');}
+    if(st!=='TIMEOUT'){if(st.m==='live'&&live==null){live=Date.now()-t0;console.log(run,'live with',st.n,'leagues at',live,'ms');await race(p.evaluate(()=>{window.__k={};const stk=()=>(new Error().stack||'').split('\n').slice(3,6).map(x=>x.trim().replace(/^at /,'').replace(/ \(.*:(\d+):\d+\)/,':$1')).join('<');
+      for(const f of ['rebuildLive','computeAll','wl165Warm','withLeague','hxLoad','render']){const o=window[f];if(typeof o!=='function')continue;window[f]=function(){const k=f+' '+stk();__k[k]=(__k[k]||0)+1;return o.apply(this,arguments);};}}),4000);}
       if(live!=null&&s===Math.ceil(live/1000)+15){await race(p.evaluate(()=>{location.hash='#stats';}),3000);locker=Date.now();}
       if(locker&&typeof locker==='number'&&st.r==='#stats'){const ok=await race(p.evaluate(()=>/Sleeper-wide/i.test(document.querySelector('#view')?.innerText||'')),3000);if(ok===true){console.log(run,'Locker shows Sleeper-wide after',Date.now()-locker,'ms');locker='done';}}}
   }
   console.log(run,`CPU ${THR}x · ${nreq} requests · pings (ms per 1 s check, X = page frozen 4 s+):`,pings.join(' '));
+  const kk=await race(p.evaluate(()=>window.__k),5000);if(kk&&kk!=='TIMEOUT'){console.log(' calls after live (fn caller chain: count):');Object.entries(kk).sort((a,b)=>b[1]-a[1]).slice(0,25).forEach(([k,v])=>console.log(`  ${String(v).padStart(5)}  ${k.slice(0,160)}`));}
   const rq=Object.entries(req).sort((a,b)=>b[1]-a[1]);console.log(' requests by endpoint:');rq.slice(0,35).forEach(([k,v])=>console.log(`  ${String(v).padStart(5)}  ${String(Math.round((bytes[k]||0)/1024)).padStart(6)} KB  ${k}`));
   const per10={};tl.forEach(([t])=>{const k=Math.floor(t/10000)*10;per10[k]=(per10[k]||0)+1;});console.log(' requests per 10 s:',JSON.stringify(per10));
   const prof=await race(cdp.send('Profiler.stop'),30000);

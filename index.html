@@ -9420,11 +9420,16 @@ leagueDigest=(function(prev){return function(L){if(nd196(L)){try{wl165Warm();}ca
 /* score(): the same sum over the league's non-zero scoring keys, kept as an array per scoring object (for-in over all ~100
    Sleeper keys, mostly zero or IDP, for every player-week of every season was the top CPU cost at launch). Same order
    of additions, zeros skipped, so the result is identical. */
-const SC196=new WeakMap();
+const SC196=new WeakMap(),SM196=new WeakMap();
 score=(function(prev){return function(s,sc){
   if(!s||!sc||typeof sc!=="object")return prev(s,sc);
   let e=SC196.get(sc);if(!e){e=[];for(const k in sc){const w=sc[k];if(typeof w==="number"&&w!==0)e.push(k,w);else if(typeof w!=="number"&&w)e.push(k,w);}SC196.set(sc,e);}
-  let t=0;for(let i=0;i<e.length;i+=2){const v=s[e[i]];if(typeof v==="number")t+=v*e[i+1];}return Math.round(t*100)/100;};})(score);
+  if(typeof s!=="object")return prev(s,sc);
+  /* each league rebuild re-scored every past season's stat lines again: remember the result per stat line and scoring
+     (gp / pts_ppr compared, so a stat line edited in place is scored again) */
+  const g=s.gp,q=s.pts_ppr;let m=SM196.get(s);if(m){for(let i=0;i<m.length;i+=4)if(m[i]===e&&m[i+1]===g&&m[i+2]===q)return m[i+3];}
+  let t=0;for(let i=0;i<e.length;i+=2){const v=s[e[i]];if(typeof v==="number")t+=v*e[i+1];}const r=Math.round(t*100)/100;
+  if(!m){m=[];SM196.set(s,m);}else if(m.length>=40)m.length=0;m.push(e,g,q,r);return r;};})(score);
 /* /v196 */
 /* ===== boot ===== */
 function boot(){Object.keys(AGE).forEach(k=>delete AGE[k]);Object.assign(AGE,JSON.parse(JSON.stringify(AGE0)));S.ageSrc="standard age-curve priors";S.mode="snapshot";S.week=8;S.season=2026;buildSnapshot();buildOpp();S.fmt={type:"dynasty",qb:"sf"};S.leagues=[buildDemo()];selectLeague("demo");}
