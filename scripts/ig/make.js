@@ -107,7 +107,10 @@ const ageH=t=>(Date.now()-new Date(t).getTime())/36e5;
 const C=(ok,msg)=>({ok:!!ok,msg});
 const STATE=(()=>{try{return JSON.parse(fs.readFileSync(process.env.IG_STATE||'/tmp/ig-state.json','utf8'));}catch(e){return {};}})();
 const posted=k=>!!((STATE.posted||{})[k]);
-async function curWeek(){const T=await data('teams.json');const open=T.games.filter(g=>!g.final);return {T,wk:open.length?Math.min(...open.map(g=>g.wk)):null,season:T.season};}
+async function curWeek(){const T=await data('teams.json');let SC=null;try{SC=await data('sched.json');}catch(e){}
+  /* a game counts as played once it is final or kicked off 5+ h ago (results files can lag a night game by hours) */
+  const kick=g=>{const x=SC&&SC.games.find(z=>z.wk===g.wk&&z.a===g.a&&z.h===g.h);if(!x||!x.day||!x.time)return null;const t=Date.parse(`${x.day}T${x.time}:00-05:00`);return isFinite(t)?t:null;};
+  const open=T.games.filter(g=>!g.final&&!(kick(g)&&Date.now()-kick(g)>5*36e5));return {T,wk:open.length?Math.min(...open.map(g=>g.wk)):null,season:T.season};}
 let PL=null;async function players(){if(PL)return PL;for(const u of['https://cdn.hashmarkff.com/sleeper/players/nfl','https://api.sleeper.app/v1/players/nfl']){
   try{const r=await fetch(u,{signal:AbortSignal.timeout(60000)});if(r.ok){PL=await r.json();if(Object.keys(PL).length>3000)return PL;}}catch(e){}}throw new Error('no Sleeper player list');}
 const nm=p=>p?`${p.first_name} ${p.last_name}`:'';
