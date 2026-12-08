@@ -1,0 +1,15 @@
+name: avail-audit
+# Daily (dispatched by ig-clock) + manual: does the live app recommend anyone who isn't expected to play?
+on: {workflow_dispatch: {}}
+permissions: {contents: read, issues: write}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with: {node-version: 20}
+      - run: npm i --no-save playwright@1.47.2 >/dev/null 2>&1 && npx playwright install --with-deps chromium >/dev/null 2>&1
+      - run: node scripts/qa/avail_audit.js
+        env: {GH_TOKEN: "${{ github.token }}"}
