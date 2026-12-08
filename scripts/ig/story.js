@@ -178,4 +178,4 @@ async function kdst(){if(!AD||!AD.stream)return null;const st=AD.stream;const K=
   if(process.env.IG_TEST==='1'){await pg.evaluate(()=>{document.body.style.zoom='.5';});await pg.setViewportSize({width:540,height:960});const j=await pg.screenshot({type:'jpeg',quality:55});console.log('STORYB64 '+j.toString('base64'));}
   await b.close();
   const post={kind:'story',story:true,type:P.type,names:P.names||null,key:P.key,lswap:P.lswap||null,announced:P.announced||null,hist:P.hist||null,spot:P.spot||null,news:false,title:P.title,caption:'',images:['1.png'],checks:P.checks,ok:P.checks.every(c=>c.ok)};
-  fs.writeFileSync(path.join(OUT,'post.json'),JSON.stringify(post,null,1));console.log(JSON.stringify({...post},null,1));})().catch(e=>{console.error(e);process.exit(1);});
+  fs.writeFileSync(path.join(OUT,'1.html'),P.html||'');fs.writeFileSync(path.join(OUT,'post.json'),JSON.stringify(post,null,1));console.log(JSON.stringify({...post},null,1));})().catch(e=>{console.error(e);process.exit(1);});

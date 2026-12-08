@@ -38,7 +38,7 @@ npx playwright install --with-deps chromium >/dev/null 2>&1
 case "$KIND" in sunday|early|baseline|snap|injuries|lineup|story-lineup) export IG_FRESH=1;; esac
 case "$KIND" in lineup|story-lineup) export IG_KD=1;; esac
 case "$KIND" in devy) export IG_DEVY=1;; esac
-case "$KIND" in story-late|story-history|story-askprompt) ;; proj|edges|breakout|matchups|streamers|playoffs|injuries|lineup|spotlight|devy|sunday|early|baseline|snap|story*) export IG_APPDATA=/tmp/appdata.json; node scripts/ig/appdata.js $IG_APPDATA || case "$KIND" in story*) echo "app numbers unavailable: story falls back";; *) exit 1;; esac;; esac
+case "$KIND" in story-late|story-history|story-askprompt) ;; proj|edges|breakout|matchups|streamers|playoffs|injuries|lineup|spotlight|devy|sunday|early|baseline|snap|story*) export IG_APPDATA=/tmp/appdata.json IG_FRESH=1; node scripts/ig/appdata.js $IG_APPDATA || case "$KIND" in story*) echo "app numbers unavailable: story falls back";; *) exit 1;; esac;; esac
 case "$KIND" in race|histreel|call|research|ask|auto) reel_ready;; esac
 case "$KIND" in story*) node scripts/ig/story.js "$KIND" $OUT || exit 1;; *) node scripts/ig/make.js "$KIND" $OUT || exit 1;; esac
 # Sunday snapshots: store this run's projections + statuses for the movers slide and the slate recaps
@@ -61,6 +61,8 @@ PY
   $W r2 object put hashmark-private/ig/snaps.json --file $IG_SNAPS --content-type application/json >/dev/null 2>&1 && echo "snapshot stored"; }
 python3 -c "import json,sys;d=json.load(open('$OUT/post.json'));sys.exit(1 if d.get('none') else 0)" || { save_snap; exit 0; }
 python3 -c "import json,sys;d=json.load(open('$OUT/post.json'));s=json.load(open('$IG_STATE'));sys.exit(1 if d.get('key') in (s.get('posted') or {}) else 0)" 2>/dev/null || { echo "already posted: nothing to do"; exit 0; }
+# every player a forward-looking post names must be active and projected on Sleeper right now (owner 2026-12-08)
+node scripts/ig/verify.js "$KIND" $OUT || echo "verify step failed to run"
 if [ "${IG_TEST:-}" = 1 ]; then python3 -c "import json;d=json.load(open('$OUT/post.json'));print(d['title'],'| ok' if d['ok'] else '| REVIEW');[print(' ','OK ' if c['ok'] else 'NO ',c['msg']) for c in d['checks']];print(d['caption'])"; save_snap
   if [ "${IG_REELS:-0}" = 1 ] && [ -f $OUT/1.html ] && ! grep -q '"story": *true' $OUT/post.json; then reel_ready; node scripts/ig/reel.js $OUT || echo "reel build failed"; fi; exit 0; fi
 # reel-only posts (race, histreel, call, research, ask): upload the video + cover, publish to the feed and Reels, record the key
