@@ -9538,6 +9538,18 @@ function kick199(p){try{if(locked(p))return true;const g=typeof gameState==="fun
 exploits=(function(prev){return function(){return prev.apply(this,arguments).filter(e=>!(e.p&&kick199(e.p)));};})(exploits);
 /* /v199 */
 
+/* ===== v200: next week's slate from Tuesday (owner 2026-12-09) =====
+   Sleeper's display_week stays on the finished week until about Wednesday, so Tuesday's app (edges, projections, start/sit,
+   streamers, waivers) was built on games already played. Before connecting, if every game of display_week has ended
+   (schedule final flag, or kickoff 4.5+ h ago) and it is the regular season, the app moves to the next week. */
+async function wk200(){try{const n=S.nfl;if(!n||n.season_type!=="regular"||n._wk200)return;const W=+(n.display_week||n.week||0);if(!(W>=1&&W<18))return;
+  const r=await fetch("data/sched.json",{cache:"no-cache"});if(!r.ok)return;const j=await r.json();if(+j.season!==+(n.league_season||n.season)||!Array.isArray(j.games))return;
+  const gs=j.games.filter(g=>+g.wk===W);if(!gs.length)return;const now=Date.now();
+  const done=gs.every(g=>{if(g.final)return true;const k=typeof gcKick==="function"?gcKick(g):NaN;return isFinite(k)&&now-k>4.5*3600e3;});
+  if(done&&j.games.some(g=>+g.wk===W+1))S.nfl={...n,display_week:W+1,_wk200:W};}catch(e){}}
+connectSleeper=(function(prev){return async function(...a){await wk200();return prev.apply(this,a);};})(connectSleeper);
+/* /v200 */
+
 /* ===== boot ===== */
 function boot(){Object.keys(AGE).forEach(k=>delete AGE[k]);Object.assign(AGE,JSON.parse(JSON.stringify(AGE0)));S.ageSrc="standard age-curve priors";S.mode="snapshot";S.week=8;S.season=2026;buildSnapshot();buildOpp();S.fmt={type:"dynasty",qb:"sf"};S.leagues=[buildDemo()];selectLeague("demo");}
 setInterval(()=>{if(route()!=="home"||!$("#newsH")||!$("#sheet").hidden||!$("#pal").hidden)return;S.newsI=(S.newsI+1)%NEWS.length;const n=NEWS[S.newsI];const h=$("#newsH");h.classList.remove("fadein");void h.offsetWidth;h.classList.add("fadein");h.textContent=n.h;$("#newsS").textContent=n.src;$("#newsD").textContent=n.d;$("#newsDots").innerHTML=NEWS.map((_,i)=>`<i class="${i===S.newsI?"on":""}"></i>`).join("");},6500);
