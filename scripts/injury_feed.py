@@ -44,5 +44,5 @@ json.dump(out, open(OUT, "w"), separators=(",", ":"))
 print(f"injury feed: {len(cur)} relevant players, {len(s)} tagged, {len([c for c in chg if now - c[0] < 3600])} changes in the last hour, {os.path.getsize(OUT)//1024} KB")
 if os.environ.get("CLOUDFLARE_API_TOKEN"):
     r = subprocess.run(["npx", "-y", "wrangler@3.114.0", "r2", "object", "put", "hashmark-data/sleeper/injuries.json", "--file", OUT,
-                        "--content-type", "application/json", "--cache-control", "public, max-age=60", "--remote"], capture_output=True, text=True)
-    print("upload", "ok" if r.returncode == 0 else ("failed: " + (r.stderr or r.stdout)[-300:]))
+                        "--content-type", "application/json", "--cache-control", "public, max-age=60"], capture_output=True, text=True)
+    print("upload", "ok" if r.returncode == 0 else ("failed: " + ((r.stderr or "") + (r.stdout or ""))[-1200:]))
