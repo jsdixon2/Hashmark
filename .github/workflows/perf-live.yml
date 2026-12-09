@@ -6,6 +6,7 @@ on:
       user: {description: "Sleeper username", required: true, default: "jackdixon"}
       cpu: {description: "CPU slowdown (4 = mid phone)", required: false, default: "1"}
       site: {description: "site URL", required: false, default: "https://hashmarkff.com/"}
+      net: {description: "network throttle (4g or none)", required: false, default: "none"}
 jobs:
   run:
     runs-on: ubuntu-latest
@@ -15,4 +16,4 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: 20}
       - run: npm i --no-save playwright@1.47.2 >/dev/null 2>&1 && npx playwright install --with-deps chromium >/dev/null 2>&1
-      - run: SITE="${{ inputs.site }}" node scripts/perf/live_perf.js "${{ inputs.user }}" "${{ inputs.cpu }}"
+      - run: NET="${{ inputs.net }}" SITE="${{ inputs.site }}" node scripts/perf/live_perf.js "${{ inputs.user }}" "${{ inputs.cpu }}"

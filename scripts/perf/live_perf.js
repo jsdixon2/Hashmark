@@ -9,7 +9,7 @@ const race=(pr,ms)=>Promise.race([pr,new Promise(r=>setTimeout(()=>r('TIMEOUT'),
 (async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  await ctx.addInitScript(u=>{try{if(!localStorage.getItem('hm_user'))localStorage.setItem('hm_user',u);}catch(e){}},USER);
  for(const run of ['first launch','reopen']){
-  const p=await ctx.newPage();const cdp=await ctx.newCDPSession(p);await cdp.send('Emulation.setCPUThrottlingRate',{rate:THR});
+  const p=await ctx.newPage();const cdp=await ctx.newCDPSession(p);await cdp.send('Emulation.setCPUThrottlingRate',{rate:THR});if(process.env.NET==='4g'){await cdp.send('Network.enable');await cdp.send('Network.emulateNetworkConditions',{offline:false,latency:150,downloadThroughput:1.2e6,uploadThroughput:4e5});}
   const req={},bytes={},tl=[];let nreq=0;const t0=Date.now();
   p.on('request',r=>{nreq++;const k=mask(r.url());req[k]=(req[k]||0)+1;tl.push([Date.now()-t0,k]);});
   p.on('requestfinished',async r=>{try{const s=await r.sizes();const k=mask(r.url());bytes[k]=(bytes[k]||0)+s.responseBodySize;}catch(e){}});
@@ -24,6 +24,7 @@ const race=(pr,ms)=>Promise.race([pr,new Promise(r=>setTimeout(()=>r('TIMEOUT'),
       if(live!=null&&s===Math.ceil(live/1000)+15){await race(p.evaluate(()=>{location.hash='#stats';}),3000);locker=Date.now();}
       if(locker&&typeof locker==='number'&&st.r==='#stats'){const ok=await race(p.evaluate(()=>/Sleeper-wide/i.test(document.querySelector('#view')?.innerText||'')),3000);if(ok===true){console.log(run,'Locker shows Sleeper-wide after',Date.now()-locker,'ms');locker='done';}}}
   }
+  try{const fcp=await race(p.evaluate(()=>{const e=performance.getEntriesByName('first-contentful-paint')[0];const n=performance.getEntriesByType('navigation')[0];return {fcp:e?Math.round(e.startTime):null,dom:n?Math.round(n.domContentLoadedEventEnd):null,load:n?Math.round(n.loadEventEnd):null};}),3000);console.log(run,'paint',JSON.stringify(fcp),'· total',Math.round(Object.values(bytes).reduce((a,b)=>a+b,0)/1024),'KB transferred (bodies)',process.env.NET==='4g'?'· 4G throttle':'');}catch(e){}
   console.log(run,`CPU ${THR}x · ${nreq} requests · pings (ms per 1 s check, X = page frozen 4 s+):`,pings.join(' '));
   const kk=await race(p.evaluate(()=>window.__k),5000);if(kk&&kk!=='TIMEOUT'){console.log(' calls after live (fn caller chain: count):');Object.entries(kk).sort((a,b)=>b[1]-a[1]).slice(0,25).forEach(([k,v])=>console.log(`  ${String(v).padStart(5)}  ${k.slice(0,160)}`));}
   const rq=Object.entries(req).sort((a,b)=>b[1]-a[1]);console.log(' requests by endpoint:');rq.slice(0,35).forEach(([k,v])=>console.log(`  ${String(v).padStart(5)}  ${String(Math.round((bytes[k]||0)/1024)).padStart(6)} KB  ${k}`));
