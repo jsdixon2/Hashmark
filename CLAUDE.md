@@ -1033,6 +1033,13 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   Edges skip players whose game kicked off (`kick199`: locked() or gameState st != pre); appdata drops kicked-off players
   from proj/stream (projAll keeps them with ko:1). verify.js (week kinds) fails a player whose game has kicked off
   (sched.json, ET offset by date). Test: scratchpad t199.js (mock Sleeper + fake feed).
+- v200 (owner 2026-12-09 "move next week slate to Tuesday"): connectSleeper wrapper `wk200` reads data/sched.json; in the
+  regular season, once every game of display_week is final or kicked off 4.5+ h ago, S.nfl.display_week = W+1 (_wk200 = W).
+  Sleeper's display_week lags to ~Wednesday. Tested on the fake Sleeper (week 10 -> 11).
+- p201 (new-user load test, perf-live NET=4g CPU 4x, jackdixon, empty cache): landing page painted 0.7 s, app live 15.0 s,
+  8 MB / 920 requests (most are history after live); reopen live 5.4 s. Finished weeks' cdn stats copies were judged by age
+  and re-fetched from Sleeper (15 week files twice); `ed201Old` accepts any age for weeks <= current-2 and past seasons.
+  Worker copies past seasons' season totals (season-7..season-1) once. perf-live.yml has a net input (4g).
 
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of

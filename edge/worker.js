@@ -46,6 +46,8 @@ async function run(env) {
   for (let w = week; w <= Math.min(18, week + 3); w++) if (await stale(env, `sleeper/projections/nfl/${stype}/${season}/${w}`, 900)) jobs.push([`${SL}/projections/nfl/${stype}/${season}/${w}`, `sleeper/projections/nfl/${stype}/${season}/${w}`, TTL.proj]);
   // older weeks of this season: filled once, never change much after
   for (let w = 1; w < week - 1 && jobs.length < 12; w++) if (!(await meta(env, `sleeper/stats/nfl/${stype}/${season}/${w}`))) jobs.push([`${SL}/stats/nfl/${stype}/${season}/${w}`, `sleeper/stats/nfl/${stype}/${season}/${w}`, TTL.stats_old]);
+  // past seasons' season totals (history pages, values): filled once (p201: phones fell back to Sleeper for these)
+  for (let y = +season - 7; y < +season && jobs.length < 14; y++) if (!(await meta(env, `sleeper/stats/nfl/${stype}/${y}`))) jobs.push([`${SL}/stats/nfl/${stype}/${y}`, `sleeper/stats/nfl/${stype}/${y}`, TTL.stats_old]);
   // ESPN scoreboard: every minute in game windows, else every 15 min
   if (live || await stale(env, "espn/scoreboard", 900)) jobs.push([ESPN, "espn/scoreboard", live ? TTL.espn : 300]);
   if (live || await stale(env, `espn/scoreboard/week/${week}`, 900)) jobs.push([`${ESPN}?seasontype=2&week=${week}`, `espn/scoreboard/week/${week}`, live ? TTL.espn : 300]);
