@@ -4,6 +4,7 @@
 // Usage: node scripts/ig/make.js <kind> <out dir>   -> <out>/post.json {kind, title, caption, images:[file]}
 // Data: hashmarkff.com/data/*.json (falls back to the repo's data/ when offline). No logos, no player photos.
 const {chromium}=require('playwright');const fs=require('fs');const path=require('path');
+const BB=require('./bb.js');   // boom/bust odds replace the 80% windows (owner 2026-12-08)
 const ROOT=path.join(__dirname,'..','..');
 let [KIND,OUT]=[process.argv[2]||'auto',process.argv[3]||'/tmp/ig'];fs.mkdirSync(OUT,{recursive:true});
 async function data(n){try{const r=await fetch('https://hashmarkff.com/data/'+n,{signal:AbortSignal.timeout(15000)});if(r.ok)return await r.json();}catch(e){}
@@ -382,8 +383,8 @@ async function streamers(){const d=AD();if(!d||!d.stream)return null;const st=d.
    <div class="foot">Roster % = share of ${st.n} sampled Sleeper redraft leagues. Projections are Hashmark’s ${fmt} numbers for week ${st.week}, nudged by the next 3 matchups. Swipe →</div>`,ROWCSS+`.rw{height:96px}.rw b i{font-style:normal;font-size:20px;color:#8E8E93;font-weight:600;margin-left:12px}.rw small{display:block;max-width:860px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}`);
   const slide=p=>page(`<div class="ey">Week ${st.week} · ${lbl(p)} streamers</div><h1>${lbl(p)}<br><span>streamers.</span></h1>
    <div class="box" style="top:390px;padding:10px 36px">${[...st.pos[p]].sort((a,b)=>b.m-a.m).map(x=>`<div class="sr"><div class="t"><b>${esc(x.name)}</b><em>${x.m.toFixed(1)}</em></div>
-     <div class="m"><span>${p==='DEF'?'':esc(x.team)+' '}${x.home?'vs':'@'} ${esc(x.opp)}</span><span class="pc">${pct2(x.pct)} rostered</span>${x.lo!=null?`<span>likely ${x.lo}–${x.hi}</span>`:''}</div>${x.why?`<p>${esc(x.why)}</p>`:''}</div>`).join('')}</div>
-   <div class="foot">Rostered in under ${cutTxt(p)} of ${st.n} sampled Sleeper redraft leagues. Projection = Hashmark’s most likely ${fmt} score${p==='K'||p==='DEF'?' (K and D/ST use Sleeper’s)':''}.</div>`,
+     <div class="m"><span>${p==='DEF'?'':esc(x.team)+' '}${x.home?'vs':'@'} ${esc(x.opp)}</span><span class="pc">${pct2(x.pct)} rostered</span>${(b=>b?`<span>boom ${BB.pc(b.boom)} · bust ${BB.pc(b.bust)}</span>`:'')(p==='K'||p==='DEF'?null:BB.bb(p,x.sl))}</div>${x.why?`<p>${esc(x.why)}</p>`:''}</div>`).join('')}</div>
+   <div class="foot">Rostered in under ${cutTxt(p)} of ${st.n} sampled Sleeper redraft leagues. Projection = Hashmark’s most likely ${fmt} score${p==='K'||p==='DEF'?' (K and D/ST use Sleeper’s)':'. '+BB.DEF}</div>`,
    `.sr{padding:22px 0;border-bottom:1px solid #232429}.sr:last-child{border:0}.sr .t{display:flex;justify-content:space-between;align-items:baseline}.sr b{font-size:40px;font-weight:800;letter-spacing:-.02em}.sr em{font-style:normal;font-size:46px;font-weight:800;color:#FF7A2E}
    .sr .m{display:flex;gap:22px;margin-top:6px;font-size:23px;color:#8E8E93;font-weight:600}.sr .m .pc{color:#F5F5F7}.sr p{margin-top:8px;font-size:24px;color:#C7C7CC;line-height:1.35}`);
   const line=x=>`${x.name}${x.pos==='DEF'?'':` (${x.team})`} ${x.home?'vs':'at'} ${x.opp}: ${x.m.toFixed(1)} proj, ${pct2(x.pct)} rostered`;

@@ -1016,6 +1016,24 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   and waiver adds (season rule) vs Sleeper; failures -> one open "Availability check" issue (label avail-check), closed
   when clean. First run 2026-12-08: all clear (week 13, 6 edges, 12 adds).
 
+- v199 + IG (owner 2026-12-08: "injury news for gamedays ... accurate updates throughout the week"; 80% windows like
+  "2.4-24.6" useless -> boom/bust): x31 (backtest/x31_boombust.py -> x31_results.json, 30,219 player-weeks 2018-26, fit
+  2018-24, test 2025-26; input Sleeper half-PPR projection; boom = top-12 QB/RB/WR or top-6 TE week, bust = outside top
+  24 QB / 36 RB / 48 WR / 18 TE; logistic on proj/10 + square, clamped at the vertex): AUC boom/bust RB .80/.80, WR
+  .75/.72, TE .71/.68, QB .63/.61; usual range = middle half (held 49-52%). App player card (`e8PlayerSec` override):
+  projection + boom % + bust % + "usually scores lo-hi" (`BB199`/`bb199Of`, input LIVE.proj pts_half_ppr); IG
+  scripts/ig/bb.js (same constants: keep in step) in streamers, Sunday "Best boom odds" (was Highest ceilings), early
+  board; 80% range slide/rows removed from receipts, report card, Sunday recap. Matchup TEAM "likely X-Y" kept.
+  Injury feed: scripts/injury_feed.py (injury-feed.yml, dispatched by clock.py: every 30 min 07:03-23:33 ET, every 5 min
+  Sun 10:58-13:13 / 14:28-16:33 / 18:43-20:28, Mon+Thu 18:43-20:28, Sat every 10 min 11:08-20:28) -> R2
+  cdn.hashmarkff.com/sleeper/injuries.json {built, s: tagged players, all: last state (for diffs), chg: 72 h change log
+  [t,id,name,pos,team,from,to,kind s|p|t]}. App `INJ199`/`inj199Pull` (launch + lv130Refresh, 5 min, 2 min game days;
+  ignored if 6+ h old) overlays injury_status/body part/practice/team on LIVE.players, then rebuildLive + computeAll.
+  Gameday "Injury updates" (last 24 h, fantasy-relevant, yours first) + Huddle "Injury news on your players" (18 h).
+  Edges skip players whose game kicked off (`kick199`: locked() or gameState st != pre); appdata drops kicked-off players
+  from proj/stream (projAll keeps them with ko:1). verify.js (week kinds) fails a player whose game has kicked off
+  (sched.json, ET offset by date). Test: scratchpad t199.js (mock Sleeper + fake feed).
+
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
 experience and not have started in a lineup that season; no keeper pick cost. Co-manages one team with another owner.

@@ -7,6 +7,7 @@
 // Snapshots: private R2 hashmark-private/ig/snaps.json -> IG_SNAPS file {"<season>-<wk>":{base|early|s1|s4|sn:{t,proj,status}}}
 //   proj {id:[hm, sleeper, lo, hi, out(0/1), team, pos, name]}, status {id:[injury_status, team, pos, depth order, name]}
 // Usage from make.js: require('./sunday.js').build(kind, helpers). Gate (cheap, before the browser runs):
+const BB=require('./bb.js');   // boom/bust odds replace the 80% windows (owner 2026-12-08)
 //   node scripts/ig/sunday.js gate <kind>   exit 0 = run now, 1 = nothing to do
 const fs=require('fs'),path=require('path');const ROOT=path.join(__dirname,'..','..');
 const OUTRX=/^(Out|IR|PUP|Sus|NA|Inactive|DNR|COV)/i,QRX=/^(Questionable|Doubtful)/i;
@@ -79,7 +80,7 @@ async function build(KIND,H){const {page,C,ageH,esc,posted,TAGS,ROWCSS,AD}=H;con
   const SAT=satEdges();   // owner 2026-12-06 no repeats: players already in Saturday's edges post are left out
   const edges=(d.edgesAll||[]).filter(x=>live.has(x.team)&&!(P[x.id]&&P[x.id].out)&&!SAT.has(x.name)).slice(0,early?5:7);
   const POS=['QB','RB','WR','TE'];const pool=d.projAll.filter(x=>live.has(x.team)&&!x.out&&x.lo!=null&&x.hi!=null&&x.hm>=(early?4:8));
-  const ceil=POS.flatMap(p=>pool.filter(x=>x.pos===p).sort((a,b)=>b.hi-a.hi).slice(0,2)),floor=POS.flatMap(p=>pool.filter(x=>x.pos===p).sort((a,b)=>b.lo-a.lo).slice(0,2));
+  pool.forEach(x=>{x.bb=BB.bb(x.pos,x.sl);});const ceil=POS.flatMap(p=>pool.filter(x=>x.pos===p&&x.bb).sort((a,b)=>b.bb.boom-a.bb.boom).slice(0,2)),floor=POS.flatMap(p=>pool.filter(x=>x.pos===p).sort((a,b)=>b.lo-a.lo).slice(0,2));
   // ---- game environment ----
   const env=slotG.map(g=>{const fav=g.sp>=0?g.h:g.a,dog=fav===g.h?g.a:g.h,sp=Math.abs(g.sp||0);const ih=(g.tot||0)/2+(g.sp||0)/2,ia=(g.tot||0)/2-(g.sp||0)/2;
     const out=g.roof&&g.roof!=='dome'&&g.roof!=='closed';const wx=out&&g.wx?[g.wx.w>=15?`wind ${Math.round(g.wx.w)} mph`:'',g.wx.pop>=50?`rain chance ${g.wx.pop}%`:'',g.wx.t<=25?`${Math.round(g.wx.t)}°F`:''].filter(Boolean).join(', '):'';
@@ -110,10 +111,10 @@ async function build(KIND,H){const {page,C,ageH,esc,posted,TAGS,ROWCSS,AD}=H;con
      <div class="foot">Edge 1–99 blends what the defense allows to his position, his team’s implied points, the over/under, weather and form. 50 = average.</div>`,CSS));
     cap.push(`${SAT.size?'More edges beyond Saturday’s list':'Best edges'}: ${edges.map(x=>`${x.name} ${x.score}`).join(', ')}.`);}
   const rng=x=>`${x.pos} · ${esc(x.team)} · ${tlab(x.team)} · proj ${x.hm.toFixed(1)}`;
-  if(ceil.length>=6){S1.push(page(`<div class="ey">${eyb}ceilings</div><h1>Need a big week?<br><span>Highest ceilings.</span></h1>
-     <div class="box" style="top:390px;padding:10px 36px">${ceil.map(x=>R(x.name,rng(x),x.hi.toFixed(1),'top of range')).join('')}</div>
-     <div class="foot">Top of each player’s likely range (8 in 10 scores land inside it, tested on 2025–26 games). Two per position.</div>`,CSS+`.rw{height:72px}`));
-    cap.push(`Highest ceilings (top of the likely range): ${ceil.map(x=>`${x.name} ${x.hi.toFixed(1)}`).join(', ')}.`);}
+  if(ceil.length>=6){S1.push(page(`<div class="ey">${eyb}ceilings</div><h1>Need a big week?<br><span>Best boom odds.</span></h1>
+     <div class="box" style="top:390px;padding:10px 36px">${ceil.map(x=>R(x.name,`${rng(x)} · bust ${BB.pc(x.bb.bust)}`,BB.pc(x.bb.boom),'boom')).join('')}</div>
+     <div class="foot">${BB.DEF} Two per position.</div>`,CSS+`.rw{height:72px}`));
+    cap.push(`Best boom odds: ${ceil.map(x=>`${x.name} ${BB.pc(x.bb.boom)}`).join(', ')}.\n${BB.DEF}`);}
   const envRow=x=>R(`${x.g.a} @ ${x.g.h}`,`${tlab(x.g.h)} · ${x.fav} by ${x.sp} · ${x.g.h} ${x.ih.toFixed(1)}, ${x.g.a} ${x.ia.toFixed(1)} implied${x.wx?' · '+esc(x.wx):''}`,x.tot,'over/under');
   if(env.length&&!early){S1.push(page(`<div class="ey">${eyb}game environment</div><h1>Shootouts,<br><span>slogs and weather.</span></h1>
      <div class="box" style="top:390px;padding:10px 36px"><div class="hd2 g">Highest totals</div>${hiTot.map(envRow).join('')}<div class="hd2 r" style="margin-top:12px">Lowest totals</div>${loTot.map(envRow).join('')}
@@ -123,8 +124,8 @@ async function build(KIND,H){const {page,C,ageH,esc,posted,TAGS,ROWCSS,AD}=H;con
   // early game: every fantasy-relevant player in it, Hashmark vs Sleeper
   let board=[];if(early){board=d.projAll.filter(x=>first.has(x.team)&&!x.out&&x.hm>=4).sort((a,b)=>b.hm-a.hm).slice(0,10);
     if(board.length>=4){const e0=env[0];S1.unshift(page(`<div class="ey">${eyb}every starter</div><h1>The early game,<br><span>projected.</span></h1>
-     <div class="box" style="top:390px;padding:10px 36px">${board.map(x=>R(x.name,`${x.pos} · ${esc(x.team)} · Sleeper ${x.sl.toFixed(1)}${x.lo!=null?` · likely ${x.lo.toFixed(1)}–${x.hi.toFixed(1)}`:''}`,x.hm.toFixed(1),'Hashmark')).join('')}</div>
-     <div class="foot">${e0?`${e0.fav} favored by ${e0.sp}, over/under ${e0.tot}. `:''}Hashmark’s ${fmt} projection is the most likely score; 8 in 10 land inside the likely range.</div>`,CSS+`.rw{height:68px}`));
+     <div class="box" style="top:390px;padding:10px 36px">${board.map(x=>R(x.name,`${x.pos} · ${esc(x.team)} · Sleeper ${x.sl.toFixed(1)}${(b=>b?` · boom ${BB.pc(b.boom)} · bust ${BB.pc(b.bust)}`:'')(BB.bb(x.pos,x.sl))}`,x.hm.toFixed(1),'Hashmark')).join('')}</div>
+     <div class="foot">${e0?`${e0.fav} favored by ${e0.sp}, over/under ${e0.tot}. `:''}Hashmark’s ${fmt} projection is the most likely score. ${BB.DEF}</div>`,CSS+`.rw{height:68px}`));
      cap.unshift(`${board.map(x=>`${x.name} ${x.hm.toFixed(1)} (Sleeper ${x.sl.toFixed(1)})`).join('\n')}`);}}
   const nSl=S1.length;
   const hl=[outs.length?`${outs.length} fantasy-relevant player${outs.length>1?'s':''} ruled out${early?'':' for 1 pm'}`:showInact?'No surprise inactives':'',
@@ -139,7 +140,7 @@ async function build(KIND,H){const {page,C,ageH,esc,posted,TAGS,ROWCSS,AD}=H;con
     C(nSl>=(early?2:3),`${nSl} slides`),C(true,showInact?`inactives processed: ${changed.length} of ${Q.length} questionable players updated, ${newOut.length} new outs`:`inactives not processed by Sleeper by ${E.hm}: slide left out, late ones go to the story`),
     ...outs.map(o=>C(OUTRX.test(o.st)&&o.was>=5&&first.has(o.team),`${o.name}: ${o.st}, ${o.team} plays ${early?'early':'at 1 pm'}, was ${o.was.toFixed(1)}`)),
     ...movers.map(x=>C(Math.abs(x.hm-x.was-x.dd)<.06&&x.hm<60,`${x.name}: ${x.was} → ${x.hm}`)),
-    ...[...ceil,...board].map(x=>C(live.has(x.team)&&!x.out&&x.lo<=x.hm+.01&&x.hm<=x.hi+.01,`${x.name}: ${x.lo}–${x.hi}, proj ${x.hm}`)),
+    ...[...ceil,...board].map(x=>{const b=BB.bb(x.pos,x.sl);return C(live.has(x.team)&&!x.out&&(!b||(b.boom>=0&&b.boom<=1&&b.bust>=0&&b.bust<=1&&b.boom+b.bust<=1)),`${x.name}: boom ${b?BB.pc(b.boom):'-'} bust ${b?BB.pc(b.bust):'-'}, Sleeper ${x.sl}`);}),
     ...edges.map(x=>C(x.score>=1&&x.score<=99&&live.has(x.team),`${x.name} edge ${x.score}, game not started`)),C(!posted(key),'not posted yet')];
   return {key,checks,title:`Week ${wk} ${early?'early game':'Sunday'}: final word before kickoff`,html:[cover,...S1],snap:early?['early']:['s1','s4','sn'],announced:showInact?[...outs.map(o=>o.id),...cleared.slice(0,8)]:[],
     caption:`Final word before ${early?'the early game':'kickoff'}, week ${wk}.\n\n${cap.join('\n\n')}\n\nProjections are Hashmark's ${fmt} numbers, live from the app at ${E.hm.replace(/^0/,'')} ET. ${early?'The 1 pm slate gets its own post at noon, after those inactives are out.':'4 pm and night inactives come out about 90 minutes before those kickoffs.'} Your own lineup, with the same numbers: link in bio.\n\n${TAGS} #fantasyfootballsunday`};}
@@ -161,7 +162,6 @@ async function recap(H,{E,day,G,wk,season,SN}){const {page,C,ageH,esc,posted,TAG
    .kp{display:flex;justify-content:space-between;padding:10px 0 18px;border-bottom:1px solid #232429;margin-bottom:6px}.kp b{display:block;font-size:56px;font-weight:800;letter-spacing:-.03em}.kp b.g{color:#8E8E93}.kp small{font-size:21px;color:#8E8E93;font-weight:600}`;
   const cover=page(`<div class="ey">Week ${wk} · ${nm} slate · graded</div><h1>${won?'Closer than Sleeper':'Sleeper was closer'}<br><span>on the ${nm} slate.</span></h1>
    <div class="box" style="top:420px"><div class="kp"><div><b>${mh.toFixed(2)}</b><small>Hashmark avg miss</small></div><div><b class="g">${ms.toFixed(2)}</b><small>Sleeper avg miss</small></div><div><b>${closer}/${L.length}</b><small>players closer</small></div></div>
-   ${rg.length?R('Inside the likely range',`${inside} of ${rg.length} players · the range is built to hold 8 in 10`,Math.round(100*inside/rg.length)+'%','inside'):''}
    ${dis.length?R('Where we disagreed by 2+',`Hashmark closer on ${disR} of ${dis.length}`,Math.round(100*disR/dis.length)+'%','right'):''}</div>
    <div class="foot">${L.length} players Sleeper projected 5+ in the ${g.map(x=>x.a+'-'+x.h).join(', ')} games. Half-PPR, live stats before NFL corrections. We post this every slate, good or bad. Swipe →</div>`,CSS);
   const s2=dis.length>=3?page(`<div class="ey">Week ${wk} · ${nm} slate · disagreements</div><h1>Hashmark vs Sleeper:<br><span>who was right?</span></h1>
@@ -177,7 +177,7 @@ async function recap(H,{E,day,G,wk,season,SN}){const {page,C,ageH,esc,posted,TAG
     C(ageM==null||ageM<30,`stat file updated ${ageM==null?'?':ageM.toFixed(0)} min ago`),C(L.every(x=>x.a>-6&&x.a<70),'points in range'),C(mh>0&&mh<15&&ms>0&&ms<15,`average misses ${mh.toFixed(2)} / ${ms.toFixed(2)}`),
     C(closer<=L.length&&inside<=rg.length,'counts recounted'),C(!posted(key),'not posted yet')];
   return {key,checks,title:`Week ${wk} ${nm} slate graded`,html:[cover,...(s2?[s2]:[]),s3],calls:dis.slice(0,12).map(x=>({wk,name:x.name,pos:x.pos,team:x.team,slate:`${nm} slate`,hm:x.hm,sl:x.sl,a:x.a,right:x.right})),
-    caption:`Week ${wk}, ${nm} slate, graded: ${won?'Hashmark closer than Sleeper':'Sleeper closer than Hashmark this time'}.\n\nAverage miss per player: Hashmark ${mh.toFixed(2)}, Sleeper ${ms.toFixed(2)} (${L.length} players Sleeper projected 5+). Hashmark was closer on ${closer} of them.${rg.length?` ${inside} of ${rg.length} landed inside Hashmark's likely range (built to hold 8 in 10).`:''}${dis.length?`\n\nWhere the two disagreed by 2+ points, Hashmark was closer ${disR} of ${dis.length} times.`:''}\n\nBeat the projection: ${beat.map(x=>`${x.name} ${x.a.toFixed(1)} (proj ${x.hm.toFixed(1)})`).join(', ')}.\nMissed it: ${miss.map(x=>`${x.name} ${x.a.toFixed(1)} (proj ${x.hm.toFixed(1)})`).join(', ')}.\n\nHalf-PPR, live stats before NFL stat corrections. We grade every slate, good or bad. Link in bio.\n\n${TAGS} #fantasyfootballsunday`};}
+    caption:`Week ${wk}, ${nm} slate, graded: ${won?'Hashmark closer than Sleeper':'Sleeper closer than Hashmark this time'}.\n\nAverage miss per player: Hashmark ${mh.toFixed(2)}, Sleeper ${ms.toFixed(2)} (${L.length} players Sleeper projected 5+). Hashmark was closer on ${closer} of them.${dis.length?`\n\nWhere the two disagreed by 2+ points, Hashmark was closer ${disR} of ${dis.length} times.`:''}\n\nBeat the projection: ${beat.map(x=>`${x.name} ${x.a.toFixed(1)} (proj ${x.hm.toFixed(1)})`).join(', ')}.\nMissed it: ${miss.map(x=>`${x.name} ${x.a.toFixed(1)} (proj ${x.hm.toFixed(1)})`).join(', ')}.\n\nHalf-PPR, live stats before NFL stat corrections. We grade every slate, good or bad. Link in bio.\n\n${TAGS} #fantasyfootballsunday`};}
 
 module.exports={build,gate,sunday,slotOf};
 if(require.main===module&&process.argv[2]==='gate')gate(process.argv[3]).then(ok=>{console.log('gate',process.argv[3],ok?'run':'skip');process.exit(ok?0:1);}).catch(e=>{console.error(e);process.exit(1);});

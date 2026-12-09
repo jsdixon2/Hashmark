@@ -19,10 +19,10 @@ for(let i=0;i<60;i++){await p.waitForTimeout(3000);const ok=await p.evaluate(()=
 await p.waitForTimeout(15000);
 let RO=null;try{RO=JSON.parse(fs.readFileSync(require('path').join(__dirname,'..','..','data','rostered.json'),'utf8'));}catch(e){}
 let TR=[];try{const r=await fetch('https://cdn.hashmarkff.com/sleeper/players/nfl/trending/add');if(r.ok)TR=await r.json();}catch(e){}
-const D=await p.evaluate(async ([TR,RO])=>{const nm=x=>x.name||((x.fn||'')+' '+(x.ln||'')).trim();const POS=['QB','RB','WR','TE'];const fin=v=>typeof v==='number'&&isFinite(v);
+const D=await p.evaluate(async ([TR,RO])=>{const KO=x=>typeof kick199==='function'&&kick199(x);const nm=x=>x.name||((x.fn||'')+' '+(x.ln||'')).trim();const POS=['QB','RB','WR','TE'];const fin=v=>typeof v==='number'&&isFinite(v);
   const rec=S.L&&S.L.scoring?S.L.scoring.rec:null;const out={built:new Date().toISOString(),week:S.week,season:S.season,rec,slate:typeof slateIsCurrent==='function'?slateIsCurrent():null};
   // projections: Hashmark's weekly number vs Sleeper's for players Sleeper projects 8+
-  out.proj=Object.values(PL).filter(x=>POS.includes(x.pos)&&fin(x.proj)&&x.proj>=8).map(x=>{const h=hmProj(x);const m=typeof matchup==='function'?matchup(x):null;
+  out.proj=Object.values(PL).filter(x=>POS.includes(x.pos)&&fin(x.proj)&&x.proj>=8&&!KO(x)).map(x=>{const h=hmProj(x);const m=typeof matchup==='function'?matchup(x):null;
     return h&&!h.bye&&!h.out&&fin(h.m)?{id:x.id,name:nm(x),pos:x.pos,team:x.team,opp:m&&m.opp||'',hm:+h.m.toFixed(2),sl:+x.proj.toFixed(2),lo:fin(h.lo)?+h.lo.toFixed(1):null,hi:fin(h.hi)?+h.hi.toFixed(1):null}:null;}).filter(Boolean);
   // Best edges (Gameday): the app's own exploits() list
   out.edges=(typeof exploits==='function'?exploits():[]).slice(0,12).map(e=>({id:e.p.id,name:nm(e.p),pos:e.p.pos,team:e.p.team,opp:e.m.opp,home:!!e.m.home,score:e.score,exp:+e.exp.toFixed(1),why:e.R.filter(r=>r[0]==='good').map(r=>r[1]).slice(0,2)}));
@@ -39,7 +39,7 @@ const D=await p.evaluate(async ([TR,RO])=>{const nm=x=>x.name||((x.fn||'')+' '+(
   const CUT={QB:.4,RB:.4,WR:.4,TE:.4,K:.5,DEF:.5},MIN={QB:12,RB:4.5,WR:4.5,TE:4,K:6,DEF:5};out.stream=null;
   if(RO&&RO.pct&&typeof TM!=='undefined'&&TM){const st={week:S.week,cut:CUT,min:MIN,n:RO.n,built:RO.built,pos:{},pool:{}};
     for(const pos of ['QB','RB','WR','TE']){const xs=[];
-      for(const x of Object.values(PL)){if(x.pos!==pos||!x.team)continue;const pct=RO.pct[x.id]||0;if(pct>CUT[pos]-.01)continue;
+      for(const x of Object.values(PL)){if(x.pos!==pos||!x.team||KO(x))continue;const pct=RO.pct[x.id]||0;if(pct>CUT[pos]-.01)continue;
         if(/^(IR|Out|Doubtful|PUP|Sus|NA)/i.test(x.injury_status||x.inj||''))continue;
         let m=null,lo=null,hi=null;if(pos==='K'||pos==='DEF'){m=fin(x.proj)?x.proj:null;}else{const h=hmProj(x);if(!h||h.bye||h.out)continue;m=h.m;lo=h.lo;hi=h.hi;}
         if(!fin(m)||m<MIN[pos])continue;const e=typeof tmEnv==='function'?tmEnv(x,3):[];
@@ -47,14 +47,14 @@ const D=await p.evaluate(async ([TR,RO])=>{const nm=x=>x.name||((x.fn||'')+' '+(
         const score=m*(.6+.4*(fs.length?fs.reduce((a,b)=>a+b,0)/fs.length:1));const mu=typeof matchup==='function'?matchup(x):null;const n0=e[0]||{};
         const why=pos==='DEF'?(fin(n0.allowed)?`opponent projected for ${n0.allowed.toFixed(1)} pts`:''):pos==='K'?(fin(n0.imp)?`team projected for ${n0.imp.toFixed(1)} pts`:''):
           (mu&&mu.rank&&mu.rank<=10&&fin(mu.allowed)?`${mu.opp} allows ${mu.allowed.toFixed(1)} a game to ${pos}s (#${mu.rank} most)`:n0.f&&n0.f>1.03?`good scoring outlook next 3 weeks`:'');
-        xs.push({id:x.id,name:pos==='DEF'?(x.name||x.team+' D/ST'):nm(x),pos,team:x.team,opp:(mu&&mu.opp)||n0.o||'',home:mu?!!mu.home:!!n0.home,m:+m.toFixed(2),lo:fin(lo)?+lo.toFixed(1):null,hi:fin(hi)?+hi.toFixed(1):null,pct,score:+score.toFixed(2),why});}
+        xs.push({id:x.id,sl:fin(x.proj)?+x.proj.toFixed(2):null,name:pos==='DEF'?(x.name||x.team+' D/ST'):nm(x),pos,team:x.team,opp:(mu&&mu.opp)||n0.o||'',home:mu?!!mu.home:!!n0.home,m:+m.toFixed(2),lo:fin(lo)?+lo.toFixed(1):null,hi:fin(hi)?+hi.toFixed(1):null,pct,score:+score.toFixed(2),why});}
       xs.sort((a,b)=>b.score-a.score);st.pos[pos]=xs.slice(0,3);st.pool[pos]=xs.map(z=>z.id);}
     out.stream=st;}
   // rest-of-season points per game (playoff schedules post)
   out.ros=Object.values(PL).filter(x=>POS.includes(x.pos)&&x.team).map(x=>{const r=rosPPG(x);return {id:x.id,name:nm(x),pos:x.pos,team:x.team,ros:fin(r)?+r.toFixed(2):0,inj:x.inj||''};}).filter(x=>x.ros>=5);
   // every projected player (Sunday posts: movers, ceilings/floors, recaps); outs kept with out=1
   out.projAll=Object.values(PL).filter(x=>POS.includes(x.pos)&&x.team&&fin(x.proj)&&x.proj>=1).map(x=>{const h=hmProj(x);if(h&&h.bye)return null;const m=typeof matchup==='function'?matchup(x):null;const o=!h||!!h.out||!fin(h.m);
-    return {id:x.id,name:nm(x),pos:x.pos,team:x.team,opp:m&&m.opp||'',home:m?!!m.home:null,hm:o?0:+h.m.toFixed(2),sl:+x.proj.toFixed(2),lo:!o&&fin(h.lo)?+h.lo.toFixed(1):null,hi:!o&&fin(h.hi)?+h.hi.toFixed(1):null,out:o};}).filter(Boolean);
+    return {id:x.id,name:nm(x),pos:x.pos,team:x.team,opp:m&&m.opp||'',home:m?!!m.home:null,hm:o?0:+h.m.toFixed(2),sl:+x.proj.toFixed(2),lo:!o&&fin(h.lo)?+h.lo.toFixed(1):null,hi:!o&&fin(h.hi)?+h.hi.toFixed(1):null,out:o,ko:KO(x)?1:0};}).filter(Boolean);
   return out;},[TR,RO]);
 // IG_DEVY=1 (devy spotlight): load the college file the way the Devy Lab does and export every undrafted prospect with the
 // app's own starter odds (dvOdds, DVM124 pwr + pwu), score, projected draft slot, key stat line and profile comps.

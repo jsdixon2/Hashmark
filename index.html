@@ -9476,6 +9476,68 @@ exploits=(function(prev){return function(){const out=prev.apply(this,arguments);
   if(p.inj&&(ABS.test(p.inj)||(typeof OUTRX!=="undefined"&&OUTRX.test(p.inj))))return false;
   const base=p.ppg??p.proj;const w=wkProj(p);return w!=null&&w>=Math.max(3,.35*(base||0));});};})(exploits);
 /* /v198 */
+/* ===== v199: boom/bust odds, fresh injury news, no edges for games under way (owner 2026-12-08) =====
+   1) Player card: the 80% window ("likely 2.4-24.6") said nothing. Now boom / bust odds + the usual range (middle half of
+      games), from backtest/x31_boombust.py (30,219 player-weeks 2018-26, fit 2018-24, checked 2025-26; input = Sleeper's
+      half-PPR projection; boom = top-12 QB/RB/WR or top-6 TE week, bust = outside top 24 QB / 36 RB / 48 WR / 18 TE).
+      Same constants as scripts/ig/bb.js (keep both in step).
+   2) Injury feed: scripts/injury_feed.py builds cdn.hashmarkff.com/sleeper/injuries.json every 30 min (every 5 min around
+      game-day inactives). The app pulls it at launch and with the lv130 refresh (5 min, 2 min on game days) and overlays
+      injury_status / body part / practice / team on Sleeper's player list (which it re-reads only every 24 h), then
+      rebuilds. Gameday page + Huddle: "Injury updates" from the feed's change log.
+   3) Edges skip players whose game has kicked off (schedule final flag lags; gameState knows). */
+const BB199={"QB":{"b":[-3.5946,1.1446,0.216],"u":[2.9726,-2.4848,0.1428],"r":[[14.0,7.0,16.1],[16.0,8.8,18.2],[18.0,9.9,19.5],[20.0,11.8,21.5],[22.5,13.2,24.0],[26.0,17.2,28.1]]},"RB":{"b":[-5.0948,4.7365,-1.0104],"u":[2.4729,-3.5735,0.4583],"r":[[4.0,1.4,6.2],[6.0,2.3,9.0],[8.0,3.5,11.3],[10.0,4.9,14.0],[12.0,6.8,16.6],[14.0,8.1,18.9],[16.0,9.4,20.2],[18.0,10.3,22.1],[20.0,12.6,23.8]]},"WR":{"b":[-4.7443,3.6207,-0.5701],"u":[2.1341,-2.868,0.2794],"r":[[4.0,1.7,7.1],[6.0,2.4,9.2],[8.0,3.6,11.5],[10.0,5.0,14.1],[12.0,6.1,16.0],[14.0,7.8,17.7],[16.0,8.5,20.2],[18.0,9.6,22.6]]},"TE":{"b":[-4.3365,4.5601,-1.0161],"u":[2.3868,-3.8098,0.7823],"r":[[4.0,1.9,6.7],[6.0,2.4,8.7],[8.0,3.8,11.2],[10.0,4.7,12.5],[12.0,5.7,15.4],[14.0,7.0,17.1]]}};
+const BBDEF199={QB:[12,24],RB:[12,36],WR:[12,48],TE:[6,18]};
+function bb199(pos,pj){const m=BB199[pos];if(!m||!(pj>=3))return null;const t=pj/10,R=m.r;
+  const lg=c=>{let x=t;const v=c[2]?-c[1]/(2*c[2]):null;if(v!=null&&v>0&&x>v)x=v;return 1/(1+Math.exp(-(c[0]+c[1]*x+c[2]*x*x)));};let lo,hi;
+  if(pj<=R[0][0]){lo=R[0][1];hi=R[0][2];}else if(pj>=R[R.length-1][0]){lo=R[R.length-1][1];hi=R[R.length-1][2];}
+  else for(let i=1;i<R.length;i++)if(pj<=R[i][0]){const a=R[i-1],b=R[i],f=(pj-a[0])/(b[0]-a[0]);lo=a[1]+f*(b[1]-a[1]);hi=a[2]+f*(b[2]-a[2]);break;}
+  return {boom:lg(m.b),bust:lg(m.u),lo,hi};}
+function bb199Of(p){if(!p||!BB199[p.pos])return null;const r=typeof LIVE!=="undefined"&&LIVE&&LIVE.proj&&LIVE.proj[p.id];
+  let pj=r&&r.pts_half_ppr!=null?+r.pts_half_ppr:null;if(pj==null&&r&&r.pts_ppr!=null)pj=+r.pts_ppr-.5*(+r.rec||0);return pj!=null?bb199(p.pos,pj):null;}
+e8PlayerSec=function(p){if(!p||!PJC[p.pos]||!S.L)return "";let h=null;try{if(locked(p))return "";h=hmProj(p);}catch(e){return "";}if(!h||h.bye||h.out)return "";
+  const b=bb199Of(p);if(!b)return "";const D=BBDEF199[p.pos],pcx=x=>x<.01?"<1%":x>.99?">99%":Math.round(x*100)+"%";
+  return `<section class="pan mt e8p"><div class="row sp"><h2>Week ${S.week} projection</h2></div>
+   <div class="bb199"><div><b class="num">${f1(h.m)}</b><span>projected</span></div><div class="up"><b class="num">${pcx(b.boom)}</b><span>boom</span></div><div class="dn"><b class="num">${pcx(b.bust)}</b><span>bust</span></div></div>
+   <p class="sub" style="margin-top:8px">Boom = a top-${D[0]} ${p.pos} week. Bust = outside the top ${D[1]}. Players projected like him usually score ${f1(b.lo)}–${f1(b.hi)} (half their games land there). <span class="lnk" data-go="report">How Hashmark is graded</span></p></section>`;};
+document.head.insertAdjacentHTML("beforeend",`<style>.bb199{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 2px}.bb199>div{background:var(--card2,rgba(127,127,127,.08));border-radius:14px;padding:10px 12px}
+.bb199 b{display:block;font:700 26px var(--fd,inherit);letter-spacing:-.02em}.bb199 span,.bb199 .up span,.bb199 .dn span{font-size:12px;color:var(--mute)}.bb199 .up b{color:var(--good)}.bb199 .dn b{color:var(--bad)}
+.inj199 .r{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.inj199 .r:first-of-type{border-top:0}.inj199 .r small{color:var(--mute)}.inj199 .r .to{font-weight:600;white-space:nowrap}
+.inj199 .r .to.bad{color:var(--bad)}.inj199 .r .to.good{color:var(--good)}</style>`);
+
+/* ---- injury feed ---- */
+const INJ199={url:"https://cdn.hashmarkff.com/sleeper/injuries.json",at:0,built:0,d:null,busy:0};
+function inj199GameDay(){const d=new Date(),dw=d.getDay(),h=d.getHours();return dw===0&&h>=9||(dw===1||dw===4)&&h>=17||dw===6&&h>=11;}
+async function inj199Pull(force){if(S.mode!=="live"||!LIVE||!LIVE.players||INJ199.busy)return;const gap=inj199GameDay()?12e4:3e5;if(!force&&Date.now()-INJ199.at<gap)return;
+  INJ199.busy=1;INJ199.at=Date.now();try{const r=await fetch(INJ199.url,{cache:"no-cache"});if(!r.ok)return;const d=await r.json();if(!d||!d.all||d.built<=INJ199.built)return;
+    if(Date.now()/1e3-d.built>6*3600)return;   // older than 6 h: Sleeper's own list is as good
+    INJ199.built=d.built;INJ199.d=d;let n=0;const P=LIVE.players;
+    for(const id in d.all){const m=P[id];if(!m)continue;const s=d.s[id],st=s?s[0]||null:null,bp=s?s[1]||null:null,pr=s?s[2]||null:null,tm=d.all[id][4]||m.team;
+      if((m.injury_status||null)!==st||(st&&(m.injury_body_part||null)!==bp)||(tm&&m.team!==tm)){n++;m.injury_status=st;if(st)m.injury_body_part=bp;if(tm)m.team=tm;}
+      if(pr)m.practice_participation=pr;}
+    if(n&&S.L){try{rebuildLive(S.L);computeAll();}catch(e){console.error(e);}bgRender();}
+  }catch(e){}finally{INJ199.busy=0;}}
+lv130Refresh=(function(prev){return async function(){const r=await prev.apply(this,arguments);try{await inj199Pull();}catch(e){}return r;};})(lv130Refresh);
+render=(function(prev){return function(){const r=prev.apply(this,arguments);try{if(S.mode==="live"&&LIVE&&LIVE.players&&!INJ199.at)setTimeout(()=>inj199Pull(true),1500);}catch(e){}return r;};})(render);
+function inj199Mine(){const s=new Set();try{for(const L of S.leagues||[])for(const t of L.teams||[])if(t.mine)for(const id of t.players||[])s.add(id);}catch(e){}return s;}
+function inj199Rows(hours,onlyMine){const d=INJ199.d;if(!d||!d.chg)return [];const cut=Date.now()/1e3-hours*3600,mine=inj199Mine(),seen=new Set(),out=[];
+  for(let i=d.chg.length-1;i>=0;i--){const c=d.chg[i];if(c[0]<cut)break;if(c[7]!=="s"&&c[7]!=="t")continue;if(seen.has(c[1]+c[7]))continue;seen.add(c[1]+c[7]);
+    const my=mine.has(c[1]);if(onlyMine&&!my)continue;const p=PL&&PL[c[1]];if(!my&&!(p&&((p.ros||0)>=7||(p.ppg||0)>=8)))continue;out.push({c,my});}
+  return out;}
+function inj199Card(rows,title,lim){if(!rows.length)return "";const now=Date.now()/1e3,ago=t=>{const m=Math.round((now-t)/60);return m<1?"just now":m<60?m+" min ago":Math.round(m/60)+" h ago";};
+  const bad=/^(Out|IR|Doubtful|PUP|Sus|NA)/i,show=rows.slice(0,lim||8);
+  return `<section class="pan mt inj199"><div class="row sp"><h2>${title}</h2><span class="tag">updated ${ago(INJ199.d.built)}</span></div>${show.map(({c,my})=>{const t=c[7]==="t";
+    const to=t?`now ${esc(c[6])}`:esc(c[6]==="Active"?"Cleared":c[6]),cls=t?"":bad.test(c[6])?"bad":c[6]==="Active"?"good":"";
+    return `<div class="r"><div><b>${esc(c[2])}</b> <small>${esc(c[3])} · ${esc(c[4])}${my?" · your player":""}</small><br><small>${t?"Team change":`was ${esc(c[5])}`} · ${ago(c[0])}</small></div><span class="to ${cls}">${to}</span></div>`;}).join("")}
+   ${rows.length>show.length?`<p class="sub">${rows.length-show.length} more in the last day.</p>`:""}</section>`;}
+vGameday=(function(prev){return function(){let h=prev.apply(this,arguments);try{const c=inj199Card(inj199Rows(24,false).sort((a,b)=>b.my-a.my),"Injury updates",10);if(c){const i=h.indexOf("</div>",h.indexOf("pgtitle"));h=i>0&&h.indexOf("pgtitle")>=0?h.slice(0,i+6)+c+h.slice(i+6):c+h;}}catch(e){}return h;};})(vGameday);
+vHuddle=(function(prev){return function(){let h=prev.apply(this,arguments);try{const c=inj199Card(inj199Rows(18,true),"Injury news on your players",5);if(c)h+=c;}catch(e){}return h;};})(vHuddle);
+
+/* ---- edges: none for games that have kicked off ---- */
+function kick199(p){try{if(locked(p))return true;const g=typeof gameState==="function"?gameState(p.team):null;return !!(g&&g.st&&g.st!=="pre");}catch(e){return false;}}
+exploits=(function(prev){return function(){return prev.apply(this,arguments).filter(e=>!(e.p&&kick199(e.p)));};})(exploits);
+/* /v199 */
+
 /* ===== boot ===== */
 function boot(){Object.keys(AGE).forEach(k=>delete AGE[k]);Object.assign(AGE,JSON.parse(JSON.stringify(AGE0)));S.ageSrc="standard age-curve priors";S.mode="snapshot";S.week=8;S.season=2026;buildSnapshot();buildOpp();S.fmt={type:"dynasty",qb:"sf"};S.leagues=[buildDemo()];selectLeague("demo");}
 setInterval(()=>{if(route()!=="home"||!$("#newsH")||!$("#sheet").hidden||!$("#pal").hidden)return;S.newsI=(S.newsI+1)%NEWS.length;const n=NEWS[S.newsI];const h=$("#newsH");h.classList.remove("fadein");void h.offsetWidth;h.classList.add("fadein");h.textContent=n.h;$("#newsS").textContent=n.src;$("#newsD").textContent=n.d;$("#newsDots").innerHTML=NEWS.map((_,i)=>`<i class="${i===S.newsI?"on":""}"></i>`).join("");},6500);

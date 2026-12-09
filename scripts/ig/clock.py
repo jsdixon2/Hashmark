@@ -52,6 +52,18 @@ add(MON, " ".join(f"{h:02d}:{m:02d}" for h in range(0, 2) for m in (5, 20, 35, 5
 add([TUE, FRI], "08:05", "drift.yml")  # model drift alert (scripts/drift_check.py)
 add(ALL, "10:05 18:05", "avail-audit.yml"); add(SUN, "12:40", "avail-audit.yml")   # app recommends only players expected to play (scripts/qa/avail_audit.js)
 add([TUE], "11:13", "rostered.yml"); add([SAT], "07:13", "rostered.yml")
+# injury feed (owner 2026-12-08: accurate injury news all week, fast on game days): every 30 min 7am-midnight, every 5 min
+# around inactives (90 min before kickoff) for Sunday early/late/night, Monday and Thursday night; every 10 min Saturdays
+F = "injury-feed.yml"
+add(ALL, " ".join(f"{h:02d}:{m:02d}" for h in range(7, 24) for m in (3, 33)), F)
+def win(days, h0, m0, h1, m1, step):
+    t = h0 * 60 + m0; out = []
+    while t <= h1 * 60 + m1:
+        if t % 30 != 3: out.append(f"{t // 60:02d}:{t % 60:02d}")
+        t += step
+    add(days, " ".join(out), F)
+win(SUN, 10, 58, 13, 13, 5); win(SUN, 14, 28, 16, 33, 5); win(SUN, 18, 43, 20, 28, 5)
+win([MON, THU], 18, 43, 20, 28, 5); win(SAT, 11, 8, 20, 28, 10)
 
 def dispatch(wf, inp):
     body = json.dumps({"ref": "main", "inputs": inp} if inp else {"ref": "main"}).encode()

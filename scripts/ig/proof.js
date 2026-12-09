@@ -59,26 +59,22 @@ async function receipts({page,C,esc,TAGS,ROWCSS,posted,season,wk}){const R=await
    <div class="box" style="top:420px"><div class="kp"><div><b>${f2(L.hm)}</b><small>Hashmark avg miss</small></div><div><b class="g">${f2(L.sl)}</b><small>Sleeper avg miss</small></div><div><b>${pct(L.closer/(L.closer+L.worse))}</b><small>players we were closer on</small></div></div>
    ${[['Season, weeks closer than Sleeper',`since week ${W[0].w} · ${N.toLocaleString('en-US')} players graded`,`${won} of ${W.length}`],
       ['Season average miss',`Hashmark vs Sleeper, points per player`,`${f2(mh)} / ${f2(ms)}`],
-      ['Inside our 80% range',`we say 8 in 10; this season`,pct(ins)],
       ['When we disagreed by 2+ pts',`who was closer, this season`,`${DW}-${DL}`]].map(r=>`<div class="rw"><div><b>${r[0]}</b><small>${r[1]}</small></div><em class="o">${r[2]}</em></div>`).join('')}</div>
    <div class="foot">Every projection is saved the moment its game kicks off and never touched again. PPR, players who played. Swipe →</div>`,CSS);
   const s2=page(`<div class="ey">Week by week · recorded before kickoff</div><h1>The full<br><span>record.</span></h1>
    <div class="box" style="top:400px;padding:10px 36px"><div class="hd2"><span>Week</span><span>Hashmark · Sleeper avg miss</span></div>${W.map(w=>`<div class="rw"><div><b>Week ${w.w}</b><small>${w.n} players · ${w.hm<w.sl?'Hashmark closer':'Sleeper closer'}</small></div><em class="${w.hm<w.sl?'o':'g'}">${f2(w.hm)} · ${f2(w.sl)}</em></div>`).join('')}</div>
    <div class="foot">Average miss = points between a player's projection and his real score. Bad weeks stay on the list. The full report card is in the app.</div>`,CSS);
   const pos=['QB','RB','WR','TE'].map(p=>{const r=L.rows.filter(x=>x.pos===p&&x.lo!=null);return {p,n:r.length,i:r.filter(x=>x.a>=x.lo&&x.a<=x.hi).length,b:r.filter(x=>x.a<x.lo).length,h:r.filter(x=>x.a>x.hi).length};});
-  const s3=page(`<div class="ey">Week ${L.w} · range check</div><h1>We said 8 in 10.<br><span>It was ${Math.round(L.inside/L.ranged*10*10)/10} in 10.</span></h1>
-   <div class="box" style="top:420px;padding:10px 36px"><div class="hd2"><span>Position</span><span>inside · below · above</span></div>${pos.map(x=>`<div class="rw"><div><b>${x.p}</b><small>${x.n} players</small></div><em class="o">${pct(x.i/x.n)} <span style="font-size:26px;color:#8E8E93">· ${x.b} · ${x.h}</span></em></div>`).join('')}
-   <div class="rw"><div><b>Season</b><small>${W.reduce((s,w)=>s+w.ranged,0).toLocaleString('en-US')} players since week ${W[0].w}</small></div><em class="o">${pct(ins)}</em></div></div>
-   <div class="foot">Every player card in the app shows a likely range. It's built to hold the real score 8 times in 10: a range that held every time would be too wide to help.</div>`,CSS);
+  // owner 2026-12-08: no more 80% range slide (windows too wide to be useful); boom/bust odds replace ranges in posts
   const D=[...L.dis].sort((a,b)=>Math.abs(b.hm-b.sl)-Math.abs(a.hm-a.sl)).slice(0,6);
   const s4=page(`<div class="ey">Week ${L.w} · where we disagreed with Sleeper</div><h1>2+ points apart:<br><span>${L.disW}-${L.dis.length-L.disW} this week.</span></h1>
    <div class="box" style="top:420px;padding:10px 36px"><div class="hd2"><span>Biggest gaps</span><span>Hashmark · Sleeper → real</span></div>${D.map(r=>{const w=Math.abs(r.a-r.hm)<Math.abs(r.a-r.sl);return `<div class="rw"><div><b>${esc(short(r.name))}</b><small>${r.pos} · ${esc(r.team)} · ${w?'Hashmark closer':'Sleeper closer'}</small></div><em class="${w?'o':'g'}">${f1(r.hm)} · ${f1(r.sl)} → ${f1(r.a)}</em></div>`;}).join('')}</div>
    <div class="foot">Season: ${DW}-${DL} when we were 2+ points apart (${pct(DW/Math.max(1,DW+DL))}). Same-number projections prove nothing, so this is the test that counts.</div>`,CSS);
   const checks=[C(L.w>=wk-1||!wk,`graded week ${L.w}, this week ${wk}`),C(L.n>=150,`${L.n} players graded`),C(L.hm>2&&L.hm<9&&L.sl>2&&L.sl<9,`average misses ${f2(L.hm)} / ${f2(L.sl)}`),
-    C(L.ranged/L.n>.9,`${L.ranged} of ${L.n} with a range`),C(L.inside+L.below+L.above===L.ranged,'range counts add up'),C(D.length>=3,`${L.dis.length} disagreements`),
+C(D.length>=3,`${L.dis.length} disagreements`),
     C(won<=W.length&&W.every(w=>w.n>=100),'season tally recounted'),C(Math.abs(mh-ms)<1.5,'season gap plausible')];
-  return {key,checks,title:`Week ${L.w} receipts`,html:[s1,s2,s3,s4],weekly:{w:L.w,hm:L.hm,sl:L.sl},
-    caption:`Week ${L.w} receipts. ${weekWon?`Hashmark's projections were closer to real scores than Sleeper's again: ${f2(L.hm)} points average miss vs ${f2(L.sl)} (${f1(lead)}% smaller).`:`Sleeper won this one: ${f2(L.sl)} points average miss vs our ${f2(L.hm)}. It stays on the record.`}\n\nSeason since week ${W[0].w}: closer than Sleeper in ${won} of ${W.length} weeks, ${f2(mh)} vs ${f2(ms)}. ${pct(ins)} of players landed inside our 80% range. When we disagreed with Sleeper by 2+ points we were closer ${DW} times, Sleeper ${DL}.\n\nHow this is graded: every projection is saved when its game kicks off and never edited, then compared with Sleeper's own final stat line (PPR, players who played). We post it every Tuesday, good weeks and bad.\n\nFree for your Sleeper leagues. Link in bio.\n\n${TAGS} #fantasyfootballstats`};}
+  return {key,checks,title:`Week ${L.w} receipts`,html:[s1,s2,s4],weekly:{w:L.w,hm:L.hm,sl:L.sl},
+    caption:`Week ${L.w} receipts. ${weekWon?`Hashmark's projections were closer to real scores than Sleeper's again: ${f2(L.hm)} points average miss vs ${f2(L.sl)} (${f1(lead)}% smaller).`:`Sleeper won this one: ${f2(L.sl)} points average miss vs our ${f2(L.hm)}. It stays on the record.`}\n\nSeason since week ${W[0].w}: closer than Sleeper in ${won} of ${W.length} weeks, ${f2(mh)} vs ${f2(ms)}. When we disagreed with Sleeper by 2+ points we were closer ${DW} times, Sleeper ${DL}.\n\nHow this is graded: every projection is saved when its game kicks off and never edited, then compared with Sleeper's own final stat line (PPR, players who played). We post it every Tuesday, good weeks and bad.\n\nFree for your Sleeper leagues. Link in bio.\n\n${TAGS} #fantasyfootballstats`};}
 
 // story: our biggest misses of the latest graded week, with what happened
 async function misses({page,C,esc,season,posted,DATE,SLOT}){const R=await data('report.json');const W=await graded(R,season);if(!W.length)return null;const L=W[W.length-1];
@@ -110,7 +106,6 @@ async function reportcard({page,C,esc,TAGS,ROWCSS,posted,season}){const R=await 
   const rows=[['Projections vs Sleeper',`closer in ${p.weeks_beat} of ${p.n_weeks} weeks this season`,`${f2(p.mae_hm)} / ${f2(p.mae_sleeper)}`],
     LN?['Recorded before kickoff',`closer in ${LW} of ${W.length} weeks since week ${W[0].w}`,`${f2(LH)} / ${f2(LS)}`]:null,
     ['Matchup win odds',`games we called at ${pct(near.said)} were won`,pct(near.won),`games we called at ${pct(near.said)} were won ${pct(near.won)} of the time`],
-    ['Projection ranges',`built to hold 8 in 10 · ${rg.all.n.toLocaleString('en-US')} players`,pct(rg.all.inside)],
     ['Breakout calls (30%+)',`came true · next-season breakouts, held-out seasons`,pct(bk.calls30_hit||0)],
     ['Waiver adds',`real pts over 3 weeks vs managers' own claims ${f1((wv.redraft||{}).managers_pts||0)}`,`+${f1((wv.redraft||{}).pts||0)}`]].filter(Boolean);
   const s1=page(`<div class="ey">${et.month} report card</div><h1>We grade<br><span>ourselves.</span></h1><div class="box" style="top:400px;padding:10px 36px">${rows.map(r=>`<div class="rw"><div><b>${r[0]}</b><small>${r[1]}</small></div><em>${r[2]}</em></div>`).join('')}</div>
@@ -122,10 +117,10 @@ async function reportcard({page,C,esc,TAGS,ROWCSS,posted,season}){const R=await 
    CSS+`.lg{display:flex;align-items:center;gap:12px;font-size:23px;color:#A1A1A6;font-weight:600}.lg i{width:22px;height:22px;border-radius:6px;margin-left:14px}.lg i:first-child{margin-left:0}i.s{background:#3A3A3F}i.w{background:linear-gradient(0deg,#B8430A,#FF7A2E)}
    .ch{display:flex;justify-content:space-between;align-items:flex-end;height:${H+50}px;margin-top:20px}.cb{display:flex;flex-direction:column;align-items:center;width:${bw}px}.cc{display:flex;gap:6px;align-items:flex-end;height:${H}px}.cc i{width:30px;border-radius:6px 6px 0 0;display:block}
    .cb span{margin-top:12px;font-size:21px;color:#8E8E93;font-weight:700}.ax{text-align:center;font-size:21px;color:#636366;font-weight:600;margin-top:6px}`);
-  const BP=p.by_pos||{};const prow=k=>{const b=BP[k],c=rg[k];const g=(1-b.hm/b.sl)*100;return `<div class="rw"><div><b>${k}</b><small>${b.n.toLocaleString('en-US')} player-weeks · ${g<1.5?'basically a tie':`${f1(g)}% smaller misses`} · range held ${pct(c.inside)}</small></div><em class="${g<1.5?'g':''}">${f2(b.hm)} · ${f2(b.sl)}</em></div>`;};
+  const BP=p.by_pos||{};const prow=k=>{const b=BP[k],c=rg[k];const g=(1-b.hm/b.sl)*100;return `<div class="rw"><div><b>${k}</b><small>${b.n.toLocaleString('en-US')} player-weeks · ${g<1.5?'basically a tie':`${f1(g)}% smaller misses`}</small></div><em class="${g<1.5?'g':''}">${f2(b.hm)} · ${f2(b.sl)}</em></div>`;};
   const weak=Object.keys(BP).filter(k=>(1-BP[k].hm/BP[k].sl)*100<1.5);
   const s3=page(`<div class="ey">By position · this season</div><h1>Where we win.<br><span>Where we don't.</span></h1><div class="box" style="top:420px;padding:10px 36px"><div class="hd2"><span>Position</span><span>Hashmark · Sleeper avg miss</span></div>${['QB','RB','WR','TE'].map(prow).join('')}</div>
-   <div class="foot">${weak.length?`${weak.join(' and ')}: we're even with Sleeper, not ahead. We'd rather tell you than hide it.`:'Ahead of Sleeper at every position this season.'} Ranges are built to hold 80%.</div>`,CSS);
+   <div class="foot">${weak.length?`${weak.join(' and ')}: we're even with Sleeper, not ahead. We'd rather tell you than hide it.`:'Ahead of Sleeper at every position this season.'}</div>`,CSS);
   const pcal=((po.playoffs||{}).calibration||[]).filter(x=>['40%-60%','60%-75%','75%-90%'].includes(x.bin)&&x.n>=100);
   const s4=page(`<div class="ey">Everything else we predict</div><h1>The rest of<br><span>the report card.</span></h1><div class="box" style="top:400px;padding:10px 36px">${[
     ...pcal.map(c=>[`Playoff odds ${c.bin.replace('%-','–')}`,`teams we gave ~${pct(c.said)} made the playoffs`,pct(c.made)]),

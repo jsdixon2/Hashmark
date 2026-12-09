@@ -1,0 +1,16 @@
+name: injury-feed
+# Shared injury/status file (scripts/injury_feed.py -> cdn.hashmarkff.com/sleeper/injuries.json). Dispatched by ig-clock:
+# every 30 min, every 5 min around inactives on game days. The app and the Instagram checks read it.
+on: {workflow_dispatch: {}}
+permissions: {contents: read}
+concurrency: {group: injury-feed, cancel-in-progress: false}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with: {node-version: 20}
+      - run: python3 scripts/injury_feed.py /tmp/injuries.json
+        env: {CLOUDFLARE_API_TOKEN: "${{ secrets.CLOUDFLARE_API_TOKEN }}", CLOUDFLARE_ACCOUNT_ID: "${{ secrets.CLOUDFLARE_ACCOUNT_ID }}"}

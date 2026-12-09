@@ -30,12 +30,16 @@ const WK_BAD=/^(out|ir|pup|sus|na|doubtful|dnr|cov)/i,SE_BAD=/^(ir|pup|sus|na)/i
   const named=Object.keys(byName).filter(n=>text.includes(' '+n+' '));
   let proj={};if(mode==='week'){const A=await J(`https://api.sleeper.app/projections/nfl/${season}/${week}?season_type=regular&position[]=QB&position[]=RB&position[]=WR&position[]=TE&position[]=K`);
     for(const x of A||[])if(x&&x.player_id)proj[x.player_id]=(x.stats||{}).pts_half_ppr??(x.stats||{}).pts_ppr??0;}
+  // games already under way or over (week kinds): nothing about this week's projections should name those players
+  let kicked=new Set();if(mode==='week'){try{const SC=await J('https://hashmarkff.com/data/sched.json');const al=t=>t==='LA'?'LAR':t==='JAC'?'JAX':t;
+    const off=d=>{const f=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',timeZoneName:'shortOffset'}).formatToParts(new Date(d+'T17:00:00Z')).find(x=>x.type==='timeZoneName').value;const m=f.match(/GMT([+-]\d+)/);return m?`${m[1].startsWith('-')?'-':'+'}${String(Math.abs(+m[1])).padStart(2,'0')}:00`:'-05:00';};
+    for(const g of SC.games||[])if(+g.wk===+week&&g.day&&g.time){const t=Date.parse(`${g.day}T${g.time}:00${off(g.day)}`);if(isFinite(t)&&Date.now()>=t){kicked.add(al(g.a));kicked.add(al(g.h));}}}catch(e){}}
   const bad=[];
   for(const n of named){const C=byName[n].filter(p=>p.team||p.active);const cand=C.length?C:byName[n];
     // a name shared by several players passes if any of them is fine
     const why=cand.map(p=>{const s=p.injury_status||'',stt=p.status||'';
       if(mode==='week'){if(WK_BAD.test(s))return `${s}`;if(/inactive|injured reserve|physically unable|suspended/i.test(stt))return stt;
-        const pr=proj[p.id];if(p.team&&!(pr>=3))return pr==null?`no Sleeper projection for week ${week}`:`projected ${(+pr).toFixed(1)} in week ${week}`;}
+        if(p.team&&kicked.has(p.team==='LA'?'LAR':p.team))return `his week ${week} game has already kicked off`;const pr=proj[p.id];if(p.team&&!(pr>=3))return pr==null?`no Sleeper projection for week ${week}`:`projected ${(+pr).toFixed(1)} in week ${week}`;}
       else{if(SE_BAD.test(s))return s;if(/injured reserve|physically unable|suspended/i.test(stt))return stt;}
       if(!p.team)return 'not on an NFL team';return null;});
     if(why.every(Boolean))bad.push(`${byName[n][0].first_name} ${byName[n][0].last_name} (${why[0]})`);}
