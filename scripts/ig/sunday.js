@@ -111,7 +111,7 @@ async function build(KIND,H){const {page,C,ageH,esc,posted,TAGS,ROWCSS,AD}=H;con
      <div class="foot">Edge 1–99 blends what the defense allows to his position, his team’s implied points, the over/under, weather and form. 50 = average.</div>`,CSS));
     cap.push(`${SAT.size?'More edges beyond Saturday’s list':'Best edges'}: ${edges.map(x=>`${x.name} ${x.score}`).join(', ')}.`);}
   const rng=x=>`${x.pos} · ${esc(x.team)} · ${tlab(x.team)} · proj ${x.hm.toFixed(1)}`;
-  if(ceil.length>=6){S1.push(page(`<div class="ey">${eyb}ceilings</div><h1>Need a big week?<br><span>Best boom odds.</span></h1>
+  if(ceil.length>=6){S1.push(page(`<div class="ey">${eyb}boom odds</div><h1>Need a big week?<br><span>Best boom odds.</span></h1>
      <div class="box" style="top:390px;padding:10px 36px">${ceil.map(x=>R(x.name,`${rng(x)} · bust ${BB.pc(x.bb.bust)}`,BB.pc(x.bb.boom),'boom')).join('')}</div>
      <div class="foot">${BB.DEF} Two per position.</div>`,CSS+`.rw{height:72px}`));
     cap.push(`Best boom odds: ${ceil.map(x=>`${x.name} ${BB.pc(x.bb.boom)}`).join(', ')}.\n${BB.DEF}`);}
