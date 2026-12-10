@@ -9669,6 +9669,15 @@ dk189=(function(prev){return function(){try{const v=document.getElementById("vie
 const NS204=new WeakMap(),NSP204={QB:1,RB:1,WR:1,TE:1};function ns204(p){try{if(!p||S.mode!=="live"||!LIVE||!LIVE.proj||!NSP204[p.pos])return false;const r=LIVE.proj[p.id];if(r&&(+r.pts_ppr||0)>=.5)return false;let n=NS204.get(LIVE.proj);if(n==null){n=Object.keys(LIVE.proj).length;NS204.set(LIVE.proj,n);}return n>=300;}catch(e){return false;}}
 hmProj=(function(prev){return function(p){const h=prev.apply(this,arguments);try{if(h&&!h.bye&&ns204(p)){const g=typeof gameState==="function"?gameState(p.team):null;if(!g||g.st==="pre")return {...h,m:0,lo:0,hi:0,nosl204:true};}}catch(e){}return h;};})(hmProj);
 /* /v204 */
+/* v206: app-shell update. sw.js serves the saved page at once and fetches a fresh copy behind it; when that copy differs
+   the worker posts "hm-update". The page reloads the next time it returns to the screen after 60 s+ away (never while
+   in use, at most once per 10 minutes). */
+(function(){let upd=false,hid=0;
+  try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="hm-update")upd=true;});}catch(e){}
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){hid=Date.now();return;}
+    if(!upd||!hid||Date.now()-hid<60e3)return;let last=0;try{last=+sessionStorage.getItem("hm_upd206")||0;}catch(e){}
+    if(Date.now()-last<600e3)return;try{sessionStorage.setItem("hm_upd206",String(Date.now()));}catch(e){}location.reload();});})();
+
 /* ===== boot ===== */
 function boot(){Object.keys(AGE).forEach(k=>delete AGE[k]);Object.assign(AGE,JSON.parse(JSON.stringify(AGE0)));S.ageSrc="standard age-curve priors";S.mode="snapshot";S.week=8;S.season=2026;buildSnapshot();buildOpp();S.fmt={type:"dynasty",qb:"sf"};S.leagues=[buildDemo()];selectLeague("demo");}
 setInterval(()=>{if(route()!=="home"||!$("#newsH")||!$("#sheet").hidden||!$("#pal").hidden)return;S.newsI=(S.newsI+1)%NEWS.length;const n=NEWS[S.newsI];const h=$("#newsH");h.classList.remove("fadein");void h.offsetWidth;h.classList.add("fadein");h.textContent=n.h;$("#newsS").textContent=n.src;$("#newsD").textContent=n.d;$("#newsDots").innerHTML=NEWS.map((_,i)=>`<i class="${i===S.newsI?"on":""}"></i>`).join("");},6500);
