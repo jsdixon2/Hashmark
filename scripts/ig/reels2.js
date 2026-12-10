@@ -105,6 +105,6 @@ async function render(kind,d,dir){const S=SC[kind](d);const fr=path.join(dir,'rf
   const over=await OV();for(const t of S.checks||[]){await pg.evaluate(t=>pose(t),t);for(const x of await OV())if(!over.includes(x))over.push(x+'@'+t.toFixed(1));}
   await b.close();
   execSync(`ffmpeg -y -loglevel error -framerate ${FPS} -i ${fr}/%05d.jpg -f lavfi -i anullsrc=r=44100:cl=stereo -shortest -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p -c:a aac -b:a 64k ${path.join(dir,'reel.mp4')}`);
-  if(process.env.IG_TEST==='1')for(const f of [Math.round(N*.35),Math.round(S.coverAt*FPS)]){const p=path.join(fr,String(f).padStart(5,'0')+'.jpg');if(fs.existsSync(p))console.log('REELB64 '+fs.readFileSync(p).toString('base64'));}
+  if(process.env.IG_TEST==='1')for(const f of [Math.round(N*.35),Math.round(S.coverAt*FPS),...(S.checks||[]).map(t=>Math.round(t*FPS))]){const p=path.join(fr,String(f).padStart(5,'0')+'.jpg');if(fs.existsSync(p))console.log('REELB64 '+fs.readFileSync(p).toString('base64'));}
   return {frames:N,over};}
 module.exports={render};
