@@ -50,7 +50,7 @@ async function histreel({C,STATE,wk,season,OUT,TAGS,posted,players,stats}){if(!w
   const rushTD=v('rushing_tds'),recTD=v('receiving_tds'),passTD=v('passing_tds'),ppr=g[5];
   const P=[],cap=[];   // panels for the reel, sentences for the caption
   // 1. how he did it (play-by-play when it matches the box score, else the box score)
-  {const b=c&&c.pb,it=[];const tds=(n,a,w)=>a&&a.length===n?`${w} of ${lens(a)}`:'';
+  {const b=c&&c.pb,it=[];const tds=(n,a,w)=>n&&a&&a.length===n?`${w} of ${lens(a)}`:'';
     if(pos==='QB'){it.push([`${b?`${b.pa_cmp} of ${b.pa_att}, `:''}${v('passing_yards')} passing yards`,b&&b.long_pass!=null?`longest completion ${b.long_pass} yards · ${v('interceptions')} INT`:`${v('interceptions')} interception${v('interceptions')===1?'':'s'}`]);
       if(passTD)it.push([`${passTD} TD pass${passTD===1?'':'es'}`,b&&b.td_pass.length===passTD?`from ${lens(b.td_pass)}`:'through the air']);
       if(rushTD||v('rushing_yards')>=20)it.push([`${v('carries')} runs, ${v('rushing_yards')} yards`,rushTD?`${rushTD} rushing TD${rushTD===1?'':'s'}${b&&b.td_runs.length===rushTD?` (${lens(b.td_runs)})`:''}`:'on the ground']);}
@@ -63,7 +63,7 @@ async function histreel({C,STATE,wk,season,OUT,TAGS,posted,players,stats}){if(!w
       if(b&&b.run20&&it.length<3)it.push([`${b.run20} run${b.run20===1?'':'s'} of 20+ yards`,`longest ${b.long_run}${b.succ!=null?` · ${Math.round(b.succ*100)}% success rate`:''}`]);}
     else{const ypr=(v('receiving_yards')/Math.max(1,v('receptions'))).toFixed(1);
       if(b){it.push([`${v('receptions')} catches on ${b.tgt} targets`,b.tm_tgt?`${pct(b.tgt,b.tm_tgt)}% of ${tm}’s targets`:`${ypr} yards a catch`]);
-        it.push([`${v('receiving_yards')} receiving yards`,`${ypr} a catch${b.long_rec!=null?` · longest ${b.long_rec}`:''}${b.air!=null?` · ${b.air} air yards`:''}`]);
+        it.push([`${v('receiving_yards')} receiving yards`,`${ypr} a catch${b.long_rec!=null?` · longest ${b.long_rec}`:''}${b.air!=null?` · ${b.air} air yards on catches`:''}`]);
         if(recTD)it.push([`${recTD} TD catch${recTD===1?'':'es'}`,b.td_recs.length===recTD?`from ${lens(b.td_recs)}`:'in the end zone']);}
       else it.push([`${v('receptions')} catches, ${v('receiving_yards')} yards`,`${ypr} yards a catch${recTD?` · ${recTD} TD${recTD===1?'':'s'}`:''}`]);}
     P.push({h:'How he did it',items:it.slice(0,3)});}
@@ -76,8 +76,9 @@ async function histreel({C,STATE,wk,season,OUT,TAGS,posted,players,stats}){if(!w
     else if(G.orec!=='0-0')it.push([`${op} came in ${G.orec}`,`${tm} came in ${G.rec}`]);
     P.push({h:'The game',items:it});}
   // 3. how rare
-  const wkLine=`Week ${wk}’s ${i===0?'biggest':ord(i+1)+'-biggest'} fantasy game since ${H.first}.`,topAll=c&&c.r<=25&&!recs.length;
-  if(c){const it=[];it.push(topAll?[`The ${i===0?'top':ord(i+1)} Week ${wk} game since ${H.first}`,`out of every QB, RB, WR and TE game played in Week ${wk}`]:[`#${c.r.toLocaleString('en-US')} of ${N.toLocaleString('en-US')} games`,`every QB, RB, WR and TE game since ${H.first}, by PPR points`]);
+  const W1=wk>=18?2021:H.first;   // week 18 exists only since the 17-game season (2021)
+  const wkLine=`Week ${wk}’s ${i===0?'biggest':ord(i+1)+'-biggest'} fantasy game since ${W1}.`,topAll=c&&c.r<=25&&!recs.length;
+  if(c){const it=[];it.push(topAll?[`The ${i===0?'top':ord(i+1)} Week ${wk} game since ${W1}`,`out of every QB, RB, WR and TE game played in Week ${wk}`]:[`#${c.r.toLocaleString('en-US')} of ${N.toLocaleString('en-US')} games`,`every QB, RB, WR and TE game since ${H.first}, by PPR points`]);
     if(c.nx){const d=ppr-c.nx[2];it.push(d>=0?[`${f1(d)} points clear of every ${pos} that week`,`next best: ${c.nx[0]} (${c.nx[1]}), ${f1(c.nx[2])}`]:[`Not even the top ${pos} that week`,`${c.nx[0]} (${c.nx[1]}) scored ${f1(c.nx[2])}`]);}
     it.push([`Finished ${pos}${c.sea[2]} that season`,`${f1(c.sea[0])} PPR points in ${c.sea[1]} games`]);
     P.push({h:'How rare',items:it});}
@@ -95,9 +96,9 @@ async function histreel({C,STATE,wk,season,OUT,TAGS,posted,players,stats}){if(!w
     const al=t=>t==='LA'?'LAR':t==='JAC'?'JAX':t,gm={};for(const x of SC.games||[])if(+x.wk===+wk){gm[al(x.a)]={o:x.h,at:'@',day:x.day,time:x.time};gm[al(x.h)]={o:x.a,at:'vs',day:x.day,time:x.time};}
     const pjm={};if(Array.isArray(PJ))for(const o of PJ)pjm[o.player_id]=o.stats||{};else Object.assign(pjm,PJ);
     const xs=[];for(const [pid,s] of Object.entries(pjm)){const p=FR[pid];if(!p||p.position!==pos||!p.team||p.injury_status||(p.status&&p.status!=='Active'))continue;const q=gm[al(p.team)];if(!q||!q.day)continue;
-      if(Date.parse(`${q.day}T${q.time||'13:00'}:00${etOff(q.day)}`)<=Date.now())continue;const pj=s.pts_half_ppr;const o=bb(pos,pj);if(!o)continue;xs.push({name:`${p.first_name} ${p.last_name}`,team:p.team,opp:`${q.at} ${q.o}`,boom:o.boom,pj});}
+      if(Date.parse(`${q.day}T${q.time||'13:00'}:00${etOff(q.day)}`)<=Date.now())continue;const pj=s.pts_half_ppr;const o=bb(pos,pj);if(!o)continue;xs.push({name:`${p.first_name} ${p.last_name}`,last:p.last_name,team:p.team,opp:`${q.at} ${q.o}`,boom:o.boom,pj});}
     xs.sort((a,b)=>b.boom-a.boom);tie=xs.slice(0,3);
-    if(tie.length===3)now.push([`Week ${wk}’s best boom odds at ${pos}`,tie.map(x=>`${x.name} ${Math.round(x.boom*100)}%`).join(' · ')]);}catch(e){console.log('history: this-season lines unavailable:',e.message);}
+    if(tie.length===3)now.push([`Week ${wk}’s best boom odds at ${pos}`,tie.map(x=>`${x.last} ${Math.round(x.boom*100)}%`).join(' · ')]);}catch(e){console.log('history: this-season lines unavailable:',e.message);}
   if(now.length)P.push({h:'Then and now',items:now});
   const fact=recs.length?`The most ${recs[0][1].label} in any regular-season game since ${H.first}${recs[0][1].names.length>1?' (tied)':''}.`:topAll?`The ${c.r===1?'':ord(c.r)+'-'}biggest fantasy game of any week since ${H.first}: #${c.r} of ${N.toLocaleString('en-US')}.`:wkLine;
   const d={wk,year:g[0],name:g[1],pos,team:tm,opp:op,big,bigLabel,fact,ppr,panels:P};const r=await require('./reels2.js').render('history',d,OUT);
