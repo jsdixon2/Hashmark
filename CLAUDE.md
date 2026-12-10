@@ -1089,6 +1089,16 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   diag_leagues (per-league summary health for HM_USER, numbers only), sw_check. crawl_live skips cards inside closed
   <details> (they have no innerText). avail_audit ignores outliers explained by an out/IR tag (Sleeper still projects some).
 - IG breakout list drops IR/PUP/suspended players only (same as verify.js season rule); a short Out tag stays in.
+- History reel v2 (owner "go" 2026-12-10, after the Clinton Portis post): data/history_ctx.json from
+  scripts/build_history_ctx.py (run after build_history.py in build-tm.yml; ~45 s, downloads every pbp season to /tmp/hm_dl):
+  per listed game rank of all games, next best at the position that week, half/std, season total + finish, score,
+  closing spread (games.csv spread_line = home margin) / total, records entering, defense PPR allowed to the position
+  entering (4+ games, else none), play-by-play facts only when pbp matches the box score exactly (522/540). It also rewrites
+  history.json team codes to that season's (player stats use today's LA/LAC/LV). extra.js histreel: intro + panels
+  How he did it / The game / How rare / Then and now (best game at the position this season from cdn Sleeper stat lines
+  scored with nflverse PPR rules; this week's top-3 boom odds at the position via bb.js, healthy players whose game is
+  ahead). post.verify + verifyMode make verify.js check only those names. QA: scripts/qa/hist_reel.js (live build, no
+  state, prints frames), scripts/qa/verify_test.js.
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
 experience and not have started in a lineup that season; no keeper pick cost. Co-manages one team with another owner.
