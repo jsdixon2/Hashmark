@@ -1291,12 +1291,14 @@ async function connectSleeper(username){const say=m=>{const st=$("#cstat");if(st
   const hist=await Promise.all(yrs.map(y=>sj(`${API}/stats/nfl/regular/${y}`).then(norm).catch(()=>({}))));
   LIVE={u,season,week,players,stats:wks.map((w,i)=>[w,norm(stats[i])]),proj:norm(proj),hist:yrs.map((y,i)=>[y,hist[i]]).filter(x=>Object.keys(x[1]).length)};
   say("Loading "+lgs.length+" league"+(lgs.length>1?"s":"")+"…");
-  const out=[];for(const l of lgs)out.push(await loadLeague(l,week));
+  const out=await Promise.all(lgs.map(l=>loadLeague(l,week)));/* v202: side by side, same order */
   S.leagues=out;S.mode="live";S.week=week;S.season=+season;LS.set("hm_user",username);selectLeague(out[0].id);}
 async function loadLeague(l,week){
-  const [rosters,users,mu]=await Promise.all([sj(`${API}/league/${l.league_id}/rosters`),sj(`${API}/league/${l.league_id}/users`),sj(`${API}/league/${l.league_id}/matchups/${week}`).catch(()=>[])]);
   const ps=(l.settings&&l.settings.playoff_week_start)||15;const fw=[];for(let w=week+1;w<ps&&fw.length<10;w++)fw.push(w);
-  const fut=await Promise.all(fw.map(w=>sj(`${API}/league/${l.league_id}/matchups/${w}`).catch(()=>[])));const tp=await sj(`${API}/league/${l.league_id}/traded_picks`).catch(()=>[]);
+  /* v202: every call for the league at once (was three rounds) */
+  const futP=Promise.all(fw.map(w=>sj(`${API}/league/${l.league_id}/matchups/${w}`).catch(()=>[]))),tpP=sj(`${API}/league/${l.league_id}/traded_picks`).catch(()=>[]);futP.catch(()=>{});
+  const [rosters,users,mu]=await Promise.all([sj(`${API}/league/${l.league_id}/rosters`),sj(`${API}/league/${l.league_id}/users`),sj(`${API}/league/${l.league_id}/matchups/${week}`).catch(()=>[])]);
+  const fut=await futP;const tp=await tpP;
   const teams=rosters.map(r=>{const us=users.find(x=>x.user_id===r.owner_id);const s=r.settings||{};return {id:r.roster_id,name:(us&&us.metadata&&us.metadata.team_name)||(us&&us.display_name)||("Team "+r.roster_id),owner:[us?us.display_name:"",...(r.co_owners||[]).map(c=>{const x=users.find(u=>u.user_id===c);return x?x.display_name:"";})].filter(Boolean).join(" & "),mine:r.owner_id===LIVE.u.user_id||(r.co_owners||[]).includes(LIVE.u.user_id),co:(r.co_owners||[]).length>0,players:(r.players||[]).filter(Boolean),ir:(r.reserve||[]).filter(Boolean),taxi:(r.taxi||[]).filter(Boolean),w:s.wins||0,l:s.losses||0,t:s.ties||0,pf:(s.fpts||0)+(s.fpts_decimal||0)/100,wp:s.waiver_position,fu:s.waiver_budget_used||0,div:s.division||0,ck:Object.keys(s).filter(k=>/chop|elim|guillotin/i.test(k)&&s[k]).map(k=>k+":"+s[k]).join(",")};});
   const idx=id=>teams.findIndex(t=>t.id===id);
   const pairs=arr=>{const g={};for(const m of arr||[]){if(m.matchup_id==null)continue;(g[m.matchup_id]=g[m.matchup_id]||[]).push(m);}return Object.values(g).filter(x=>x.length===2);};
@@ -9553,6 +9555,76 @@ async function wk200(){try{const n=S.nfl;if(!n||n.season_type!=="regular"||n._wk
   if(done&&j.games.some(g=>+g.wk===W+1))S.nfl={...n,display_week:W+1,_wk200:W};}catch(e){}}
 connectSleeper=(function(prev){return async function(...a){await wk200();return prev.apply(this,a);};})(connectSleeper);
 /* /v200 */
+
+/* ===== v202: first launch without the wait (owner 2026-12-09: "the first impression of a new user ... not a waiting
+   game"). Measured on a fake Sleeper through a simulated 4G phone (150 ms, 1.2 MB/s, CPU 4x): the form was ready at 2 s,
+   then 9.5 s of downloads one after another and 3 full warms of every league (data that arrived after the first warm
+   invalidated it). Same data, same numbers, in a different order:
+   1) the downloads every user needs (player list, weekly stats, projections, past seasons, league calibration) start
+      when the visitor taps the username box (or at once for a returning user), while they type;
+   2) the player list comes from a slim copy (cdn sleeper/players-lite.json, the fields the app reads, rebuilt every 30
+      min by scripts/injury_feed.py), falling back to Sleeper's full list; the device copy is written after launch;
+   3) leagues load side by side, and each league's calls go out together;
+   4) while the sign-in screen covers the app, live pages are not drawn (the Huddle used to warm every league under the
+      gate, then again when the NFL slate arrived); the slate is applied before the first Huddle. ===== */
+const PF202={m:new Map(),on:false,raw:null};
+function pf202Take(u){const p=PF202.m.get(u);if(p)PF202.m.delete(u);return p;}
+sj=(function(prev){PF202.raw=prev;return function(u){const p=pf202Take(u);if(p)return p.catch(()=>prev.apply(this,arguments));return prev.apply(this,arguments);};})(sj);
+let WK202=null;wk200=(function(prev){return function(){return WK202||(WK202=prev().finally(()=>{}));};})(wk200);
+let SCH202=null;function sch202(){return SCH202||(SCH202=fetch("data/sched.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null));}
+function pf202Start(why){try{if(PF202.on||!S.nfl||S.mode==="live")return;PF202.on=true;
+  (async()=>{try{await wk200();}catch(e){}const n=S.nfl,season=String(n.league_season||n.season),week=Math.max(1,Math.min(18,+(n.display_week||n.week||1)));
+    cachedPlayers().catch(()=>{});
+    const put=u=>{if(!PF202.m.has(u)){const p=PF202.raw(u);p.catch(()=>{});PF202.m.set(u,p);}};
+    for(let w=1;w<=week;w++)put(`${API}/stats/nfl/regular/${season}/${w}`);
+    put(`${API}/projections/nfl/regular/${season}/${week}`);
+    for(let y=S.trendFrom;y<+season;y++)put(`${API}/stats/nfl/regular/${y}`);
+    sch202();try{fetch("bt/sleeper_proj.json.gz",{cache:"force-cache"}).catch(()=>{});}catch(e){}
+    // unused prefetches expire (a visitor who never signs in keeps nothing in memory)
+    setTimeout(()=>{PF202.m.clear();},120000);})();}catch(e){}}
+/* slim player list first; then the old path (device copy < 24 h, else Sleeper's full list via the cdn) */
+cachedPlayers=(function(prev){let P=null;return function(){if(P)return P;P=(async()=>{
+    try{const d=await idb();const g=await new Promise(r=>{const q=d.transaction("k").objectStore("k").get("players");q.onsuccess=()=>r(q.result);q.onerror=()=>r(null);});if(g&&Date.now()-g.t<864e5&&g.v)return g.v;}catch(e){}
+    try{const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);const r=await fetch(CDN182+"/sleeper/players-lite.json",{cache:"no-cache",signal:c.signal});clearTimeout(t);
+      if(r.ok){const j=await r.json();if(j&&j.p&&j.built&&Date.now()/1e3-j.built<48*3600&&Object.keys(j.p).length>3000){
+        const save=()=>{try{idb().then(d=>d.transaction("k","readwrite").objectStore("k").put({t:j.built*1000,v:j.p},"players")).catch(()=>{});}catch(e){}};
+        (window.requestIdleCallback||setTimeout)(save,{timeout:20000});return j.p;}}}catch(e){}
+    return prev();})();P.catch(()=>{P=null;});return P;};})(cachedPlayers);
+/* draw nothing live under the sign-in screen while connecting */
+const CN202={on:0,skipped:0};
+render=(function(prev){return function(){if(CN202.on&&S.mode==="live"&&document.body.classList.contains("gated")){CN202.skipped++;return;}return prev.apply(this,arguments);};})(render);
+liveSlate=(function(prev){return async function(){if(S.mode!=="live")return;
+  try{const j=await sch202();SCH202=null;if(j&&+j.season===+S.season&&Array.isArray(j.games)){NFLS=j.games;applySlate();return;}}catch(e){}return prev.apply(this,arguments);};})(liveSlate);
+connectSleeper=(function(prev){return async function(...a){pf202Start("connect");CN202.on++;try{const r=await prev.apply(this,a);try{await warm202();}catch(e){}return r;}finally{CN202.on--;}};})(connectSleeper);
+/* 6) every league's summary is prepared before the sign-in screen lifts, one league at a time with a pause between, so
+   the screen keeps animating and says how far along it is (the same work wl165Warm did in one 2-3 s block after). */
+const yld202=()=>new Promise(r=>setTimeout(r,0));let WARM202=0;
+async function warm202(){if(S.mode!=="live"||!S.leagues||!S.L)return;const orig=S.L,pf=S.fmt,others=S.leagues.filter(L=>L!==orig&&!L.rip&&wl165Need(L));
+  const say=m=>{const st=document.getElementById("cstat");if(st)st.textContent=m;};const n=others.length+1;
+  if(!others.length)return;WARM202=1;WD196++;let swapped=false;
+  try{for(let i=0;i<others.length;i++){say(`Getting your leagues ready · ${i+1} of ${n}`);await yld202();const L=others[i];if(S.L!==orig&&!swapped)break;
+      swapped=true;S.L=L;S.fmt={...pf,type:L.type===2?"dynasty":L.type===1?"keeper":"redraft",qb:L.qb};rebuildLive(L);computeAll();try{leagueSummary(L);}catch(e){}try{leagueDigest(L);}catch(e){}}
+    say(`Getting your leagues ready · ${n} of ${n}`);await yld202();}
+  finally{if(swapped){S.L=orig;S.fmt=pf;rebuildLive(orig);computeAll();}WD196--;WARM202=0;}
+  try{leagueSummary(orig);leagueDigest(orig);}catch(e){}}
+lv130Refresh=(function(prev){return function(){if(WARM202)return Promise.resolve();return prev.apply(this,arguments);};})(lv130Refresh);
+/* start the shared downloads when the visitor shows intent on the sign-in screen */
+document.addEventListener("focusin",e=>{if(e.target&&e.target.id==="gU")pf202Start("focus");},true);
+document.addEventListener("pointerdown",e=>{if(e.target&&e.target.closest&&e.target.closest("#gU,#gGo,#gDemo,#gate .gbtn"))pf202Start("tap");},true);
+document.addEventListener("input",e=>{if(e.target&&e.target.id==="gU")pf202Start("type");},true);
+probeLive=(function(prev){return async function(){const ok=await prev.apply(this,arguments);try{const i=document.getElementById("gU");if(ok&&i&&(document.activeElement===i||i.value))pf202Start("probe");}catch(e){}return ok;};})(probeLive);
+/* 5) the score refresh (every 3 min, 30 s during games) dropped every league's summary, so the Huddle re-ran all leagues
+   (about 2 s on a mid-range phone) even when nothing had changed - and the first refresh fired seconds after launch.
+   Outside live games, summaries are kept when this league's matchup scores are unchanged; the first refresh waits its turn. */
+function mu202(){try{const L=S.L;if(!L||!L.matchups)return "";return L.matchups.map(p=>p.map(m=>m.i+":"+m.pts+":"+(m.starters||[]).join(",")).join("/")).join("|");}catch(e){return "";}}
+refreshLive=(function(prev){return async function(...a){const before=mu202(),keep=(S.leagues||[]).map(L=>[L,L._sum]);const r=await prev.apply(this,a);
+  try{const live=typeof lv130Live==="function"&&lv130Live();if(!live&&before&&mu202()===before)for(const [L,sm] of keep)if(sm&&!L._sum)L._sum=sm;}catch(e){}return r;};})(refreshLive);
+connectSleeper=(function(prev){return async function(...a){const r=await prev.apply(this,a);try{if(typeof LV130!=="undefined")LV130.last=Date.now();}catch(e){}return r;};})(connectSleeper);
+document.head.insertAdjacentHTML("beforeend",`<style>#gate .gbtn:disabled{position:relative;overflow:hidden}
+#gate .gbtn:disabled::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:40%;background:rgba(255,255,255,.85);border-radius:3px;animation:gb202 1.1s ease-in-out infinite;will-change:transform}
+@keyframes gb202{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+@media (prefers-reduced-motion:reduce){#gate .gbtn:disabled::after{animation:none;width:100%;opacity:.4}}</style>`);
+/* /v202 */
 
 /* ===== boot ===== */
 function boot(){Object.keys(AGE).forEach(k=>delete AGE[k]);Object.assign(AGE,JSON.parse(JSON.stringify(AGE0)));S.ageSrc="standard age-curve priors";S.mode="snapshot";S.week=8;S.season=2026;buildSnapshot();buildOpp();S.fmt={type:"dynasty",qb:"sf"};S.leagues=[buildDemo()];selectLeague("demo");}
