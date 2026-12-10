@@ -114,7 +114,7 @@ async function build(KIND,H){const {page,C,ageH,esc,posted,TAGS,ROWCSS,AD}=H;con
   if(ceil.length>=6){S1.push(page(`<div class="ey">${eyb}boom odds</div><h1>Need a big week?<br><span>Best boom odds.</span></h1>
      <div class="box" style="top:390px;padding:10px 36px">${ceil.map(x=>R(x.name,`${rng(x)} · bust ${BB.pc(x.bb.bust)}`,BB.pc(x.bb.boom),'boom')).join('')}</div>
      <div class="foot">${BB.DEF} Two per position.</div>`,CSS+`.rw{height:72px}`));
-    cap.push(`Best boom odds: ${ceil.map(x=>`${x.name} ${BB.pc(x.bb.boom)}`).join(', ')}.\n${BB.DEF}`);}
+    cap.push(`Best boom odds: ${POS.filter(p=>ceil.some(x=>x.pos===p)).map(p=>`${p} ${ceil.filter(x=>x.pos===p).map(x=>`${x.name} ${BB.pc(x.bb.boom)}`).join(', ')}`).join(' · ')}.\n${BB.DEF}`);}
   const envRow=x=>R(`${x.g.a} @ ${x.g.h}`,`${tlab(x.g.h)} · ${x.fav} by ${x.sp} · ${x.g.h} ${x.ih.toFixed(1)}, ${x.g.a} ${x.ia.toFixed(1)} implied${x.wx?' · '+esc(x.wx):''}`,x.tot,'over/under');
   if(env.length&&!early){S1.push(page(`<div class="ey">${eyb}game environment</div><h1>Shootouts,<br><span>slogs and weather.</span></h1>
      <div class="box" style="top:390px;padding:10px 36px"><div class="hd2 g">Highest totals</div>${hiTot.map(envRow).join('')}<div class="hd2 r" style="margin-top:12px">Lowest totals</div>${loTot.map(envRow).join('')}

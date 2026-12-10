@@ -14,6 +14,10 @@ async function call(method,url,params={}){const u=new URL(url.startsWith('http')
   const r=await fetch(u,{method,body,headers:{authorization:'Bearer '+TOK()}});const j=await r.json().catch(()=>({}));
   if(!r.ok||j.error)throw new Error(`${method} ${u.pathname}: ${r.status} ${(j.error&&j.error.message)||JSON.stringify(j).slice(0,300)}`);return j;}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+/* Instagram sometimes answers "Media ID is not available" right after a container reports FINISHED (a story failed this way
+   2026-12-08): publishing is retried up to 4 times, 6 s apart, for that error only. */
+async function publish(uid,creation){for(let i=0;;i++){try{return await call('POST',`/${uid}/media_publish`,{creation_id:creation});}
+  catch(e){if(i>=4||!/not available|9007|not ready/i.test(String(e&&e.message)))throw e;await sleep(6000);}}}
 async function ready(id,n=30,ms=4000){for(let i=0;i<n;i++){const s=await call('GET','/'+id,{fields:'status_code,status'});if(s.status_code==='FINISHED')return;
   if(s.status_code==='ERROR'||s.status_code==='EXPIRED')throw new Error('media '+id+' '+s.status_code+' '+(s.status||''));await sleep(ms);}throw new Error('media '+id+' not ready');}
 function parse(body){const m=body.match(/<!--\s*ig:(\{.*?\})\s*-->/s);if(!m)throw new Error('no ig data in issue');const meta=JSON.parse(m[1]);
@@ -31,14 +35,14 @@ function parse(body){const m=body.match(/<!--\s*ig:(\{.*?\})\s*-->/s);if(!m)thro
     else if(P.images.length===1){creation=(await call('POST',`/${uid}/media`,{image_url:P.images[0],caption:P.caption})).id;}
     else{const kids=[];for(const u of P.images.slice(0,10)){const k=(await call('POST',`/${uid}/media`,{image_url:u,is_carousel_item:'true'})).id;await ready(k);kids.push(k);}
       creation=(await call('POST',`/${uid}/media`,{media_type:'CAROUSEL',children:kids.join(','),caption:P.caption})).id;}
-    await ready(creation);const pub=await call('POST',`/${uid}/media_publish`,{creation_id:creation});
+    await ready(creation);const pub=await publish(uid,creation);
     let link='';try{link=(await call('GET','/'+pub.id,{fields:'permalink'})).permalink||'';}catch(e){}
     console.log(JSON.stringify({id:pub.id,permalink:link}));return;}
   // node publish.js reel <video url> <caption file>: Reels tab only (share_to_feed false), so the grid keeps the carousel
   if(CMD==='reel'){let uid=(process.env.IG_USER_ID||'').trim();if(!uid){if(FB())throw new Error('IG_USER_ID is required with a Facebook-type token');uid=String((await call('GET','/me',{fields:'user_id'})).user_id);}
     const cap=fs.readFileSync(B,'utf8').trim();if(cap.length>2200)throw new Error('caption is over 2,200 characters');
     const cov=process.argv[5];const c=(await call('POST',`/${uid}/media`,{media_type:'REELS',video_url:A,caption:cap,share_to_feed:process.env.REEL_FEED==='1'?'true':'false',...(cov?{cover_url:cov}:{})})).id;await ready(c,80,6000);
-    const pub=await call('POST',`/${uid}/media_publish`,{creation_id:c});let link='';try{link=(await call('GET','/'+pub.id,{fields:'permalink'})).permalink||'';}catch(e){}
+    const pub=await publish(uid,c);let link='';try{link=(await call('GET','/'+pub.id,{fields:'permalink'})).permalink||'';}catch(e){}
     console.log(JSON.stringify({id:pub.id,permalink:link}));return;}
   // node publish.js comments [days]: comments on our posts from the last N days (text + time + post link; no usernames kept)
   if(CMD==='comments'){const id=(process.env.IG_USER_ID||'').trim()||String((await call('GET','/me',{fields:'user_id'})).user_id);const days=+(A||14),since=Date.now()-days*864e5;

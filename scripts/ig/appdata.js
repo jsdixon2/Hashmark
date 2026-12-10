@@ -28,7 +28,7 @@ const D=await p.evaluate(async ([TR,RO])=>{const KO=x=>typeof kick199==='functio
   out.edges=(typeof exploits==='function'?exploits():[]).slice(0,12).map(e=>({id:e.p.id,name:nm(e.p),pos:e.p.pos,team:e.p.team,opp:e.m.opp,home:!!e.m.home,score:e.score,exp:+e.exp.toFixed(1),why:e.R.filter(r=>r[0]==='good').map(r=>r[1]).slice(0,2)}));
   // breakout odds (v121 model), players who haven't broken out yet
   out.brkAll={};Object.values(PL).forEach(x=>{if(POS.includes(x.pos)&&!x.broke&&fin(x.brk)&&x.brk>=.05)out.brkAll[x.id]=+x.brk.toFixed(3);});
-  out.brk=Object.values(PL).filter(x=>POS.includes(x.pos)&&!x.broke&&fin(x.brk)&&x.brk>=.1).sort((a,b)=>b.brk-a.brk).slice(0,10).map(x=>({id:x.id,name:nm(x),pos:x.pos,team:x.team,age:x.age,brk:+x.brk.toFixed(3),ppg:fin(x.ppg)?+x.ppg.toFixed(1):null}));
+  out.brk=Object.values(PL).filter(x=>POS.includes(x.pos)&&!x.broke&&fin(x.brk)&&x.brk>=.1).sort((a,b)=>b.brk-a.brk).slice(0,10).map(x=>({id:x.id,name:nm(x),pos:x.pos,team:x.team,age:x.age,brk:+x.brk.toFixed(3),ppg:fin(x.ppg)?+x.ppg.toFixed(1):null,inj:x.inj||null}));
   // defenses by position this week: what each defense allows to the position, and who faces it
   const dv={};for(const x of Object.values(PL)){if(!POS.includes(x.pos)||!x.team)continue;const m=matchup(x);if(!m||m.bye||!fin(m.allowed))continue;const k=x.pos+'|'+m.opp;if(!dv[k])dv[k]={pos:x.pos,def:m.opp,off:x.team,allowed:+m.allowed.toFixed(1),rank:m.rank,avg:+(AVG[x.pos]||0).toFixed(1),home:!m.home,final:!!(m.g&&m.g.final)};}
   out.dvp=Object.values(dv);
@@ -36,7 +36,7 @@ const D=await p.evaluate(async ([TR,RO])=>{const KO=x=>typeof kick199==='functio
   out.trend=(TR||[]).map(t=>({t,x:PL[t.player_id]})).filter(o=>o.x&&POS.includes(o.x.pos)).slice(0,15).map(({t,x})=>{const r=typeof rosPPG==='function'?rosPPG(x):null;return {id:x.id,name:nm(x),pos:x.pos,team:x.team,adds:t.count,ros:fin(r)?+r.toFixed(1):null};}).filter(o=>o.ros!=null);
   // streamers: low-rostered players in sampled Sleeper redraft leagues, scored like the app's Streamers card
   try{if(typeof TM!=='undefined'&&!TM&&typeof loadTeams==='function')await loadTeams();}catch(e){}
-  const CUT={QB:.4,RB:.4,WR:.4,TE:.4,K:.5,DEF:.5},MIN={QB:12,RB:4.5,WR:4.5,TE:4,K:6,DEF:5};out.stream=null;
+  const CUT={QB:.4,RB:.4,WR:.4,TE:.4,K:.5,DEF:.5},MIN={QB:12,RB:6,WR:6,TE:5,K:6,DEF:5}/* owner 2026-12-09: a 4.5-point RB is not a useful start: floors RB/WR 6, TE 5 */;out.stream=null;
   if(RO&&RO.pct&&typeof TM!=='undefined'&&TM){const st={week:S.week,cut:CUT,min:MIN,n:RO.n,built:RO.built,pos:{},pool:{}};
     for(const pos of ['QB','RB','WR','TE']){const xs=[];
       for(const x of Object.values(PL)){if(x.pos!==pos||!x.team||KO(x))continue;const pct=RO.pct[x.id]||0;if(pct>CUT[pos]-.01)continue;
