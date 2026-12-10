@@ -8964,7 +8964,7 @@ window.fetch=(function(prev){return async function(input,init){const u=typeof in
   if(!m)return prev.apply(this,arguments);
   const c=new AbortController(),t=setTimeout(()=>c.abort(),m.k==="players"?30000:8000);
   try{const r=await prev(m.u,{signal:c.signal,cache:"no-cache"});/* always revalidate: Cloudflare stretches browser max-age to 4 h; the edge answers 304 from its cache */clearTimeout(t);
-    const f=Date.parse(r.headers.get("x-fetched")||r.headers.get("last-modified")||""),age=isFinite(f)?Date.now()-f:0,max=ed201Old(m.u)?Infinity:m.k==="espn"?10*60e3:(ED182_ST[m.k]||ED182_ST.def);
+    const f=Date.parse(r.headers.get("x-fetched")||r.headers.get("last-modified")||""),age=isFinite(f)?Date.now()-f:0,max=ed201Old(m.u)?Infinity:m.k==="espn"?30*60e3:(ED182_ST[m.k]||ED182_ST.def);
     if(r.ok&&age<max){ED182.hit++;return r;}ED182.last=m.u+" "+r.status+" age "+Math.round(age/1000)+"s";}
   catch(e){clearTimeout(t);ED182.last=m.u+" "+(e&&e.name);}
   ED182.miss++;return prev.apply(this,arguments);};})(window.fetch);
@@ -9641,6 +9641,21 @@ async function cal202(){if(S.mode!=="live"||!S.leagues||typeof lgCalLoad!=="func
 lgCalLoad=(function(prev){return function(L){const known=L&&L._calP;const p=prev(L);if(!known&&p&&p.then)p.then(v=>{if(v&&L){L._sum=null;L._dg=null;}}).catch(()=>{});return p;};})(lgCalLoad);
 /* /v202 */
 
+/* ===== v204: fixes found by the live-site crawl (2026-12-09) =====
+   1) Other teams' pages (team-N) crashed in leagues whose trade deadline has passed: v192 makes tradeTargets return an
+      empty list there, but the team page reads .need/.targets from it. It now gets an empty set of targets and the
+      panel says trading is closed.
+   2) The ESPN game clock: the edge copy was refused when 10+ minutes old (the Worker refreshes it every 15 minutes
+      outside game windows) and the direct ESPN call is blocked by ESPN's CORS policy, so between games the app had no
+      clock at all. Copies are now used up to 30 minutes old (every minute during games). ===== */
+tradeTargets=(function(prev){return function(L,t){const r=prev.apply(this,arguments);if(Array.isArray(r)){let need="",surplus="";try{const nd=needs(L,t).sort((a,b)=>a.d-b.d);need=nd[0].pos;surplus=nd[nd.length-1].pos;}catch(e){}return {need,surplus,targets:[],closed204:true};}return r;};})(tradeTargets);
+vTeam=(function(prev){return function(i){let h=prev.apply(this,arguments);try{if(S.L&&typeof td192Open==="function"&&!td192Open(S.L)&&typeof h==="string")h=h.replace('<div class="empty">No clean targets found.','<div class="empty">Trading is closed in this league.');}catch(e){}return h;};})(vTeam);
+/* 3) "+-6.1 vs avg" (desktop depth chart on the live demo): a plus sign in front of a negative number. Any "+-" / "+−"
+      before a digit on a drawn page is shown as a plain minus. */
+function sg204(root){try{if(!root||!/\+[-−]\d/.test(root.textContent||""))return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))if(/\+[-−]\d/.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(/\+([-−])(?=\d)/g,"$1");}catch(e){}}
+render=(function(prev){return function(){const r=prev.apply(this,arguments);sg204(document.getElementById("view"));return r;};})(render);
+new MutationObserver(()=>{const v=document.getElementById("view");if(v&&/\+[-−]\d/.test(v.textContent||""))sg204(v);const sh=document.getElementById("sheetB");if(sh)sg204(sh);}).observe(document.getElementById("view")||document.body,{childList:true,subtree:true,characterData:true});
+/* /v204 */
 /* ===== boot ===== */
 function boot(){Object.keys(AGE).forEach(k=>delete AGE[k]);Object.assign(AGE,JSON.parse(JSON.stringify(AGE0)));S.ageSrc="standard age-curve priors";S.mode="snapshot";S.week=8;S.season=2026;buildSnapshot();buildOpp();S.fmt={type:"dynasty",qb:"sf"};S.leagues=[buildDemo()];selectLeague("demo");}
 setInterval(()=>{if(route()!=="home"||!$("#newsH")||!$("#sheet").hidden||!$("#pal").hidden)return;S.newsI=(S.newsI+1)%NEWS.length;const n=NEWS[S.newsI];const h=$("#newsH");h.classList.remove("fadein");void h.offsetWidth;h.classList.add("fadein");h.textContent=n.h;$("#newsS").textContent=n.src;$("#newsD").textContent=n.d;$("#newsDots").innerHTML=NEWS.map((_,i)=>`<i class="${i===S.newsI?"on":""}"></i>`).join("");},6500);
