@@ -51,6 +51,11 @@ async function run(env) {
   // ESPN scoreboard: every minute in game windows, else every 15 min
   if (live || await stale(env, "espn/scoreboard", 900)) jobs.push([ESPN, "espn/scoreboard", live ? TTL.espn : 300]);
   if (live || await stale(env, `espn/scoreboard/week/${week}`, 900)) jobs.push([`${ESPN}?seasontype=2&week=${week}`, `espn/scoreboard/week/${week}`, live ? TTL.espn : 300]);
+  // the app moves to next week once the shown week's games are over (v200, Tuesdays): keep next week's copies too
+  if (week < 18) {
+    if (await stale(env, `espn/scoreboard/week/${week + 1}`, 900)) jobs.push([`${ESPN}?seasontype=2&week=${week + 1}`, `espn/scoreboard/week/${week + 1}`, 300]);
+    if (await stale(env, `sleeper/stats/nfl/${stype}/${season}/${week + 1}`, 1800)) jobs.push([`${SL}/stats/nfl/${stype}/${season}/${week + 1}`, `sleeper/stats/nfl/${stype}/${season}/${week + 1}`, 600]);
+  }
   for (const j of jobs) { try { out.push(await copy(env, ...j)); } catch (e) { out.push({ key: j[1], ok: false, err: String(e) }); } }
   await env.DATA.put("_status.json", JSON.stringify({ at: now.toISOString(), season, week, live, results: out }), { httpMetadata: { contentType: "application/json", cacheControl: "no-cache" } });
   return out;
