@@ -35,22 +35,81 @@ function history({page,C,esc,STATE,wk,season,DATE}){if(!wk)return null;let H;try
     checks:[C(g[5]>20&&g[5]<80,`${g[5]} PPR points`),C(H.games>100000,`${H.games} games in the history file (${H.first}-${H.last})`),C(!used.has(id(g)),'not used before')]};}
 
 /* ---------- history as a reel (owner 2026-12-07: content that can be a reel is a reel; replaces the Wednesday story) ---------- */
-async function histreel({C,STATE,wk,season,OUT,TAGS,posted}){if(!wk)return null;let H;try{H=rj('data/history.json');}catch(e){return null;}
+const etOff=d=>{const f=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',timeZoneName:'shortOffset'}).formatToParts(new Date(d+'T17:00:00Z')).find(x=>x.type==='timeZoneName').value;const m=f.match(/GMT([+-]\d+)/);return m?`${m[1].startsWith('-')?'-':'+'}${String(Math.abs(+m[1])).padStart(2,'0')}:00`:'-05:00';};
+async function histreel({C,STATE,wk,season,OUT,TAGS,posted,players,stats}){if(!wk)return null;let H;try{H=rj('data/history.json');}catch(e){return null;}
   const key=`histreel-${season}-w${wk}`;if(posted(key)&&!process.env.IG_TEST)return null;
   const L=H.weeks[String(wk)];if(!L||!L.length)return null;const col=k=>H.cols.indexOf(k),used=new Set(STATE.hist||[]);
   const id=g=>`${g[0]}|${wk}|${g[1]}`;const i=L.findIndex(g=>!used.has(id(g)));if(i<0)return null;const g=L[i],v=k=>g[col(k)];
+  let X=null;try{X=rj('data/history_ctx.json');}catch(e){}const c=X&&X.ctx[id(g)]||null;
   const recs=Object.entries(H.records).filter(([k,r])=>k!=='fantasy_points_ppr'&&r.season===g[0]&&r.week===wk&&r.names.includes(g[1])&&v(k)===r.v);
-  const pos=g[2];let big,bigLabel,rows;
-  if(pos==='QB'){big=v('passing_tds')+v('rushing_tds');bigLabel='touchdowns';rows=[['Passing yards',v('passing_yards'),0],['Rushing yards',v('rushing_yards'),0],['PPR points',g[5],1]];}
-  else if(pos==='RB'){big=v('rushing_yards')+v('receiving_yards');bigLabel='yards from scrimmage';rows=[['Carries',v('carries'),0],['Touchdowns',v('rushing_tds')+v('receiving_tds'),0],['PPR points',g[5],1]];}
-  else{big=v('receptions');bigLabel='catches';rows=[['Receiving yards',v('receiving_yards'),0],['Touchdowns',v('receiving_tds'),0],['PPR points',g[5],1]];}
-  if(recs.length&&recs[0][0]==='receiving_yards'){big=v('receiving_yards');bigLabel='receiving yards';rows=[['Catches',v('receptions'),0],['Touchdowns',v('receiving_tds'),0],['PPR points',g[5],1]];}
-  if(recs.length&&recs[0][0]==='rushing_yards'){big=v('rushing_yards');bigLabel='rushing yards';rows=[['Carries',v('carries'),0],['Touchdowns',v('rushing_tds')+v('receiving_tds'),0],['PPR points',g[5],1]];}
-  const fact=recs.length?`The most ${recs[0][1].label} in any regular-season game since ${H.first}${recs[0][1].names.length>1?' (tied)':''}.`:`Week ${wk}’s ${i===0?'biggest':ord(i+1)+'-biggest'} fantasy game since ${H.first}.`;
-  const d={wk,year:g[0],name:g[1],pos,team:g[3],opp:g[4],big,bigLabel,rows,fact};const r=await require('./reels2.js').render('history',d,OUT);
-  const checks=[C(g[5]>20&&g[5]<80,`${g[5]} PPR points`),C(H.games>100000,`${H.games} games in the history file`),C(!used.has(id(g)),'game not used before'),C(!r.over.length,`layout fits (${r.over.join(',')||'ok'})`)];
+  const pos=g[2],tm=g[3],op=g[4];let big,bigLabel;
+  if(pos==='QB'){big=v('passing_tds')+v('rushing_tds');bigLabel='touchdowns';}else if(pos==='RB'){big=v('rushing_yards')+v('receiving_yards');bigLabel='yards from scrimmage';}else{big=v('receptions');bigLabel='catches';}
+  if(recs.length&&recs[0][0]==='receiving_yards'){big=v('receiving_yards');bigLabel='receiving yards';}
+  if(recs.length&&recs[0][0]==='rushing_yards'){big=v('rushing_yards');bigLabel='rushing yards';}
+  const N=X?X.games:H.games,f1=x=>(+x).toFixed(1),pct=(a,b)=>Math.round(100*a/b),lens=a=>a.length===1?`${a[0]} yard${a[0]===1?'':'s'}`:`${a.slice(0,-1).join(', ')} and ${a[a.length-1]} yards`;
+  const rushTD=v('rushing_tds'),recTD=v('receiving_tds'),passTD=v('passing_tds'),ppr=g[5];
+  const P=[],cap=[];   // panels for the reel, sentences for the caption
+  // 1. how he did it (play-by-play when it matches the box score, else the box score)
+  {const b=c&&c.pb,it=[];const tds=(n,a,w)=>a&&a.length===n?`${w} of ${lens(a)}`:'';
+    if(pos==='QB'){it.push([`${b?`${b.pa_cmp} of ${b.pa_att}, `:''}${v('passing_yards')} passing yards`,b&&b.long_pass!=null?`longest completion ${b.long_pass} yards · ${v('interceptions')} INT`:`${v('interceptions')} interception${v('interceptions')===1?'':'s'}`]);
+      if(passTD)it.push([`${passTD} TD pass${passTD===1?'':'es'}`,b&&b.td_pass.length===passTD?`from ${lens(b.td_pass)}`:'through the air']);
+      if(rushTD||v('rushing_yards')>=20)it.push([`${v('carries')} runs, ${v('rushing_yards')} yards`,rushTD?`${rushTD} rushing TD${rushTD===1?'':'s'}${b&&b.td_runs.length===rushTD?` (${lens(b.td_runs)})`:''}`:'on the ground']);}
+    else if(pos==='RB'){const ypc=v('carries')?(v('rushing_yards')/v('carries')).toFixed(1):'0';
+      const ru=v('carries')>0?[`${v('carries')} carries, ${v('rushing_yards')} yards`,b&&b.tm_rush?`${pct(b.car,b.tm_rush)}% of ${tm}’s runs · ${ypc} a carry`:`${ypc} yards a carry`]:null;
+      const re=v('receptions')>0?[`${v('receptions')} catch${v('receptions')===1?'':'es'}, ${v('receiving_yards')} yards`,b?`on ${b.tgt} target${b.tgt===1?'':'s'}${b.long_rec!=null?` · longest ${b.long_rec}`:''}`:`${(v('receiving_yards')/v('receptions')).toFixed(1)} a catch`]:null;
+      const T=rushTD+recTD,parts=[tds(rushTD,b&&b.td_runs,rushTD===1?'a run':'runs'),tds(recTD,b&&b.td_recs,recTD===1?'a catch':'catches')].filter(Boolean);
+      const td=T?[`${T} touchdown${T===1?'':'s'}`,parts.length===(rushTD?1:0)+(recTD?1:0)&&parts.length?parts.join(' · '):`${rushTD} rushing, ${recTD} receiving`]:null;
+      const main=v('receiving_yards')>v('rushing_yards')?[re,ru]:[ru,re];it.push(...[main[0],td,main[1]].filter(Boolean));
+      if(b&&b.run20&&it.length<3)it.push([`${b.run20} run${b.run20===1?'':'s'} of 20+ yards`,`longest ${b.long_run}${b.succ!=null?` · ${Math.round(b.succ*100)}% success rate`:''}`]);}
+    else{const ypr=(v('receiving_yards')/Math.max(1,v('receptions'))).toFixed(1);
+      if(b){it.push([`${v('receptions')} catches on ${b.tgt} targets`,b.tm_tgt?`${pct(b.tgt,b.tm_tgt)}% of ${tm}’s targets`:`${ypr} yards a catch`]);
+        it.push([`${v('receiving_yards')} receiving yards`,`${ypr} a catch${b.long_rec!=null?` · longest ${b.long_rec}`:''}${b.air!=null?` · ${b.air} air yards`:''}`]);
+        if(recTD)it.push([`${recTD} TD catch${recTD===1?'':'es'}`,b.td_recs.length===recTD?`from ${lens(b.td_recs)}`:'in the end zone']);}
+      else it.push([`${v('receptions')} catches, ${v('receiving_yards')} yards`,`${ypr} yards a catch${recTD?` · ${recTD} TD${recTD===1?'':'s'}`:''}`]);}
+    P.push({h:'How he did it',items:it.slice(0,3)});}
+  // 2. the game
+  if(c&&c.g){const G=c.g,it=[];const res=G.pf>G.pa?'Won':G.pf<G.pa?'Lost':'Tied';
+    it.push([`${tm} ${G.pf}, ${op} ${G.pa}`,`${res}${G.ot?' in overtime':''} ${G.home?'at home':'on the road'}${G.div?' · division game':''}`]);
+    if(G.fav!=null&&G.tot!=null)it.push([G.fav>0?`${tm} favored by ${G.fav}`:G.fav<0?`${op} favored by ${-G.fav}`:'A pick ’em',`total ${G.tot}; the teams combined for ${G.pf+G.pa}`]);
+    if(c.dv){const [a,r,n,avg]=c.dv,lab=r<=n/3?ord(r)+'-most':r>n-n/3?ord(n-r+1)+'-fewest':null;
+      it.push([`${op} came in ${G.orec}`,lab?`${lab} PPR allowed to ${pos}s (${f1(a)} a game, average ${f1(avg)})`:`about average against ${pos}s (${f1(a)} PPR a game, average ${f1(avg)})`]);}
+    else if(G.orec!=='0-0')it.push([`${op} came in ${G.orec}`,`${tm} came in ${G.rec}`]);
+    P.push({h:'The game',items:it});}
+  // 3. how rare
+  const wkLine=`Week ${wk}’s ${i===0?'biggest':ord(i+1)+'-biggest'} fantasy game since ${H.first}.`,topAll=c&&c.r<=25&&!recs.length;
+  if(c){const it=[];it.push(topAll?[`The ${i===0?'top':ord(i+1)} Week ${wk} game since ${H.first}`,`out of every QB, RB, WR and TE game played in Week ${wk}`]:[`#${c.r.toLocaleString('en-US')} of ${N.toLocaleString('en-US')} games`,`every QB, RB, WR and TE game since ${H.first}, by PPR points`]);
+    if(c.nx){const d=ppr-c.nx[2];it.push(d>=0?[`${f1(d)} points clear of every ${pos} that week`,`next best: ${c.nx[0]} (${c.nx[1]}), ${f1(c.nx[2])}`]:[`Not even the top ${pos} that week`,`${c.nx[0]} (${c.nx[1]}) scored ${f1(c.nx[2])}`]);}
+    it.push([`Finished ${pos}${c.sea[2]} that season`,`${f1(c.sea[0])} PPR points in ${c.sea[1]} games`]);
+    P.push({h:'How rare',items:it});}
+  // 4. then vs now: other scoring, the best game at his position this season, this week's best boom odds there
+  const now=[];let tie=[];
+  if(c&&Math.abs(c.half-ppr)>.05)now.push([`${f1(c.half)} half-PPR · ${f1(c.std)} standard`,`the same game in other scoring`]);
+  try{const PL=await players();const pts=s=>(s.pass_yd||0)*.04+(s.pass_td||0)*4-(s.pass_int||0)*2+(s.rush_yd||0)*.1+(s.rush_td||0)*6+(s.rec||0)+(s.rec_yd||0)*.1+(s.rec_td||0)*6-(s.fum_lost||0)*2+((s.pass_2pt||0)+(s.rush_2pt||0)+(s.rec_2pt||0))*2;
+    let best=null;for(let w=1;w<wk;w++){const M=await stats(season,w,true);if(!M)continue;for(const [pid,s] of Object.entries(M)){const p=PL[pid];if(!p||p.position!==pos||!s)continue;const x=pts(s);
+      if(!best||x>best.x)best={x,w,name:`${p.first_name} ${p.last_name}`,team:p.team,sl:s.pts_ppr};}}
+    if(best&&best.x>10)now.push([`Best ${pos} game of ${season}: ${f1(best.x)}`,`${best.name}, Week ${best.w}${best.x<ppr?` · ${f1(ppr-best.x)} short of this one`:''}`]);
+    // this week's best boom odds at the position (Sleeper's half-PPR projection, healthy players whose game is still ahead)
+    const {bb}=require('./bb.js');const get=async u=>{const r=await fetch(u,{signal:AbortSignal.timeout(60000)});if(!r.ok)throw new Error(u);return r.json();};
+    const PJ=await get(`https://cdn.hashmarkff.com/sleeper/projections/nfl/regular/${season}/${wk}`).catch(()=>get(`https://api.sleeper.app/v1/projections/nfl/regular/${season}/${wk}`));
+    const FR=await get('https://api.sleeper.app/v1/players/nfl');const SC=rj('data/sched.json');
+    const al=t=>t==='LA'?'LAR':t==='JAC'?'JAX':t,gm={};for(const x of SC.games||[])if(+x.wk===+wk){gm[al(x.a)]={o:x.h,at:'@',day:x.day,time:x.time};gm[al(x.h)]={o:x.a,at:'vs',day:x.day,time:x.time};}
+    const pjm={};if(Array.isArray(PJ))for(const o of PJ)pjm[o.player_id]=o.stats||{};else Object.assign(pjm,PJ);
+    const xs=[];for(const [pid,s] of Object.entries(pjm)){const p=FR[pid];if(!p||p.position!==pos||!p.team||p.injury_status||(p.status&&p.status!=='Active'))continue;const q=gm[al(p.team)];if(!q||!q.day)continue;
+      if(Date.parse(`${q.day}T${q.time||'13:00'}:00${etOff(q.day)}`)<=Date.now())continue;const pj=s.pts_half_ppr;const o=bb(pos,pj);if(!o)continue;xs.push({name:`${p.first_name} ${p.last_name}`,team:p.team,opp:`${q.at} ${q.o}`,boom:o.boom,pj});}
+    xs.sort((a,b)=>b.boom-a.boom);tie=xs.slice(0,3);
+    if(tie.length===3)now.push([`Week ${wk}’s best boom odds at ${pos}`,tie.map(x=>`${x.name} ${Math.round(x.boom*100)}%`).join(' · ')]);}catch(e){console.log('history: this-season lines unavailable:',e.message);}
+  if(now.length)P.push({h:'Then and now',items:now});
+  const fact=recs.length?`The most ${recs[0][1].label} in any regular-season game since ${H.first}${recs[0][1].names.length>1?' (tied)':''}.`:topAll?`The ${c.r===1?'':ord(c.r)+'-'}biggest fantasy game of any week since ${H.first}: #${c.r} of ${N.toLocaleString('en-US')}.`:wkLine;
+  const d={wk,year:g[0],name:g[1],pos,team:tm,opp:op,big,bigLabel,fact,ppr,panels:P};const r=await require('./reels2.js').render('history',d,OUT);
+  const items=P.flatMap(p=>p.items).flat().join(' ');
+  const checks=[C(ppr>20&&ppr<80,`${ppr} PPR points`),C(H.games>100000,`${H.games} games in the history file`),C(!used.has(id(g)),'game not used before'),
+    C(!!c,`story behind the game found (${c?`rank ${c.r}, ${c.pb?'play-by-play matches the box score':'box score only'}, ${c.g?'schedule':'no schedule'}, ${c.dv?'defense rank':'no defense rank'}`:'none'})`),
+    C(P.length>=3,`${P.length} panels: ${P.map(p=>p.h+' '+p.items.length).join(', ')}`),C(!/NaN|undefined|null|Infinity/.test(items),'no NaN/undefined in the panels'),
+    C(!c||!c.pb||(c.pb.car===v('carries')),'play-by-play carries = box score carries'),C(!r.over.length,`layout fits (${r.over.join(',')||'ok'})`)];
+  const thisWk=tie.length===3?`\n\nThis week (${wk}), best boom odds at ${pos} (Sleeper’s projection, healthy players): ${tie.map(x=>`${x.name} (${x.team} ${x.opp}) ${Math.round(x.boom*100)}%`).join(', ')}. A boom = ${pos==='TE'?'top-6':'top-12'} ${pos} week.`:'';
   return {key,reel:true,hist:[id(g)],checks,html:[],title:`This week in fantasy history: week ${wk}, ${g[0]} ${g[1]}`,
-    caption:`This week in fantasy history: Week ${wk}, ${g[0]}. ${g[1]} (${pos}, ${g[3]}) vs ${g[4]}: ${big} ${bigLabel}, ${rows.map(r=>`${r[2]?(+r[1]).toFixed(1):r[1]} ${r[0].replace(/^PPR/,'PPR').toLowerCase().replace('ppr','PPR')}`).join(', ')}.\n\n${fact}\n\nStats: nflverse (CC-BY 4.0), every regular-season game since ${H.first}.\n\n${TAGS}`};}
+    verify:tie.map(x=>x.name),verifyMode:'week',
+    caption:`This week in fantasy history: Week ${wk}, ${g[0]}. ${g[1]} (${pos}, ${tm}) vs ${op}: ${big} ${bigLabel}, ${f1(ppr)} PPR points.\n\n${fact}\n\n${P.filter(p=>p.h!=='Then and now'||true).map(p=>`${p.h}\n${p.items.filter(x=>!/boom odds/.test(x[0])).map(x=>`• ${x[0]} — ${x[1]}`).join('\n')}`).join('\n\n')}${thisWk}\n\nStats: nflverse (CC-BY 4.0): weekly stats, schedules and play-by-play since ${H.first}. Betting lines from nflverse schedules.\n\n${TAGS}`};}
 
 /* ---------- the one big call (Mondays, from Sunday's recap disagreements saved in state.calls) ---------- */
 async function call({C,STATE,OUT,TAGS,posted}){const et=ET();const y=new Date(Date.UTC(+et.year,+et.month-1,+et.day)-864e5).toISOString().slice(0,10);
