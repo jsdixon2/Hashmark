@@ -18,7 +18,7 @@ const J=async u=>{for(let i=0;i<3;i++){try{const r=await fetch(u);if(r.ok)return
    o.inj=typeof INJ199!=='undefined'?{built:INJ199.built||0}:null;
    /* projection outliers (owner 2026-12-09 "use models to locate statistical outliers"): Hashmark minus Sleeper for this
       week, robust z per position (median / 1.4826 x MAD); |z| > 4 and a 4+ point gap is an outlier worth a look */
-   try{const R={};for(const p of Object.values(PL)){if(!['QB','RB','WR','TE'].includes(p.pos)||!p.team||p.team==='FA')continue;let h=null;try{const x=hmProj(p);h=x&&!x.bye?x.m:null;}catch(e){}
+   try{const R={};for(const p of Object.values(PL)){if(!['QB','RB','WR','TE'].includes(p.pos)||!p.team||p.team==='FA')continue;let h=null;try{const x=hmProj(p);h=x&&!x.bye&&!x.out?x.m:null;/* out/IR players are explained (Sleeper sometimes still projects them) */}catch(e){}
        const sl=p.proj;if(h==null||sl==null||!(h>=3||sl>=3))continue;(R[p.pos]=R[p.pos]||[]).push({id:p.id,name:nm(p),pos:p.pos,h,sl,d:h-sl});}
      const med=a=>{const v=a.slice().sort((x,y)=>x-y);return v.length?v[Math.floor(v.length/2)]:0;};o.out=[];
      for(const [ps,rows] of Object.entries(R)){const m=med(rows.map(r=>r.d)),mad=1.4826*med(rows.map(r=>Math.abs(r.d-m)))||1;for(const r of rows){r.z=(r.d-m)/mad;if(Math.abs(r.z)>4&&Math.abs(r.d)>=4)o.out.push(r);}}
