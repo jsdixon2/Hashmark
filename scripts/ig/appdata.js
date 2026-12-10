@@ -7,8 +7,8 @@ p.on('pageerror',e=>console.log('pageerror',e.message));
 // IG_FRESH=1 (Sunday posts): serve the app a player list fetched from Sleeper right now (the shared copy refreshes every
 // 6 h, too slow for game-day inactives); its injury statuses also go into the output for the inactives slide.
 let FRESH=null;if(process.env.IG_FRESH==='1'){try{const r=await fetch('https://api.sleeper.app/v1/players/nfl',{signal:AbortSignal.timeout(90000)});if(r.ok)FRESH=await r.text();}catch(e){console.log('fresh players failed',e.message);}
-  if(FRESH&&FRESH.length>1e6)await p.route(u=>/\/(sleeper|v1)\/players\/nfl$/.test(u.pathname),r=>r.fulfill({status:200,contentType:'application/json',body:FRESH,
-    headers:{'access-control-allow-origin':'*','cache-control':'no-store','last-modified':new Date().toUTCString(),'x-fetched':new Date().toISOString()}}));else FRESH=null;}
+  if(FRESH&&FRESH.length>1e6){await p.route(u=>/\/sleeper\/players-lite\.json$/.test(u.pathname),r=>r.fulfill({status:200,contentType:'application/json',body:'{"built":'+Math.floor(Date.now()/1000)+',"p":'+FRESH+'}',headers:{'access-control-allow-origin':'*','cache-control':'no-store'}}));/* v202: the app reads the slim list first */await p.route(u=>/\/(sleeper|v1)\/players\/nfl$/.test(u.pathname),r=>r.fulfill({status:200,contentType:'application/json',body:FRESH,
+    headers:{'access-control-allow-origin':'*','cache-control':'no-store','last-modified':new Date().toUTCString(),'x-fetched':new Date().toISOString()}}));}else FRESH=null;}
 // Posts look ahead: on Tuesdays Sleeper's display_week still shows the finished week while week has moved on, so the app
 // would build streamers / this-or-that for games already played. Serve the app the upcoming week (owner 2026-12-08).
 try{const st=await (await fetch('https://api.sleeper.app/v1/state/nfl',{signal:AbortSignal.timeout(20000)})).json();

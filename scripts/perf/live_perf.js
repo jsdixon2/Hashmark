@@ -7,7 +7,8 @@ const USER=process.argv[2],THR=+(process.argv[3]||1),SECS=+(process.argv[4]||90)
 const mask=u=>{try{const x=new URL(u);return x.host+x.pathname.replace(/\d{6,}/g,'#').replace(/\/user\/[^/]+/,'/user/U').replace(/\/\d{4}\b/g,'/Y').replace(/\/\d{1,2}$/,'/W');}catch(e){return u.slice(0,60);}};
 const race=(pr,ms)=>Promise.race([pr,new Promise(r=>setTimeout(()=>r('TIMEOUT'),ms))]);
 (async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
- await ctx.addInitScript(u=>{try{if(!localStorage.getItem('hm_user'))localStorage.setItem('hm_user',u);}catch(e){}},USER);
+ if(!process.env.NEWUSER)await ctx.addInitScript(u=>{try{if(!localStorage.getItem('hm_user'))localStorage.setItem('hm_user',u);}catch(e){}},USER);
+ await ctx.addInitScript(()=>{window.__h=null;setInterval(()=>{try{if(window.__h==null&&typeof S!=='undefined'&&S.mode==='live'){const v=document.querySelector('#view'),g=document.querySelector('#gate');if(v&&/Week \d+/.test(v.innerText||'')&&!(g&&g.classList.contains('on')))window.__h=Math.round(performance.now());}}catch(e){}},100);});
  for(const run of ['first launch','reopen']){
   const p=await ctx.newPage();const cdp=await ctx.newCDPSession(p);await cdp.send('Emulation.setCPUThrottlingRate',{rate:THR});if(process.env.NET==='4g'){await cdp.send('Network.enable');await cdp.send('Network.emulateNetworkConditions',{offline:false,latency:150,downloadThroughput:1.2e6,uploadThroughput:4e5});}
   const req={},bytes={},tl=[];let nreq=0;const t0=Date.now();
@@ -15,6 +16,8 @@ const race=(pr,ms)=>Promise.race([pr,new Promise(r=>setTimeout(()=>r('TIMEOUT'),
   p.on('requestfinished',async r=>{try{const s=await r.sizes();const k=mask(r.url());bytes[k]=(bytes[k]||0)+s.responseBodySize;}catch(e){}});
   await cdp.send('Profiler.enable');await cdp.send('Profiler.setSamplingInterval',{interval:4000});await cdp.send('Profiler.start');
   await p.goto(SITE,{waitUntil:'commit'});
+  let tSub=null;if(process.env.NEWUSER&&run==='first launch'){try{await p.waitForSelector('#gU',{timeout:30000});const tf=await p.evaluate(()=>Math.round(performance.now()));await p.waitForTimeout(600);await p.tap('#gU').catch(()=>p.click('#gU'));
+    await p.keyboard.type(USER,{delay:140});await p.keyboard.press('Enter');tSub=await p.evaluate(()=>Math.round(performance.now()));console.log(run,'sign-in form ready at',tf,'ms, submitted at',tSub,'ms');}catch(e){console.log('new-user flow failed',e.message);}}
   const pings=[];let live=null,stuck=0,locker=null;
   for(let s=1;s<=SECS;s++){await new Promise(r=>setTimeout(r,1000));const ts=Date.now();
     const st=await race(p.evaluate(()=>({m:typeof S!=='undefined'&&S.mode,n:typeof S!=='undefined'&&(S.leagues||[]).length,r:location.hash,h:typeof HX!=='undefined'&&HX&&HX.data?1:0,txt:(document.querySelector('#view')||{}).innerText?.slice(0,0)})),4000);
@@ -25,6 +28,7 @@ const race=(pr,ms)=>Promise.race([pr,new Promise(r=>setTimeout(()=>r('TIMEOUT'),
       if(locker&&typeof locker==='number'&&st.r==='#stats'){const ok=await race(p.evaluate(()=>/Sleeper-wide/i.test(document.querySelector('#view')?.innerText||'')),3000);if(ok===true){console.log(run,'Locker shows Sleeper-wide after',Date.now()-locker,'ms');locker='done';}}}
   }
   try{const fcp=await race(p.evaluate(()=>{const e=performance.getEntriesByName('first-contentful-paint')[0];const n=performance.getEntriesByType('navigation')[0];return {fcp:e?Math.round(e.startTime):null,dom:n?Math.round(n.domContentLoadedEventEnd):null,load:n?Math.round(n.loadEventEnd):null};}),3000);console.log(run,'paint',JSON.stringify(fcp),'· total',Math.round(Object.values(bytes).reduce((a,b)=>a+b,0)/1024),'KB transferred (bodies)',process.env.NET==='4g'?'· 4G throttle':'');}catch(e){}
+  try{const hh=await race(p.evaluate(()=>window.__h),3000);if(hh&&hh!=='TIMEOUT')console.log(run,'Huddle on screen at',hh,'ms',tSub?`(${hh-tSub} ms after submit)`:'');}catch(e){}
   console.log(run,`CPU ${THR}x · ${nreq} requests · pings (ms per 1 s check, X = page frozen 4 s+):`,pings.join(' '));
   const kk=await race(p.evaluate(()=>window.__k),5000);if(kk&&kk!=='TIMEOUT'){console.log(' calls after live (fn caller chain: count):');Object.entries(kk).sort((a,b)=>b[1]-a[1]).slice(0,25).forEach(([k,v])=>console.log(`  ${String(v).padStart(5)}  ${k.slice(0,160)}`));}
   const rq=Object.entries(req).sort((a,b)=>b[1]-a[1]);console.log(' requests by endpoint:');rq.slice(0,35).forEach(([k,v])=>console.log(`  ${String(v).padStart(5)}  ${String(Math.round((bytes[k]||0)/1024)).padStart(6)} KB  ${k}`));
