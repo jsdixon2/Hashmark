@@ -51,21 +51,29 @@ SC.call=d=>{const vals=[d.hm,d.sl,d.a];let lo=Math.floor(Math.min(...vals)/4)*4-
   js:`window.pose=t=>{inn('ey',t,.1);inn('h',t,.3);inn('ln',t,.8,.4,0);document.querySelectorAll('.tk').forEach(e=>{e.style.opacity=cl((t-.9)/.4)});
   inn('sl',t,1.4,.5,-40);inn('hm',t,2.8,.5,-40);const q=inn('q',t,4.2,.4,20);document.getElementById('q').style.opacity=q*(1-cl((t-5.6)/.3));
   inn('ac',t,5.6,.35,60);cnt('acn',t,5.6,1.1,${+d.a},1);inn('v',t,7.0,.5);endc(t,9.6);};`,coverAt:8.8};};
-/* this week in history: d = {wk, year, name, pos, team, opp, big, bigLabel, rows:[[label,value,dec]], fact} */
-SC.history=d=>{const n=Math.round(d.big),tally=n<=40;
-  return {dur:11,css:`
+/* this week in history: d = {wk, year, name, pos, team, opp, big, bigLabel, fact, panels:[{h, items:[[bold, sub]]}]}
+   (owner 2026-12-09: elaborate on the performance) intro with the big number, then one panel per part of the story */
+SC.history=d=>{const n=Math.round(d.big),tally=n<=40,PN=(d.panels||[]).slice(0,4),T0=5.6,PD=5.2,end=T0+PN.length*PD+.2;
+  return {dur:end+2.6,checks:[3.2,...PN.map((_,i)=>T0+i*PD+3.6)],css:`
  h1{position:absolute;left:96px;right:150px;top:400px;font:800 92px/1 Inter;letter-spacing:-.04em}h1 small{display:block;font:600 34px Inter;color:#8E8E93;letter-spacing:0;margin-top:16px}
  #big{position:absolute;left:96px;top:620px;font:800 300px/1 SG;letter-spacing:-.05em;color:#FF7A2E}#bigl{position:absolute;left:100px;top:930px;font:700 44px Inter;color:#C7C7CC}
  #tal{position:absolute;left:96px;right:150px;top:1020px;display:grid;grid-template-columns:repeat(${n>22?14:11},1fr);gap:12px}#tal i{height:${n>22?56:70}px;border-radius:12px;background:#1C1D21}#tal i.on{background:linear-gradient(180deg,#FF7A2E,#E85A0C)}
- .st{position:absolute;left:96px;right:150px;display:flex;justify-content:space-between;font:600 40px Inter;color:#8E8E93;padding:22px 0;border-bottom:1px solid #232429}.st b{font:800 48px SG;color:#F5F5F7}
- #fact{position:absolute;left:96px;right:150px;top:1480px;padding:30px 38px;border-radius:30px;background:#1A120C;border:2px solid rgba(255,122,46,.45);font:700 36px/1.35 Inter;color:#F5F5F7}`,
+ #pp{position:absolute;left:96px;right:150px;top:${tally?1260:1080}px;font:700 44px Inter;color:#F5F5F7}#pp b{font:800 64px SG;color:#FF7A2E;margin-right:14px}
+ #fact{position:absolute;left:96px;right:150px;top:1440px;padding:30px 38px;border-radius:30px;background:#1A120C;border:2px solid rgba(255,122,46,.45);font:700 36px/1.35 Inter;color:#F5F5F7}
+ .pn{position:absolute;left:96px;right:150px;top:640px;opacity:0}.pn h2{font:800 30px Inter;letter-spacing:.1em;text-transform:uppercase;color:#FF7A2E;margin-bottom:34px}
+ .it{padding:40px 0;border-bottom:1px solid #232429}.it:last-child{border:0}.it b{display:block;font:800 66px/1.1 Inter;letter-spacing:-.03em;color:#F5F5F7}.it span{display:block;margin-top:14px;font:600 38px/1.35 Inter;color:#A1A1A6}
+ .dots{position:absolute;left:96px;top:1640px;display:flex;gap:12px}.dots i{width:14px;height:14px;border-radius:7px;background:#2A2D33}.dots i.on{background:#FF7A2E}`,
   body:`<div class="ey a" id="ey">This week in fantasy history · Week ${d.wk}</div><h1 class="a" id="h">${esc(d.name)}<small>${d.year} · ${esc(d.pos)} · ${esc(d.team)} vs ${esc(d.opp)}</small></h1>
   <div class="a" id="big">0</div><div class="a" id="bigl">${esc(d.bigLabel)}</div>${tally?`<div id="tal">${Array.from({length:n},()=>'<i class="c"></i>').join('')}</div>`:''}
-  ${d.rows.slice(0,3).map((r,i)=>`<div class="st a" id="s${i}" style="top:${(tally?1210:1060)+i*90}px;${i===2?'border:0':''}"><span>${esc(r[0])}</span><b id="s${i}n">0</b></div>`).join('')}
-  <div class="a" id="fact">${esc(d.fact)}</div>`,
-  js:`window.pose=t=>{inn('ey',t,.1);inn('h',t,.3);inn('big',t,1.0,.3);inn('bigl',t,1.0,.3);const n=Math.round(${n}*cl((t-1.2)/3.2));document.getElementById('big').textContent=n;
-  document.querySelectorAll('#tal i.c').forEach((e,i)=>e.classList.toggle('on',i<n));
-  ${d.rows.slice(0,3).map((r,i)=>`inn('s${i}',t,${4.7+i*.6});cnt('s${i}n',t,${4.7+i*.6},1,${+r[1]},${r[2]||0});`).join('')}inn('fact',t,7.2);endc(t,10.1);};`,coverAt:9.5};};
+  <div class="a" id="pp"><b id="ppn">0.0</b>PPR points</div><div class="a" id="fact">${esc(d.fact)}</div>
+  ${PN.map((p,i)=>`<div class="pn" id="p${i}"><h2>${esc(p.h)}</h2>${p.items.map((x,j)=>`<div class="it a" id="p${i}i${j}"><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div>`).join('')}</div>`).join('')}
+  <div class="dots a" id="dots">${['',...PN].map((_,i)=>`<i id="dt${i}"></i>`).join('')}</div>`,
+  js:`window.pose=t=>{inn('ey',t,.1);inn('h',t,.3);const o=1-cl((t-${T0-.4})/.4);inn('big',t,.9,.3);inn('bigl',t,.9,.3);const n=Math.round(${n}*cl((t-1.1)/2.6));const bg=document.getElementById('big');bg.textContent=n;
+  document.querySelectorAll('#tal i.c').forEach((e,i)=>e.classList.toggle('on',i<n));inn('pp',t,3.0);cnt('ppn',t,3.0,.9,${+d.ppr||0},1);inn('fact',t,3.6);
+  for(const id of ['big','bigl','pp','fact','tal']){const e=document.getElementById(id);if(e&&t>${T0-.4})e.style.opacity=Math.min(+e.style.opacity||1,o);}
+  inn('dots',t,.6);const k=t<${T0}?0:Math.min(${PN.length},1+Math.floor((t-${T0})/${PD}));document.querySelectorAll('.dots i').forEach((e,i)=>e.classList.toggle('on',i===k));
+  ${PN.map((p,i)=>{const a=T0+i*PD,z=a+PD-.35;return `{const e=document.getElementById('p${i}');const q=cl((t-${a})/.35)*(1-cl((t-${z})/.35));e.style.opacity=q;e.style.transform='translateX('+((1-ez(cl((t-${a})/.35)))*60)+'px)';
+    ${p.items.map((_,j)=>`inn('p${i}i${j}',t,${(a+.25+j*.45).toFixed(2)});`).join('')}}`;}).join('')}endc(t,${end.toFixed(2)});};`,coverAt:4.4};};
 /* myth vs data: d = {ey, claim (html allowed: <br>), verdict, sub, bars:{h, rows:[[label,v,note]], diff, dec, scale}, cap} */
 SC.research=d=>{const B=d.bars||{rows:[]},rows=B.rows.slice(0,3),dec=B.dec==null?1:B.dec,diff=!!B.diff;const mx=Math.max(...rows.map(r=>Math.abs(+r[1])),1e-9);
   const sc=diff?Math.max(2,Math.ceil(mx*1.25)):(B.max||mx*1.15);const fmt=v=>(diff&&v>0?'+':'')+(+v).toFixed(dec).replace('-','−');
@@ -92,10 +100,11 @@ async function render(kind,d,dir){const S=SC[kind](d);const fr=path.join(dir,'rf
   const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1080,height:1920}});await pg.setContent(shell(S.css,S.body));await pg.evaluate(HELP+S.js);await pg.evaluate(()=>document.fonts.ready);
   const FPS=30,N=Math.round(S.dur*FPS);for(let i=0;i<N;i++){await pg.evaluate(t=>pose(t),i/FPS);await pg.screenshot({path:path.join(fr,String(i).padStart(5,'0')+'.jpg'),type:'jpeg',quality:88});}
   await pg.evaluate(t=>pose(t),S.coverAt);await pg.screenshot({path:path.join(dir,'cover.jpg'),type:'jpeg',quality:92});
-  // overflow check: nothing may run past the safe area (x 96..930, y 240..1680) at the cover moment
-  const over=await pg.evaluate(()=>[...document.querySelectorAll('.a,#tal,#flow')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&(r.right>934||r.bottom>1690||r.left<90);}).map(e=>e.id||e.className));
+  // overflow check: nothing may run past the safe area (x 96..930, y 240..1680) at the cover moment (and at each check time)
+  const OV=()=>pg.evaluate(()=>[...document.querySelectorAll('.a,#tal,#flow,.pn')].filter(e=>{if(+getComputedStyle(e).opacity<.05&&!(e.parentElement&&e.parentElement.classList.contains('pn')&&+getComputedStyle(e.parentElement).opacity>.05))return false;const r=e.getBoundingClientRect();return r.width&&(r.right>934||r.bottom>1690||r.left<90);}).map(e=>e.id||e.className));
+  const over=await OV();for(const t of S.checks||[]){await pg.evaluate(t=>pose(t),t);for(const x of await OV())if(!over.includes(x))over.push(x+'@'+t.toFixed(1));}
   await b.close();
   execSync(`ffmpeg -y -loglevel error -framerate ${FPS} -i ${fr}/%05d.jpg -f lavfi -i anullsrc=r=44100:cl=stereo -shortest -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p -c:a aac -b:a 64k ${path.join(dir,'reel.mp4')}`);
-  if(process.env.IG_TEST==='1')for(const f of [Math.round(N*.35),Math.round(S.coverAt*FPS)]){const p=path.join(fr,String(f).padStart(5,'0')+'.jpg');if(fs.existsSync(p))console.log('REELB64 '+fs.readFileSync(p).toString('base64'));}
+  if(process.env.IG_TEST==='1')for(const f of [Math.round(N*.35),Math.round(S.coverAt*FPS),...(S.checks||[]).map(t=>Math.round(t*FPS))]){const p=path.join(fr,String(f).padStart(5,'0')+'.jpg');if(fs.existsSync(p))console.log('REELB64 '+fs.readFileSync(p).toString('base64'));}
   return {frames:N,over};}
 module.exports={render};

@@ -13,12 +13,14 @@ const post=JSON.parse(fs.readFileSync(PJ,'utf8'));if(post.none||post.dry)process
 const type=post.story?('story:'+(post.type||'')):KIND;
 const WEEK=new Set(['proj','edges','matchups','streamers','lineup','story:night','story:tot','story:kdst','story:lucheck']);
 const SEASON=new Set(['playoffs','breakout','spotlight','story:waivers']);
-const mode=WEEK.has(type)?'week':SEASON.has(type)?'season':null;
+// a past-tense post can name a few forward-looking players (history reel: this week's best boom odds): post.verify lists
+// exactly those names and post.verifyMode says which rule applies; nobody else in the post is checked
+const mode=post.verifyMode||(WEEK.has(type)?'week':SEASON.has(type)?'season':null);
 if(!mode){console.log(`verify: ${type} is not a forward-looking post, no availability check`);process.exit(0);}
 const norm=s=>' '+String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/<[^>]+>/g,' ').replace(/&[a-z#0-9]+;/g,' ')
   .replace(/[’'`.]/g,'').replace(/[^a-z0-9]+/g,' ').replace(/\b(jr|sr|ii|iii|iv|v)\b/g,' ').replace(/\s+/g,' ').trim()+' ';
 const htmls=fs.readdirSync(DIR).filter(f=>/^\d+\.html$/.test(f)).map(f=>fs.readFileSync(path.join(DIR,f),'utf8'));
-const text=norm([post.caption||'',post.title||'',...htmls].join(' '));
+const text=post.verify?norm(post.verify.join(' , ')):norm([post.caption||'',post.title||'',...htmls].join(' '));
 const J=async u=>{for(let i=0;i<3;i++){try{const r=await fetch(u,{headers:{'user-agent':'hashmark-verify'}});if(r.ok)return await r.json();}catch(e){}await new Promise(r=>setTimeout(r,2000*(i+1)));}throw new Error('fetch failed: '+u);};
 const WK_BAD=/^(out|ir|pup|sus|na|doubtful|dnr|cov)/i,SE_BAD=/^(ir|pup|sus|na)/i;
 (async()=>{let msg,ok=true;
