@@ -16,9 +16,10 @@ const J=async u=>{for(let i=0;i<3;i++){try{const r=await fetch(u);if(r.ok)return
    o.edges=exploits().map(e=>({id:e.p.id,name:nm(e.p),pos:e.p.pos}));
    o.adds=[];try{o.adds=wireRecs(S.L,12).map(r=>({id:r.p.id,name:nm(r.p),pos:r.p.pos}));}catch(e){o.addsErr=e.message;}
    o.inj=typeof INJ199!=='undefined'?{built:INJ199.built||0}:null;
+   try{o.dbg={projN:Object.keys(LIVE.proj||{}).length,week:S.week,noproj:exploits().filter(e=>e.p.proj==null).length,v204:typeof sg204==='function'};}catch(e){o.dbg=String(e);}
    return o;});
  // injury feed (v199): the app must have read cdn sleeper/injuries.json, and it must be fresh (built every 30 min)
- if(D.inj){const age=(Date.now()/1e3-D.inj.built)/60;D.injTxt=D.inj.built?`injury feed ${Math.round(age)} min old`:'injury feed not loaded';}
+ console.log('app state',JSON.stringify(D.dbg));if(D.inj){const age=(Date.now()/1e3-D.inj.built)/60;D.injTxt=D.inj.built?`injury feed ${Math.round(age)} min old`:'injury feed not loaded';}
  await b.close();
  const proj={};if(D.slate){const A=await J(`https://api.sleeper.app/projections/nfl/${st.season}/${D.week}?season_type=regular&position[]=QB&position[]=RB&position[]=WR&position[]=TE&position[]=K`);for(const x of A||[])if(x&&x.player_id)proj[x.player_id]=(x.stats||{}).pts_half_ppr??0;}
  const bad=[];const chk=(list,label,week)=>{for(const x of list){const p=P[x.id];if(!p)continue;const s=p.injury_status||'',t=p.status||'';
