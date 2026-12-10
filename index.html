@@ -9660,12 +9660,13 @@ new MutationObserver(()=>{const v=document.getElementById("view");if(v&&/\+[-−
       on everything inside #view but not on #view itself), so the Roster page put its title in one column and squeezed
       everything else into 230px columns (week switcher off the edge, names over numbers). */
 dk189=(function(prev){return function(){try{const v=document.getElementById("view");if(v)v.classList.remove("dk189","dk189x3");}catch(e){}return prev.apply(this,arguments);};})(dk189);
-/* 5) A player Sleeper does not project this week (no row in this week's projections, once they are out) is not expected
+/* 5) A player Sleeper does not project this week (under 0.5 PPR points, or no row, in this week's projections once they are out; Sleeper's rows for
+      backups carry only ADP fields) is not expected
       to play: Hashmark's model still gave backups with spot-start averages ~6 points (Mariota, McKee, Keenum in the
       edges list). Tested on 2021-26 (bt/sleeper_proj + sleeper_stats, players averaging 8+ half-PPR over 3+ games):
       with no Sleeper row they scored 0 in 96.6% of weeks (mean 0.31, n 3,003) vs 12.1 with a 3+ projection. Their
       Hashmark projection for the week is 0 (QB/RB/WR/TE, before kickoff). */
-const NS204=new WeakMap(),NSP204={QB:1,RB:1,WR:1,TE:1};function ns204(p){try{if(!p||S.mode!=="live"||!LIVE||!LIVE.proj||!NSP204[p.pos]||LIVE.proj[p.id])return false;let n=NS204.get(LIVE.proj);if(n==null){n=Object.keys(LIVE.proj).length;NS204.set(LIVE.proj,n);}return n>=300;}catch(e){return false;}}
+const NS204=new WeakMap(),NSP204={QB:1,RB:1,WR:1,TE:1};function ns204(p){try{if(!p||S.mode!=="live"||!LIVE||!LIVE.proj||!NSP204[p.pos])return false;const r=LIVE.proj[p.id];if(r&&(+r.pts_ppr||0)>=.5)return false;let n=NS204.get(LIVE.proj);if(n==null){n=Object.keys(LIVE.proj).length;NS204.set(LIVE.proj,n);}return n>=300;}catch(e){return false;}}
 hmProj=(function(prev){return function(p){const h=prev.apply(this,arguments);try{if(h&&!h.bye&&ns204(p)){const g=typeof gameState==="function"?gameState(p.team):null;if(!g||g.st==="pre")return {...h,m:0,lo:0,hi:0,nosl204:true};}}catch(e){}return h;};})(hmProj);
 /* /v204 */
 /* ===== boot ===== */
