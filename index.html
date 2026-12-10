@@ -9595,7 +9595,7 @@ const CN202={on:0,skipped:0};
 render=(function(prev){return function(){if(CN202.on&&S.mode==="live"&&document.body.classList.contains("gated")){CN202.skipped++;return;}return prev.apply(this,arguments);};})(render);
 liveSlate=(function(prev){return async function(){if(S.mode!=="live")return;
   try{const j=await sch202();SCH202=null;if(j&&+j.season===+S.season&&Array.isArray(j.games)){NFLS=j.games;applySlate();return;}}catch(e){}return prev.apply(this,arguments);};})(liveSlate);
-connectSleeper=(function(prev){return async function(...a){pf202Start("connect");CN202.on++;try{const r=await prev.apply(this,a);try{await warm202();}catch(e){}return r;}finally{CN202.on--;}};})(connectSleeper);
+connectSleeper=(function(prev){return async function(...a){pf202Start("connect");CN202.on++;try{const r=await prev.apply(this,a);try{await cal202();}catch(e){}try{await warm202();}catch(e){}return r;}finally{CN202.on--;}};})(connectSleeper);
 /* 6) every league's summary is prepared before the sign-in screen lifts, one league at a time with a pause between, so
    the screen keeps animating and says how far along it is (the same work wl165Warm did in one 2-3 s block after). */
 const yld202=()=>new Promise(r=>setTimeout(r,0));let WARM202=0;
@@ -9632,6 +9632,13 @@ idb=(function(prev){let P=null;return function(){if(!P){P=prev();P.then(d=>{d.on
 let IN202=Date.now();["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>{IN202=Date.now();},{passive:true,capture:true}));
 function idle202(ms,max){const t0=Date.now();return new Promise(res=>{const chk=()=>{let r="";try{r=route();}catch(e){}const last=Math.max(typeof UI105T!=="undefined"?UI105T:0,IN202);
   if(/^(stats|wrapped|wire|tx)/.test(r)||document.hidden||Date.now()-last>=ms||Date.now()-t0>=max)return res();setTimeout(chk,300);};chk();});}
+/* 9) each league's scoring calibration (lgCal: how this league's real scores run against Sleeper's projections) arrived
+   after the first numbers were drawn, and the cached summaries were not redone, so the same matchup could show a
+   different projection and win chance depending on load timing (seen on the real site: 99.5 vs 121.6 for one team).
+   The calibration now loads before the first Huddle (up to 6 s), and a late arrival clears that league's summary. */
+async function cal202(){if(S.mode!=="live"||!S.leagues||typeof lgCalLoad!=="function")return;const say=m=>{const st=document.getElementById("cstat");if(st)st.textContent=m;};say("Calibrating projections to your leagues’ scoring…");
+  await Promise.race([Promise.all(S.leagues.map(L=>lgCalLoad(L).catch(()=>0))),new Promise(r=>setTimeout(r,6000))]);}
+lgCalLoad=(function(prev){return function(L){const known=L&&L._calP;const p=prev(L);if(!known&&p&&p.then)p.then(v=>{if(v&&L){L._sum=null;L._dg=null;}}).catch(()=>{});return p;};})(lgCalLoad);
 /* /v202 */
 
 /* ===== boot ===== */
