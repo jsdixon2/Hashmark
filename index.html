@@ -2341,7 +2341,7 @@ async function hxLoad(force){if(HX.st==="loading")return;if(HX.st==="ready"&&!fo
     HX.tot+=lgs.length;const seasons=await poolRun(lgs.map(l=>()=>loadLeagueSeason(l)),3);
     const played=x=>x&&(x.weeks||[]).some(wk=>(wk||[]).some(m=>m.pts>0));HX.skipped=seasons.filter(x=>x&&!played(x)).length;
     try{await loadHV();}catch(e){}if(g197!==HX.gen197||(S.mode==="live"?S.uid:"demo-me")!==uid)return; /* v197: user changed while loading */
-    HX.data=analyze(uid,seasons.filter(played));HX.key=hxKey();HX.st="ready";}
+    await idle202(2500,45000);if(g197!==HX.gen197||(S.mode==="live"?S.uid:"demo-me")!==uid)return;/* v202: the analysis waits for a pause in tapping/scrolling */HX.data=analyze(uid,seasons.filter(played));HX.key=hxKey();HX.st="ready";}
   catch(e){if(g197!==HX.gen197)return;console.error(e);HX.err=e.message||"Couldn’t read your history.";HX.st="error";}
   rerenderStats();}
 const hxKey=()=>S.mode+"|"+(S.uid||"demo")+"|"+S.season+"|"+S.week;
@@ -9624,6 +9624,14 @@ document.head.insertAdjacentHTML("beforeend",`<style>#gate .gbtn:disabled{positi
 #gate .gbtn:disabled::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:40%;background:rgba(255,255,255,.85);border-radius:3px;animation:gb202 1.1s ease-in-out infinite;will-change:transform}
 @keyframes gb202{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
 @media (prefers-reduced-motion:reduce){#gate .gbtn:disabled::after{animation:none;width:100%;opacity:.4}}</style>`);
+/* 7) one database connection for the session: every read and write opened a new one (~700 during a first history load). */
+idb=(function(prev){let P=null;return function(){if(!P){P=prev();P.then(d=>{d.onclose=()=>{P=null;};d.onversionchange=()=>{try{d.close();}catch(e){}P=null;};},()=>{P=null;});}return P;};})(idb);
+/* 8) the history analysis (Locker, Last week, awards, The Wire: 2-4 s of work on a mid-range phone the first time) runs
+   when the visitor pauses (2.5 s without a tap, scroll or key; 45 s at most), at once on the pages that need it or when
+   the app is in the background. */
+let IN202=Date.now();["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>{IN202=Date.now();},{passive:true,capture:true}));
+function idle202(ms,max){const t0=Date.now();return new Promise(res=>{const chk=()=>{let r="";try{r=route();}catch(e){}const last=Math.max(typeof UI105T!=="undefined"?UI105T:0,IN202);
+  if(/^(stats|wrapped|wire|tx)/.test(r)||document.hidden||Date.now()-last>=ms||Date.now()-t0>=max)return res();setTimeout(chk,300);};chk();});}
 /* /v202 */
 
 /* ===== boot ===== */
