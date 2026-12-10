@@ -9514,7 +9514,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>.bb199{display:grid;grid-te
 /* ---- injury feed ---- */
 const INJ199={url:"https://cdn.hashmarkff.com/sleeper/injuries.json",at:0,built:0,d:null,busy:0};
 function inj199GameDay(){const d=new Date(),dw=d.getDay(),h=d.getHours();return dw===0&&h>=9||(dw===1||dw===4)&&h>=17||dw===6&&h>=11;}
-async function inj199Pull(force){if(S.mode!=="live"||!LIVE||!LIVE.players||INJ199.busy)return;const gap=inj199GameDay()?12e4:3e5;if(!force&&Date.now()-INJ199.at<gap)return;
+async function inj199Pull(force){if(S.mode!=="live"||!LIVE||!LIVE.players||INJ199.busy||(typeof WARM202!=="undefined"&&WARM202))return;const gap=inj199GameDay()?12e4:3e5;if(!force&&Date.now()-INJ199.at<gap)return;
   INJ199.busy=1;INJ199.at=Date.now();try{const r=await fetch(INJ199.url,{cache:"no-cache"});if(!r.ok)return;const d=await r.json();if(!d||!d.all||d.built<=INJ199.built)return;
     if(Date.now()/1e3-d.built>6*3600)return;   // older than 6 h: Sleeper's own list is as good
     INJ199.built=d.built;INJ199.d=d;let n=0;const P=LIVE.players;
@@ -9567,7 +9567,7 @@ connectSleeper=(function(prev){return async function(...a){await wk200();return 
    3) leagues load side by side, and each league's calls go out together;
    4) while the sign-in screen covers the app, live pages are not drawn (the Huddle used to warm every league under the
       gate, then again when the NFL slate arrived); the slate is applied before the first Huddle. ===== */
-const PF202={m:new Map(),on:false,raw:null};
+const PF202={m:new Map(),on:false,raw:null};var WARM202=0;
 function pf202Take(u){const p=PF202.m.get(u);if(p)PF202.m.delete(u);return p;}
 sj=(function(prev){PF202.raw=prev;return function(u){const p=pf202Take(u);if(p)return p.catch(()=>prev.apply(this,arguments));return prev.apply(this,arguments);};})(sj);
 let WK202=null;wk200=(function(prev){return function(){return WK202||(WK202=prev().finally(()=>{}));};})(wk200);
@@ -9592,13 +9592,13 @@ cachedPlayers=(function(prev){let P=null;return function(){if(P)return P;P=(asyn
     return prev();})();P.catch(()=>{P=null;});return P;};})(cachedPlayers);
 /* draw nothing live under the sign-in screen while connecting */
 const CN202={on:0,skipped:0};
-render=(function(prev){return function(){if(CN202.on&&S.mode==="live"&&document.body.classList.contains("gated")){CN202.skipped++;return;}return prev.apply(this,arguments);};})(render);
+render=(function(prev){return function(){if(CN202.on&&S.mode==="live"&&(document.body.classList.contains("gated")||WARM202)){CN202.skipped++;return;}return prev.apply(this,arguments);};})(render);
 liveSlate=(function(prev){return async function(){if(S.mode!=="live")return;
   try{const j=await sch202();SCH202=null;if(j&&+j.season===+S.season&&Array.isArray(j.games)){NFLS=j.games;applySlate();return;}}catch(e){}return prev.apply(this,arguments);};})(liveSlate);
 connectSleeper=(function(prev){return async function(...a){pf202Start("connect");CN202.on++;try{const r=await prev.apply(this,a);try{await cal202();}catch(e){}try{await warm202();}catch(e){}return r;}finally{CN202.on--;}};})(connectSleeper);
 /* 6) every league's summary is prepared before the sign-in screen lifts, one league at a time with a pause between, so
    the screen keeps animating and says how far along it is (the same work wl165Warm did in one 2-3 s block after). */
-const yld202=()=>new Promise(r=>setTimeout(r,0));let WARM202=0;
+const yld202=()=>new Promise(r=>setTimeout(r,0));
 async function warm202(){if(S.mode!=="live"||!S.leagues||!S.L)return;const orig=S.L,pf=S.fmt,others=S.leagues.filter(L=>L!==orig&&!L.rip&&wl165Need(L));
   const say=m=>{const st=document.getElementById("cstat");if(st)st.textContent=m;};const n=others.length+1;
   if(!others.length)return;WARM202=1;WD196++;let swapped=false;
@@ -9606,7 +9606,8 @@ async function warm202(){if(S.mode!=="live"||!S.leagues||!S.L)return;const orig=
       swapped=true;S.L=L;S.fmt={...pf,type:L.type===2?"dynasty":L.type===1?"keeper":"redraft",qb:L.qb};rebuildLive(L);computeAll();try{leagueSummary(L);}catch(e){}try{leagueDigest(L);}catch(e){}}
     say(`Getting your leagues ready · ${n} of ${n}`);await yld202();}
   finally{if(swapped){S.L=orig;S.fmt=pf;rebuildLive(orig);computeAll();}WD196--;WARM202=0;}
-  try{leagueSummary(orig);leagueDigest(orig);}catch(e){}}
+  try{leagueSummary(orig);leagueDigest(orig);}catch(e){}
+  if(CN202.skipped&&!document.body.classList.contains("gated")){CN202.skipped=0;setTimeout(()=>{try{bgRender();}catch(e){}},0);}}
 lv130Refresh=(function(prev){return function(){if(WARM202)return Promise.resolve();return prev.apply(this,arguments);};})(lv130Refresh);
 /* start the shared downloads when the visitor shows intent on the sign-in screen */
 document.addEventListener("focusin",e=>{if(e.target&&e.target.id==="gU")pf202Start("focus");},true);
