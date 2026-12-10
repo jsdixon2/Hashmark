@@ -5,6 +5,7 @@ on:
     inputs:
       site: {description: "site", required: false, default: "https://hashmarkff.com/"}
       width: {description: "viewport width", required: false, default: "390"}
+      shots: {description: "routes to screenshot (comma list)", required: false, default: ""}
 permissions: {contents: read}
 jobs:
   run:
@@ -15,4 +16,4 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: 20}
       - run: npm i --no-save playwright@1.47.2 >/dev/null 2>&1 && npx playwright install --with-deps chromium >/dev/null 2>&1
-      - run: SITE="${{ inputs.site }}" W="${{ inputs.width }}" node scripts/qa/crawl_live.js
+      - run: SHOTS="${{ inputs.shots }}" SITE="${{ inputs.site }}" W="${{ inputs.width }}" node scripts/qa/crawl_live.js

@@ -22,5 +22,6 @@ const {chromium}=require('playwright');const SITE=process.env.SITE||'https://has
   const ms=Date.now()-t0;const iss=[];
   if(res.bad.length)iss.push('text: '+res.bad.join(' || '));if(res.ctx)iss.push('html near +-: '+res.ctx.replace(/\s+/g,' '));if(res.big.length)iss.push('big number: '+res.big.join(' || '));if(res.over.length)iss.push('wider than the screen: '+res.over.join(', '));
   if(res.empty.length)iss.push('empty card: '+res.empty.join(' | '));if(res.nf)iss.push('PAGE NOT FOUND');if(res.len<60)iss.push(`almost empty (${res.len} chars)`);if(errs.length)iss.push(errs.join(' || '));
+  if((process.env.SHOTS||'').split(',').includes(r)){const buf=await p.screenshot({type:'jpeg',quality:45,fullPage:false});console.log('SHOTB64 '+r+' '+buf.toString('base64'));}
   if(iss.length){nIss++;console.log(`#${r}\n   `+iss.join('\n   '));}}
  console.log(`pages checked: ${routes.length}, with issues: ${nIss}`);await b.close();})();
