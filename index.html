@@ -1408,7 +1408,7 @@ function mBox(li){const L=S.leagues[li];const M=myMatchup(L);
 function vMatchup(li){const L=S.leagues[li];if(!L)return `<div class="empty">That league isn’t loaded.</div>`;if(S.L!==L)selectLeague(L.id);
   const M=myMatchup(L);if(!M)return `<div class="empty">No Week ${S.week} matchup found in ${esc(L.name)}.</div>`;
   const {A,B,wpA}=M;const rk=ranksFor(L);const aA=alertsFor(A),aB=alertsFor(B).filter(a=>a.lvl==="bad");
-  const head=(W,right)=>`<div style="${right?"text-align:right":""}"><div class="sub">${esc(W.t.owner)}</div><h2>${esc(W.t.name)}</h2><div class="big mt">${f1(W.live!=null?W.live:W.proj)}</div><div class="sub">${W.live!=null?"Live points":"Projected points"}</div><div class="sub num mx188w">${W.live!=null?`<span class="mx188p">Proj ${f1(W.proj)}</span> `:""}<span class="mx188p">${pc(right?1-wpA:wpA)} win chance</span></div><div class="chips mt" style="${right?"justify-content:flex-end":""}"><span class="chip">#${rk[W.ti].st} standings</span><span class="chip">#${rk[W.ti].pw} power</span><span class="chip">${pc(rk[W.ti].po)} playoffs</span></div></div>`;
+  const PRE204=(()=>{try{return typeof mx178State==="function"&&mx178State(M)==="pre";}catch(e){return false;}})();/* v204: before any starter's game, the projection is the big number (was "0.0 Live points") */const head=(W,right)=>`<div style="${right?"text-align:right":""}"><div class="sub">${esc(W.t.owner)}</div><h2>${esc(W.t.name)}</h2><div class="big mt">${f1(W.live!=null&&!PRE204?W.live:W.proj)}</div><div class="sub">${W.live!=null&&!PRE204?"Live points":"Projected points"}</div><div class="sub num mx188w">${W.live!=null&&!PRE204?`<span class="mx188p">Proj ${f1(W.proj)}</span> `:""}<span class="mx188p">${pc(right?1-wpA:wpA)} win chance</span></div><div class="chips mt" style="${right?"justify-content:flex-end":""}"><span class="chip">#${rk[W.ti].st} standings</span><span class="chip">#${rk[W.ti].pw} power</span><span class="chip">${pc(rk[W.ti].po)} playoffs</span></div></div>`;
   const cell=(r,right,W)=>r&&r.p?mxCell(r.p,right,W):`<span class="bad" style="${right?"text-align:right":""}">Empty</span>`;
   const n=Math.max(A.rows.length,B.rows.length);const need=aA.filter(a=>a.lvl!=="info"),info=aA.filter(a=>a.lvl==="info");
   return `<section class="pan"><div class="mhd">${head(A)}${head(B,1)}</div>
@@ -9655,6 +9655,10 @@ vTeam=(function(prev){return function(i){let h=prev.apply(this,arguments);try{if
 function sg204(root){try{if(!root||!/\+[-−]\d/.test(root.textContent||""))return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))if(/\+[-−]\d/.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(/\+([-−])(?=\d)/g,"$1");}catch(e){}}
 render=(function(prev){return function(){const r=prev.apply(this,arguments);sg204(document.getElementById("view"));return r;};})(render);
 new MutationObserver(()=>{const v=document.getElementById("view");if(v&&/\+[-−]\d/.test(v.textContent||""))sg204(v);const sh=document.getElementById("sheetB");if(sh)sg204(sh);}).observe(document.getElementById("view")||document.body,{childList:true,subtree:true,characterData:true});
+/* 4) Desktop (1180px+): the page container kept the two-column layout of the previous page (dk189 cleared the class
+      on everything inside #view but not on #view itself), so the Roster page put its title in one column and squeezed
+      everything else into 230px columns (week switcher off the edge, names over numbers). */
+dk189=(function(prev){return function(){try{const v=document.getElementById("view");if(v)v.classList.remove("dk189","dk189x3");}catch(e){}return prev.apply(this,arguments);};})(dk189);
 /* /v204 */
 /* ===== boot ===== */
 function boot(){Object.keys(AGE).forEach(k=>delete AGE[k]);Object.assign(AGE,JSON.parse(JSON.stringify(AGE0)));S.ageSrc="standard age-curve priors";S.mode="snapshot";S.week=8;S.season=2026;buildSnapshot();buildOpp();S.fmt={type:"dynasty",qb:"sf"};S.leagues=[buildDemo()];selectLeague("demo");}
