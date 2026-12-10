@@ -9660,6 +9660,11 @@ new MutationObserver(()=>{const v=document.getElementById("view");if(v&&/\+[-−
       on everything inside #view but not on #view itself), so the Roster page put its title in one column and squeezed
       everything else into 230px columns (week switcher off the edge, names over numbers). */
 dk189=(function(prev){return function(){try{const v=document.getElementById("view");if(v)v.classList.remove("dk189","dk189x3");}catch(e){}return prev.apply(this,arguments);};})(dk189);
+/* 5) Edges listed backups Sleeper doesn't project this week (Mariota, McKee, Keenum: the availability check failed once the
+      app showed week 14): with no Sleeper projection the edge rule fell back to the rest-of-season rate. When Sleeper has
+      published this week's projections, a player without one is not an edge. */
+exploits=(function(prev){return function(){const out=prev.apply(this,arguments);try{if(S.mode!=="live"||!LIVE||!LIVE.proj||Object.keys(LIVE.proj).length<300)return out;
+  return out.filter(e=>e.p&&e.p.proj!=null);}catch(e){return out;}};})(exploits);
 /* /v204 */
 /* ===== boot ===== */
 function boot(){Object.keys(AGE).forEach(k=>delete AGE[k]);Object.assign(AGE,JSON.parse(JSON.stringify(AGE0)));S.ageSrc="standard age-curve priors";S.mode="snapshot";S.week=8;S.season=2026;buildSnapshot();buildOpp();S.fmt={type:"dynasty",qb:"sf"};S.leagues=[buildDemo()];selectLeague("demo");}
