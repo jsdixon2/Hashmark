@@ -1069,6 +1069,11 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   (safety net `sg204` rewrites +- / +− before a digit; root cause not found); pregame matchup header showed "0.0 Live
   points" (now the projection until a starter scores); ESPN edge copy accepted up to 30 min (direct ESPN is CORS-blocked
   from hashmarkff.com). Worker copies next week's ESPN scoreboard + Sleeper stats (app shows next week from Tuesday).
+  v204 #5 (avail audit failed once the app showed week 14: Mariota/McKee/Keenum as edges): a QB/RB/WR/TE whose Sleeper
+  projection this week is under 0.5 PPR (or missing; Sleeper's rows for backups carry only ADP fields) gets a 0 Hashmark
+  projection before kickoff (`ns204`, hmProj wrapper; only once >= 300 projection rows are loaded). Backtest 2021-26
+  (bt/sleeper_proj keeps rows with pts_ppr >= .5; players averaging 8+ half-PPR over 3+ games): no row -> scored 0 in
+  96.6% of weeks (mean 0.31, n 3,003) vs 12.1 with a 3+ projection. Affects edges, start/sit, lineup projections.
 
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
