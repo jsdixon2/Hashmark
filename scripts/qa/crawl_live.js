@@ -18,9 +18,9 @@ const {chromium}=require('playwright');const SITE=process.env.SITE||'https://has
     const big=[];const re2=/(\d{3,}\.\d) (?:proj|projected|pts\b|points\b)/g;while((m=re2.exec(t))&&big.length<3){if(+m[1]>90&&!/team|lineup|total|vs/i.test(t.slice(Math.max(0,m.index-40),m.index)))big.push(t.slice(Math.max(0,m.index-50),m.index+20).replace(/\n/g,' ⏎ '));}
     const over=[];for(const el of (root?root.querySelectorAll('*'):[])){const rc=el.getBoundingClientRect();if(!rc.width||rc.right<=innerWidth+2)continue;let q=el.parentElement,ok=false;while(q&&q!==document.body){const cs=getComputedStyle(q);if(/(auto|scroll|hidden)/.test(cs.overflowX)){ok=true;break;}q=q.parentElement;}if(!ok){over.push((el.tagName+'.'+String(el.className).split(' ')[0]).slice(0,30)+' "'+(el.innerText||'').trim().slice(0,30)+'"');if(over.length>2)break;}}
     const empty=[...(root?root.querySelectorAll('section.pan'):[])].filter(s=>s.offsetHeight>0&&s.innerText.trim().split('\n').filter(Boolean).length<=1&&!s.querySelector('canvas,svg,img')).map(s=>s.innerText.trim().slice(0,40)).slice(0,3);
-    return {bad,big,over,empty,len:t.length,nf:/Page not found/.test(t)};});
+    const hh=root?root.innerHTML:'';const j=hh.search(/\+-\d|\+−\d|>\+<\/?\w*>?-/);const ctx=j>=0?hh.slice(Math.max(0,j-260),j+60):null;return {bad,big,over,empty,len:t.length,nf:/Page not found/.test(t),ctx};});
   const ms=Date.now()-t0;const iss=[];
-  if(res.bad.length)iss.push('text: '+res.bad.join(' || '));if(res.big.length)iss.push('big number: '+res.big.join(' || '));if(res.over.length)iss.push('wider than the screen: '+res.over.join(', '));
+  if(res.bad.length)iss.push('text: '+res.bad.join(' || '));if(res.ctx)iss.push('html near +-: '+res.ctx.replace(/\s+/g,' '));if(res.big.length)iss.push('big number: '+res.big.join(' || '));if(res.over.length)iss.push('wider than the screen: '+res.over.join(', '));
   if(res.empty.length)iss.push('empty card: '+res.empty.join(' | '));if(res.nf)iss.push('PAGE NOT FOUND');if(res.len<60)iss.push(`almost empty (${res.len} chars)`);if(errs.length)iss.push(errs.join(' || '));
   if(iss.length){nIss++;console.log(`#${r}\n   `+iss.join('\n   '));}}
  console.log(`pages checked: ${routes.length}, with issues: ${nIss}`);await b.close();})();
