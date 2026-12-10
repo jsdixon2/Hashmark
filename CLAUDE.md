@@ -1040,6 +1040,35 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   8 MB / 920 requests (most are history after live); reopen live 5.4 s. Finished weeks' cdn stats copies were judged by age
   and re-fetched from Sleeper (15 week files twice); `ed201Old` accepts any age for weeks <= current-2 and past seasons.
   Worker copies past seasons' season totals (season-7..season-1) once. perf-live.yml has a net input (4g).
+- v202 (owner 2026-12-09: "first impression ... not a waiting game", "do not sacrifice anything"): measured new visitor on
+  4G + 4x CPU, real site (perf-live newuser=1 net=4g cpu=4): Huddle 19.3-20.6 s after submit -> 7.6-9.4 s; 7.0 -> 5.3 MB;
+  repeated 2-4 s freezes gone (largest during launch ~0.6 s); fast phone 1.6 s after submit. Same numbers (mock compare: every
+  league summary/digest + PL hash identical). Pieces: `pf202Start` (shared downloads start on sign-in box focus/typing or at
+  connect; `PF202` promise map consumed by `sj`; unused ones dropped after 2 min), `cachedPlayers` reads
+  cdn sleeper/players-lite.json (scripts/injury_feed.py writes it every 30 min: fields first/last/full name, position,
+  fantasy_positions, team, age, years_exp, college, height, weight, number, depth_chart_order, injury_*, practice,
+  news_updated; 12k players 2.8 MB raw; device copy written at idle; falls back to the full list), leagues load in
+  parallel (Promise.all in connectSleeper; each league's calls at once), no live renders under the sign-in screen while
+  connecting (`CN202`), slate applied before the first Huddle (`sch202` + liveSlate wrapper), `warm202` prepares every
+  league one at a time with yields + progress text ("Getting your leagues ready · 2 of 5"; renders and lv130/inj199
+  wait: `WARM202`), score refresh keeps summaries when nothing changed outside live games (`mu202`; it used to re-warm
+  all leagues every 3 min), first lv130 refresh waits its turn, one IndexedDB connection (`idb` memo; was ~700 opens on
+  a first history load), history analysis waits for a 2.5 s pause in input (`idle202`, max 45 s; immediate on
+  stats/wrapped/wire/tx). `cal202`: each league's scoring calibration (lgCal) loads BEFORE the first numbers (up to 6 s)
+  and a late one clears that league's summary: the same matchup used to show different projections/win chances by load
+  timing (real site: 99.5 vs 121.6). IG appdata/avail_audit route players-lite to a fresh Sleeper list.
+  Tools: perf-live.yml inputs net=4g, newuser=1, site (prints each league's summary numbers); cf-deploy.yml input
+  preview=<branch> -> <branch>.hashmark-em1.pages.dev; crawl-live.yml (every page of the live demo at a width: text
+  NaN/undefined/+-, overflow, empty cards, script errors, optional SHOTB64 screenshots); errors.yml (crash reports via the
+  Cloudflare R2 API: none but a test in 14 days). Local benches (scratchpad): nu.js (new visitor through a simulated 4G
+  link, OUT/CONS/REOPEN/PROF/G env), crawl.js, shot.js.
+- v203 tried and NOT shipped: drawing the sign-in screen before boot() (no measurable gain in the bench).
+- v204 (live-site crawl): team-N pages crashed in leagues past the trade deadline (tradeTargets [] from v192; now an empty
+  set + "Trading is closed in this league."); desktop kept the previous page's column layout on #view (dk189 never
+  cleared it on #view itself: Roster title in one column, 230 px columns); "+-6.4 vs avg" on the desktop depth chart
+  (safety net `sg204` rewrites +- / +− before a digit; root cause not found); pregame matchup header showed "0.0 Live
+  points" (now the projection until a starter scores); ESPN edge copy accepted up to 30 min (direct ESPN is CORS-blocked
+  from hashmarkff.com). Worker copies next week's ESPN scoreboard + Sleeper stats (app shows next week from Tuesday).
 
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
