@@ -1075,6 +1075,20 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   (bt/sleeper_proj keeps rows with pts_ppr >= .5; players averaging 8+ half-PPR over 3+ games): no row -> scored 0 in
   96.6% of weeks (mean 0.31, n 3,003) vs 12.1 with a 3+ projection. Affects edges, start/sit, lineup projections.
 
+- v205 (owner: contradictions): Locker "0 titles · 0 finals" next to a 2-title career: the v100 line converter read the
+  numbers while m99Nums' count-up was at 0. m99Nums keeps the final text in data-m99; the converter and m99Snap (Huddle
+  snapshot) read it. Playoff trips count a season only once its regular season is over (current season said 4 trips in
+  3 seasons). Checked on a preview with scripts/qa/diag_locker.js (2 titles, 3 trips). New code that reads rendered numbers
+  must use el.dataset.m99||el.textContent.
+- v206 NOT shipped: cache-first app shell in sw.js. sw_check.js: reopen first paint 171 ms on hashmarkff.com already (the
+  page comes from the browser cache), preview 310 ms: no gain.
+- v207: nd196 skips eliminated (rip) leagues: they are never warmed, so each summary/digest call for one asked for an
+  all-league warm (101 calls after launch -> 11; numbers unchanged). Reopen at 4x CPU still has 1-3 s stalls in the first
+  8 s (league warms after data files land, history read: IndexedDB deserialisation ~1.5 s, history scoring ~1.5 s).
+- QA scripts (run with qa-script.yml, input script + site): diag_locker, diag_proj (NAMES), diag_empty (ROUTES),
+  diag_leagues (per-league summary health for HM_USER, numbers only), sw_check. crawl_live skips cards inside closed
+  <details> (they have no innerText). avail_audit ignores outliers explained by an out/IR tag (Sleeper still projects some).
+- IG breakout list drops IR/PUP/suspended players only (same as verify.js season rule); a short Out tag stays in.
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
 experience and not have started in a lineup that season; no keeper pick cost. Co-manages one team with another owner.
