@@ -2413,8 +2413,8 @@ function analyze(uid,LSs){LSs.sort((a,b)=>a.season-b.season);
     const tbl=x.rosters.map(r=>{const u=rid2u[r.rid],ss=(M[u]?M[u].scores:[]).filter(g=>g.s===x.season&&g.lg===x.chain);return {rid:r.rid,u,w:ss.filter(g=>g.won).length+ss.filter(g=>g.med===1).length,ml:ss.filter(g=>g.med===-1).length,pf:ss.reduce((s,g)=>s+g.v,0),pa:ss.reduce((s,g)=>s+g.opp,0),g:ss.length,l:ss.filter(g=>!g.won&&g.v!==g.opp).length+ss.filter(g=>g.med===-1).length};}).sort((a,b)=>b.w-a.w||b.pf-a.pf);
     const FIN=new Map();if(x.complete)for(const b of x.bracket)if(b.p&&b.w!=null){FIN.set(+b.w,b.p);if(b.l!=null)FIN.set(+b.l,b.p+1);}
     const champ=(x.bracket.find(b=>b.p===1)||{}).w,ru=(x.bracket.find(b=>b.p===1)||{}).l,poR=new Set(x.bracket.flatMap(b=>[b.t1,b.t2]).filter(v=>typeof v==="number"));
-    tbl.forEach((t,i)=>{const S2=mgr(t.u);S2.finishes.push(i+1);const won=x.complete&&champ===t.rid,rn=x.complete&&ru===t.rid;if(won)S2.titles++;if(rn)S2.runner++;if(poR.has(t.rid))S2.po++;
-      S2.seasons.push({s:x.season,lg:x.name,chain:x.chain,type:x.type,size:x.size,w:t.w,l:t.l,pf:t.pf,pa:t.pa,g:t.g,rank:i+1,final:FIN.get(+t.rid)||null,champ:won,ru:rn,po:poR.has(t.rid),live:!x.complete});});
+    tbl.forEach((t,i)=>{const S2=mgr(t.u);S2.finishes.push(i+1);const won=x.complete&&champ===t.rid,rn=x.complete&&ru===t.rid;if(won)S2.titles++;if(rn)S2.runner++;if(poR.has(t.rid)&&(x.complete||x.season!==+S.season||(+S.week||0)>=(x.pws||15)))S2.po++;/* v205: a season still in its regular season is not a playoff trip yet (Locker read "4 playoff trips · 3 seasons") */
+      S2.seasons.push({s:x.season,lg:x.name,chain:x.chain,type:x.type,size:x.size,w:t.w,l:t.l,pf:t.pf,pa:t.pa,g:t.g,rank:i+1,final:FIN.get(+t.rid)||null,champ:won,ru:rn,po:poR.has(t.rid)&&(x.complete||x.season!==+S.season||(+S.week||0)>=(x.pws||15)),live:!x.complete});});
     x.rid2u=rid2u;x.uname=uname;}
   // playoff games (winners bracket + playoff-week scores)
   for(const x of LSs){if(x.gl||!x.bracket||!x.bracket.length||!x.rid2u)continue;for(const b of x.bracket){if(b.w==null||typeof b.t1!=="number"||typeof b.t2!=="number")continue;/* playoff round → its week(s): Sleeper round types 0 = one week per round, 1 = two-week championship round, 2 = two weeks every round */
@@ -6457,7 +6457,7 @@ function m99Nums(v){if(RM())return;const r=route();const els=v.querySelectorAll(
     const lab=((el.parentElement&&el.parentElement.textContent)||"").replace(/[\d.,%+−–-]/g,"").replace(/\s+/g," ").trim().slice(0,90),key=r+"|"+el.className+"|"+lab,to=parseFloat(m[3].replace(",",".")),dec=(m[3].split(/[.,]/)[1]||"").length,prev=NUM_SEEN.get(key);NUM_SEEN.set(key,to);
     if(prev===to||!isFinite(to)||el.querySelector("*"))return;const from=prev==null?0:prev;if(prev==null&&to===0)return;const t0=performance.now(),dur=prev==null?650:450;
     const fmt=x=>m[1]+m[2]+x.toFixed(dec)+m[4];const step=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=fmt(from+(to-from)*e);if(k<1)requestAnimationFrame(step);else el.textContent=tx;};
-    el.textContent=fmt(from);requestAnimationFrame(step);});}
+    el.dataset.m99=tx;/* v205: the final text, for code that reads numbers mid-count */el.textContent=fmt(from);requestAnimationFrame(step);});}
 /* ---- bars fill in once per screen ---- */
 const BAR_SEEN=new Set();
 function m99Bars(v){if(RM())return;const r=route();if(BAR_SEEN.has(r))return;BAR_SEEN.add(r);
@@ -6480,7 +6480,7 @@ openSheet=(function(prev){return function(t,h){const r=prev(t,h);try{const b=$("
   addEventListener("touchend",async()=>{if(y0==null)return;y0=null;if(dy<80){el.style.opacity=0;el.style.transform="translate(-50%,-60px)";return;}busy=true;el.classList.add("go");
     try{if(typeof refreshLive==="function"&&S.mode==="live")await refreshLive();render();}catch(e){}el.classList.remove("go");el.style.opacity=0;el.style.transform="translate(-50%,-60px)";busy=false;},{passive:true});})();
 /* ---- instant open: show the last Huddle while your leagues reload ---- */
-function m99Snap(){try{if(route()!=="home"||S.mode!=="live")return;const v=$("#view");if(!v||v.classList.contains("snap"))return;const h=v.innerHTML;if(h.length<200||h.length>180000)return;LS.set("hm_snap",JSON.stringify({t:Date.now(),h,u:LS.get("hm_user")||""}));}catch(e){}}
+function m99Snap(){try{if(route()!=="home"||S.mode!=="live")return;const v=$("#view");if(!v||v.classList.contains("snap"))return;const cl=v.cloneNode(true);cl.querySelectorAll("[data-m99]").forEach(e=>{e.textContent=e.dataset.m99;});const h=cl.innerHTML;/* v205: save final numbers, not mid-count ones */if(h.length<200||h.length>180000)return;LS.set("hm_snap",JSON.stringify({t:Date.now(),h,u:LS.get("hm_user")||""}));}catch(e){}}
 gateShow=(function(prev){return function(st,msg){try{if(st==="restore"&&!S._snapShown){const s=JSON.parse(LS.get("hm_snap")||"null");if(s&&s.h&&Date.now()-s.t<7*864e5&&s.u===(LS.get("hm_user")||"")){S._snapShown=1;const v=$("#view");
     v.innerHTML=`<div class="snapbar">Updating your leagues…</div>`+s.h;v.classList.add("snap");S._snapOn=true;return;}}}catch(e){}if(st!=="restore"&&S._snapOn){S._snapOn=false;const v=$("#view");if(v)v.classList.remove("snap");render();}return prev(st,msg);};})(gateShow);
 gateHide=(function(prev){return function(){S._snapOn=false;const v=$("#view");if(v)v.classList.remove("snap");return prev.apply(this,arguments);};})(gateHide);
@@ -6521,7 +6521,7 @@ function ltMerge(v){const pc=v.querySelector(".pinctl")||document.querySelector(
 render=(function(prev){return function(){const r=prev.apply(this,arguments);try{const v=$("#view"),rt=route();if(!v)return r;
   if(rt==="home"){const eb=v.querySelector(".hdhero .eyebrow"),pt=v.querySelector(".pgtitle");if(eb&&pt)pt.prepend(eb);
     v.querySelectorAll(".tiles .tile").forEach(t=>{const n=(t.querySelector(".tn span")||{}).textContent;if(/^(Matchups|Updates|Gameday)$/.test(n||""))t.remove();});const m=v.querySelector(".hdmore");if(m)m.textContent="More";}
-  if(rt==="stats"){const hk=v.querySelector(".mrpan .hxk");if(hk){const t=[...hk.querySelectorAll("div")].map(d=>{const b=d.querySelector("b"),s=d.querySelector("span");return b&&s?`${b.textContent} ${s.textContent.toLowerCase()}`:"";}).filter(Boolean).join(" · ");hk.outerHTML=`<p class="sub mt" style="margin-bottom:0">${esc(t)}</p>`;}}
+  if(rt==="stats"){const hk=v.querySelector(".mrpan .hxk");if(hk){const t=[...hk.querySelectorAll("div")].map(d=>{const b=d.querySelector("b"),s=d.querySelector("span");return b&&s?`${b.dataset.m99||b.textContent} ${s.textContent.toLowerCase()}`:"";/* v205: read the final number, not the count-up start ("0 titles") */}).filter(Boolean).join(" · ");hk.outerHTML=`<p class="sub mt" style="margin-bottom:0">${esc(t)}</p>`;}}
   if(rt==="league")ltMerge(v);}catch(e){console.error(e);}return r;};})(render);
 document.head.insertAdjacentHTML("beforeend",`<style>
 .tag.good::before{content:none!important}.c-tm .tag.good{color:var(--acc)!important;border-color:var(--acc)!important}
