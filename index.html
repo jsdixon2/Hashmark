@@ -9421,7 +9421,7 @@ wl165Need=function(L){return !L._sum||L._sum.gen196!==GEN196||Date.now()-(L._sum
 /* A page that needs another league's summary or digest used withLeague (rebuild that league, then rebuild the current
    one again: 2 rebuilds per league). When the cached copy is out of date, warm every league in one pass instead
    (one rebuild per league + one restore), as the Huddle does. */
-function nd196(L){return S.mode==="live"&&L&&S.L&&L!==S.L&&!WD196&&S.leagues&&S.leagues.length>1&&wl165Need(L);}
+function nd196(L){return S.mode==="live"&&L&&S.L&&L!==S.L&&!L.rip/* v207: eliminated leagues are never warmed, so they used to ask for a warm on every call */&&!WD196&&S.leagues&&S.leagues.length>1&&wl165Need(L);}
 leagueSummary=(function(prev){return function(L){if(nd196(L)){try{wl165Warm();}catch(e){}}return prev(L);};})(leagueSummary);
 leagueDigest=(function(prev){return function(L){if(nd196(L)){try{wl165Warm();}catch(e){}}return prev(L);};})(leagueDigest);
 /* relStatus (release check: every news story against the player's name) cached its answer on the player object, which
