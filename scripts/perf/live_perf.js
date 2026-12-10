@@ -13,6 +13,7 @@ const race=(pr,ms)=>Promise.race([pr,new Promise(r=>setTimeout(()=>r('TIMEOUT'),
   const p=await ctx.newPage();const cdp=await ctx.newCDPSession(p);await cdp.send('Emulation.setCPUThrottlingRate',{rate:THR});if(process.env.NET==='4g'){await cdp.send('Network.enable');await cdp.send('Network.emulateNetworkConditions',{offline:false,latency:150,downloadThroughput:1.2e6,uploadThroughput:4e5});}
   const req={},bytes={},tl=[];let nreq=0;const t0=Date.now();
   p.on('request',r=>{nreq++;const k=mask(r.url());req[k]=(req[k]||0)+1;tl.push([Date.now()-t0,k]);});
+  const bad={};p.on('response',r=>{if(r.status()>=400){const k=r.status()+' '+mask(r.url());bad[k]=(bad[k]||0)+1;}});p.on('requestfailed',r=>{const k='FAILED '+(r.failure()||{}).errorText+' '+mask(r.url());bad[k]=(bad[k]||0)+1;});
   p.on('requestfinished',async r=>{try{const s=await r.sizes();const k=mask(r.url());bytes[k]=(bytes[k]||0)+s.responseBodySize;}catch(e){}});
   await cdp.send('Profiler.enable');await cdp.send('Profiler.setSamplingInterval',{interval:4000});await cdp.send('Profiler.start');
   await p.goto(SITE,{waitUntil:'commit'});
@@ -30,6 +31,7 @@ const race=(pr,ms)=>Promise.race([pr,new Promise(r=>setTimeout(()=>r('TIMEOUT'),
   try{const fcp=await race(p.evaluate(()=>{const e=performance.getEntriesByName('first-contentful-paint')[0];const n=performance.getEntriesByType('navigation')[0];return {fcp:e?Math.round(e.startTime):null,dom:n?Math.round(n.domContentLoadedEventEnd):null,load:n?Math.round(n.loadEventEnd):null};}),3000);console.log(run,'paint',JSON.stringify(fcp),'· total',Math.round(Object.values(bytes).reduce((a,b)=>a+b,0)/1024),'KB transferred (bodies)',process.env.NET==='4g'?'· 4G throttle':'');}catch(e){}
   try{const hh=await race(p.evaluate(()=>window.__h),3000);if(hh&&hh!=='TIMEOUT')console.log(run,'Huddle on screen at',hh,'ms',tSub?`(${hh-tSub} ms after submit)`:'');}catch(e){}
   try{const nums=await race(p.evaluate(()=>(S.leagues||[]).map((L,i)=>{let d=null,g=null;try{d=leagueSummary(L);}catch(e){}try{g=leagueDigest(L);}catch(e){}return [i,d&&d.wp!=null?+(+d.wp).toFixed(4):null,d&&d.as!=null?+(+d.as).toFixed(1):null,d&&d.bs!=null?+(+d.bs).toFixed(1):null,g&&g.mv?g.mv.length:null,g&&g.tr?g.tr.length:null];})),20000);console.log(run,'numbers [league, win chance, proj, opp proj, moves, trade ideas]:',JSON.stringify(nums));}catch(e){}
+  console.log(run,'failed or error responses:',JSON.stringify(bad));
   console.log(run,`CPU ${THR}x · ${nreq} requests · pings (ms per 1 s check, X = page frozen 4 s+):`,pings.join(' '));
   const kk=await race(p.evaluate(()=>window.__k),5000);if(kk&&kk!=='TIMEOUT'){console.log(' calls after live (fn caller chain: count):');Object.entries(kk).sort((a,b)=>b[1]-a[1]).slice(0,25).forEach(([k,v])=>console.log(`  ${String(v).padStart(5)}  ${k.slice(0,160)}`));}
   const rq=Object.entries(req).sort((a,b)=>b[1]-a[1]);console.log(' requests by endpoint:');rq.slice(0,35).forEach(([k,v])=>console.log(`  ${String(v).padStart(5)}  ${String(Math.round((bytes[k]||0)/1024)).padStart(6)} KB  ${k}`));
