@@ -1,0 +1,593 @@
+{
+ "rows": 2937,
+ "with_props": 2145,
+ "match": {
+  "ambiguous_names": 21,
+  "no_match": 1182,
+  "wrong_team": 9,
+  "wrong_team_ex": [
+   [
+    2026,
+    2,
+    "4984",
+    "BUF",
+    [
+     "DEN",
+     "JAX"
+    ]
+   ],
+   [
+    2026,
+    4,
+    "4984",
+    "BUF",
+    [
+     "CIN",
+     "JAX"
+    ]
+   ],
+   [
+    2026,
+    5,
+    "4984",
+    "BUF",
+    [
+     "JAX",
+     "PHI"
+    ]
+   ],
+   [
+    2026,
+    6,
+    "4984",
+    "BUF",
+    [
+     "HOU",
+     "JAX"
+    ]
+   ],
+   [
+    2026,
+    8,
+    "4984",
+    "BUF",
+    [
+     "IND",
+     "JAX"
+    ]
+   ],
+   [
+    2026,
+    10,
+    "11320",
+    "HOU",
+    [
+     "ATL",
+     "KC"
+    ]
+   ],
+   [
+    2026,
+    10,
+    "4984",
+    "BUF",
+    [
+     "JAX",
+     "TEN"
+    ]
+   ],
+   [
+    2026,
+    11,
+    "4984",
+    "BUF",
+    [
+     "JAX",
+     "NYG"
+    ]
+   ]
+  ]
+ },
+ "by": {
+  "QB": {
+   "n": 384,
+   "n_props": 261,
+   "sleeper": 5.932,
+   "shipped": 5.8781,
+   "no_props": 5.8916,
+   "props_rows": {
+    "sleeper": 5.737049808429119,
+    "shipped": 5.724756514112046
+   },
+   "A": {
+    "lowo": 5.8928,
+    "gain": -0.0147,
+    "ci": [
+     -0.0621,
+     0.0195
+    ],
+    "w_full": 0.25,
+    "alone_on_props_rows": 6.0219,
+    "weeks_better": 8
+   },
+   "B": {
+    "lowo": 5.8928,
+    "gain": -0.0147,
+    "ci": [
+     -0.0645,
+     0.0192
+    ],
+    "w_full": 0.25,
+    "alone_on_props_rows": 6.0219,
+    "weeks_better": 8
+   },
+   "C": {
+    "lowo": 5.8978,
+    "gain": -0.0197,
+    "ci": [
+     -0.0698,
+     0.0176
+    ],
+    "w_full": 0.25,
+    "alone_on_props_rows": 6.0496,
+    "weeks_better": 7
+   },
+   "D": {
+    "lowo": 5.9012,
+    "gain": -0.0231,
+    "ci": [
+     -0.0389,
+     -0.0083
+    ],
+    "w_full": 0.25,
+    "alone_on_props_rows": 5.8736,
+    "weeks_better": 4
+   },
+   "E": {
+    "lowo": 5.8978,
+    "gain": -0.0197,
+    "ci": [
+     -0.0632,
+     0.017
+    ],
+    "w_full": 0.25,
+    "alone_on_props_rows": 6.0496,
+    "weeks_better": 7
+   },
+   "G": {
+    "lowo": 5.915,
+    "gain": -0.0369,
+    "ci": [
+     -0.0662,
+     -0.0079
+    ],
+    "w_full": 0.2,
+    "alone_on_props_rows": 5.8455,
+    "weeks_better": 2
+   }
+  },
+  "RB": {
+   "n": 779,
+   "n_props": 562,
+   "sleeper": 5.1237,
+   "shipped": 4.9565,
+   "no_props": 4.9685,
+   "props_rows": {
+    "sleeper": 5.187153024911032,
+    "shipped": 5.039390348229047
+   },
+   "A": {
+    "lowo": 4.9653,
+    "gain": -0.0088,
+    "ci": [
+     -0.0145,
+     -0.0041
+    ],
+    "w_full": 0.25,
+    "alone_on_props_rows": 5.3142,
+    "weeks_better": 0
+   },
+   "B": {
+    "lowo": 4.931,
+    "gain": 0.0255,
+    "ci": [
+     0.0006,
+     0.0531
+    ],
+    "w_full": 0.6,
+    "alone_on_props_rows": 5.1763,
+    "weeks_better": 9
+   },
+   "C": {
+    "lowo": 4.8917,
+    "gain": 0.0648,
+    "ci": [
+     0.0192,
+     0.1127
+    ],
+    "w_full": 0.85,
+    "alone_on_props_rows": 5.0975,
+    "weeks_better": 10
+   },
+   "D": {
+    "lowo": 4.8917,
+    "gain": 0.0648,
+    "ci": [
+     0.017,
+     0.1054
+    ],
+    "w_full": 0.85,
+    "alone_on_props_rows": 5.0975,
+    "weeks_better": 10
+   },
+   "E": {
+    "lowo": 4.9356,
+    "gain": 0.021,
+    "ci": [
+     0.0037,
+     0.0363
+    ],
+    "w_full": 0.7,
+    "alone_on_props_rows": 5.1753,
+    "weeks_better": 10
+   },
+   "G": {
+    "lowo": 4.9478,
+    "gain": 0.0087,
+    "ci": [
+     -0.0161,
+     0.0378
+    ],
+    "w_full": 0.55,
+    "alone_on_props_rows": 5.043,
+    "weeks_better": 6
+   }
+  },
+  "WR": {
+   "n": 1201,
+   "n_props": 896,
+   "sleeper": 5.153,
+   "shipped": 5.0106,
+   "no_props": 5.0286,
+   "props_rows": {
+    "sleeper": 5.138616071428571,
+    "shipped": 4.994818604123283
+   },
+   "A": {
+    "lowo": 5.0096,
+    "gain": 0.001,
+    "ci": [
+     -0.0133,
+     0.0136
+    ],
+    "w_full": 0.5,
+    "alone_on_props_rows": 5.137,
+    "weeks_better": 9
+   },
+   "B": {
+    "lowo": 5.0043,
+    "gain": 0.0063,
+    "ci": [
+     -0.0168,
+     0.0283
+    ],
+    "w_full": 0.55,
+    "alone_on_props_rows": 5.1196,
+    "weeks_better": 8
+   },
+   "C": {
+    "lowo": 5.0064,
+    "gain": 0.0042,
+    "ci": [
+     -0.0247,
+     0.0295
+    ],
+    "w_full": 0.45,
+    "alone_on_props_rows": 5.1395,
+    "weeks_better": 9
+   },
+   "D": {
+    "lowo": 5.0064,
+    "gain": 0.0042,
+    "ci": [
+     -0.023,
+     0.0278
+    ],
+    "w_full": 0.45,
+    "alone_on_props_rows": 5.1395,
+    "weeks_better": 9
+   },
+   "E": {
+    "lowo": 5.012,
+    "gain": -0.0014,
+    "ci": [
+     -0.0146,
+     0.0099
+    ],
+    "w_full": 0.45,
+    "alone_on_props_rows": 5.1508,
+    "weeks_better": 9
+   },
+   "G": {
+    "lowo": 5.0108,
+    "gain": -0.0002,
+    "ci": [
+     -0.0302,
+     0.0261
+    ],
+    "w_full": 0.45,
+    "alone_on_props_rows": 5.0471,
+    "weeks_better": 7
+   }
+  },
+  "TE": {
+   "n": 573,
+   "n_props": 426,
+   "sleeper": 4.671,
+   "shipped": 4.4546,
+   "no_props": 4.4991,
+   "props_rows": {
+    "sleeper": 4.6656338028169015,
+    "shipped": 4.502270357617872
+   },
+   "A": {
+    "lowo": 4.3952,
+    "gain": 0.0595,
+    "ci": [
+     -0.0336,
+     0.13
+    ],
+    "w_full": 1.0,
+    "alone_on_props_rows": 4.5108,
+    "weeks_better": 10
+   },
+   "B": {
+    "lowo": 4.4485,
+    "gain": 0.0062,
+    "ci": [
+     -0.0793,
+     0.0786
+    ],
+    "w_full": 0.8,
+    "alone_on_props_rows": 4.572,
+    "weeks_better": 7
+   },
+   "C": {
+    "lowo": 4.4512,
+    "gain": 0.0034,
+    "ci": [
+     -0.0662,
+     0.0705
+    ],
+    "w_full": 0.75,
+    "alone_on_props_rows": 4.5839,
+    "weeks_better": 6
+   },
+   "D": {
+    "lowo": 4.4512,
+    "gain": 0.0034,
+    "ci": [
+     -0.0654,
+     0.068
+    ],
+    "w_full": 0.75,
+    "alone_on_props_rows": 4.5839,
+    "weeks_better": 6
+   },
+   "E": {
+    "lowo": 4.3959,
+    "gain": 0.0588,
+    "ci": [
+     -0.0138,
+     0.1282
+    ],
+    "w_full": 1.0,
+    "alone_on_props_rows": 4.5075,
+    "weeks_better": 9
+   },
+   "G": {
+    "lowo": 4.451,
+    "gain": 0.0036,
+    "ci": [
+     -0.0619,
+     0.059
+    ],
+    "w_full": 0.7,
+    "alone_on_props_rows": 4.5065,
+    "weeks_better": 5
+   }
+  }
+ },
+ "disagree_top200": {
+  "props_closer": 98,
+  "n": 200,
+  "mean_gap": 3.14
+ },
+ "disagree_examples": [
+  {
+   "w": 2,
+   "pos": "TE",
+   "name": "Michael Mayer",
+   "formula": 5.9,
+   "props": 11.4,
+   "sleeper": 8.34,
+   "real": 5.3
+  },
+  {
+   "w": 12,
+   "pos": "QB",
+   "name": "Josh Allen",
+   "formula": 17.4,
+   "props": 22.8,
+   "sleeper": 20.19,
+   "real": 5.54
+  },
+  {
+   "w": 12,
+   "pos": "QB",
+   "name": "Mac Jones",
+   "formula": 9.6,
+   "props": 14.6,
+   "sleeper": 11.69,
+   "real": 17.8
+  },
+  {
+   "w": 7,
+   "pos": "WR",
+   "name": "Marvin Harrison Jr.",
+   "formula": 2.1,
+   "props": 7.0,
+   "sleeper": 3.5,
+   "real": 7.6
+  },
+  {
+   "w": 11,
+   "pos": "QB",
+   "name": "Patrick Mahomes",
+   "formula": 21.9,
+   "props": 17.1,
+   "sleeper": 23.36,
+   "real": 24.96
+  },
+  {
+   "w": 2,
+   "pos": "TE",
+   "name": "Evan Engram",
+   "formula": 2.4,
+   "props": 7.0,
+   "sleeper": 4.28,
+   "real": 2.7
+  },
+  {
+   "w": 8,
+   "pos": "RB",
+   "name": "Elijah Mitchell",
+   "formula": 1.4,
+   "props": 6.1,
+   "sleeper": 3.28,
+   "real": 7.7
+  },
+  {
+   "w": 4,
+   "pos": "RB",
+   "name": "J.K. Dobbins",
+   "formula": 6.6,
+   "props": 11.3,
+   "sleeper": 8.19,
+   "real": 7.2
+  },
+  {
+   "w": 7,
+   "pos": "QB",
+   "name": "Deshaun Watson",
+   "formula": 12.3,
+   "props": 16.8,
+   "sleeper": 14.24,
+   "real": 19.22
+  },
+  {
+   "w": 4,
+   "pos": "TE",
+   "name": "Brock Bowers",
+   "formula": 12.3,
+   "props": 16.6,
+   "sleeper": 15.16,
+   "real": 20.6
+  },
+  {
+   "w": 5,
+   "pos": "TE",
+   "name": "Brock Bowers",
+   "formula": 12.5,
+   "props": 16.8,
+   "sleeper": 15.85,
+   "real": 23.0
+  },
+  {
+   "w": 11,
+   "pos": "WR",
+   "name": "Tre Harris",
+   "formula": 4.9,
+   "props": 9.1,
+   "sleeper": 6.33,
+   "real": 4.8
+  },
+  {
+   "w": 2,
+   "pos": "TE",
+   "name": "David Njoku",
+   "formula": 2.0,
+   "props": 6.0,
+   "sleeper": 3.86,
+   "real": 1.9
+  },
+  {
+   "w": 11,
+   "pos": "RB",
+   "name": "D'Andre Swift",
+   "formula": 19.2,
+   "props": 15.2,
+   "sleeper": 19.19,
+   "real": 11.9
+  },
+  {
+   "w": 9,
+   "pos": "WR",
+   "name": "Jalen Nailor",
+   "formula": 1.6,
+   "props": 5.7,
+   "sleeper": 3.11,
+   "real": 2.9
+  }
+ ],
+ "H": {
+  "QB": {
+   "lowo": 5.9789,
+   "shipped": 5.8781,
+   "gain": -0.1008,
+   "coef_formula_props_hasprops_sleeper": [
+    0.769,
+    -0.318,
+    1.053,
+    0.265
+   ],
+   "icpt": 4.373
+  },
+  "RB": {
+   "lowo": 4.9307,
+   "shipped": 4.9565,
+   "gain": 0.0258,
+   "coef_formula_props_hasprops_sleeper": [
+    -0.014,
+    0.844,
+    0.452,
+    0.177
+   ],
+   "icpt": -0.708
+  },
+  "WR": {
+   "lowo": 5.0365,
+   "shipped": 5.0106,
+   "gain": -0.026,
+   "coef_formula_props_hasprops_sleeper": [
+    0.226,
+    0.429,
+    0.059,
+    0.343
+   ],
+   "icpt": -0.603
+  },
+  "TE": {
+   "lowo": 4.4824,
+   "shipped": 4.4546,
+   "gain": -0.0277,
+   "coef_formula_props_hasprops_sleeper": [
+    -0.22,
+    0.968,
+    0.017,
+    0.171
+   ],
+   "icpt": -0.448
+  }
+ }
+}
