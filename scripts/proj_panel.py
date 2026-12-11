@@ -106,7 +106,7 @@ def build(seasons=range(2021, 2027), scoring="ppr", C=None, feats=False):
                 q.add((int(r["season"]), int(r["week"]), g2s[r["gsis_id"]]))
     props = {}
     try:
-        P = json.load(gzip.open("bt/props_hist.json.gz", "rt")); FIX = {"LA": "LAR", "WSH": "WAS"}
+        P = json.load(gzip.open("bt/props_hist.json.gz", "rt")); FIX = {"LAR": "LA", "WSH": "WAS"}   # schedules use LA for the Rams (x32: "LA"->"LAR" dropped every Rams game)
         for g in P["games"].values():
             y = int(g["start"][:4]) if int(g["start"][5:7]) >= 3 else int(g["start"][:4]) - 1
             h, a = FIX.get(g["home"], g["home"]), FIX.get(g["away"], g["away"]); w = sched.get((y, h, a))
@@ -115,7 +115,8 @@ def build(seasons=range(2021, 2027), scoring="ppr", C=None, feats=False):
                 n = P["names"].get(oid)
                 if not n: continue
                 last, _, first = n.partition(", "); c = byname.get(norm(first + " " + last)) or []
-                if len(c) == 1: props[(y, w, c[0])] = props_pts(pr, REC)
+                t = tm.get((y, w, c[0])) if len(c) == 1 else None
+                if len(c) == 1 and (t is None or t[0] in (h, a)): props[(y, w, c[0])] = props_pts(pr, REC)   # x32: same name on another team (Jaguars' Josh Allen) is not him
     except Exception: pass
     C0, PW = load_app(); C = C or C0; QM = QMULT
     rows = []; log = collections.defaultdict(list)

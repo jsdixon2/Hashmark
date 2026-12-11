@@ -38,6 +38,8 @@ def get(url):
         return None
 
 
+# DynastyProcess team codes -> ours (ABBR values)
+DPT = {"GBP": "GB", "KCC": "KC", "NEP": "NE", "NOS": "NO", "SFO": "SF", "TBB": "TB", "LVR": "LV", "OAK": "LV", "JAC": "JAX", "SDC": "LAC", "STL": "LAR", "RAM": "LAR"}
 def norm(n):
     n = (n or "").lower().replace(".", "").replace("'", "").replace("’", "")
     n = re.sub(r"\s+(jr|sr|ii|iii|iv|v)$", "", n.strip())
@@ -103,7 +105,9 @@ def main():
                                                                 headers={"User-Agent": "hashmark-build"}), timeout=60).read().decode()
             for r in csv.DictReader(io.StringIO(txt)):
                 if r.get("sleeper_id") not in ("", "NA") and r.get("position") in ("QB", "RB", "WR", "TE"):
-                    names.setdefault(norm(r.get("merge_name") or r.get("name")), r["sleeper_id"])
+                    # x32 (2026-12-11): keep every player with the name AND his team; a prop only counts for the player on one
+                    # of that game's teams (the Jaguars' Josh Allen's TD prop used to land on the Bills' QB)
+                    names.setdefault(norm(r.get("merge_name") or r.get("name")), []).append((r["sleeper_id"], DPT.get(r.get("team") or "", r.get("team") or "")))
         except Exception as e:
             print("  player ids unavailable", e)
         acc = {}
@@ -111,13 +115,16 @@ def main():
             if LEFT[0] is not None and LEFT[0] < 60:
                 print("  stopping props early to protect the monthly budget"); break
             j = get(f"{BASE}/events/{e['id']}/odds?apiKey={KEY}&regions=us&markets={','.join(MARKETS)}&oddsFormat=american")
+            eh, ea = ABBR.get(e.get("home_team")), ABBR.get(e.get("away_team"))
             for bk in (j or {}).get("bookmakers", []):
                 for m in bk.get("markets", []):
                     k = MARKETS.get(m.get("key"))
                     if not k:
                         continue
                     for o in m.get("outcomes", []):
-                        sid = names.get(norm(o.get("description") or ""))
+                        cand = names.get(norm(o.get("description") or "")) or []
+                        here = [c for c in cand if c[1] in (eh, ea)]
+                        sid = here[0][0] if len(here) == 1 else cand[0][0] if len(cand) == 1 and cand[0][1] in ("", "FA", "FA*") else None
                         if not sid:
                             continue
                         d = acc.setdefault(sid, {})

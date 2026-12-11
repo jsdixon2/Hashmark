@@ -28,7 +28,7 @@ for r in csv.DictReader(open("backtest/dl/ids.csv", encoding="utf-8")):
 sched = {}
 for r in csv.DictReader(gzip.open("bt/nfl/schedules.csv.gz", "rt")):
     if r["game_type"] == "REG": sched[(int(r["season"]), r["home_team"], r["away_team"])] = int(r["week"])
-P = json.load(gzip.open("bt/props_hist.json.gz", "rt")); FIX = {"LA": "LAR", "WSH": "WAS"}
+P = json.load(gzip.open("bt/props_hist.json.gz", "rt")); FIX = {"LAR": "LA", "WSH": "WAS"}   # schedules use LA for the Rams (x32: "LA"->"LAR" dropped every Rams game)
 RAW = {}; teams = {}; amb = 0; nomatch = 0; CAND = []
 for g in P["games"].values():
     y = int(g["start"][:4]) if int(g["start"][5:7]) >= 3 else int(g["start"][:4]) - 1
