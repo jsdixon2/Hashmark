@@ -31,6 +31,7 @@ def call(path, base=0, **q):
                 w = (json.loads(body).get("error") or {}).get("retryMs")
             except Exception:
                 w = None
+            if e.code == 429 and k == 4: print("  429", path, body[:200])
             if e.code == 429:
                 time.sleep((w or 6000) / 1000 + .5); continue
             print("  http", e.code, path, body[:120]); return None
