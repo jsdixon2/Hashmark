@@ -1163,6 +1163,11 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   matchups show live points and no range (unchanged). p213: live forecasts' g.wx already holds "54°F" (+ wind 15+ /
   rain 40%+), and four sentences appended the numbers again ("54°F, 54°F"); `wx213(g)` writes descriptive words + temp,
   wind (gusts when higher), precipitation once. QA scripts/qa/v213_test.js (NAMES=pre zeroes the demo's scores).
+- p214 (owner 2026-12-11: Huddle rows unclear live vs projected): leagueSummary mixed kinds once one side had points
+  (my live 21.3 vs the opponent's projection 82.6, tagged LIVE). Now as/bs are both live points once either side has
+  points (Huddle, My teams cards, league picker, win-chance notifications); Huddle rows add "proj X vs Y" (live
+  projections ap/bp, `.hd214`) under LIVE; card tag reads "Score · win chance" when a row is live and no game is on.
+  QA scripts/qa/p214_test.js.
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
 experience and not have started in a lineup that season; no keeper pick cost. Co-manages one team with another owner.
