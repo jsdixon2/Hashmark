@@ -47,34 +47,38 @@ let PL=null;async function players(){if(PL)return PL;for(const u of['https://cdn
 const f2=x=>x.toFixed(2),f1=x=>x.toFixed(1),pct=x=>Math.round(x*100)+'%';
 const short=n=>{const p=String(n).split(' ');return p.length>1?p[0][0]+'. '+p.slice(1).join(' '):n;};
 
-async function receipts({page,C,esc,TAGS,ROWCSS,posted,season,wk}){const R=await data('report.json');const W=await graded(R,season);if(!W.length)return null;
+async function receipts({C,posted,season,wk}){const T2=require('./tpl.js');const R=await data('report.json');const W=await graded(R,season);if(!W.length)return null;
+  // owner 2026-12-10 redesign ("We keep score"): record cover, week-by-week bars from 0, how we grade. Our result leads; Sleeper's
+  // projection is the grey benchmark, named once. Losses use the same design.
   const L=W[W.length-1],key=`receipts-${season}-${L.w}`;if(posted(key)&&!process.env.IG_TEST)return null;
-  const N=W.reduce((s,w)=>s+w.n,0),mh=W.reduce((s,w)=>s+w.hm*w.n,0)/N,ms=W.reduce((s,w)=>s+w.sl*w.n,0)/N,won=W.filter(w=>w.hm<w.sl).length;
-  const DW=W.reduce((s,w)=>s+w.disW,0),DL=W.reduce((s,w)=>s+w.dis.length-w.disW,0),ins=W.reduce((s,w)=>s+w.inside,0)/W.reduce((s,w)=>s+w.ranged,0);
-  const weekWon=L.hm<L.sl,lead=((1-L.hm/L.sl)*100);
-  const CSS=ROWCSS+`.rw{height:88px}.rw small{display:block}.rw em{font-style:normal;font-size:40px;font-weight:800}.rw em.g{color:#8E8E93}.rw em.o{color:#FF7A2E}
-   .kp{display:flex;justify-content:space-between;padding:8px 0 22px;border-bottom:1px solid #232429;margin-bottom:6px}.kp b{display:block;font-size:62px;font-weight:800;letter-spacing:-.03em}.kp b.g{color:#8E8E93}.kp small{font-size:22px;color:#8E8E93;font-weight:600}
-   .hd2{display:flex;justify-content:space-between;font-size:20px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#8E8E93;padding:10px 0}`;
-  const s1=page(`<div class="ey">Week ${L.w} receipts · recorded before kickoff</div><h1>${weekWon?`Closer than Sleeper<br><span>again.</span>`:`Sleeper won<br><span>week ${L.w}.</span>`}</h1>
-   <div class="box" style="top:420px"><div class="kp"><div><b>${f2(L.hm)}</b><small>Hashmark avg miss</small></div><div><b class="g">${f2(L.sl)}</b><small>Sleeper avg miss</small></div><div><b>${pct(L.closer/(L.closer+L.worse))}</b><small>players we were closer on</small></div></div>
-   ${[['Season, weeks closer than Sleeper',`since week ${W[0].w} · ${N.toLocaleString('en-US')} players graded`,`${won} of ${W.length}`],
-      ['Season average miss',`Hashmark vs Sleeper, points per player`,`${f2(mh)} / ${f2(ms)}`],
-      ['When we disagreed by 2+ pts',`who was closer, this season`,`${DW}-${DL}`]].map(r=>`<div class="rw"><div><b>${r[0]}</b><small>${r[1]}</small></div><em class="o">${r[2]}</em></div>`).join('')}</div>
-   <div class="foot">Every projection is saved the moment its game kicks off and never touched again. PPR, players who played. Swipe →</div>`,CSS);
-  const s2=page(`<div class="ey">Week by week · recorded before kickoff</div><h1>The full<br><span>record.</span></h1>
-   <div class="box" style="top:400px;padding:10px 36px"><div class="hd2"><span>Week</span><span>Hashmark · Sleeper avg miss</span></div>${W.map(w=>`<div class="rw"><div><b>Week ${w.w}</b><small>${w.n} players · ${w.hm<w.sl?'Hashmark closer':'Sleeper closer'}</small></div><em class="${w.hm<w.sl?'o':'g'}">${f2(w.hm)} · ${f2(w.sl)}</em></div>`).join('')}</div>
-   <div class="foot">Average miss = points between a player's projection and his real score. Bad weeks stay on the list. The full report card is in the app.</div>`,CSS);
-  const pos=['QB','RB','WR','TE'].map(p=>{const r=L.rows.filter(x=>x.pos===p&&x.lo!=null);return {p,n:r.length,i:r.filter(x=>x.a>=x.lo&&x.a<=x.hi).length,b:r.filter(x=>x.a<x.lo).length,h:r.filter(x=>x.a>x.hi).length};});
-  // owner 2026-12-08: no more 80% range slide (windows too wide to be useful); boom/bust odds replace ranges in posts
-  const D=[...L.dis].sort((a,b)=>Math.abs(b.hm-b.sl)-Math.abs(a.hm-a.sl)).slice(0,6);
-  const s4=page(`<div class="ey">Week ${L.w} · where we disagreed with Sleeper</div><h1>2+ points apart:<br><span>${L.disW}-${L.dis.length-L.disW} this week.</span></h1>
-   <div class="box" style="top:420px;padding:10px 36px"><div class="hd2"><span>Biggest gaps</span><span>Hashmark · Sleeper → real</span></div>${D.map(r=>{const w=Math.abs(r.a-r.hm)<Math.abs(r.a-r.sl);return `<div class="rw"><div><b>${esc(short(r.name))}</b><small>${r.pos} · ${esc(r.team)} · ${w?'Hashmark closer':'Sleeper closer'}</small></div><em class="${w?'o':'g'}">${f1(r.hm)} · ${f1(r.sl)} → ${f1(r.a)}</em></div>`;}).join('')}</div>
-   <div class="foot">Season: ${DW}-${DL} when we were 2+ points apart (${pct(DW/Math.max(1,DW+DL))}). Same-number projections prove nothing, so this is the test that counts.</div>`,CSS);
+  const N=W.reduce((s,w)=>s+w.n,0),mh=W.reduce((s,w)=>s+w.hm*w.n,0)/N,ms=W.reduce((s,w)=>s+w.sl*w.n,0)/N,won=W.filter(w=>w.hm<w.sl).length,weekWon=L.hm<L.sl;
+  const nw=W.length,word=n=>['zero','one','two','three','four','five','six','seven','eight','nine','ten'][n]||String(n),cap=x=>x[0].toUpperCase()+x.slice(1);
+  const head=won===nw?`${cap(word(nw))} week${nw===1?'':'s'}.<br><em>${cap(word(won))} win${won===1?'':'s'}.</em>`:weekWon?`Week ${L.w}: <em>a win.</em>`:`Week ${L.w}: <em>a miss.</em>`;
+  const sub=won===nw?`Our projections landed closer to players’ real scores than Sleeper’s projections every week since we started locking them at kickoff (week ${W[0].w}).`
+    :`${weekWon?'Closer':'Not as close'} to players’ real scores than Sleeper’s projection this week. Season record since we started locking projections at kickoff: <b>${won} of ${nw} weeks</b>.`;
+  const last=W.slice(-6),per=(mh>0)?ms-mh:0;
+  const s1=T2.page({wk:`Week ${L.w}`,pg:'1 / 3',css:`h1{font-size:${won===nw?118:104}px}`,body:`<h1>${head}</h1><div class="sub">${sub}</div>
+   <div style="display:grid;grid-template-columns:repeat(${last.length},1fr);gap:${last.length>4?14:20}px;margin-top:60px">${last.map(w=>{const ok=w.hm<w.sl;return `<div class="card" style="text-align:center;padding:40px 6px">
+    <div class="k" style="font-size:${last.length>4?18:22}px">Week ${w.w}</div><div style="margin:20px auto 16px;width:${last.length>4?66:86}px;height:${last.length>4?66:86}px;border-radius:50%;background:${ok?'#FF7A2E':'#2A2C31'};display:grid;place-items:center;font:800 ${last.length>4?38:50}px I;color:${ok?'#0B0C0E':'#8E8E93'}">${ok?'✓':'✕'}</div>
+    <div style="font:700 ${last.length>4?26:30}px I">${f2(w.hm)}</div><div style="font:500 21px I;color:#8E8E93;margin-top:6px">vs ${f2(w.sl)}</div></div>`;}).join('')}</div>
+   <div class="def" style="margin-top:50px;font-size:29px"><b>Average miss</b>, in fantasy points per player: how far each projection landed from the real score. Lower is better. ${N.toLocaleString('en-US')} players, PPR.</div>`});
+  const rows=W.slice(-8).map(w=>({w:w.w,hm:w.hm,sl:w.sl}));
+  const s2=T2.page({wk:`Week ${L.w}`,pg:'2 / 3',body:`<h1 style="font-size:76px">How far off, week by week</h1>
+   <div class="sub">Average miss per player. <b>Shorter bar = closer to the real score.</b></div>
+   <div class="lg" style="margin:36px 0 26px"><span class="me"><span class="dot h"></span>Hashmark</span><span><span class="dot s"></span>Sleeper’s projection</span></div>
+   <div class="card" style="padding:38px 38px 14px">${T2.weekBars(rows)}</div>
+   <div class="def" style="margin-top:26px">${per>0?`Weeks ${W[0].w}–${L.w}: <b>${f2(mh)}</b> vs ${f2(ms)}. Small per player (about <b>${f2(per)} points</b>), but it adds up: roughly <b>${f1(per*9)} point${Math.abs(per*9-1)<.05?'':'s'} per 9-player lineup</b> every week.`:`Weeks ${W[0].w}–${L.w}: <b>${f2(mh)}</b> vs ${f2(ms)} for Sleeper’s projection. Every week stays on this chart, good or bad.`}</div>`});
+  const s3=T2.page({wk:'How we grade',pg:'3 / 3',body:`<h1 style="font-size:96px">No edits.<br>No hindsight.</h1>
+   <div class="sub">Anyone can look smart after the games. Here’s how we keep ourselves honest.</div>
+   <div style="margin-top:56px;display:flex;flex-direction:column;gap:22px">${[['1','Locked at kickoff','Every projection is saved the moment its game starts. It can’t be changed after.'],
+    ['2','Checked against real stats','We compare it with each player’s final stat line, PPR scoring.'],['3','Posted every Tuesday','Good weeks and bad weeks. If Sleeper’s projection wins, you’ll see it here.']].map(r=>`
+    <div class="card" style="display:flex;gap:30px;align-items:center"><div style="flex:none;width:84px;height:84px;border-radius:24px;background:#1F1309;border:2px solid rgba(255,122,46,.5);display:grid;place-items:center;font:700 44px G;color:#FF7A2E">${r[0]}</div>
+    <div><div style="font:700 36px I">${r[1]}</div><div style="font:500 28px/1.4 I;color:#A1A1A6;margin-top:6px">${r[2]}</div></div></div>`).join('')}</div>`});
   const checks=[C(L.w>=wk-1||!wk,`graded week ${L.w}, this week ${wk}`),C(L.n>=150,`${L.n} players graded`),C(L.hm>2&&L.hm<9&&L.sl>2&&L.sl<9,`average misses ${f2(L.hm)} / ${f2(L.sl)}`),
-C(D.length>=3,`${L.dis.length} disagreements`),
-    C(won<=W.length&&W.every(w=>w.n>=100),'season tally recounted'),C(Math.abs(mh-ms)<1.5,'season gap plausible')];
-  return {key,checks,title:`Week ${L.w} receipts`,html:[s1,s2,s4],weekly:{w:L.w,hm:L.hm,sl:L.sl},
-    caption:`Week ${L.w} receipts. ${weekWon?`Hashmark's projections were closer to real scores than Sleeper's again: ${f2(L.hm)} points average miss vs ${f2(L.sl)} (${f1(lead)}% smaller).`:`Sleeper won this one: ${f2(L.sl)} points average miss vs our ${f2(L.hm)}. It stays on the record.`}\n\nSeason since week ${W[0].w}: closer than Sleeper in ${won} of ${W.length} weeks, ${f2(mh)} vs ${f2(ms)}. When we disagreed with Sleeper by 2+ points we were closer ${DW} times, Sleeper ${DL}.\n\nHow this is graded: every projection is saved when its game kicks off and never edited, then compared with Sleeper's own final stat line (PPR, players who played). We post it every Tuesday, good weeks and bad.\n\nFree for your Sleeper leagues. Link in bio.\n\n${TAGS} #fantasyfootballstats`};}
+    C(won<=nw&&W.every(w=>w.n>=100),`season tally recounted: ${won} of ${nw}`),C(Math.abs(mh-ms)<1.5,'season gap plausible')];
+  const capHead=won===nw?`${cap(word(nw))} weeks, ${word(won)} wins.`:weekWon?`Week ${L.w}: a win.`:`Week ${L.w}: a miss, and it stays on the record.`;
+  return {key,checks,title:`Week ${L.w}: we keep score`,html:[s1,s2,s3],weekly:{w:L.w,hm:L.hm,sl:L.sl},
+    caption:`${capHead} Week ${L.w}, our projections missed players’ real scores by ${f2(L.hm)} points on average (Sleeper’s projection: ${f2(L.sl)}).\n\nSince week ${W[0].w}: closer in ${won} of ${nw} weeks, ${f2(mh)} vs ${f2(ms)} points per player.\n\nHow we grade: every projection is locked the moment its game kicks off, then checked against the player’s final stat line (PPR, ${N.toLocaleString('en-US')} players so far). Posted every Tuesday, good weeks and bad.\n\nWe keep score. Free for your Sleeper leagues: link in bio.\n\n${T2.TAGS2}`};}
 
 // story: our biggest misses of the latest graded week, with what happened
 async function misses({page,C,esc,season,posted,DATE,SLOT}){const R=await data('report.json');const W=await graded(R,season);if(!W.length)return null;const L=W[W.length-1];

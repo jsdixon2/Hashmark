@@ -40,5 +40,5 @@ ${shot?`<div class="ph" style="top:${pht}px;width:${phw}px"><img src="${shot}"><
     '04 Projections that beat Sleeper\'s, week after week. The weekly scorecard is in the app.',
     '05 Waiver calls that pay off: ranked by the points they put in your lineup, with the best drop and a bid.',
     '06 Your league, written up. The Wire covers every game, trade, waiver claim and the playoff race.',
-    'Hashtags: #fantasyfootball #dynastyfootball #sleeper #fantasyfootballadvice #nfl'].join('\n\n'));
+    'Hashtags: #hashmarkff #fantasyfootball #dynastyfootball #fantasyfootballadvice #nfl'].join('\n\n'));
   await b.close();})();

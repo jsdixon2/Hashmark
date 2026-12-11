@@ -96,5 +96,5 @@ Know your league
 Free. Read-only. No password. Just your Sleeper username.
 👉 hashmarkff.com (link in bio)
 
-#fantasyfootball #dynastyfootball #sleeper #fantasyfootballadvice #nfl #dynastyleague #fantasyfootballcommunity`);
+#hashmarkff #fantasyfootball #dynastyfootball #fantasyfootballadvice #nfl #dynastyleague #fantasyfootballcommunity`);
   console.log('done');})();
