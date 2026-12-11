@@ -1119,6 +1119,15 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   improvements"). OddsPapi (bt props archive, props.yml/props-asof.yml) hit its 250-request plan limit after the tue pull:
   the sat test waits for the reset (fetch_props_hist.py now prints 429 replies). qa-script.yml has a names input (NAMES env).
   crawl_live flags team points a game on #wire as "big number": false positive.
+- v211 (owner 2026-12-11): update check (`UP211`, `up211Check`): fingerprint of "/" 20 s after launch, again on return to
+  the app (away 60 s+, at most every 5 min) and every 30 min; changed -> reload by itself when back after 30+ min on a
+  safe page (`up211Safe`: Huddle/matchups/team/roster/gameday/wire, no sheet, no focused input), else pill "New version
+  ready · Refresh" (#up211) above the dock. Why: crash log showed 6 crashes of the v204-fixed team-page bug two days
+  after the fix (open PWAs keep old code). Player card: `.nm211` line under the projection for v208 boosts (nm208Team
+  now returns outs). proj_panel.py replays v208 (next_man(), b from index.html NM208) and v209 (no RB props while
+  index.html has v209); APP_RULES=0 replays without. 2021-26 next-man rows 0.31 pts closer (120 closer / 96 farther);
+  2026 RB replay a little worse without closing RB props (honest: the live app doesn't use them). QA scripts/qa/up211_test.js
+  (needs serviceWorkers block: page.route can't see SW fetches).
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
 experience and not have started in a lineup that season; no keeper pick cost. Co-manages one team with another owner.
