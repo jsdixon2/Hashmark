@@ -61,6 +61,11 @@ async function run(env) {
   return out;
 }
 
+// PostHog project key: public by design (it can only send events, never read them)
+const PH_KEY = "phc_yNKjJUoPMf2TMrkBkFGjUECeKbqnj9T7EGRcrvSuSNGi";
+const PH_EVENTS = new Set(["$pageview", "app_open", "leagues_loaded", "leagues_failed", "signin_view", "demo_open", "sheet_open", "share", "update_prompt", "analytics_off"]);
+const PH_PROPS = new Set(["distinct_id", "$session_id", "$current_url", "$pathname", "$host", "$screen_width", "$lib", "$referring_domain", "route", "mode", "standalone", "device", "theme", "build",
+  "returning", "ms", "leagues", "dynasty", "keeper", "redraft", "other", "superflex", "idp", "sizes", "kind", "action", "first", "qa", "live_games", "launch_ms", "error"]);
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS", "Access-Control-Max-Age": "86400", "Access-Control-Expose-Headers": "x-fetched" };
 export default {
   async scheduled(event, env, ctx) {
@@ -79,6 +84,23 @@ export default {
       const rec = { t: now.toISOString(), v: String(d.v || "").slice(0, 20), r: String(d.r || "").slice(0, 60), k: String(d.k || "err").slice(0, 10),
         m: String(d.m || "").slice(0, 400), s: String(d.s || "").slice(0, 1500), ua: (req.headers.get("user-agent") || "").slice(0, 160), c: req.cf && req.cf.country || "" };
       ctx.waitUntil(env.ERR.put(`err/${day}/${now.getTime()}-${Math.random().toString(36).slice(2, 8)}.json`, JSON.stringify(rec)));
+      return new Response(null, { status: 204, headers: CORS });
+    }
+    // anonymous usage events from the app (v212) -> PostHog. The app sends a random device id and page/feature names only;
+    // this forwards just the allowed events and properties, adds the country, and keeps the visitor's IP away from PostHog.
+    if (req.method === "POST" && u.pathname === "/_p") {
+      const body = (await req.text()).slice(0, 60000);
+      let d; try { d = JSON.parse(body); } catch (e) { return new Response("bad", { status: 400, headers: CORS }); }
+      const c = req.cf && req.cf.country || "", out = [];
+      for (const ev of (Array.isArray(d.b) ? d.b : []).slice(0, 60)) {
+        if (!ev || !PH_EVENTS.has(ev.e)) continue;
+        const p = {}, src = ev.p && typeof ev.p === "object" ? ev.p : {};
+        for (const k of Object.keys(src)) if (PH_PROPS.has(k)) { const v = src[k]; if (typeof v === "number" || typeof v === "boolean") p[k] = v; else if (typeof v === "string") p[k] = v.slice(0, 160); }
+        if (typeof p.distinct_id !== "string" || !/^[a-z0-9-]{16,40}$/.test(p.distinct_id)) continue;
+        p.$process_person_profile = false; p.$geoip_disable = true; p.$ip = null; if (c) p.country = c;
+        out.push({ event: ev.e, properties: p, timestamp: typeof ev.t === "string" ? ev.t.slice(0, 30) : undefined });
+      }
+      if (out.length) ctx.waitUntil(fetch("https://us.i.posthog.com/batch/", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ api_key: PH_KEY, batch: out }) }).catch(() => {}));
       return new Response(null, { status: 204, headers: CORS });
     }
     let key = decodeURIComponent(u.pathname.replace(/^\/+/, ""));
