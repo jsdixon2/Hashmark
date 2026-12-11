@@ -6081,7 +6081,7 @@ function hdMove(){let mv=[];try{mv=mergedMoves();}catch(e){}const m=mv[0];if(!m)
 function hdMatchups(P){const SM=sums().filter(x=>x.d&&x.d.ok);if(!SM.length)return "";
   const rows=SM.map(({L,d})=>{const need=P.live&&d.live?Math.max(0,(d.bs||0)-(d.la||0)):null;
     return `<button class="hdrow" data-go="mymatch" data-golg="${esc(L.id)}"><span class="hdl"><span class="ell">${esc(lgS(L))}</span><em class="ell">vs ${esc(d.b||"")}</em></span><span class="hdsc num">${f1(d.as)}<i>vs</i>${f1(d.bs)}</span><span class="hdwp num ${d.wp>=.5?"good":"bad"}">${pc(d.wp)}</span></button>`;}).join("");
-  return `<section class="pan hdm"><div class="row sp"><h2>This week</h2><span class="tag">${P.live?"Live":"Projected"} · win chance</span></div>${rows}</section>`;}
+  return `<section class="pan hdm"><div class="row sp"><h2>This week</h2><span class="tag">${P.live?"Live":SM.some(x=>x.d.live)?"Score":"Projected"} · win chance</span></div>${rows}</section>`;}
 function vHuddle(){const P=hdPhase();
   return `<div class="hdhero"><div class="eyebrow">${P.live?'<span class="hdlive"></span>Live · ':""}${P.day} · Week ${S.week}</div><h1 class="hdh">${P.greet}</h1><p class="sub" style="margin:4px 0 0">${P.note}</p></div>${hdMove()}${hdMatchups(P)}`;}
 document.head.insertAdjacentHTML("beforeend",`<style>
@@ -8050,7 +8050,7 @@ render=(function(prev){return function(){try{if(route()==="home")wl165Warm();}ca
    heading (orange tick like the others) and space above it instead of touching the matchups card. ===== */
 hdMatchups=function(P){const SM=sums().filter(x=>x.d&&x.d.ok);if(!SM.length)return "";
   const rows=SM.map(({L,d})=>`<button class="hdrow" data-go="mymatch" data-golg="${esc(L.id)}"><span class="hdl"><span class="ell">${esc(lgS(L))}</span><em class="ell">vs ${esc(d.b||"")}</em></span><span class="hdsc num"><span class="hd166s">${f1(d.as)}<i>vs</i>${f1(d.bs)}</span>${d.live?`<b class="hd166l${P.live?" on":""}">LIVE</b><span class="hd214">proj ${f1(d.ap)}<i>vs</i>${f1(d.bp)}</span>`:`<b class="hd166p">proj</b>`}</span><span class="hdwp num ${d.wp>=.5?"good":"bad"}">${pc(d.wp)}</span></button>`).join("");
-  return `<section class="pan hdm"><div class="row sp"><h2>Week ${S.week}</h2><span class="tag">${P.live?"Live":"Projected"} · win chance</span></div>${rows}</section>`;};
+  return `<section class="pan hdm"><div class="row sp"><h2>Week ${S.week}</h2><span class="tag">${P.live?"Live":SM.some(x=>x.d.live)?"Score":"Projected"} · win chance</span></div>${rows}</section>`;};
 vHuddle=(function(prev){return function(){const h=prev();return typeof h==="string"?h.replace('<span class="wmn sm">THE WIRE</span>','<h2 class="w166h">The Wire</h2>'):h;};})(vHuddle);
 document.head.insertAdjacentHTML("beforeend",`<style>
 .hdm .hdsc{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15}.hd214{display:block;font:500 12px var(--fb);color:var(--muted);margin-top:2px;white-space:nowrap}.hd214 i{font-style:normal;margin:0 4px;opacity:.7}.hd166s{white-space:nowrap}
