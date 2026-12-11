@@ -67,7 +67,7 @@ SC.record=d=>{const W=d.weeks,rh=Math.min(160,Math.floor(640/W.length)),M=Math.m
   ${W.map((w,i)=>`<div class="row a" id="r${i}" style="top:${890+i*rh}px"><div class="w">Week ${w.w}</div>
    <div style="display:flex;align-items:center"><div class="bar" id="b${i}h" style="background:linear-gradient(90deg,#E85A0C,#FF7A2E)"></div><span class="v" id="v${i}h">0.00</span></div>
    <div style="display:flex;align-items:center"><div class="bar" id="b${i}s" style="background:#3A3D45"></div><span class="v" id="v${i}s" style="color:#A1A1A6">0.00</span></div>
-   <div class="gap" id="g${i}" style="opacity:0;color:${w.hm<w.sl?'#FF7A2E':'#8E8E93'}">${Math.abs(w.sl-w.hm).toFixed(2)}<small>${w.hm<w.sl?'points closer':'points behind'}</small></div></div>`).join('')}
+   <div class="gap" id="g${i}" style="opacity:0;color:${w.hm<w.sl?'#FF7A2E':'#8E8E93'}">${Math.abs(w.sl.toFixed(2)-w.hm.toFixed(2)).toFixed(2)}<small>${w.hm<w.sl?'points closer':'points behind'}</small></div></div>`).join('')}
   <div class="tot a" id="tot">Average miss per player: <b>${d.mh.toFixed(2)}</b> vs ${d.ms.toFixed(2)}.<br><span style="color:#A1A1A6;font-weight:500">Locked at kickoff · ${d.n.toLocaleString('en-US')} players · PPR</span></div>`,
   js:`const W=${JSON.stringify(W)};window.pose=t=>{inn('ey',t,.1);inn('h',t,.3);inn('sb',t,.8);inn('lg',t,1.3);
    W.forEach((w,i)=>{const a=${T0}+i*${st};inn('r'+i,t,a);const q=ez(cl((t-a-.2)/.8));document.getElementById('b'+i+'h').style.width=(${560/M}*w.hm*q)+'px';document.getElementById('b'+i+'s').style.width=(${560/M}*w.sl*q)+'px';

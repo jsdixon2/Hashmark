@@ -402,13 +402,13 @@ async function streamers(){const d=AD();if(!d||!d.stream)return null;const st=d.
   const T2=require('./tpl.js'),NM={QB:['quarterback','quarterbacks'],RB:['running back','running backs'],WR:['receiver','receivers'],TE:['tight end','tight ends'],K:['kicker','kickers'],DEF:['defense','defenses']};
   const nWord=n=>['zero','one','two','three','four','five','six'][n]||String(n);const np=has.length+1;
   const cover=T2.page({badge:'Streamers',wk:`Week ${st.week}`,pg:`1 / ${np}`,body:`<h1>Who to stream in Week ${st.week}</h1>
-   <div class="sub">Players on fewer than ${cutTxt('QB')} of Sleeper rosters (K and D/ST: ${cutTxt('K')}) who project as real starts this week.</div>
+   <div class="sub">Players rostered in fewer than ${cutTxt('QB')} of Sleeper leagues (K and D/ST: ${cutTxt('K')}) who project as real starts this week.</div>
    <div class="card" style="margin-top:40px;padding:14px 38px">${has.map(p=>`<div style="display:grid;grid-template-columns:120px 1fr;gap:20px;align-items:center;padding:22px 0;border-top:1px solid #23252A">
     <div style="font:700 30px G;color:#FF7A2E">${lbl(p)}</div><div style="font:600 29px I;line-height:1.35">${[...st.pos[p]].sort((a,b)=>b.m-a.m).map(x=>esc(x.name.replace(/ D\/ST$/,''))).join(' · ')}</div></div>`).join('').replace('border-top:1px solid #23252A','border-top:0')}</div>
    <div class="def" style="margin-top:26px">Swipe for each position: projected points, matchup and how many leagues already have him.</div>`});
   const slide=(p,ix)=>{const L=[...st.pos[p]].sort((a,b)=>b.m-a.m),kd=p==='K'||p==='DEF';
    return T2.page({badge:'Streamers',wk:`Week ${st.week} · ${lbl(p)}`,pg:`${ix+2} / ${np}`,css:`h1{font-size:74px}`,body:`<h1>${nWord(L.length)[0].toUpperCase()+nWord(L.length).slice(1)} ${NM[p][L.length===1?0:1]} you can probably still get</h1>
-   <div class="sub">Each is on fewer than ${cutTxt(p)} of Sleeper rosters and projects as a startable ${lbl(p)} this week.</div>
+   <div class="sub">Each is rostered in fewer than ${cutTxt(p)} of Sleeper leagues and projects as a startable ${lbl(p)} this week.</div>
    <div class="card" style="margin-top:36px;padding:30px 38px 14px"><table><tr><th>Player</th><th class="n">Projected</th><th class="n" style="width:250px">On rosters</th></tr>
    ${L.map(x=>{const b=kd?null:BB.bb(p,x.sl);return `<tr><td>${esc(x.name.replace(/ D\/ST$/,' D/ST'))}<small>${p==='DEF'?'':esc(x.team)+' '}${x.home?'vs':'@'} ${esc(x.opp)}</small></td><td class="n"><span style="font:700 44px G;color:#FF7A2E">${x.m.toFixed(1)}</span><small>${b?`${BB.pc(b.boom)} boom chance`:'points'}</small></td>
     <td class="n"><div style="display:flex;align-items:center;justify-content:flex-end;gap:14px"><div style="width:120px;height:14px;border-radius:7px;background:#23252A;overflow:hidden"><div style="width:${Math.max(2,Math.round(x.pct*100))}%;height:100%;background:#A1A1A6"></div></div><b>${pct2(x.pct)}</b></div><small>of leagues</small></td></tr>`;}).join('')}</table></div>

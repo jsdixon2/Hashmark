@@ -32,7 +32,7 @@ const page=o=>`<!doctype html><html><head><meta charset="utf-8"><style>${CSS}${o
 // weekly bars: rows [{w, hm, sl}] -> both bars from 0, gap on the right ("0.14 closer" / "0.05 behind")
 function weekBars(rows,{max}={}){const M=max||Math.max(...rows.map(r=>Math.max(r.hm,r.sl)))*1.08,X=v=>Math.round(v/M*430);
   const h=rows.length>6?22:34,gap=rows.length>6?14:26;
-  return rows.map(r=>{const d=r.sl-r.hm,won=d>0;return `<div style="display:grid;grid-template-columns:150px 1fr 150px;align-items:center;gap:20px;margin-bottom:${gap}px">
+  return rows.map(r=>{const d=+(r.sl.toFixed(2)-r.hm.toFixed(2)).toFixed(2),won=d>0;/* gap from the rounded numbers shown, so readers can check it */return `<div style="display:grid;grid-template-columns:150px 1fr 150px;align-items:center;gap:20px;margin-bottom:${gap}px">
   <div style="font:700 ${rows.length>6?26:30}px I">Week ${r.w}</div><div>
    <div style="display:flex;align-items:center;gap:16px"><div style="height:${h}px;width:${X(r.hm)}px;border-radius:9px;background:linear-gradient(90deg,#E85A0C,#FF7A2E)"></div><b style="font:700 ${rows.length>6?24:28}px I">${r.hm.toFixed(2)}</b></div>
    <div style="display:flex;align-items:center;gap:16px;margin-top:${rows.length>6?6:10}px"><div style="height:${h}px;width:${X(r.sl)}px;border-radius:9px;background:#3A3D45"></div><span style="font:600 ${rows.length>6?24:28}px I;color:#A1A1A6">${r.sl.toFixed(2)}</span></div></div>
