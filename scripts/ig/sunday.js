@@ -157,27 +157,24 @@ async function recap(H,{E,day,G,wk,season,SN}){const {page,C,ageH,esc,posted,TAG
   const closer=L.filter(x=>Math.abs(x.a-x.hm)<Math.abs(x.a-x.sl)).length,rg=L.filter(x=>x.lo!=null&&x.hi!=null),inside=rg.filter(x=>x.a>=x.lo&&x.a<=x.hi).length;
   const dis=L.filter(x=>Math.abs(x.hm-x.sl)>=2).map(x=>({...x,right:Math.abs(x.a-x.hm)<Math.abs(x.a-x.sl)})).sort((a,b)=>Math.abs(b.hm-b.sl)-Math.abs(a.hm-a.sl));
   const disR=dis.filter(x=>x.right).length;const beat=[...L].sort((a,b)=>(b.a-b.hm)-(a.a-a.hm)).slice(0,4),miss=[...L].sort((a,b)=>(a.a-a.hm)-(b.a-b.hm)).slice(0,4);
-  const won=mh<ms,nm=slotName(k);const R=(name,sub,num,lab)=>`<div class="rw"><div><b>${esc(name)}</b><small>${sub}</small></div><div class="n"><em>${num}</em><span>${lab}</span></div></div>`;
-  const CSS=ROWCSS+`.rw small{display:block;max-width:700px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rw{height:76px}
-   .kp{display:flex;justify-content:space-between;padding:10px 0 18px;border-bottom:1px solid #232429;margin-bottom:6px}.kp b{display:block;font-size:56px;font-weight:800;letter-spacing:-.03em}.kp b.g{color:#8E8E93}.kp small{font-size:21px;color:#8E8E93;font-weight:600}`;
-  const cover=page(`<div class="ey">Week ${wk} · ${nm} slate · graded</div><h1>${won?'Closer than Sleeper':'Sleeper was closer'}<br><span>on the ${nm} slate.</span></h1>
-   <div class="box" style="top:420px"><div class="kp"><div><b>${mh.toFixed(2)}</b><small>Hashmark avg miss</small></div><div><b class="g">${ms.toFixed(2)}</b><small>Sleeper avg miss</small></div><div><b>${closer}/${L.length}</b><small>players closer</small></div></div>
-   ${dis.length?R('Where we disagreed by 2+',`Hashmark closer on ${disR} of ${dis.length}`,Math.round(100*disR/dis.length)+'%','right'):''}</div>
-   <div class="foot">${L.length} players Sleeper projected 5+ in the ${g.map(x=>x.a+'-'+x.h).join(', ')} games. Half-PPR, live stats before NFL corrections. We post this every slate, good or bad. Swipe →</div>`,CSS);
-  const s2=dis.length>=3?page(`<div class="ey">Week ${wk} · ${nm} slate · disagreements</div><h1>Hashmark vs Sleeper:<br><span>who was right?</span></h1>
-   <div class="box" style="top:390px;padding:10px 36px">${dis.slice(0,8).map(x=>R(x.name,`${x.pos} · ${esc(x.team)} · Hashmark ${x.hm.toFixed(1)} · Sleeper ${x.sl.toFixed(1)}<br>${x.right?'Hashmark closer':'Sleeper closer'}`,x.a.toFixed(1),'scored')).join('')}</div>
-   <div class="foot">The biggest gaps between the two projections before kickoff, and what each player really scored.</div>`,CSS):null;
-  const s3=page(`<div class="ey">Week ${wk} · ${nm} slate · surprises</div><h1>Beat the projection,<br><span>and missed it.</span></h1>
-   <div class="box" style="top:390px;padding:10px 36px"><div class="hd2 g">Beat it</div>${beat.map(x=>R(x.name,`${x.pos} · ${esc(x.team)} · projected ${x.hm.toFixed(1)}`,x.a.toFixed(1),'scored')).join('')}
-   <div class="hd2 r" style="margin-top:12px">Missed it</div>${miss.map(x=>R(x.name,`${x.pos} · ${esc(x.team)} · projected ${x.hm.toFixed(1)}`,x.a.toFixed(1),'scored')).join('')}</div>
-   <div class="foot">Real half-PPR points vs Hashmark’s projection before kickoff.</div>`,CSS);
+  const won=mh<ms,nm=slotName(k),T2=require('./tpl.js');
+  // owner 2026-12-10 redesign: one slide. Two stat cards (our miss, players we were closer on) + the biggest surprises as
+  // projection -> real score lines. Our result leads; Sleeper's projection is the grey benchmark, named once.
+  const S8=[...beat,...miss].map(x=>({name:x.name,sub:`${x.pos} · ${x.a>=x.hm?'+':''}${(x.a-x.hm).toFixed(1)}`,p:x.hm,a:x.a}));
+  const top=Math.max(30,Math.ceil(Math.max(...S8.map(x=>Math.max(x.p,x.a)))/10)*10);
+  const cover=T2.page({wk:`Week ${wk} · ${nm} games`,css:`h1{font-size:68px}`,body:`<h1>The ${esc(nm)} slate, ${won?'graded':'graded: a miss'}</h1>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:30px">
+    <div class="card" style="padding:26px 32px"><div class="k">Average miss per player</div><div style="font:700 58px G;margin-top:6px;color:${won?'#FF7A2E':'#F5F5F7'}">${mh.toFixed(2)} <span style="font:600 28px I;color:#8E8E93">pts</span></div><div style="font:500 23px I;color:#8E8E93">Sleeper’s projection: ${ms.toFixed(2)}</div></div>
+    <div class="card" style="padding:26px 32px"><div class="k">We were closer on</div><div style="font:700 58px G;margin-top:6px">${closer} <span style="color:#8E8E93;font:600 30px I">of ${L.length} players</span></div><div style="font:500 23px I;color:#8E8E93">projected for 5+ points</div></div></div>
+   <div style="display:flex;align-items:center;gap:26px;margin:30px 0 14px"><span style="font:700 24px I">Biggest surprises:</span>${T2.dumbLegend}</div>
+   <div class="card" style="padding:10px 38px 10px">${T2.dumbbell(S8,top)}</div>`});
   const ageM=lm?ageH(lm)*60:null;
   const checks=[C(true,`${g.length} ${nm} game(s) final (ESPN)`),C(!!SN[k],SN[k]?`projections saved before the ${nm} kickoffs (${snap.t})`:`no ${nm} snapshot: used an earlier one (${snap.t})`),
     C(L.length>=(k==="s1"?40:10),`${L.length} players graded (${drop} without a stat line)`),C(drop<=Math.max(3,L.length*.15),`${drop} projected players without a stat line`),
     C(ageM==null||ageM<30,`stat file updated ${ageM==null?'?':ageM.toFixed(0)} min ago`),C(L.every(x=>x.a>-6&&x.a<70),'points in range'),C(mh>0&&mh<15&&ms>0&&ms<15,`average misses ${mh.toFixed(2)} / ${ms.toFixed(2)}`),
     C(closer<=L.length&&inside<=rg.length,'counts recounted'),C(!posted(key),'not posted yet')];
-  return {key,checks,title:`Week ${wk} ${nm} slate graded`,html:[cover,...(s2?[s2]:[]),s3],calls:dis.slice(0,12).map(x=>({wk,name:x.name,pos:x.pos,team:x.team,slate:`${nm} slate`,hm:x.hm,sl:x.sl,a:x.a,right:x.right})),
-    caption:`Week ${wk}, ${nm} slate, graded: ${won?'Hashmark closer than Sleeper':'Sleeper closer than Hashmark this time'}.\n\nAverage miss per player: Hashmark ${mh.toFixed(2)}, Sleeper ${ms.toFixed(2)} (${L.length} players Sleeper projected 5+). Hashmark was closer on ${closer} of them.${dis.length?`\n\nWhere the two disagreed by 2+ points, Hashmark was closer ${disR} of ${dis.length} times.`:''}\n\nBeat the projection: ${beat.map(x=>`${x.name} ${x.a.toFixed(1)} (proj ${x.hm.toFixed(1)})`).join(', ')}.\nMissed it: ${miss.map(x=>`${x.name} ${x.a.toFixed(1)} (proj ${x.hm.toFixed(1)})`).join(', ')}.\n\nHalf-PPR, live stats before NFL stat corrections. We grade every slate, good or bad. Link in bio.\n\n${TAGS} #fantasyfootballsunday`};}
+  return {key,checks,title:`Week ${wk} ${nm} slate graded`,html:[cover],calls:dis.slice(0,12).map(x=>({wk,name:x.name,pos:x.pos,team:x.team,slate:`${nm} slate`,hm:x.hm,sl:x.sl,a:x.a,right:x.right})),
+    caption:`The ${nm} slate, graded${won?'':': a miss'}. Week ${wk}, our projections missed by ${mh.toFixed(2)} points per player on average (Sleeper’s projection: ${ms.toFixed(2)}). We were closer on ${closer} of ${L.length} players projected for 5+.\n\nBlew past us: ${beat.map(x=>`${x.name} ${x.a.toFixed(1)} (we had ${x.hm.toFixed(1)})`).join(', ')}.\nLet us down: ${miss.map(x=>`${x.name} ${x.a.toFixed(1)} (we had ${x.hm.toFixed(1)})`).join(', ')}.\n\nHalf-PPR, live stats before NFL stat corrections. Locked at kickoff, graded every slate, good or bad. We keep score: link in bio.\n\n${require('./tpl.js').TAGS2} #fantasyfootballsunday`};}
 
 module.exports={build,gate,sunday,slotOf};
 if(require.main===module&&process.argv[2]==='gate')gate(process.argv[3]).then(ok=>{console.log('gate',process.argv[3],ok?'run':'skip');process.exit(ok?0:1);}).catch(e=>{console.error(e);process.exit(1);});

@@ -51,6 +51,28 @@ SC.call=d=>{const vals=[d.hm,d.sl,d.a];let lo=Math.floor(Math.min(...vals)/4)*4-
   js:`window.pose=t=>{inn('ey',t,.1);inn('h',t,.3);inn('ln',t,.8,.4,0);document.querySelectorAll('.tk').forEach(e=>{e.style.opacity=cl((t-.9)/.4)});
   inn('sl',t,1.4,.5,-40);inn('hm',t,2.8,.5,-40);const q=inn('q',t,4.2,.4,20);document.getElementById('q').style.opacity=q*(1-cl((t-5.6)/.3));
   inn('ac',t,5.6,.35,60);cnt('acn',t,5.6,1.1,${+d.a},1);inn('v',t,7.0,.5);endc(t,9.6);};`,coverAt:8.8};};
+/* weekly record (owner 2026-12-10 "We keep score"): d = {weeks:[{w,hm,sl}] (last 6), first, mh, ms, n, won, total}.
+   Bars start at 0; each row's gap appears after the bars land; Sleeper's projection is the grey benchmark. */
+SC.record=d=>{const W=d.weeks,rh=Math.min(160,Math.floor(640/W.length)),M=Math.max(...W.map(w=>Math.max(w.hm,w.sl)))*1.08,X=v=>Math.round(v/M*560),T0=1.7,st=Math.min(1.1,4.6/W.length),tEnd=T0+W.length*st+3.6;
+  const word=n=>['zero','one','two','three','four','five','six','seven','eight','nine','ten'][n]||String(n),cap=x=>x[0].toUpperCase()+x.slice(1);
+  const head=d.won===d.total?`${cap(word(d.total))} weeks.<br><span style="color:#FF7A2E">${cap(word(d.won))} wins.</span>`:`${d.won} of ${d.total}<br>weeks.`;
+  return {dur:tEnd+2.6,checks:[tEnd-.3],css:`h1{position:absolute;left:96px;right:150px;top:420px;font:700 104px/1.02 SG;letter-spacing:-.035em}
+ .sub{position:absolute;left:96px;right:150px;top:650px;font:500 38px/1.4 Inter;color:#A1A1A6}.lg{position:absolute;left:96px;top:800px;font:600 32px Inter;display:flex;gap:36px}.lg i{display:inline-block;width:22px;height:22px;border-radius:6px;margin-right:12px;vertical-align:-2px}
+ .row{position:absolute;left:96px;right:150px}.row .w{font:700 34px Inter}.bar{height:${rh>140?40:28}px;border-radius:12px;margin-top:${rh>140?10:6}px;width:0}.v{font:700 30px Inter;margin-left:16px}
+ .gap{position:absolute;right:0;top:${rh>140?34:22}px;text-align:right;font:700 44px SG}.gap small{display:block;font:600 24px Inter;color:#8E8E93}
+ .tot{position:absolute;left:96px;right:150px;top:${890+W.length*rh+16}px;font:600 36px/1.35 Inter}.tot b{color:#FF7A2E}`,
+  body:`<div class="ey a" id="ey">We keep score · Weeks ${d.first}–${W[W.length-1].w}</div><h1 class="a" id="h">${head}</h1>
+  <div class="sub a" id="sb">How far our projections landed from players’ real scores. Shorter bar = closer.</div>
+  <div class="lg a" id="lg"><span><i style="background:#FF7A2E"></i>Hashmark</span><span style="color:#A1A1A6"><i style="background:#3A3D45"></i>Sleeper’s projection</span></div>
+  ${W.map((w,i)=>`<div class="row a" id="r${i}" style="top:${890+i*rh}px"><div class="w">Week ${w.w}</div>
+   <div style="display:flex;align-items:center"><div class="bar" id="b${i}h" style="background:linear-gradient(90deg,#E85A0C,#FF7A2E)"></div><span class="v" id="v${i}h">0.00</span></div>
+   <div style="display:flex;align-items:center"><div class="bar" id="b${i}s" style="background:#3A3D45"></div><span class="v" id="v${i}s" style="color:#A1A1A6">0.00</span></div>
+   <div class="gap" id="g${i}" style="opacity:0;color:${w.hm<w.sl?'#FF7A2E':'#8E8E93'}">${Math.abs(w.sl-w.hm).toFixed(2)}<small>${w.hm<w.sl?'points closer':'points behind'}</small></div></div>`).join('')}
+  <div class="tot a" id="tot">Average miss per player: <b>${d.mh.toFixed(2)}</b> vs ${d.ms.toFixed(2)}.<br><span style="color:#A1A1A6;font-weight:500">Locked at kickoff · ${d.n.toLocaleString('en-US')} players · PPR</span></div>`,
+  js:`const W=${JSON.stringify(W)};window.pose=t=>{inn('ey',t,.1);inn('h',t,.3);inn('sb',t,.8);inn('lg',t,1.3);
+   W.forEach((w,i)=>{const a=${T0}+i*${st};inn('r'+i,t,a);const q=ez(cl((t-a-.2)/.8));document.getElementById('b'+i+'h').style.width=(${560/M}*w.hm*q)+'px';document.getElementById('b'+i+'s').style.width=(${560/M}*w.sl*q)+'px';
+    document.getElementById('v'+i+'h').textContent=(w.hm*q).toFixed(2);document.getElementById('v'+i+'s').textContent=(w.sl*q).toFixed(2);document.getElementById('g'+i).style.opacity=cl((t-a-1)/.3);});
+   inn('tot',t,${(T0+W.length*st+.6).toFixed(2)});endc(t,${tEnd.toFixed(2)});};`,coverAt:tEnd-.4};};
 /* this week in history: d = {wk, year, name, pos, team, opp, big, bigLabel, fact, panels:[{h, items:[[bold, sub]]}]}
    (owner 2026-12-09: elaborate on the performance) intro with the big number, then one panel per part of the story */
 SC.history=d=>{const n=Math.round(d.big),tally=n<=40,PN=(d.panels||[]).slice(0,4),T0=5.6,PD=5.2,end=T0+PN.length*PD+.2;
