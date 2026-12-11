@@ -9673,7 +9673,7 @@ dk189=(function(prev){return function(){try{const v=document.getElementById("vie
       with no Sleeper row they scored 0 in 96.6% of weeks (mean 0.31, n 3,003) vs 12.1 with a 3+ projection. Their
       Hashmark projection for the week is 0 (QB/RB/WR/TE, before kickoff). */
 const NS204=new WeakMap(),NSP204={QB:1,RB:1,WR:1,TE:1};function ns204(p){try{if(!p||S.mode!=="live"||!LIVE||!LIVE.proj||!NSP204[p.pos])return false;const r=LIVE.proj[p.id];if(r&&(+r.pts_ppr||0)>=.5)return false;let n=NS204.get(LIVE.proj);if(n==null){n=Object.keys(LIVE.proj).length;NS204.set(LIVE.proj,n);}return n>=300;}catch(e){return false;}}
-hmProj=(function(prev){return function(p){const h=prev.apply(this,arguments);try{if(h&&!h.bye&&ns204(p)){const g=typeof gameState==="function"?gameState(p.team):null;if(!g||g.st==="pre")return {...h,m:0,lo:0,hi:0,nosl204:true};}}catch(e){}return h;};})(hmProj);
+hmProj=(function(prev){return function(p){const h=prev.apply(this,arguments);try{if(h&&!h.bye&&ns204(p))return {...h,m:0,lo:0,hi:0,nosl204:true};}catch(e){}return h;};})(hmProj);
 /* /v204 */
 /* v208 (x33, owner 2026-12-11 "run tests 1-3"): next man up at RB. When a team's lead back (40%+ of the team's carries over
    his last games, 2+ of the last 4 weeks played) is listed Out/Doubtful/IR/PUP/Sus, the remaining RB with the biggest carry
