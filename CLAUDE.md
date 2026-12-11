@@ -1114,8 +1114,9 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   rule +.019 MAE (2024-26 each year) but the app-feasible season-only version flips in 2026: not shipped.
   Scan (x35): only 4 groups survive (WR in domes +.6, WR short rest, QB/TE low totals); corrections <= .008 MAE: not shipped.
   v208 (next man up) + v209 (propsOf drops RB props pulled 48h+ before kickoff) are on branch fix208 (preview
-  fix208.hashmark-em1.pages.dev, checked with scripts/qa/nm208_list.js, props209.js); merging to main was held by the safety
-  check, waiting for the owner.
+  fix208.hashmark-em1.pages.dev, checked with scripts/qa/nm208_list.js, props209.js); merged to main 2026-12-11 (owner "merge all
+  improvements"). OddsPapi (bt props archive, props.yml/props-asof.yml) hit its 250-request plan limit after the tue pull:
+  the sat test waits for the reset (fetch_props_hist.py now prints 429 replies).
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
 experience and not have started in a lineup that season; no keeper pick cost. Co-manages one team with another owner.
