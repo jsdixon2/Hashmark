@@ -32,7 +32,7 @@ h1{position:absolute;left:80px;right:80px;top:400px;font-weight:800;font-size:84
 const posted=k=>!!((STATE.posted||{})[k]);
 const scan=h=>{const m=h.replace(/<[^>]+>/g,' ').match(/\b(NaN|undefined|null|Infinity)\b/);return C(!m,m?`text contains "${m[0]}"`:'no NaN/undefined/null in the text');};
 const frame=(src,label,cta)=>page(`<div class="ey" style="text-align:center">${esc(label)}</div><div class="ph"><img src="${src}"></div><div class="cta">${esc(cta)}</div>`,
-  `.ph{position:absolute;left:150px;right:150px;top:430px;border-radius:36px;overflow:hidden;box-shadow:0 0 0 2px #2c2c30,0 40px 90px rgba(0,0,0,.6),0 0 120px rgba(232,90,12,.2)}.ph img{display:block;width:100%}`);
+  `.ph{position:absolute;left:150px;right:150px;top:430px;border-radius:36px;overflow:hidden;box-shadow:0 0 0 2px #2c2c30,0 40px 90px rgba(0,0,0,.6),0 0 120px rgba(232,90,12,.2)}.ph img{display:block;width:100%;max-height:1060px;object-fit:cover;object-position:top}`);
 
 // ---------- story types ----------
 // Saturday lineup check (owner 2026-12-06): after Friday's final injury report, re-run the injury rule on Thursday's

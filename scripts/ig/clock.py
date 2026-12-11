@@ -30,7 +30,9 @@ add(THU, "21:00 21:25", ST, kind="story-askprompt", test="0")   # call for takes
 add(MON, "08:40", A, kind="takes", test="0")
 add(FRI, "20:47 21:12 21:37", A, kind="injuries", test="0"); add(SAT, "09:02", A, kind="injuries", test="0")   # not 09:17: news runs then and ig-auto keeps one pending run
 # NFL picks (Thursday, before the night game) and results (Tuesday, graded on what was posted)
-add(THU, "15:00 15:25", A, kind="picks", test="0"); add(TUE, "15:00 15:25", A, kind="nflresults", test="0")
+# owner 2026-12-11 (Windsor: image posts reached 1-8 accounts): NFL picks/results off the schedule to cut feed volume;
+# both kinds still run by hand (dispatch ig-auto kind=picks / nflresults). Restore by uncommenting:
+# add(THU, "15:00 15:25", A, kind="picks", test="0"); add(TUE, "15:00 15:25", A, kind="nflresults", test="0")
 # weekly lineups: Thursday picks, Saturday check story (after the final injury report), Tuesday grade
 add(THU, "17:00 17:25", A, kind="lineup", test="0")
 add(SAT, "10:30 10:55", ST, kind="story-lineup", test="0")
