@@ -6,7 +6,9 @@ fantasy points (ffopportunity), opponent defense-vs-position rank to date (1 = g
 from the closing line (bt/nfl/schedules), questionable flag (bt/nfl/injuries), betting props when archived
 (bt/props_hist, current season). Projection = PJC formula (read from index.html) x the questionable multiplier (read from
 index.html's hmProj; .97 since e28, was .88) if questionable, then blended with
-the props estimate (PJ_PROPS_POS). Wind/rain and practice tweaks are not replayed (no archive)."""
+the props estimate (PJ_PROPS_POS). Wind/rain and practice tweaks are not replayed (no archive).
+v208/v209 (2026-12-11): next man up at RB (x33 rule, b read from index.html NM208) and no RB props (the live feed's RB
+lines are pulled 48h+ before kickoff, which v209 drops). APP_RULES=0 replays without them."""
 import csv, gzip, io, json, os, re, statistics as st, collections, urllib.request
 NV = "https://github.com/nflverse/nflverse-data/releases/download/"
 FF = "https://github.com/ffverse/ffopportunity/releases/download/latest-data/"
@@ -28,6 +30,8 @@ def load_app():
     pw = json.loads(re.sub(r":\.", ":0.", re.sub(r"(\w+):", r'"\1":', m.group(1)))) if m else {}
     q = re.findall(r"/quest/\.test\(s\)\)\{m\*=([\d.]+)", s)   # questionable multiplier in the live (last) hmProj
     global QMULT; QMULT = float(q[-1]) if q else .88
+    m = re.search(r"const NM208=\{b:([\d.]+)", s); global NMB; NMB = float(m.group(1)) if m else 0.0
+    global RBPROPS; RBPROPS = "v209" not in s
     return C, pw
 
 def proj(c, base, ppg, l3, xs, x3, rk, imp):
@@ -47,6 +51,52 @@ def props_pts(pr, rec=1):   # the app's formula (index.html hmProj): yards, rece
 
 QMULT = .88   # replaced by the value in index.html's hmProj when load_app() runs (e28: measured .97)
 FMT = {"ppr": ("pts_ppr", 1), "half": ("pts_half_ppr", .5), "std": ("pts_std", 0)}
+
+def next_man(seasons, g2s):
+    """x33 / v208: {(season, week, sleeper id): vacated carry share} for the RB who takes over when a lead back is out.
+    Lead back = carry share >= .40 over his last 4 games played (2+ of the team's previous 4 games); out = no offensive
+    snaps that week and still with the team (plays for it again later, or is on that week's injury report)."""
+    fl = lambda x: float(x) if x not in ("", "NA", None) else 0.0
+    FX = {"OAK": "LV", "SD": "LAC", "STL": "LA", "LAR": "LA", "JAC": "JAX", "WSH": "WAS"}; fx = lambda t: FX.get(t, t)
+    out = {}
+    for y in seasons:
+        try:
+            use = {}; teamc = collections.defaultdict(float); snap = {}; tg = collections.defaultdict(set); pos = {}; inj = {}
+            for r in csv.DictReader(gzip.open(f"bt/nfl/pbp_player/{y}.csv.gz", "rt")):
+                if r["season_type"] != "REG": continue
+                k = (int(r["week"]), fx(r["team"]), r["gsis_id"]); c = fl(r["carries"]); use[k] = c; teamc[k[:2]] += c
+            for r in csv.DictReader(gzip.open(f"bt/nfl/snaps/{y}.csv.gz", "rt")):
+                if r["game_type"] != "REG": continue
+                w = int(r["week"]); t = fx(r["team"]); tg[t].add(w)
+                if fl(r["offense_snaps"]) > 0: snap[(w, r["gsis_id"])] = t; pos[r["gsis_id"]] = r["position"]
+            f = f"bt/nfl/injuries/{y}.csv.gz"
+            if os.path.exists(f):
+                for r in csv.DictReader(gzip.open(f, "rt")):
+                    if r.get("game_type", "REG") == "REG": inj[(int(r["week"]), r["gsis_id"])] = r["report_status"]
+        except FileNotFoundError: continue
+        sh = collections.defaultdict(dict)
+        for (w, t, g), c in use.items():
+            T = teamc[(w, t)]; sh[(t, g)][w] = c / T if T else 0
+        def prior(t, g, w):
+            ws = sorted(x for x in sh.get((t, g), {}) if x < w)[-4:]
+            return (sum(sh[(t, g)][x] for x in ws) / len(ws), len(ws)) if ws else None
+        for t, weeks in tg.items():
+            rbs = {g for (tt, g) in sh if tt == t and pos.get(g) == "RB"}
+            for w in sorted(weeks):
+                prevg = sorted(x for x in weeks if x < w)[-4:]; vac = 0.0
+                for g in rbs:
+                    if (w, g) in snap: continue
+                    p = prior(t, g, w)
+                    if not p or p[1] < 2 or p[0] < .40 or sum(1 for x in prevg if (x, g) in snap) < 2: continue
+                    if not any(snap.get((x, g)) == t for x in weeks if x > w) and not inj.get((w, g)): continue
+                    vac += p[0]
+                if vac <= 0: continue
+                cand = [((prior(t, g, w) or (0, 0))[0], g) for g in rbs if snap.get((w, g)) == t]
+                cand = [c for c in cand if c[0] > 0]
+                if cand:
+                    g = max(cand)[1]; sid = g2s.get(g)
+                    if sid: out[(y, w, sid)] = vac
+    return out
 
 def build(seasons=range(2021, 2027), scoring="ppr", C=None, feats=False):
     """scoring: "ppr" (default), "half" or "std": Sleeper projection, PPG, last-3 and actual points in that scoring; expected
@@ -119,6 +169,7 @@ def build(seasons=range(2021, 2027), scoring="ppr", C=None, feats=False):
                 if len(c) == 1 and (t is None or t[0] in (h, a)): props[(y, w, c[0])] = props_pts(pr, REC)   # x32: same name on another team (Jaguars' Josh Allen) is not him
     except Exception: pass
     C0, PW = load_app(); C = C or C0; QM = QMULT
+    rules = os.environ.get("APP_RULES", "1") != "0"; NM = next_man(seasons, g2s) if rules and NMB else {}
     rows = []; log = collections.defaultdict(list)
     for key in sorted(ST, key=lambda k: tuple(map(int, k.split("-")))):
         y, w = map(int, key.split("-"))
@@ -139,7 +190,9 @@ def build(seasons=range(2021, 2027), scoring="ppr", C=None, feats=False):
             qq = (y, w, pid) in q
             hm = proj(C[pos], base, ppg, l3, xs, x3, rk, ii) * (QM if qq else 1)
             mk = props.get((y, w, pid))
+            if mk is not None and rules and pos == "RB" and not RBPROPS: mk = None
             if mk is not None: pwt = PW.get(pos, .2); hm = hm * (1 - pwt) + mk * pwt
+            if pos == "RB" and (y, w, pid) in NM: hm *= 1 + NMB * min(1.0, NM[(y, w, pid)])
             row = {"s": y, "w": w, "pid": pid, "pos": pos, "base": base, "hm": hm, "a": stt.get(PK) or 0, "q": qq, "props": mk is not None}
             if feats: row.update(ppg=ppg, l3=l3, xs=xs, x3=x3, rk=rk, imp=ii, mk=mk)
             rows.append(row)

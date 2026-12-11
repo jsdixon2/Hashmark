@@ -7,11 +7,11 @@
 const NM208={b:.4,t:0,m:new Map()},NM208OUT=/^(out|ir|doubtful|pup|sus|na)/i;
 function nm208Share(a){if(!a)return 0;const v=a.g>=3&&a.cs3!=null?a.cs3:a.cs;return +v||0;}
 function nm208Team(team){const now=Date.now();if(now-NM208.t>5000){NM208.m.clear();NM208.t=now;}if(NM208.m.has(team))return NM208.m.get(team);
-  let r={vac:0,next:null,share:0};try{const P=ADV&&ADV.p,LP=LIVE&&LIVE.players,W=+S.week||0;if(P&&LP&&W){let vac=0,best=null,bs=-1;
+  let r={vac:0,next:null,share:0};try{const P=ADV&&ADV.p,LP=LIVE&&LIVE.players,W=+S.week||0;if(P&&LP&&W){let vac=0,best=null,bs=-1;const outs=[];
     for(const id in P){const a=P[id];if(!a||a.pos!=="RB")continue;const pl=LP[id];if(!pl||pl.team!==team)continue;const sh=nm208Share(a);
-      if(NM208OUT.test(pl.injury_status||"")){const played=(a.w||[]).filter(x=>x[0]>=W-4&&x[0]<W).length;if(played>=2&&sh>=.40)vac+=sh;}
+      if(NM208OUT.test(pl.injury_status||"")){const played=(a.w||[]).filter(x=>x[0]>=W-4&&x[0]<W).length;if(played>=2&&sh>=.40){vac+=sh;outs.push(id);}}
       else if(sh>bs){bs=sh;best=id;}}
-    if(vac>0&&best)r={vac,next:best,share:bs};}}catch(e){}
+    if(vac>0&&best)r={vac,next:best,share:bs,outs};}}catch(e){}
   NM208.m.set(team,r);return r;}
 hmProj=(function(prev){return function(p){const h=prev.apply(this,arguments);try{if(h&&!h.bye&&!h.out&&p&&p.pos==="RB"&&S.mode==="live"&&h.m>0){
   const team=(LIVE.players[p.id]||{}).team||p.team;const T=nm208Team(team);if(T.next===String(p.id)&&T.vac>0){const g=typeof gameState==="function"?gameState(team):null;
