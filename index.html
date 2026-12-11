@@ -9799,10 +9799,12 @@ function wx213(g){if(!g)return "";const d=String(g.wx||"").split(" · ").map(x=>
   const n=[];if(g.t!=null)n.push(`${g.t}°F`);if(g.w!=null)n.push(`wind ${g.w} mph${g.g!=null&&g.g>g.w?` gusting ${g.g}`:""}`);if(g.pop)n.push(`${g.pop}% precipitation`);
   const t=[d.join(", "),...n].filter(Boolean).join(", ");return t?t[0].toUpperCase()+t.slice(1):"";}
 /* v213 (owner 2026-12-11: matchup "likely 65-127" too wide to use): team range = MIDDLE HALF of outcomes ("usually X-Y"),
-   same starters model as v113 (e30Team mu/sd), z fitted on 2021-24 real league lineups (backtest/e30_team.py, MID):
-   held out 2025 50.0% inside, 2026 50.8% (every projection band and scoring format 49.5-51.5%), width ~37 pts vs ~71
-   for the 80% window. When the starters model can't run, the old fallback window is removed rather than relabelled. */
-const MH213=[-.463,1.032];
+   same starters model as v113 (e30Team mu/sd, mu includes the league's scoring calibration W.cal), z fitted on 2021-24
+   real league lineups centred on each league's own level from its earlier weeks (as lgCal does in the app;
+   backtest/e30_mid.py): held out 2025 50.4% inside (26.7% below / 23.0% above), 2026 49.1% (28.3 / 22.6), width ~35 pts
+   vs ~71 for the 80% window. Uncentred z (-.463/1.032, e30_team MID) put 34-36% below once centred: not used.
+   When the starters model can't run, the old fallback window is removed rather than relabelled. */
+const MH213=[-.668,.762];
 vMatchup=(function(prev){return function(...a){let h=prev(...a);try{const L=S.leagues[a[0]];const M=L&&myMatchup(L);
   const rs=M?[M.A,M.B].map(W=>({W,R:e30Team(L,W)})):[];
   h=h.replace(/(<div class="big mt">)([\d.,]+)(<\/div><div class="sub">Projected points<\/div>)<div class="sub num e8tr">likely [^<]*<\/div>/g,(m0,x,v,y)=>{const m=parseFloat(v.replace(/,/g,""));

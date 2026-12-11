@@ -82,7 +82,8 @@ for lg in L.values():
             var = sum(sd * sd for _, sd in parts)
             for i in range(len(parts)):
                 for j in range(i + 1, len(parts)): var += 2 * rho(parts[i][0], parts[j][0]) * parts[i][1] * parts[j][1]
-            rows.append((s, tot, mus, math.sqrt(var), pt, f, bool(sc.get("bonus_rec_te"))))
+            rows.append((s, tot, mus, math.sqrt(var), pt, f, bool(sc.get("bonus_rec_te")), lg.get("id") or id(lg), w))
+import pickle; pickle.dump(rows, open(W + "e30_rows.pkl", "wb"))   # for backtest/e30_mid.py
 print("team-weeks", collections.Counter(r[0] for r in rows))
 tr = [r for r in rows if r[0] <= FIT_END]
 zs = sorted((r[4] - r[2]) / r[3] for r in tr)
