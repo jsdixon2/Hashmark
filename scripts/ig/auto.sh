@@ -60,7 +60,7 @@ json.dump(S,open(p,'w'),separators=(',',':'));print('saved snapshot',k,slots,len
 PY
   $W r2 object put hashmark-private/ig/snaps.json --file $IG_SNAPS --content-type application/json >/dev/null 2>&1 && echo "snapshot stored"; }
 python3 -c "import json,sys;d=json.load(open('$OUT/post.json'));sys.exit(1 if d.get('none') else 0)" || { save_snap; exit 0; }
-python3 -c "import json,sys;d=json.load(open('$OUT/post.json'));s=json.load(open('$IG_STATE'));sys.exit(1 if d.get('key') in (s.get('posted') or {}) else 0)" 2>/dev/null || { echo "already posted: nothing to do"; exit 0; }
+python3 -c "import json,sys;d=json.load(open('$OUT/post.json'));s=json.load(open('$IG_STATE'));sys.exit(1 if d.get('key') in (s.get('posted') or {}) else 0)" 2>/dev/null || { echo "already posted: nothing to do"; [ "${IG_TEST:-}" = 1 ] || exit 0; }
 # every player a forward-looking post names must be active and projected on Sleeper right now (owner 2026-12-08)
 node scripts/ig/verify.js "$KIND" $OUT || echo "verify step failed to run"
 if [ "${IG_TEST:-}" = 1 ]; then python3 -c "import json;d=json.load(open('$OUT/post.json'));print(d['title'],'| ok' if d['ok'] else '| REVIEW');[print(' ','OK ' if c['ok'] else 'NO ',c['msg']) for c in d['checks']];print(d['caption'])"; save_snap
