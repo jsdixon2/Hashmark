@@ -5,6 +5,7 @@ on:
     inputs:
       script: {description: "file in scripts/qa (without .js)", required: true, default: "diag_locker"}
       site: {description: "site", required: false, default: "https://hashmarkff.com/"}
+      names: {description: "NAMES env (comma list) for diag scripts", required: false, default: ""}
 permissions: {contents: read}
 jobs:
   run:
@@ -15,4 +16,4 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: 20}
       - run: npm i --no-save playwright@1.47.2 >/dev/null 2>&1 && npx playwright install --with-deps chromium >/dev/null 2>&1
-      - run: SITE="${{ inputs.site }}" node "scripts/qa/${{ inputs.script }}.js"
+      - run: SITE="${{ inputs.site }}" NAMES="${{ inputs.names }}" node "scripts/qa/${{ inputs.script }}.js"
