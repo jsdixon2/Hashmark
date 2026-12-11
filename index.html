@@ -3558,7 +3558,12 @@ document.addEventListener("keydown",e=>{const tg=e.target;if(tg&&(tg.matches("in
 /* ===== v27: sportsbook lines and props (The Odds API), college usage and EPA (CollegeFootballData) ===== */
 let ODDS=null;
 async function loadOdds(){try{const r=await fetch("data/odds.json",{cache:"no-cache"});if(!r.ok)return;ODDS=await r.json();const rt=route();if(PS.length||rt==="gameday")render();}catch(e){}}
-const propsOf=p=>{if(!ODDS||!ODDS.props||!p)return null;const a=Date.parse(ODDS.props_asof||0);if(!(Date.now()-a<8*864e5))return null;return ODDS.props[p.id]||null;};
+const propsOf=p=>{if(!ODDS||!ODDS.props||!p)return null;const a=Date.parse(ODDS.props_asof||0);if(!(Date.now()-a<8*864e5))return null;
+  /* v209 (x32, 2026-12-11): RB props pulled 48+ hours before his kickoff are left out. The feed pulls props Monday night /
+     Tuesday; on 2026 weeks 1-13 those early RB lines made Hashmark's RB projection WORSE (+.029 pts average miss, 11 of 13
+     weeks; closing lines help). QB/WR/TE early lines still helped a little, so they stay. */
+  if(p.pos==="RB"){const o=OPP[p.team],g=o&&o.g;if(g&&g.day){const k=Date.parse(`${g.day}T${g.time||"13:00"}:00-05:00`);if(k-a>48*36e5)return null;}}
+  return ODDS.props[p.id]||null;};
 const agoTxt=iso=>{const m=(Date.now()-Date.parse(iso))/6e4;return m<90?`${Math.max(1,Math.round(m))} min ago`:m<2880?`${Math.round(m/60)} h ago`:`${Math.round(m/1440)} days ago`;};
 function propsCard(p){const x=propsOf(p);if(!x)return "";const cells=[];
   if(x.atd!=null)cells.push(`<div><b class="num">${Math.round(x.atd*100)}%</b><span>Anytime TD</span><em>${x.atd>=.5?"more likely than not":x.atd>=.3?"a real shot":"long shot"}</em></div>`);
