@@ -3562,7 +3562,8 @@ const propsOf=p=>{if(!ODDS||!ODDS.props||!p)return null;const a=Date.parse(ODDS.
   /* v209 (x32, 2026-12-11): RB props pulled 48+ hours before his kickoff are left out. The feed pulls props Monday night /
      Tuesday; on 2026 weeks 1-13 those early RB lines made Hashmark's RB projection WORSE (+.029 pts average miss, 11 of 13
      weeks; closing lines help). QB/WR/TE early lines still helped a little, so they stay. */
-  if(p.pos==="RB"){const o=OPP[p.team],g=o&&o.g;if(g&&g.day){const k=Date.parse(`${g.day}T${g.time||"13:00"}:00-05:00`);if(k-a>48*36e5)return null;}}
+  if(p.pos==="RB"&&typeof NFLS!=="undefined"&&NFLS&&typeof gcKick==="function"){const al=t=>t==="LA"?"LAR":t;const g=NFLS.find(x=>x.wk===S.week&&(al(x.a)===p.team||al(x.h)===p.team));
+    if(g){const k=gcKick(g);if(isFinite(k)&&k-a>48*36e5)return null;}}
   return ODDS.props[p.id]||null;};
 const agoTxt=iso=>{const m=(Date.now()-Date.parse(iso))/6e4;return m<90?`${Math.max(1,Math.round(m))} min ago`:m<2880?`${Math.round(m/60)} h ago`:`${Math.round(m/1440)} days ago`;};
 function propsCard(p){const x=propsOf(p);if(!x)return "";const cells=[];
