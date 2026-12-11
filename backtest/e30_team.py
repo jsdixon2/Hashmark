@@ -109,3 +109,16 @@ for t, (a_, b_) in enumerate([(0, 100), (100, 120), (120, 999)]):
 print("actual / summed projection (median player projections):", {y: round(sum(r[4] for r in rows if r[0] == y) / sum(r[1] for r in rows if r[0] == y), 3) for y in range(2021, 2027)})
 print("actual / summed player means:", {y: round(sum(r[4] for r in rows if r[0] == y) / sum(r[2] for r in rows if r[0] == y), 3) for y in range(2021, 2027)})
 json.dump({"KD": KD, "ZL": ZL, "ZH": ZH, "TEAM": TEAM}, open(W + f"e30_team_{FIT_END}.json", "w"))
+# 2026-12-11 (owner: team "likely" range too wide to use): middle half, fitted the same way (2021-24), held out 2025, 2026
+Z25, Z75 = round(qt(zs, .25), 3), round(qt(zs, .75), 3)
+print("middle half z (2021-24):", Z25, Z75, " (normal: -0.674 / 0.674)")
+MID = {}
+for nm, rs in [(str(y), [r for r in rows if r[0] == y]) for y in (2025, 2026)] + [("held out all", [r for r in rows if r[0] > FIT_END])] + \
+              [(f"held out proj {a_}-{b_}", [r for r in rows if r[0] > FIT_END and a_ <= r[1] < b_]) for a_, b_ in ((0, 100), (100, 120), (120, 999))] + \
+              [("held out " + f, [r for r in rows if r[0] > FIT_END and r[5] == f]) for f in ("ppr", "half", "std")]:
+    if not rs: continue
+    b = sum(r[4] < r[2] + Z25 * r[3] for r in rs) / len(rs); a = sum(r[4] > r[2] + Z75 * r[3] for r in rs) / len(rs)
+    MID[nm] = {"n": len(rs), "inside": round(1 - a - b, 3), "below": round(b, 3), "above": round(a, 3), "width": round(st.mean((Z75 - Z25) * r[3] for r in rs), 1),
+               "w80": round(st.mean((ZH - ZL) * r[3] for r in rs), 1)}
+    print("  mid", nm, MID[nm])
+json.dump({"KD": KD, "ZL": ZL, "ZH": ZH, "Z25": Z25, "Z75": Z75, "TEAM": TEAM, "MID": MID}, open(W + f"e30_team_{FIT_END}.json", "w"))
