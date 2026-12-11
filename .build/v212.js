@@ -6,7 +6,7 @@
    Privacy page (LS hm_noan), automated browsers (navigator.webdriver: our own Instagram/QA jobs), and any host other than
    hashmarkff.com unless LS hm_an_test (QA, tagged qa:true). */
 const AN212={q:[],url:"https://data.hashmarkff.com/_p",lastRoute:null,t0:Date.now(),timer:0,sid:null,sidAt:0};
-function an212On(){try{const test=localStorage.getItem("hm_an_test")==="1";if(test)return true;
+function an212On(){try{if(localStorage.getItem("hm_noan")==="1")return false;const test=localStorage.getItem("hm_an_test")==="1";if(test)return true;
   if(!/^(www\.)?hashmarkff\.com$/.test(location.hostname))return false;if(navigator.webdriver)return false;
   if(navigator.globalPrivacyControl===true||navigator.doNotTrack==="1"||window.doNotTrack==="1")return false;
   return localStorage.getItem("hm_noan")!=="1";}catch(e){return false;}}
@@ -28,7 +28,7 @@ function an212Flush(beacon){clearTimeout(AN212.timer);AN212.timer=0;if(!AN212.q.
 document.addEventListener("visibilitychange",()=>{if(document.hidden)an212Flush(true);});addEventListener("pagehide",()=>an212Flush(true));
 function an212Page(){const r=route(),b=an212Bucket(r);if(b===AN212.lastRoute)return;AN212.lastRoute=b;an212("$pageview",{route:b,$current_url:"https://hashmarkff.com/#"+b,$pathname:"/"+b});}
 /* page views: after each render (bucket changes only) */
-render=(function(prev){return function(){const out=prev.apply(this,arguments);try{if(!document.querySelector("#gate.on"))an212Page();}catch(e){}return out;};})(render);
+render=(function(prev){return function(){const out=prev.apply(this,arguments);try{if(S.mode==="live"&&!document.querySelector("#gate.on"))an212Page();}catch(e){}return out;};})(render);
 /* app open + first sign-in screen view */
 setTimeout(()=>{an212Id();const returning=!AN212.newId;let ref="";try{ref=document.referrer?new URL(document.referrer).hostname:"";if(/hashmarkff\.com$/.test(ref))ref="";}catch(e){}
   an212("app_open",{returning,$referring_domain:ref||undefined,launch_ms:Math.round(performance.now())});
