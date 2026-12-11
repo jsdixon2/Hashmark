@@ -1,9 +1,9 @@
 {
  "rows": 2937,
- "with_props": 2145,
+ "with_props": 2296,
  "match": {
-  "ambiguous_names": 21,
-  "no_match": 1182,
+  "ambiguous_names": 22,
+  "no_match": 1282,
   "wrong_team": 9,
   "wrong_team_ex": [
    [
@@ -91,317 +91,317 @@
  "by": {
   "QB": {
    "n": 384,
-   "n_props": 261,
+   "n_props": 281,
    "sleeper": 5.932,
-   "shipped": 5.8781,
+   "shipped": 5.8797,
    "no_props": 5.8916,
    "props_rows": {
-    "sleeper": 5.737049808429119,
-    "shipped": 5.724756514112046
+    "sleeper": 5.766263345195729,
+    "shipped": 5.762547578953043
    },
    "A": {
-    "lowo": 5.8928,
-    "gain": -0.0147,
+    "lowo": 5.9034,
+    "gain": -0.0237,
     "ci": [
-     -0.0621,
-     0.0195
-    ],
-    "w_full": 0.25,
-    "alone_on_props_rows": 6.0219,
-    "weeks_better": 8
-   },
-   "B": {
-    "lowo": 5.8928,
-    "gain": -0.0147,
-    "ci": [
-     -0.0645,
-     0.0192
-    ],
-    "w_full": 0.25,
-    "alone_on_props_rows": 6.0219,
-    "weeks_better": 8
-   },
-   "C": {
-    "lowo": 5.8978,
-    "gain": -0.0197,
-    "ci": [
-     -0.0698,
-     0.0176
-    ],
-    "w_full": 0.25,
-    "alone_on_props_rows": 6.0496,
-    "weeks_better": 7
-   },
-   "D": {
-    "lowo": 5.9012,
-    "gain": -0.0231,
-    "ci": [
-     -0.0389,
-     -0.0083
-    ],
-    "w_full": 0.25,
-    "alone_on_props_rows": 5.8736,
-    "weeks_better": 4
-   },
-   "E": {
-    "lowo": 5.8978,
-    "gain": -0.0197,
-    "ci": [
-     -0.0632,
-     0.017
-    ],
-    "w_full": 0.25,
-    "alone_on_props_rows": 6.0496,
-    "weeks_better": 7
-   },
-   "G": {
-    "lowo": 5.915,
-    "gain": -0.0369,
-    "ci": [
-     -0.0662,
-     -0.0079
+     -0.0706,
+     0.0092
     ],
     "w_full": 0.2,
-    "alone_on_props_rows": 5.8455,
-    "weeks_better": 2
+    "alone_on_props_rows": 6.0641,
+    "weeks_better": 6
+   },
+   "B": {
+    "lowo": 5.9034,
+    "gain": -0.0237,
+    "ci": [
+     -0.0723,
+     0.0128
+    ],
+    "w_full": 0.2,
+    "alone_on_props_rows": 6.0641,
+    "weeks_better": 6
+   },
+   "C": {
+    "lowo": 5.9032,
+    "gain": -0.0235,
+    "ci": [
+     -0.0748,
+     0.0112
+    ],
+    "w_full": 0.2,
+    "alone_on_props_rows": 6.0864,
+    "weeks_better": 9
+   },
+   "D": {
+    "lowo": 5.9087,
+    "gain": -0.0291,
+    "ci": [
+     -0.047,
+     -0.013
+    ],
+    "w_full": 0.25,
+    "alone_on_props_rows": 5.9058,
+    "weeks_better": 5
+   },
+   "E": {
+    "lowo": 5.9032,
+    "gain": -0.0235,
+    "ci": [
+     -0.0669,
+     0.0123
+    ],
+    "w_full": 0.2,
+    "alone_on_props_rows": 6.0864,
+    "weeks_better": 9
+   },
+   "G": {
+    "lowo": 5.9117,
+    "gain": -0.0321,
+    "ci": [
+     -0.066,
+     -0.0004
+    ],
+    "w_full": 0.35,
+    "alone_on_props_rows": 5.8633,
+    "weeks_better": 3
    }
   },
   "RB": {
    "n": 779,
-   "n_props": 562,
+   "n_props": 602,
    "sleeper": 5.1237,
-   "shipped": 4.9565,
+   "shipped": 4.9491,
    "no_props": 4.9685,
    "props_rows": {
-    "sleeper": 5.187153024911032,
-    "shipped": 5.039390348229047
+    "sleeper": 5.204019933554817,
+    "shipped": 5.040820410649782
    },
    "A": {
-    "lowo": 4.9653,
-    "gain": -0.0088,
+    "lowo": 4.9563,
+    "gain": -0.0072,
     "ci": [
-     -0.0145,
-     -0.0041
+     -0.0114,
+     -0.0027
     ],
-    "w_full": 0.25,
-    "alone_on_props_rows": 5.3142,
-    "weeks_better": 0
+    "w_full": 0.35,
+    "alone_on_props_rows": 5.2893,
+    "weeks_better": 2
    },
    "B": {
-    "lowo": 4.931,
-    "gain": 0.0255,
+    "lowo": 4.9261,
+    "gain": 0.023,
     "ci": [
-     0.0006,
-     0.0531
+     -0.0109,
+     0.0572
     ],
     "w_full": 0.6,
-    "alone_on_props_rows": 5.1763,
+    "alone_on_props_rows": 5.162,
     "weeks_better": 9
    },
    "C": {
-    "lowo": 4.8917,
-    "gain": 0.0648,
+    "lowo": 4.8832,
+    "gain": 0.0659,
     "ci": [
-     0.0192,
-     0.1127
+     0.0084,
+     0.1195
     ],
-    "w_full": 0.85,
-    "alone_on_props_rows": 5.0975,
-    "weeks_better": 10
+    "w_full": 0.9,
+    "alone_on_props_rows": 5.0854,
+    "weeks_better": 9
    },
    "D": {
-    "lowo": 4.8917,
-    "gain": 0.0648,
+    "lowo": 4.8832,
+    "gain": 0.0659,
     "ci": [
-     0.017,
-     0.1054
+     0.0066,
+     0.1141
     ],
-    "w_full": 0.85,
-    "alone_on_props_rows": 5.0975,
-    "weeks_better": 10
+    "w_full": 0.9,
+    "alone_on_props_rows": 5.0854,
+    "weeks_better": 9
    },
    "E": {
-    "lowo": 4.9356,
-    "gain": 0.021,
+    "lowo": 4.9241,
+    "gain": 0.025,
     "ci": [
-     0.0037,
-     0.0363
+     0.0074,
+     0.0449
     ],
-    "w_full": 0.7,
-    "alone_on_props_rows": 5.1753,
-    "weeks_better": 10
+    "w_full": 0.75,
+    "alone_on_props_rows": 5.1563,
+    "weeks_better": 8
    },
    "G": {
-    "lowo": 4.9478,
-    "gain": 0.0087,
+    "lowo": 4.945,
+    "gain": 0.0041,
     "ci": [
-     -0.0161,
-     0.0378
+     -0.0248,
+     0.0389
     ],
-    "w_full": 0.55,
-    "alone_on_props_rows": 5.043,
-    "weeks_better": 6
+    "w_full": 0.6,
+    "alone_on_props_rows": 5.0365,
+    "weeks_better": 5
    }
   },
   "WR": {
    "n": 1201,
-   "n_props": 896,
+   "n_props": 948,
    "sleeper": 5.153,
-   "shipped": 5.0106,
+   "shipped": 5.0095,
    "no_props": 5.0286,
    "props_rows": {
-    "sleeper": 5.138616071428571,
-    "shipped": 4.994818604123283
+    "sleeper": 5.150305907172996,
+    "shipped": 4.992997914627337
    },
    "A": {
-    "lowo": 5.0096,
-    "gain": 0.001,
+    "lowo": 5.0098,
+    "gain": -0.0004,
     "ci": [
-     -0.0133,
-     0.0136
+     -0.0145,
+     0.012
     ],
     "w_full": 0.5,
-    "alone_on_props_rows": 5.137,
-    "weeks_better": 9
-   },
-   "B": {
-    "lowo": 5.0043,
-    "gain": 0.0063,
-    "ci": [
-     -0.0168,
-     0.0283
-    ],
-    "w_full": 0.55,
-    "alone_on_props_rows": 5.1196,
+    "alone_on_props_rows": 5.1423,
     "weeks_better": 8
    },
-   "C": {
-    "lowo": 5.0064,
-    "gain": 0.0042,
+   "B": {
+    "lowo": 5.0022,
+    "gain": 0.0073,
     "ci": [
-     -0.0247,
-     0.0295
+     -0.0144,
+     0.0284
+    ],
+    "w_full": 0.5,
+    "alone_on_props_rows": 5.1256,
+    "weeks_better": 7
+   },
+   "C": {
+    "lowo": 5.0015,
+    "gain": 0.008,
+    "ci": [
+     -0.0176,
+     0.0326
     ],
     "w_full": 0.45,
-    "alone_on_props_rows": 5.1395,
+    "alone_on_props_rows": 5.1412,
     "weeks_better": 9
    },
    "D": {
-    "lowo": 5.0064,
-    "gain": 0.0042,
+    "lowo": 5.0015,
+    "gain": 0.008,
     "ci": [
-     -0.023,
-     0.0278
+     -0.017,
+     0.0306
     ],
     "w_full": 0.45,
-    "alone_on_props_rows": 5.1395,
+    "alone_on_props_rows": 5.1412,
     "weeks_better": 9
    },
    "E": {
-    "lowo": 5.012,
-    "gain": -0.0014,
+    "lowo": 5.0099,
+    "gain": -0.0005,
     "ci": [
-     -0.0146,
-     0.0099
+     -0.0137,
+     0.0117
     ],
-    "w_full": 0.45,
-    "alone_on_props_rows": 5.1508,
+    "w_full": 0.4,
+    "alone_on_props_rows": 5.1522,
     "weeks_better": 9
    },
    "G": {
-    "lowo": 5.0108,
+    "lowo": 5.0097,
     "gain": -0.0002,
     "ci": [
-     -0.0302,
-     0.0261
+     -0.0306,
+     0.0268
     ],
     "w_full": 0.45,
-    "alone_on_props_rows": 5.0471,
+    "alone_on_props_rows": 5.0499,
     "weeks_better": 7
    }
   },
   "TE": {
    "n": 573,
-   "n_props": 426,
+   "n_props": 465,
    "sleeper": 4.671,
-   "shipped": 4.4546,
+   "shipped": 4.4607,
    "no_props": 4.4991,
    "props_rows": {
-    "sleeper": 4.6656338028169015,
-    "shipped": 4.502270357617872
+    "sleeper": 4.644301075268817,
+    "shipped": 4.434636556758662
    },
    "A": {
-    "lowo": 4.3952,
-    "gain": 0.0595,
+    "lowo": 4.4271,
+    "gain": 0.0336,
     "ci": [
-     -0.0336,
-     0.13
+     -0.0485,
+     0.1001
     ],
-    "w_full": 1.0,
-    "alone_on_props_rows": 4.5108,
-    "weeks_better": 10
+    "w_full": 0.95,
+    "alone_on_props_rows": 4.4613,
+    "weeks_better": 8
    },
    "B": {
-    "lowo": 4.4485,
-    "gain": 0.0062,
+    "lowo": 4.4808,
+    "gain": -0.0201,
     "ci": [
-     -0.0793,
-     0.0786
-    ],
-    "w_full": 0.8,
-    "alone_on_props_rows": 4.572,
-    "weeks_better": 7
-   },
-   "C": {
-    "lowo": 4.4512,
-    "gain": 0.0034,
-    "ci": [
-     -0.0662,
-     0.0705
-    ],
-    "w_full": 0.75,
-    "alone_on_props_rows": 4.5839,
-    "weeks_better": 6
-   },
-   "D": {
-    "lowo": 4.4512,
-    "gain": 0.0034,
-    "ci": [
-     -0.0654,
-     0.068
-    ],
-    "w_full": 0.75,
-    "alone_on_props_rows": 4.5839,
-    "weeks_better": 6
-   },
-   "E": {
-    "lowo": 4.3959,
-    "gain": 0.0588,
-    "ci": [
-     -0.0138,
-     0.1282
-    ],
-    "w_full": 1.0,
-    "alone_on_props_rows": 4.5075,
-    "weeks_better": 9
-   },
-   "G": {
-    "lowo": 4.451,
-    "gain": 0.0036,
-    "ci": [
-     -0.0619,
-     0.059
+     -0.0699,
+     0.0309
     ],
     "w_full": 0.7,
-    "alone_on_props_rows": 4.5065,
+    "alone_on_props_rows": 4.5456,
     "weeks_better": 5
+   },
+   "C": {
+    "lowo": 4.4939,
+    "gain": -0.0332,
+    "ci": [
+     -0.0724,
+     0.0028
+    ],
+    "w_full": 0.6,
+    "alone_on_props_rows": 4.5677,
+    "weeks_better": 5
+   },
+   "D": {
+    "lowo": 4.4939,
+    "gain": -0.0332,
+    "ci": [
+     -0.0734,
+     0.0055
+    ],
+    "w_full": 0.6,
+    "alone_on_props_rows": 4.5677,
+    "weeks_better": 5
+   },
+   "E": {
+    "lowo": 4.4384,
+    "gain": 0.0223,
+    "ci": [
+     -0.045,
+     0.0812
+    ],
+    "w_full": 0.85,
+    "alone_on_props_rows": 4.4695,
+    "weeks_better": 8
+   },
+   "G": {
+    "lowo": 4.5096,
+    "gain": -0.0489,
+    "ci": [
+     -0.0857,
+     -0.0143
+    ],
+    "w_full": 0.6,
+    "alone_on_props_rows": 4.4969,
+    "weeks_better": 4
    }
   }
  },
  "disagree_top200": {
-  "props_closer": 98,
+  "props_closer": 96,
   "n": 200,
-  "mean_gap": 3.14
+  "mean_gap": 3.2
  },
  "disagree_examples": [
   {
@@ -421,6 +421,15 @@
    "props": 22.8,
    "sleeper": 20.19,
    "real": 5.54
+  },
+  {
+   "w": 3,
+   "pos": "TE",
+   "name": "Terrance Ferguson",
+   "formula": 6.0,
+   "props": 11.0,
+   "sleeper": 7.68,
+   "real": 1.9
   },
   {
    "w": 12,
@@ -486,6 +495,15 @@
    "real": 19.22
   },
   {
+   "w": 2,
+   "pos": "TE",
+   "name": "Terrance Ferguson",
+   "formula": 3.3,
+   "props": 7.9,
+   "sleeper": 5.26,
+   "real": 17.4
+  },
+  {
    "w": 4,
    "pos": "TE",
    "name": "Brock Bowers",
@@ -493,6 +511,15 @@
    "props": 16.6,
    "sleeper": 15.16,
    "real": 20.6
+  },
+  {
+   "w": 6,
+   "pos": "RB",
+   "name": "Kyren Williams",
+   "formula": 21.6,
+   "props": 17.2,
+   "sleeper": 20.91,
+   "real": 9.7
   },
   {
    "w": 5,
@@ -511,83 +538,56 @@
    "props": 9.1,
    "sleeper": 6.33,
    "real": 4.8
-  },
-  {
-   "w": 2,
-   "pos": "TE",
-   "name": "David Njoku",
-   "formula": 2.0,
-   "props": 6.0,
-   "sleeper": 3.86,
-   "real": 1.9
-  },
-  {
-   "w": 11,
-   "pos": "RB",
-   "name": "D'Andre Swift",
-   "formula": 19.2,
-   "props": 15.2,
-   "sleeper": 19.19,
-   "real": 11.9
-  },
-  {
-   "w": 9,
-   "pos": "WR",
-   "name": "Jalen Nailor",
-   "formula": 1.6,
-   "props": 5.7,
-   "sleeper": 3.11,
-   "real": 2.9
   }
  ],
  "H": {
   "QB": {
-   "lowo": 5.9789,
-   "shipped": 5.8781,
-   "gain": -0.1008,
+   "lowo": 5.982,
+   "shipped": 5.8797,
+   "gain": -0.1023,
    "coef_formula_props_hasprops_sleeper": [
-    0.769,
-    -0.318,
-    1.053,
-    0.265
+    0.744,
+    -0.295,
+    0.727,
+    0.29
    ],
-   "icpt": 4.373
+   "icpt": 4.241
   },
   "RB": {
-   "lowo": 4.9307,
-   "shipped": 4.9565,
-   "gain": 0.0258,
+   "lowo": 4.9312,
+   "shipped": 4.9491,
+   "gain": 0.0178,
    "coef_formula_props_hasprops_sleeper": [
-    -0.014,
-    0.844,
-    0.452,
-    0.177
+    0.126,
+    0.886,
+    0.376,
+    -0.006
    ],
-   "icpt": -0.708
+   "icpt": -0.422
   },
   "WR": {
-   "lowo": 5.0365,
-   "shipped": 5.0106,
-   "gain": -0.026,
+   "lowo": 5.0343,
+   "shipped": 5.0095,
+   "gain": -0.0249,
    "coef_formula_props_hasprops_sleeper": [
-    0.226,
-    0.429,
-    0.059,
-    0.343
+    0.178,
+    0.461,
+    0.021,
+    0.363
    ],
-   "icpt": -0.603
+   "icpt": -0.676
   },
   "TE": {
-   "lowo": 4.4824,
-   "shipped": 4.4546,
-   "gain": -0.0277,
+   "lowo": 4.5339,
+   "shipped": 4.4607,
+   "gain": -0.0731,
    "coef_formula_props_hasprops_sleeper": [
-    -0.22,
-    0.968,
-    0.017,
-    0.171
+    -0.233,
+    0.658,
+    -0.749,
+    0.51
    ],
-   "icpt": -0.448
+   "icpt": -0.615
   }
  }
 }

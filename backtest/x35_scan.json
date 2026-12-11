@@ -1,0 +1,950 @@
+{
+ "rows": 23701,
+ "found": [
+  {
+   "pos": "QB",
+   "group": "low total <40",
+   "n": [
+    221,
+    175
+   ],
+   "shift_2021_23": -0.73,
+   "shift_2024_26": -0.56,
+   "same_way": true,
+   "fix": -1.5,
+   "test_gain_group": -0.0883,
+   "ci90": [
+    -0.2884,
+    0.1046
+   ],
+   "by_year": {
+    "2024": -0.0429,
+    "2025": -0.1643,
+    "2026": -0.049
+   },
+   "gain_per_all_rows_of_pos": -0.0105
+  },
+  {
+   "pos": "WR",
+   "group": "short rest (<=5)",
+   "n": [
+    314,
+    344
+   ],
+   "shift_2021_23": 0.71,
+   "shift_2024_26": 0.51,
+   "same_way": true,
+   "fix": 0.6,
+   "test_gain_group": 0.0293,
+   "ci90": [
+    -0.039,
+    0.0938
+   ],
+   "by_year": {
+    "2024": -0.0025,
+    "2025": 0.0698,
+    "2026": 0.0184
+   },
+   "gain_per_all_rows_of_pos": 0.0021
+  },
+  {
+   "pos": "WR",
+   "group": "dome",
+   "n": [
+    1534,
+    1482
+   ],
+   "shift_2021_23": 0.73,
+   "shift_2024_26": 0.46,
+   "same_way": true,
+   "fix": 0.6,
+   "test_gain_group": 0.0259,
+   "ci90": [
+    0.0002,
+    0.0506
+   ],
+   "by_year": {
+    "2024": 0.0516,
+    "2025": 0.0139,
+    "2026": 0.0008
+   },
+   "gain_per_all_rows_of_pos": 0.0081
+  },
+  {
+   "pos": "TE",
+   "group": "low total <40",
+   "n": [
+    268,
+    232
+   ],
+   "shift_2021_23": 1.06,
+   "shift_2024_26": 0.65,
+   "same_way": true,
+   "fix": 1.0,
+   "test_gain_group": 0.0213,
+   "ci90": [
+    -0.0833,
+    0.1273
+   ],
+   "by_year": {
+    "2024": 0.0864,
+    "2025": -0.0211,
+    "2026": 0.0119
+   },
+   "gain_per_all_rows_of_pos": 0.0024
+  }
+ ],
+ "all": [
+  {
+   "pos": "QB",
+   "group": "2nd year",
+   "n": [
+    207,
+    183
+   ],
+   "shift_2021_23": 0.96,
+   "shift_2024_26": -0.28,
+   "same_way": false
+  },
+  {
+   "pos": "QB",
+   "group": "age 30+",
+   "n": [
+    480,
+    476
+   ],
+   "shift_2021_23": -0.23,
+   "shift_2024_26": -0.17,
+   "same_way": true
+  },
+  {
+   "pos": "QB",
+   "group": "home",
+   "n": [
+    799,
+    725
+   ],
+   "shift_2021_23": 0.19,
+   "shift_2024_26": -0.07,
+   "same_way": false
+  },
+  {
+   "pos": "QB",
+   "group": "road",
+   "n": [
+    798,
+    725
+   ],
+   "shift_2021_23": -0.28,
+   "shift_2024_26": 0.0,
+   "same_way": false
+  },
+  {
+   "pos": "QB",
+   "group": "prime time",
+   "n": [
+    342,
+    331
+   ],
+   "shift_2021_23": -0.54,
+   "shift_2024_26": -0.18,
+   "same_way": true
+  },
+  {
+   "pos": "QB",
+   "group": "off a bye (10+ rest)",
+   "n": [
+    191,
+    196
+   ],
+   "shift_2021_23": -0.23,
+   "shift_2024_26": 0.29,
+   "same_way": false
+  },
+  {
+   "pos": "QB",
+   "group": "dome",
+   "n": [
+    481,
+    487
+   ],
+   "shift_2021_23": 0.26,
+   "shift_2024_26": -0.07,
+   "same_way": false
+  },
+  {
+   "pos": "QB",
+   "group": "high total 48+",
+   "n": [
+    366,
+    318
+   ],
+   "shift_2021_23": 0.58,
+   "shift_2024_26": -0.07,
+   "same_way": false
+  },
+  {
+   "pos": "QB",
+   "group": "low total <40",
+   "n": [
+    221,
+    175
+   ],
+   "shift_2021_23": -0.73,
+   "shift_2024_26": -0.56,
+   "same_way": true,
+   "fix": -1.5,
+   "test_gain_group": -0.0883,
+   "ci90": [
+    -0.2884,
+    0.1046
+   ],
+   "by_year": {
+    "2024": -0.0429,
+    "2025": -0.1643,
+    "2026": -0.049
+   },
+   "gain_per_all_rows_of_pos": -0.0105
+  },
+  {
+   "pos": "QB",
+   "group": "no PPG yet (weeks 1-2 / new)",
+   "n": [
+    266,
+    254
+   ],
+   "shift_2021_23": 1.06,
+   "shift_2024_26": -0.24,
+   "same_way": false
+  },
+  {
+   "pos": "QB",
+   "group": "early season (wk 1-4)",
+   "n": [
+    376,
+    383
+   ],
+   "shift_2021_23": 1.09,
+   "shift_2024_26": -1.11,
+   "same_way": false
+  },
+  {
+   "pos": "QB",
+   "group": "late season (wk 15+)",
+   "n": [
+    381,
+    261
+   ],
+   "shift_2021_23": -0.49,
+   "shift_2024_26": -0.14,
+   "same_way": true
+  },
+  {
+   "pos": "QB",
+   "group": "big projection gap vs Sleeper (hm < base-3)",
+   "n": [
+    884,
+    510
+   ],
+   "shift_2021_23": 0.05,
+   "shift_2024_26": -0.32,
+   "same_way": false
+  },
+  {
+   "pos": "QB",
+   "group": "tough matchup (DvP rank 25+)",
+   "n": [
+    350,
+    315
+   ],
+   "shift_2021_23": -0.72,
+   "shift_2024_26": -0.15,
+   "same_way": true
+  },
+  {
+   "pos": "QB",
+   "group": "easy matchup (DvP rank <=8)",
+   "n": [
+    358,
+    309
+   ],
+   "shift_2021_23": -0.24,
+   "shift_2024_26": 0.0,
+   "same_way": false
+  },
+  {
+   "pos": "RB",
+   "group": "rookie",
+   "n": [
+    465,
+    414
+   ],
+   "shift_2021_23": 0.12,
+   "shift_2024_26": -0.45,
+   "same_way": false
+  },
+  {
+   "pos": "RB",
+   "group": "2nd year",
+   "n": [
+    505,
+    416
+   ],
+   "shift_2021_23": 0.33,
+   "shift_2024_26": 0.47,
+   "same_way": true
+  },
+  {
+   "pos": "RB",
+   "group": "age 30+",
+   "n": [
+    270,
+    263
+   ],
+   "shift_2021_23": 0.24,
+   "shift_2024_26": -0.37,
+   "same_way": false
+  },
+  {
+   "pos": "RB",
+   "group": "age 23 or less",
+   "n": [
+    811,
+    620
+   ],
+   "shift_2021_23": 0.13,
+   "shift_2024_26": -0.14,
+   "same_way": false
+  },
+  {
+   "pos": "RB",
+   "group": "home",
+   "n": [
+    1621,
+    1450
+   ],
+   "shift_2021_23": 0.09,
+   "shift_2024_26": 0.17,
+   "same_way": true
+  },
+  {
+   "pos": "RB",
+   "group": "road",
+   "n": [
+    1609,
+    1433
+   ],
+   "shift_2021_23": 0.15,
+   "shift_2024_26": -0.09,
+   "same_way": false
+  },
+  {
+   "pos": "RB",
+   "group": "prime time",
+   "n": [
+    710,
+    658
+   ],
+   "shift_2021_23": 0.24,
+   "shift_2024_26": 0.29,
+   "same_way": true
+  },
+  {
+   "pos": "RB",
+   "group": "short rest (<=5)",
+   "n": [
+    208,
+    215
+   ],
+   "shift_2021_23": 0.66,
+   "shift_2024_26": 0.05,
+   "same_way": true
+  },
+  {
+   "pos": "RB",
+   "group": "off a bye (10+ rest)",
+   "n": [
+    401,
+    386
+   ],
+   "shift_2021_23": 0.06,
+   "shift_2024_26": 0.17,
+   "same_way": true
+  },
+  {
+   "pos": "RB",
+   "group": "dome",
+   "n": [
+    961,
+    944
+   ],
+   "shift_2021_23": 0.25,
+   "shift_2024_26": 0.03,
+   "same_way": true
+  },
+  {
+   "pos": "RB",
+   "group": "high total 48+",
+   "n": [
+    782,
+    634
+   ],
+   "shift_2021_23": -0.47,
+   "shift_2024_26": 0.4,
+   "same_way": false
+  },
+  {
+   "pos": "RB",
+   "group": "low total <40",
+   "n": [
+    428,
+    346
+   ],
+   "shift_2021_23": 0.55,
+   "shift_2024_26": 0.22,
+   "same_way": true
+  },
+  {
+   "pos": "RB",
+   "group": "lucky (ppg > xfp+3)",
+   "n": [
+    189,
+    195
+   ],
+   "shift_2021_23": -0.35,
+   "shift_2024_26": -1.38,
+   "same_way": true
+  },
+  {
+   "pos": "RB",
+   "group": "role rising (x3 > xfp+3)",
+   "n": [
+    334,
+    191
+   ],
+   "shift_2021_23": 0.21,
+   "shift_2024_26": -0.79,
+   "same_way": false
+  },
+  {
+   "pos": "RB",
+   "group": "no PPG yet (weeks 1-2 / new)",
+   "n": [
+    483,
+    458
+   ],
+   "shift_2021_23": -0.4,
+   "shift_2024_26": 0.51,
+   "same_way": false
+  },
+  {
+   "pos": "RB",
+   "group": "early season (wk 1-4)",
+   "n": [
+    812,
+    782
+   ],
+   "shift_2021_23": -0.4,
+   "shift_2024_26": 0.15,
+   "same_way": false
+  },
+  {
+   "pos": "RB",
+   "group": "late season (wk 15+)",
+   "n": [
+    777,
+    531
+   ],
+   "shift_2021_23": 0.01,
+   "shift_2024_26": -0.51,
+   "same_way": false
+  },
+  {
+   "pos": "RB",
+   "group": "tough matchup (DvP rank 25+)",
+   "n": [
+    719,
+    639
+   ],
+   "shift_2021_23": 0.27,
+   "shift_2024_26": -0.16,
+   "same_way": false
+  },
+  {
+   "pos": "RB",
+   "group": "easy matchup (DvP rank <=8)",
+   "n": [
+    708,
+    605
+   ],
+   "shift_2021_23": 0.55,
+   "shift_2024_26": 0.06,
+   "same_way": true
+  },
+  {
+   "pos": "WR",
+   "group": "rookie",
+   "n": [
+    707,
+    644
+   ],
+   "shift_2021_23": 0.39,
+   "shift_2024_26": 0.06,
+   "same_way": true
+  },
+  {
+   "pos": "WR",
+   "group": "2nd year",
+   "n": [
+    790,
+    716
+   ],
+   "shift_2021_23": -0.16,
+   "shift_2024_26": 0.08,
+   "same_way": false
+  },
+  {
+   "pos": "WR",
+   "group": "age 30+",
+   "n": [
+    582,
+    724
+   ],
+   "shift_2021_23": -0.21,
+   "shift_2024_26": -0.25,
+   "same_way": true
+  },
+  {
+   "pos": "WR",
+   "group": "age 23 or less",
+   "n": [
+    1356,
+    1085
+   ],
+   "shift_2021_23": 0.19,
+   "shift_2024_26": 0.25,
+   "same_way": true
+  },
+  {
+   "pos": "WR",
+   "group": "home",
+   "n": [
+    2583,
+    2252
+   ],
+   "shift_2021_23": 0.36,
+   "shift_2024_26": 0.43,
+   "same_way": true
+  },
+  {
+   "pos": "WR",
+   "group": "road",
+   "n": [
+    2545,
+    2227
+   ],
+   "shift_2021_23": 0.14,
+   "shift_2024_26": 0.03,
+   "same_way": true
+  },
+  {
+   "pos": "WR",
+   "group": "prime time",
+   "n": [
+    1134,
+    1019
+   ],
+   "shift_2021_23": 0.07,
+   "shift_2024_26": 0.48,
+   "same_way": true
+  },
+  {
+   "pos": "WR",
+   "group": "short rest (<=5)",
+   "n": [
+    314,
+    344
+   ],
+   "shift_2021_23": 0.71,
+   "shift_2024_26": 0.51,
+   "same_way": true,
+   "fix": 0.6,
+   "test_gain_group": 0.0293,
+   "ci90": [
+    -0.039,
+    0.0938
+   ],
+   "by_year": {
+    "2024": -0.0025,
+    "2025": 0.0698,
+    "2026": 0.0184
+   },
+   "gain_per_all_rows_of_pos": 0.0021
+  },
+  {
+   "pos": "WR",
+   "group": "off a bye (10+ rest)",
+   "n": [
+    634,
+    617
+   ],
+   "shift_2021_23": -0.52,
+   "shift_2024_26": 0.16,
+   "same_way": false
+  },
+  {
+   "pos": "WR",
+   "group": "dome",
+   "n": [
+    1534,
+    1482
+   ],
+   "shift_2021_23": 0.73,
+   "shift_2024_26": 0.46,
+   "same_way": true,
+   "fix": 0.6,
+   "test_gain_group": 0.0259,
+   "ci90": [
+    0.0002,
+    0.0506
+   ],
+   "by_year": {
+    "2024": 0.0516,
+    "2025": 0.0139,
+    "2026": 0.0008
+   },
+   "gain_per_all_rows_of_pos": 0.0081
+  },
+  {
+   "pos": "WR",
+   "group": "high total 48+",
+   "n": [
+    1252,
+    984
+   ],
+   "shift_2021_23": 0.2,
+   "shift_2024_26": 0.14,
+   "same_way": true
+  },
+  {
+   "pos": "WR",
+   "group": "low total <40",
+   "n": [
+    633,
+    503
+   ],
+   "shift_2021_23": 0.1,
+   "shift_2024_26": 0.13,
+   "same_way": true
+  },
+  {
+   "pos": "WR",
+   "group": "hot last 3 (l3 > ppg+5)",
+   "n": [
+    220,
+    206
+   ],
+   "shift_2021_23": -0.57,
+   "shift_2024_26": 0.43,
+   "same_way": false
+  },
+  {
+   "pos": "WR",
+   "group": "lucky (ppg > xfp+3)",
+   "n": [
+    291,
+    295
+   ],
+   "shift_2021_23": -0.69,
+   "shift_2024_26": -0.11,
+   "same_way": true
+  },
+  {
+   "pos": "WR",
+   "group": "unlucky (ppg < xfp-3)",
+   "n": [
+    308,
+    294
+   ],
+   "shift_2021_23": 0.23,
+   "shift_2024_26": 0.05,
+   "same_way": true
+  },
+  {
+   "pos": "WR",
+   "group": "role rising (x3 > xfp+3)",
+   "n": [
+    295,
+    294
+   ],
+   "shift_2021_23": -0.39,
+   "shift_2024_26": 0.28,
+   "same_way": false
+  },
+  {
+   "pos": "WR",
+   "group": "role falling (x3 < xfp-3)",
+   "n": [
+    309,
+    230
+   ],
+   "shift_2021_23": 0.46,
+   "shift_2024_26": 0.43,
+   "same_way": true
+  },
+  {
+   "pos": "WR",
+   "group": "no PPG yet (weeks 1-2 / new)",
+   "n": [
+    763,
+    687
+   ],
+   "shift_2021_23": 0.02,
+   "shift_2024_26": -0.1,
+   "same_way": false
+  },
+  {
+   "pos": "WR",
+   "group": "questionable",
+   "n": [
+    375,
+    249
+   ],
+   "shift_2021_23": -0.94,
+   "shift_2024_26": 0.25,
+   "same_way": false
+  },
+  {
+   "pos": "WR",
+   "group": "early season (wk 1-4)",
+   "n": [
+    1300,
+    1214
+   ],
+   "shift_2021_23": 0.06,
+   "shift_2024_26": 0.06,
+   "same_way": true
+  },
+  {
+   "pos": "WR",
+   "group": "late season (wk 15+)",
+   "n": [
+    1226,
+    831
+   ],
+   "shift_2021_23": -0.25,
+   "shift_2024_26": -0.11,
+   "same_way": true
+  },
+  {
+   "pos": "WR",
+   "group": "tough matchup (DvP rank 25+)",
+   "n": [
+    1111,
+    983
+   ],
+   "shift_2021_23": 0.23,
+   "shift_2024_26": 0.3,
+   "same_way": true
+  },
+  {
+   "pos": "WR",
+   "group": "easy matchup (DvP rank <=8)",
+   "n": [
+    1160,
+    957
+   ],
+   "shift_2021_23": 0.32,
+   "shift_2024_26": 0.63,
+   "same_way": true
+  },
+  {
+   "pos": "TE",
+   "group": "rookie",
+   "n": [
+    244,
+    201
+   ],
+   "shift_2021_23": 0.12,
+   "shift_2024_26": 0.16,
+   "same_way": true
+  },
+  {
+   "pos": "TE",
+   "group": "2nd year",
+   "n": [
+    262,
+    241
+   ],
+   "shift_2021_23": -0.01,
+   "shift_2024_26": -0.14,
+   "same_way": true
+  },
+  {
+   "pos": "TE",
+   "group": "age 30+",
+   "n": [
+    352,
+    479
+   ],
+   "shift_2021_23": 0.0,
+   "shift_2024_26": 0.02,
+   "same_way": true
+  },
+  {
+   "pos": "TE",
+   "group": "age 23 or less",
+   "n": [
+    353,
+    317
+   ],
+   "shift_2021_23": 0.05,
+   "shift_2024_26": 0.15,
+   "same_way": true
+  },
+  {
+   "pos": "TE",
+   "group": "home",
+   "n": [
+    1078,
+    939
+   ],
+   "shift_2021_23": 0.38,
+   "shift_2024_26": 0.44,
+   "same_way": true
+  },
+  {
+   "pos": "TE",
+   "group": "road",
+   "n": [
+    1072,
+    958
+   ],
+   "shift_2021_23": 0.22,
+   "shift_2024_26": 0.19,
+   "same_way": true
+  },
+  {
+   "pos": "TE",
+   "group": "prime time",
+   "n": [
+    449,
+    432
+   ],
+   "shift_2021_23": 0.57,
+   "shift_2024_26": 0.05,
+   "same_way": true
+  },
+  {
+   "pos": "TE",
+   "group": "off a bye (10+ rest)",
+   "n": [
+    257,
+    256
+   ],
+   "shift_2021_23": 0.04,
+   "shift_2024_26": 0.5,
+   "same_way": true
+  },
+  {
+   "pos": "TE",
+   "group": "dome",
+   "n": [
+    638,
+    628
+   ],
+   "shift_2021_23": 0.49,
+   "shift_2024_26": -0.1,
+   "same_way": false
+  },
+  {
+   "pos": "TE",
+   "group": "high total 48+",
+   "n": [
+    498,
+    418
+   ],
+   "shift_2021_23": -0.1,
+   "shift_2024_26": 0.25,
+   "same_way": false
+  },
+  {
+   "pos": "TE",
+   "group": "low total <40",
+   "n": [
+    268,
+    232
+   ],
+   "shift_2021_23": 1.06,
+   "shift_2024_26": 0.65,
+   "same_way": true,
+   "fix": 1.0,
+   "test_gain_group": 0.0213,
+   "ci90": [
+    -0.0833,
+    0.1273
+   ],
+   "by_year": {
+    "2024": 0.0864,
+    "2025": -0.0211,
+    "2026": 0.0119
+   },
+   "gain_per_all_rows_of_pos": 0.0024
+  },
+  {
+   "pos": "TE",
+   "group": "no PPG yet (weeks 1-2 / new)",
+   "n": [
+    310,
+    303
+   ],
+   "shift_2021_23": -0.01,
+   "shift_2024_26": -0.04,
+   "same_way": true
+  },
+  {
+   "pos": "TE",
+   "group": "early season (wk 1-4)",
+   "n": [
+    571,
+    526
+   ],
+   "shift_2021_23": -0.32,
+   "shift_2024_26": -0.06,
+   "same_way": true
+  },
+  {
+   "pos": "TE",
+   "group": "late season (wk 15+)",
+   "n": [
+    530,
+    357
+   ],
+   "shift_2021_23": 0.05,
+   "shift_2024_26": 0.21,
+   "same_way": true
+  },
+  {
+   "pos": "TE",
+   "group": "tough matchup (DvP rank 25+)",
+   "n": [
+    484,
+    407
+   ],
+   "shift_2021_23": 0.04,
+   "shift_2024_26": 0.3,
+   "same_way": true
+  },
+  {
+   "pos": "TE",
+   "group": "easy matchup (DvP rank <=8)",
+   "n": [
+    468,
+    418
+   ],
+   "shift_2021_23": 0.12,
+   "shift_2024_26": -0.09,
+   "same_way": false
+  }
+ ]
+}

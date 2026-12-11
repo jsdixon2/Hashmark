@@ -1099,6 +1099,23 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   scored with nflverse PPR rules; this week's top-3 boom odds at the position via bb.js, healthy players whose game is
   ahead). post.verify + verifyMode make verify.js check only those names. QA: scripts/qa/hist_reel.js (live build, no
   state, prints frames), scripts/qa/verify_test.js.
+- x32-x35 (owner 2026-12-11 "run tests 1-3, be thorough"): backtest/x32_props.py (closing props, 2026 wks 1-13; PROPS env
+  picks the archive), x33_teammate.py, x34_qb.py, x35_scan.py (group-bias scan, found 2021-23 / confirmed 2024-26).
+  Props: closing lines help (RB with receptions line + Poisson TDs at w .9: -.066 MAE, CI above 0; TE lean), but the live
+  feed pulls Monday night/Tuesday: bt/props_asof_tue.json.gz (scripts/fetch_props_asof.py, props-asof.yml) shows Tuesday RB
+  lines made RB WORSE (+.029, 11 of 13 weeks); QB/TE early lines help a little, WR ~0. The replay (closing props) overstates
+  the live app. ASOF=sat fetch returned 0 fixtures (OddsPapi quota after the tue run): rerun to decide a day-before pull.
+  Data bugs fixed: prop name collisions across teams (build_odds.py + proj_panel.py now require the player's team in the game;
+  Jaguars' Josh Allen -> Bills QB), replay dropped all Rams games (FIX LA->LAR).
+  Teammate out (x33): next-man-up RB under-projected by a median 2.2 pts; rule hm x (1 + .4 x vacated carry share) fit
+  2021-23, -.37 MAE on 2024-26 (each year). WR/TE versions mixed: not used.
+  QB (x34): among real starters Hashmark already beats Sleeper (5.90 vs 6.20); the reported QB tie comes from QBs who barely
+  played (benched/injured early: 135 games, miss 9.2). Mobile QBs under-projected (median +1.5 vs pocket 0); designed-runs
+  rule +.019 MAE (2024-26 each year) but the app-feasible season-only version flips in 2026: not shipped.
+  Scan (x35): only 4 groups survive (WR in domes +.6, WR short rest, QB/TE low totals); corrections <= .008 MAE: not shipped.
+  v208 (next man up) + v209 (propsOf drops RB props pulled 48h+ before kickoff) are on branch fix208 (preview
+  fix208.hashmark-em1.pages.dev, checked with scripts/qa/nm208_list.js, props209.js); merging to main was held by the safety
+  check, waiting for the owner.
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
 experience and not have started in a lineup that season; no keeper pick cost. Co-manages one team with another owner.

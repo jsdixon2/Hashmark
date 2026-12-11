@@ -28,7 +28,8 @@ for r in csv.DictReader(open("backtest/dl/ids.csv", encoding="utf-8")):
 sched = {}
 for r in csv.DictReader(gzip.open("bt/nfl/schedules.csv.gz", "rt")):
     if r["game_type"] == "REG": sched[(int(r["season"]), r["home_team"], r["away_team"])] = int(r["week"])
-P = json.load(gzip.open("bt/props_hist.json.gz", "rt")); FIX = {"LAR": "LA", "WSH": "WAS"}   # schedules use LA for the Rams (x32: "LA"->"LAR" dropped every Rams game)
+import os
+P = json.load(gzip.open(os.environ.get("PROPS", "bt/props_hist.json.gz"), "rt")); FIX = {"LAR": "LA", "WSH": "WAS"}   # schedules use LA for the Rams (x32: "LA"->"LAR" dropped every Rams game)
 RAW = {}; teams = {}; amb = 0; nomatch = 0; CAND = []
 for g in P["games"].values():
     y = int(g["start"][:4]) if int(g["start"][5:7]) >= 3 else int(g["start"][:4]) - 1
@@ -136,7 +137,7 @@ dis.sort(key=lambda t: -t[0]); top = dis[:200]
 out["disagree_top200"] = {"props_closer": sum(1 for _, d, x in top if abs(x["a"] - x["G"]) < abs(x["a"] - x["hm0"])), "n": len(top),
     "mean_gap": round(st.mean(abs(d) for _, d, _ in top), 2)}
 out["disagree_examples"] = [{"w": x["w"], "pos": x["pos"], "name": ids.get(x["pid"], {}).get("name"), "formula": round(x["hm0"], 1), "props": round(x["G"], 1), "sleeper": x["base"], "real": x["a"]} for _, d, x in dis[:15]]
-json.dump(out, open("backtest/x32_props.json", "w"), indent=1)
+json.dump(out, open(os.environ.get("X32_OUT", "backtest/x32_props.json"), "w"), indent=1)
 print(json.dumps(out, indent=1)[:6000])
 # H: median regression per position on [formula, props estimate C, Sleeper], leave-one-week-out (sklearn QuantileRegressor)
 import numpy as np
@@ -151,5 +152,5 @@ for pos in ("QB", "RB", "WR", "TE"):
     e = float(np.mean(np.abs(Y - pred))); sh = float(np.mean([abs(x["a"] - x["hm"]) for x in L]))
     q = QuantileRegressor(quantile=.5, alpha=0, solver="highs").fit(X, Y)
     out["H"][pos] = {"lowo": round(e, 4), "shipped": round(sh, 4), "gain": round(sh - e, 4), "coef_formula_props_hasprops_sleeper": [round(c, 3) for c in q.coef_], "icpt": round(float(q.intercept_), 3)}
-json.dump(out, open("backtest/x32_props.json", "w"), indent=1)
+json.dump(out, open(os.environ.get("X32_OUT", "backtest/x32_props.json"), "w"), indent=1)
 print(json.dumps(out["H"], indent=1))
