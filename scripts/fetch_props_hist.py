@@ -74,6 +74,7 @@ def main():
     while d0 < now:
         d1 = min(d0 + timedelta(days=9), now)
         fx = call("fixtures", sportId=14, tournamentId=31, **{"from": d0.strftime("%Y-%m-%d"), "to": d1.strftime("%Y-%m-%d")}) or []
+        if not isinstance(fx, list): print("  fixtures reply:", str(fx)[:200]); fx = []
         fixtures += [f for f in fx if isinstance(f, dict)]
         d0 = d1 + timedelta(days=1); time.sleep(1.2)
     seen = set()
