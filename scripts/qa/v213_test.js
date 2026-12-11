@@ -3,6 +3,9 @@
 const {chromium}=require('playwright');const SITE=process.env.SITE||'https://hashmarkff.com/';
 (async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const p=await ctx.newPage();
  const errs=[];p.on('pageerror',e=>errs.push(e.message));
+ if(process.env.PRE||process.env.NAMES==="pre"){const z=o=>{if(Array.isArray(o))return o.map(z);if(o&&typeof o==='object'){for(const k in o){if(k==='players_points'&&o[k]&&typeof o[k]==='object'){for(const q in o[k])o[k][q]=0;}else if(k==='points'&&typeof o[k]==='number')o[k]=0;else o[k]=z(o[k]);}}return o;};
+  await p.route(/demo\/demo\.json/,async r=>{const res=await r.fetch();const j=z(await res.json());await r.fulfill({response:res,body:JSON.stringify(j)});});
+  await p.route(/sleeper\/stats\/nfl\/regular\/\d+\/\d+|api\.sleeper\.app\/v1\/stats\/nfl\/regular\/\d+\/\d+/,r=>r.fulfill({status:200,contentType:'application/json',body:'{}'}));}
  await p.goto(SITE);await p.waitForSelector('#gDemo',{timeout:60000});await p.click('#gDemo');
  await p.waitForFunction(()=>typeof S!=='undefined'&&S.mode==='live'&&S.leagues&&S.leagues.length,null,{timeout:120000});await p.waitForTimeout(20000);
  for(let i=0;i<Math.min(3,await p.evaluate(()=>S.leagues.length));i++){await p.evaluate(i=>{location.hash='#matchup-'+i;},i);await p.waitForTimeout(2500);
