@@ -1128,6 +1128,21 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   index.html has v209); APP_RULES=0 replays without. 2021-26 next-man rows 0.31 pts closer (120 closer / 96 farther);
   2026 RB replay a little worse without closing RB props (honest: the live app doesn't use them). QA scripts/qa/up211_test.js
   (needs serviceWorkers block: page.route can't see SW fetches).
+- v212 (owner 2026-12-11 "use PostHog"): anonymous usage statistics. PostHog project "Hashmark" (id 809578, US cloud;
+  anonymize_ips on, autocapture/recordings/heatmaps/surveys off, timezone New York). App `an212` queues events with a
+  random device id (LS hm_aid, uuid; never linked to the username), session id (uuidv7, 30 min idle), route bucket only
+  (`an212Bucket`: "team-3" -> team), mode/device/standalone/theme/build; flushes every 8 s / 20 events / on hide via
+  sendBeacon to https://data.hashmarkff.com/_p. edge/worker.js /_p keeps only PH_EVENTS / PH_PROPS (allow-lists; add new
+  events or properties THERE too), checks the id format, drops $ip, sets $geoip_disable + country from cf, personless
+  ($process_person_profile false), forwards to us.i.posthog.com/batch/ with the public project key. Events: $pageview
+  (live mode only), app_open (returning, launch_ms, referrer domain), signin_view, leagues_loaded (ms, first, counts by
+  type, superflex, idp, sizes) / leagues_failed, demo_open, sheet_open (kind), share (trade/award/wrapped/time_machine),
+  update_prompt (shown/refresh), analytics_off. Off for GPC/DNT, LS hm_noan (Privacy page switch "Your choice"),
+  navigator.webdriver (our own IG/QA jobs), hosts other than hashmarkff.com; LS hm_an_test=1 forces on and tags qa:true.
+  Privacy policy updated (LG187_DATE Dec 11 2026: "Usage statistics" section, 1-year retention on PostHog free plan;
+  keep it TRUE when adding events). QA: scripts/qa/an212_test.js (demo + real sign-in; fails on any username/league/
+  team string in payloads). Note: the up211Hash fingerprint check now looks for "function boot(){" (the boot marker
+  comment must appear once, at line start: splice before "\n/* ===== boot ===== */\n").
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
 experience and not have started in a lineup that season; no keeper pick cost. Co-manages one team with another owner.
