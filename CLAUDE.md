@@ -1071,7 +1071,8 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   from hashmarkff.com). Worker copies next week's ESPN scoreboard + Sleeper stats (app shows next week from Tuesday).
   v204 #5 (avail audit failed once the app showed week 14: Mariota/McKee/Keenum as edges): a QB/RB/WR/TE whose Sleeper
   projection this week is under 0.5 PPR (or missing; Sleeper's rows for backups carry only ADP fields) gets a 0 Hashmark
-  projection before kickoff (`ns204`, hmProj wrapper; only once >= 300 projection rows are loaded). Backtest 2021-26
+  projection (`ns204`, hmProj wrapper; p210 2026-12-11: also after kickoff, so a final game's "vs projection"
+  marker compares with the 0 shown pregame - Kyler Murray read 8.1 after his final; only once >= 300 projection rows are loaded). Backtest 2021-26
   (bt/sleeper_proj keeps rows with pts_ppr >= .5; players averaging 8+ half-PPR over 3+ games): no row -> scored 0 in
   96.6% of weeks (mean 0.31, n 3,003) vs 12.1 with a 3+ projection. Affects edges, start/sit, lineup projections.
 
@@ -1116,7 +1117,8 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   v208 (next man up) + v209 (propsOf drops RB props pulled 48h+ before kickoff) are on branch fix208 (preview
   fix208.hashmark-em1.pages.dev, checked with scripts/qa/nm208_list.js, props209.js); merged to main 2026-12-11 (owner "merge all
   improvements"). OddsPapi (bt props archive, props.yml/props-asof.yml) hit its 250-request plan limit after the tue pull:
-  the sat test waits for the reset (fetch_props_hist.py now prints 429 replies).
+  the sat test waits for the reset (fetch_props_hist.py now prints 429 replies). qa-script.yml has a names input (NAMES env).
+  crawl_live flags team points a game on #wire as "big number": false positive.
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
 experience and not have started in a lineup that season; no keeper pick cost. Co-manages one team with another owner.
