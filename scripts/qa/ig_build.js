@@ -2,7 +2,7 @@
 // preview frames (POSTB64 / REELB64). Usage: KINDS="receipts picks trust streamers recordreel" node scripts/qa/ig_build.js
 const {execSync}=require('child_process');const fs=require('fs');
 try{execSync('command -v ffmpeg');}catch(e){execSync('sudo apt-get -qq install -y ffmpeg >/dev/null 2>&1');}
-const K=(process.env.KINDS||'receipts').split(/\s+/).filter(Boolean);
+const K=(process.env.KINDS||'receipts recap-test streamers picks trust recordreel').split(/\s+/).filter(Boolean);
 const APP=new Set(['proj','edges','breakout','matchups','streamers','playoffs','injuries','lineup','spotlight','devy']);let app=false;
 // recap-test: grades week 13's 1 pm slate from a stand-in snapshot (bt/proj_log frozen projections, PPR) so the recap slide
 // can be rendered without the private Sunday snapshots. Numbers are a render test only.
