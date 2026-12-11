@@ -1143,6 +1143,18 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   keep it TRUE when adding events). QA: scripts/qa/an212_test.js (demo + real sign-in; fails on any username/league/
   team string in payloads). Note: the up211Hash fingerprint check now looks for "function boot(){" (the boot marker
   comment must appear once, at line start: splice before "\n/* ===== boot ===== */\n").
+- IG reach (owner 2026-12-11 "change 1-3", after Windsor: one-off reels reached ~105-113 accounts, feed images 2-8,
+  0 saves): (1) the list kinds proj, edges, breakout, matchups, playoffs, streamers, lineup post ONE reel (shared to feed)
+  instead of a carousel: each returns `reelList` {ey, hook (span = orange), sub, pages[{h, rows[{l,n,m,v,u,hi}]}] (max 3),
+  save, share, endcta} -> reels2.js SC.list (make.js main; IG_LIST_REELS=<kinds> or 0 turns it off). Same post.json fields
+  (picks, lineups, names), so auto.sh's reel branch now records them like the feed branch (streamers/lineup grading,
+  feednames) + posted[key].img = cover.jpg for the teaser story. (2) Hook first: the headline/answer is on frame 0 (list
+  scene; call/record/history/research start .9-1.1 s into their old timeline). (3) Save/share: per-kind caption line
+  before the hashtags (`CTA` in make.js) and a "📌 Save this" card before the end card. NFL picks (Thu) / results (Tue)
+  taken off the clock (commented in clock.py; manual kinds still work). Test runs print checks even when the slot was
+  already posted. Tested 2026-12-11 on all 7 kinds (ig-auto test=1): layouts fit, captions OK. Read `gh api
+  .../actions/jobs/<id>/logs` (gh run view --log truncates after the REELB64 lines).
+
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
 experience and not have started in a lineup that season; no keeper pick cost. Co-manages one team with another owner.
