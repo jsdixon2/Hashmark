@@ -6,7 +6,7 @@
    man up boost: who is out and the projection before the boost. */
 const UP211={base:null,last:0,ready:false,hidAt:0,busy:false};
 async function up211Hash(){try{const r=await fetch("/",{cache:"no-cache",credentials:"same-origin"});if(!r.ok)return null;const tx=await r.text();
-  if(tx.length<50000||tx.indexOf("/* ===== boot ===== */")<0)return null;let h=2166136261;for(let i=0;i<tx.length;i+=5){h^=tx.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36)+"."+tx.length;}catch(e){return null;}}
+  if(tx.length<50000||tx.indexOf("function boot(){")<0)return null;let h=2166136261;for(let i=0;i<tx.length;i+=5){h^=tx.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36)+"."+tx.length;}catch(e){return null;}}
 function up211Safe(){try{const r=route();return !PS.length&&$("#sheet").hidden&&/^(home|matchup|league|team|myteam|roster|week|gameday|edges|tx|wire)/.test(r||"home")&&!document.querySelector("input:focus,textarea:focus,select:focus");}catch(e){return false;}}
 function up211Pill(){if(document.getElementById("up211"))return;const b=document.createElement("button");b.id="up211";b.type="button";b.setAttribute("aria-label","Refresh to the new version");
   b.innerHTML=`<i></i>New version ready<b>Refresh</b>`;b.addEventListener("click",()=>location.reload());document.body.appendChild(b);}
