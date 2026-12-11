@@ -1155,6 +1155,14 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   already posted. Tested 2026-12-11 on all 7 kinds (ig-auto test=1): layouts fit, captions OK. Read `gh api
   .../actions/jobs/<id>/logs` (gh run view --log truncates after the REELB64 lines).
 
+- v213 (owner 2026-12-11: matchup "likely 65-127" too wide): matchup team range = middle half, "usually X-Y" (`MH213`
+  z -.668/+.762 on e30Team mu/sd). Fit 2021-24 on real league lineups centred on each league's own level from earlier
+  weeks (the app adds W.cal), backtest/e30_team.py (writes .build/agents/a3/work/e30_rows.pkl) -> backtest/e30_mid.py:
+  held out 2025 50.4% inside (26.7 below / 23.0 above), 2026 49.1% (28.3 / 22.6), ~35 pts wide vs ~71. The uncentred
+  fit (-.463/1.032) put 34-36% below once centred. No range when e30Team can't run (old fallback window removed). Live
+  matchups show live points and no range (unchanged). p213: live forecasts' g.wx already holds "54°F" (+ wind 15+ /
+  rain 40%+), and four sentences appended the numbers again ("54°F, 54°F"); `wx213(g)` writes descriptive words + temp,
+  wind (gusts when higher), precipitation once. QA scripts/qa/v213_test.js (NAMES=pre zeroes the demo's scores).
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
 experience and not have started in a lineup that season; no keeper pick cost. Co-manages one team with another owner.
