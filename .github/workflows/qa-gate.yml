@@ -1,0 +1,32 @@
+name: qa-gate
+# Before merging app changes: crawl every page + duplicate scan on the PREVIEW and on the live site, fail on anything new.
+# Runs after each preview deploy (cf-deploy with preview=<branch>) and by hand.
+on:
+  workflow_run:
+    workflows: [cf-deploy]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      branch: {description: "preview branch (site = <branch>.hashmark-em1.pages.dev)", required: true}
+permissions: {contents: read}
+concurrency: {group: "qa-gate-${{ inputs.branch || github.event.workflow_run.head_branch }}", cancel-in-progress: true}
+jobs:
+  gate:
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch != 'main') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+        with: {ref: main}
+      - uses: actions/setup-node@v4
+        with: {node-version: 20}
+      - run: npm i --no-save playwright@1.47.2 >/dev/null 2>&1 && npx playwright install --with-deps chromium >/dev/null 2>&1
+      - name: Crawl and scan both sites
+        run: |
+          BR="${{ inputs.branch || github.event.workflow_run.head_branch }}"; PV="https://$BR.hashmark-em1.pages.dev/"; LV=https://hashmarkff.com/
+          echo "preview $PV"
+          (SITE=$LV node scripts/qa/crawl_live.js > base_crawl.txt 2>&1 || true) & (SITE=$PV node scripts/qa/crawl_live.js > prev_crawl.txt 2>&1 || true) & wait
+          (SITE=$LV node scripts/qa/dup_scan.js > base_dup.txt 2>&1 || true) & (SITE=$PV node scripts/qa/dup_scan.js > prev_dup.txt 2>&1 || true) & wait
+          tail -3 base_crawl.txt prev_crawl.txt; grep -h "^FINDINGS" base_dup.txt prev_dup.txt || true
+      - name: Compare
+        run: python3 scripts/qa/gate_diff.py base_crawl.txt prev_crawl.txt base_dup.txt prev_dup.txt
