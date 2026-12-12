@@ -1283,6 +1283,19 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   knee 26% / 75%; foot 21% / 59% (18% season over); hand 21% / 56%. IR rows' body part leaks (after-return reports), so
   IR timing stays by games left (IR218). Nothing shipped yet: proposed player-card injury profile + value-over-time
   drift, waiting for "go".
+- v220 (owner "go" 2026-12-12, from x49): player card "Injury history" panel (`ip220Sec`, vPlayer wrapper, before News):
+  status line (Out/Doubtful -> x49 recovery odds by body part; IR/PUP/NFI -> IR218 share; Questionable -> q127Pct), last 6
+  seasons "gp of tg games" + absences (body part, reserve, games, rest of the season / still out / end of season), "What
+  usually follows" from the latest season with an absence: tested career effects shown only when the CI excludes 0 in
+  Y+1 and Y+2 (Y+1 only -> "no clear difference after that"), else "no clear lasting effect". Data data/injprof.json
+  (scripts/build_injprof.py, injprof.yml dispatched by clock.py Tue+Fri 09:23 ET, backup cron Wed): p {sid: seasons},
+  out (recovery by body), eff (matched-control effects, pts per team game Y+1..Y+3, missed = 0, 2010-25). Season-ending =
+  missed the team's last 3+ games (shorter end-of-season reserve moves are "end of season", not major). Current eff:
+  8+ games all -2.4/-1.6/-1.5; WR -2.4/-1.9/-1.6; TE -3.7/-3.3/-3.2; RB Y+1 -1.5 only; QB Y+1 -3.0 only; soft tissue
+  -2.1/-2.5/-2.0; upper body -2.2/-2.2/-3.0; ankle -3.1/-1.8; knee/Achilles/foot none; hurt at 26-28 -3.1/-1.9/-1.5;
+  second major -2.9/-3.0/-3.0; 4-7 games Y+1 -1.2 only; 1-3 games none. No projection or value change (display only).
+  QA scripts/qa/v220_test.js. x50 (backtest/x50_drift.py): extra value-over-time drift for injured players did NOT
+  help held out (1 yr MAE .341 -> .348, 2 yr .442 -> .441): chart unchanged.
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
 experience and not have started in a lineup that season; no keeper pick cost. Co-manages one team with another owner.
