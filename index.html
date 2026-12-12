@@ -9704,7 +9704,13 @@ hmProj=(function(prev){return function(p){const h=prev.apply(this,arguments);try
    no sheet open); otherwise a "New version ready · Refresh" pill above the dock. (2) Player card line for the v208 next
    man up boost: who is out and the projection before the boost. */
 const UP211={base:null,last:0,ready:false,hidAt:0,busy:false};
-async function up211Hash(){try{const r=await fetch("/",{cache:"no-cache",credentials:"same-origin"});if(!r.ok)return null;const tx=await r.text();
+/* p223: the build id comes from /v.json (cf-deploy writes it with the same id stamped into BUILD223 here). Cloudflare Pages
+   sends no ETag for HTML, so fingerprinting "/" downloaded the whole app (~480 KB) 20 s after launch, on returns and every
+   30 min; v.json revalidates with a 304. Falls back to the old full-page fingerprint only when v.json is missing. */
+const BUILD223="__HM_BUILD__",B223OK=!/^__/.test(BUILD223);
+async function up223V(){try{const r=await fetch("/v.json",{cache:"no-cache",credentials:"same-origin"});if(!r.ok)return null;const j=await r.json();return j&&typeof j.h==="string"&&j.h?"b:"+j.h:null;}catch(e){return null;}}
+async function up211Hash(){const v=await up223V();if(v)return v;if(UP211.base&&/^b:/.test(UP211.base))return null;return up211HashFull();}
+async function up211HashFull(){try{const r=await fetch("/",{cache:"no-cache",credentials:"same-origin"});if(!r.ok)return null;const tx=await r.text();
   if(tx.length<50000||tx.indexOf("function boot(){")<0)return null;let h=2166136261;for(let i=0;i<tx.length;i+=5){h^=tx.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36)+"."+tx.length;}catch(e){return null;}}
 function up211Safe(){try{const r=route();return !PS.length&&$("#sheet").hidden&&/^(home|matchup|league|team|myteam|roster|week|gameday|edges|tx|wire)/.test(r||"home")&&!document.querySelector("input:focus,textarea:focus,select:focus");}catch(e){return false;}}
 function up211Pill(){if(document.getElementById("up211"))return;const b=document.createElement("button");b.id="up211";b.type="button";b.setAttribute("aria-label","Refresh to the new version");
@@ -9712,6 +9718,7 @@ function up211Pill(){if(document.getElementById("up211"))return;const b=document
 async function up211Check(why){if(UP211.busy||!/^https?:/.test(location.protocol))return;UP211.busy=true;try{const h=await up211Hash();UP211.last=Date.now();if(!h)return;
   if(!UP211.base){UP211.base=h;return;}if(h===UP211.base)return;UP211.ready=true;
   if(why==="resume"&&up211Safe())location.reload();else up211Pill();}finally{UP211.busy=false;}}
+if(B223OK)UP211.base="b:"+BUILD223;
 setTimeout(()=>{const go=()=>up211Check("base");typeof requestIdleCallback==="function"?requestIdleCallback(go,{timeout:5000}):go();},20000);
 setInterval(()=>{if(!document.hidden&&Date.now()-UP211.last>30*6e4)up211Check("timer");},6e4);
 document.addEventListener("visibilitychange",()=>{if(document.hidden){UP211.hidAt=Date.now();return;}const away=UP211.hidAt?Date.now()-UP211.hidAt:0;
