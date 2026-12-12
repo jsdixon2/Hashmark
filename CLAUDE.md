@@ -1296,6 +1296,13 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   second major -2.9/-3.0/-3.0; 4-7 games Y+1 -1.2 only; 1-3 games none. No projection or value change (display only).
   QA scripts/qa/v220_test.js. x50 (backtest/x50_drift.py): extra value-over-time drift for injured players did NOT
   help held out (1 yr MAE .341 -> .348, 2 yr .442 -> .441): chart unchanged.
+- x51 social reporters (owner 2026-12-12, NOT shipped): X can't be scraped (ToS) and its API needs a paid key ($0.005 per
+  post read; ~100 beat accounts ~$300-450/mo all posts, ~$15-50 injury-worded only). Free route: Bluesky open search
+  (api.bsky.app; public.api.bsky.app returned 403). scripts/qa/social_lead.js (qa-script.yml): earliest status-worded
+  Bluesky post per injury-feed status change vs our feed's time. Wed-Fri (78 changes): 35 had a post, median lead 33 min
+  (weekday poll gap 30 min), 9 ahead 2h+ (Thursday "won't play"/"expected to play" before Friday designations), 7 after
+  Sleeper. Rerun Monday 2026-12-14 for Sunday (5-min polls, 11am-1pm inactives window): build an "early word" line only
+  if reporters regularly beat Sleeper by 15+ min.
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
 experience and not have started in a lineup that season; no keeper pick cost. Co-manages one team with another owner.
