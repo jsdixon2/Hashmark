@@ -1305,6 +1305,13 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   if reporters regularly beat Sleeper by 15+ min.
 - v221 (owner 2026-12-12): Matchup page and the read-only League > Matchups game view show "8–5 · 3rd of 10 · 1st in
   <division>" under each team name (`mh221`, standing() as My teams; hidden on the built-in demo). QA scripts/qa/v221_test.js.
+- v222 (x52, owner "run all that improve the app"): QB boom/bust odds = x31 definitions + game total, own implied total,
+  own expected margin (data/sched.json sp = home margin), rush attempts/game, best game minus average, sd/mean, games
+  (last 8 THIS season, p.log raw pts_half_ppr) (`BB222`, `bb222Feat`, bb199Of wrapper; no line -> x31). backtest/
+  x52_qbboom.py (X52_THIS=1 = app window), fit 2022-24: boom AUC 2025 .632 -> .655, 2026 .661 -> .674, log loss better
+  both; bust AUC .608 -> .639 / .653 -> .678; calibrated (top bin said .64 hit .60). Red-zone carries added nothing.
+  Week 14 preview: all 30 projected QBs had lines (Allen 41/18 -> 62/8 boom/bust). QA scripts/qa/v222_test.js.
+  Not yet in IG scripts/ig/bb.js (QB posts still use x31; switch appdata to the app's bb199Of if QB boom lists diverge).
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
 experience and not have started in a lineup that season; no keeper pick cost. Co-manages one team with another owner.
