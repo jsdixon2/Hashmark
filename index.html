@@ -9835,6 +9835,43 @@ rosTodo=(function(prev){return function(L,t){const T=prev.apply(this,arguments);
 function nc216(W){return W?(+W.proj||0)-(+W.cal||0):0;}
 function cal216Note(L,A){const c=A.cal||0,full=lgCal(L)||c;
   return `Totals include ${c>0?"+":"−"}${f1(Math.abs(c))} per team: in earlier weeks this season, teams here scored ${f1(Math.abs(full))} points ${full>0?"more":"fewer"} than their starters’ projections${full>0?" (bonus and custom scoring, and projections are typical outcomes rather than averages)":""}. Win chances don’t use it.`;}
+/* ===== p217 (x37, owner 2026-12-11 "find tested solutions"): headline multipliers removed, tested Out factor =====
+   applyNews scaled rest-of-season, waiver rate, risk, sustain and buy signals by phrases in headlines (questionable x.97 per
+   story, back x1.03, named starter x1.07, demoted x.88) and raised breakout odds x1.2 for "starter" stories. Never tested;
+   on the live demo most hits were about other players in the headline. backtest/x37_news.py rebuilt the same events from
+   official injury reports and depth charts (2022-26 weeks 5/9/12): named-starter x1.07 made both horizons worse, back /
+   questionable / demoted were noise. Only an official Out helped: rest of season x.87 (fit 2022-24, held out 2025-26
+   3.905 -> 3.706 pts per team game, CI +.02..+.39, better in 4 of 5 seasons). The headline factor is now 1 (news still
+   shown); a Sleeper "Out" tag (not IR) gets x.87 on rest of season. wvRate needs nothing: it is a per-game rate and
+   missed weeks are handled by wvVec. A Sleeper-confirmed "ruled out" still zeroes this week (wkProj). */
+const OUT217=.87;
+applyNews=(function(prev){return function(){prev();for(const p of Object.values(PL)){if(p._up)p._up=0;if(p.news)p.news.m=1;}};})(applyNews);
+rosPPG=(function(prev){return function(p){const v=prev(p);return p&&v!=null&&/^out/i.test(String(p.inj||""))?v*OUT217:v;};})(rosPPG);
+playerNews=(function(prev){return function(id){const p=PL[id],n=p&&p.news;if(!n||n.out)return prev(id);
+  const sv=p.news;p.news=null;try{return prev(id);}finally{p.news=sv;}};})(playerNews);
+
+/* ===== v217 (x38, owner 2026-12-11): Edge score = Hashmark's projection vs the player's usual =====
+   The hand-set Edge score (.45 defense vs position, .30 implied total, .10 game total, .10 Sleeper vs PPG, .05 last game,
+   weather/injury/breakout nudges; Expected = PPG x (1 + .55 e)) was never tested. backtest/x38_edge.py, 9,912 player-weeks
+   2021-26 (PPG 9+ PPR): its Expected points missed by 6.39 a game vs Hashmark's projection 5.97 and Sleeper 6.19 (worse
+   than Hashmark every season, barely better than plain PPG 6.46); rank correlation with real points / PPG .141 vs .288
+   for Hashmark's projection / PPG (every season); top 10 a week beat their average by +1.08 (51%) vs +3.73 (65%); added
+   on top of Hashmark's projection it gained nothing (held-out 2024-26 5.969 -> 5.969). Now: e = Hashmark projection /
+   PPG - 1, score 50 + 110 e (50 = his usual), Expected = Hashmark projection, ceiling/dud = the tested boom/bust odds
+   (x31, bb199) when Sleeper's projection is loaded. Matchup, total, weather and injury chips stay as context. */
+exploits=(function(prev){return function(){const xs=prev.apply(this,arguments),out=[];
+  for(const x of xs){const p=x.p,base=p.ppg??p.proj;let h=null;try{h=hmProj(p);}catch(e){}
+    if(!h||h.bye||h.out||!(h.m>0)||!(base>0))continue;const e=h.m/base-1;
+    let b=null;try{b=bb199Of(p);}catch(_){}
+    const R=[[e>=0?"good":"bad",`Hashmark projects ${f1(h.m)} (averages ${f1(base)})`],...x.R.filter(r=>!/^(Coverage beater|Breakout odds|Sleeper projects a down week)/.test(r[1]))];
+    out.push({...x,e,score:clamp(Math.round(50+e*110),1,99),exp:h.m,ceil:b?b.boom:null,dud:b?b.bust:null,bb217:!!b,R});}
+  return out.sort((a,b)=>b.e-a.e);};})(exploits);
+vHome=(function(prev){return function(){return String(prev.apply(this,arguments)).replace(/(\d+%|–|<1%|>99%) ceiling</g,"$1 boom<");};})(vHome);
+DEFS.edge=["Edge score","1–99: Hashmark’s projection for this week against the player’s season average (50 = his usual week). Tested 2021-26: the top 10 each week beat their average 65% of the time."];
+vEdges=(function(prev){return function(){let h=prev.apply(this,arguments);
+  h=h.replace(/(<h2>How the score works<\/h2><p class="sub">)[\s\S]*?(<\/p>)/,"$1Hashmark’s projection for this week against his season points per game: 50 is his usual week, 60 is about 10% more, 40 about 10% less. Expected points are Hashmark’s projection. Boom and bust odds come from players projected like him in 2018-24 (boom = a top-12 week, top 6 at TE; bust = outside the top 24 QB, 36 RB, 48 WR, 18 TE). The chips show the matchup behind it. Tested on 9,912 player-weeks 2021-26: the top 10 each week beat their average 65% of the time, by 3.7 points; the old formula (defense, totals, last game) 51%, by 1.1.$2");
+  return h.replace(/<div class="sub">Ceiling odds<\/div>/g,'<div class="sub">Boom odds</div>').replace(/<div class="sub">Dud odds<\/div>/g,'<div class="sub">Bust odds</div>').replace(/>exploit score</g,">edge score<");};})(vEdges);
+
 /* ===== boot ===== */
 function boot(){Object.keys(AGE).forEach(k=>delete AGE[k]);Object.assign(AGE,JSON.parse(JSON.stringify(AGE0)));S.ageSrc="standard age-curve priors";S.mode="snapshot";S.week=8;S.season=2026;buildSnapshot();buildOpp();S.fmt={type:"dynasty",qb:"sf"};S.leagues=[buildDemo()];selectLeague("demo");}
 setInterval(()=>{if(route()!=="home"||!$("#newsH")||!$("#sheet").hidden||!$("#pal").hidden)return;S.newsI=(S.newsI+1)%NEWS.length;const n=NEWS[S.newsI];const h=$("#newsH");h.classList.remove("fadein");void h.offsetWidth;h.classList.add("fadein");h.textContent=n.h;$("#newsS").textContent=n.src;$("#newsD").textContent=n.d;$("#newsDots").innerHTML=NEWS.map((_,i)=>`<i class="${i===S.newsI?"on":""}"></i>`).join("");},6500);
