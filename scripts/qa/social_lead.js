@@ -1,0 +1,42 @@
+// Probe (not shipped): can reporter posts be read legally, and do they beat Sleeper's injury status?
+// 1) X API reachability without a key. 2) Bluesky public API (open AT Protocol). 3) For each status change in our injury
+// feed (last 72 h, QB-TE), the earliest Bluesky post naming the player with injury wording vs the time our 30-min poll saw
+// Sleeper change. Prints counts and minutes only.
+const CDN = "https://cdn.hashmarkff.com/sleeper/injuries.json";
+const W = /\b(ruled out|won'?t play|will not play|not expected to play|out (for|vs|against|sunday|monday|thursday|this week)|inactive|doubtful|questionable|injured reserve|placed on ir|to ir|limited|did not practice|dnp|didn'?t practice|full participant|is out|are out|expected to play|will play|active)\b/i;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function get(u) { try { const r = await fetch(u, { headers: { "user-agent": "hashmark-probe" } }); let j = null; try { j = await r.json(); } catch (e) {} return { s: r.status, j }; } catch (e) { return { s: "ERR " + e.message }; } }
+(async () => {
+  const x = await get("https://api.x.com/2/tweets/search/recent?query=from:nfl");
+  console.log("X api, no key:", x.s, x.j && (x.j.title || x.j.detail || ""));
+  let base = null;
+  for (const h of ["https://public.api.bsky.app", "https://api.bsky.app"]) {
+    const r = await get(h + "/xrpc/app.bsky.feed.searchPosts?q=%22ruled%20out%22%20nfl&sort=latest&limit=5");
+    console.log("Bluesky search", h, r.s, r.j && r.j.posts ? r.j.posts.length + " posts" : JSON.stringify(r.j || "").slice(0, 120));
+    if (r.s === 200 && !base) base = h;
+  }
+  if (!base) { console.log("RESULT no open Bluesky search"); return; }
+  const f = (await get(CDN)).j; const chg = (f && f.chg || []).filter(c => c[7] === "s" && /^(QB|RB|WR|TE)$/.test(c[3]));
+  const seen = new Set(), rows = [];
+  for (const c of chg.slice().reverse()) { const k = c[1] + c[6]; if (seen.has(k)) continue; seen.add(k); rows.push(c); }
+  console.log("feed status changes QB-TE last 72h:", chg.length, "unique", rows.length, "built", new Date(f.built * 1000).toISOString());
+  const res = []; const authors = new Set();
+  for (const c of rows.slice(0, 90)) {
+    const [t, , name, , , from, to] = c;
+    const since = new Date((t - 36 * 3600) * 1000).toISOString(), until = new Date((t + 3 * 3600) * 1000).toISOString();
+    const r = await get(`${base}/xrpc/app.bsky.feed.searchPosts?q=${encodeURIComponent('"' + name + '"')}&sort=latest&limit=100&since=${since}&until=${until}`);
+    await sleep(400);
+    const ps = (r.j && r.j.posts || []).filter(p => W.test(p.record && p.record.text || ""));
+    let first = null; for (const p of ps) { const pt = Date.parse(p.record.createdAt || p.indexedAt) / 1000; if (!first || pt < first.t) first = { t: pt, a: p.author && p.author.handle }; }
+    ps.forEach(p => authors.add(p.author && p.author.handle));
+    res.push({ to, from, any: (r.j && r.j.posts || []).length, kw: ps.length, lead: first ? (t - first.t) / 60 : null, st: r.s });
+  }
+  const has = res.filter(r => r.lead != null), lead = has.map(r => r.lead).sort((a, b) => a - b), med = lead.length ? lead[lead.length >> 1] : null;
+  const b = (lo, hi) => lead.filter(m => m >= lo && m < hi).length;
+  console.log("RESULT checked", res.length, "errors", res.filter(r => r.st !== 200).length, "| any Bluesky post naming him", res.filter(r => r.any).length,
+    "| with injury wording", has.length, "| distinct posting accounts", authors.size);
+  console.log("RESULT earliest worded post vs our feed seeing Sleeper change (minutes; + = Bluesky first): median", med && med.toFixed(0),
+    "| after Sleeper", b(-1e9, 0), "| 0-30 (within our poll gap)", b(0, 30), "| 30-120", b(30, 120), "| 2-6h", b(120, 360), "| 6h+", b(360, 1e9));
+  const byTo = {}; for (const r of has) { const k = /^Out/.test(r.to) ? "Out" : r.to; (byTo[k] = byTo[k] || []).push(r.lead); }
+  for (const k in byTo) { const a = byTo[k].sort((x, y) => x - y); console.log("RESULT to", k, "n", a.length, "median lead", a[a.length >> 1].toFixed(0), "| 30+ min ahead", a.filter(m => m >= 30).length); }
+})();
