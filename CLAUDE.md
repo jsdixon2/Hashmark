@@ -22,6 +22,11 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   the demo league ("Open demo league") works offline.
 - Pushing: `git pull --rebase && git push` (workflows commit data to `main` often). data/report.json conflicts on merge
   are normal (data.yml rebuilds it): keep the newer-code version or rebuild it with `python3 scripts/build_report.py`.
+- QA gate (2026-12-12, owner improvement #7): .github/workflows/qa-gate.yml runs after every preview deploy (cf-deploy
+  preview=<branch>) and by hand (branch input): crawl_live.js + dup_scan.js on <branch>.hashmark-em1.pages.dev AND
+  hashmarkff.com, scripts/qa/gate_diff.py fails on any problem the preview has that live doesn't (script errors, NaN/
+  undefined text, overflow, empty cards, page not found, new duplicates; numbers ignored, #wire "big number" skipped).
+  Merge app changes only after qa-gate passes for that branch (~15 min).
 - Fix agents (2026-11-11/12): brief in `.build/AGENT_BRIEF.md`; tools `.build/tools/mkapp.sh NAME PORT` (private app copy)
   and `.build/tools/asplice.py NAME vNNN`. Agents never edit index.html/CLAUDE.md/HANDOFF/data; the coordinator splices.
   Owner: run ONE agent at a time (several Opus agents at once hit the 5-hour usage limit twice). Agent reports are kept
