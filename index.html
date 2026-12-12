@@ -3029,7 +3029,7 @@ const tile=(go,name,big,sub,ico)=>`<button class="tile" data-go="${go}" data-nol
 function vTeamLand(){const L=S.L;if(!L)return `<div class="empty">No league loaded.</div>`;const mi=mineIdx(L),t=L.teams[mi],st=standing(L,mi),d=leagueSummary(L);let al=[];try{const M=myMatchup(L);if(M)al=alertsFor(M.A).filter(a=>a.lvl!=="info");}catch(e){}
   const tu=teamFeed().length;let po="";try{po=pc((oddsFor(L)[mi]||{}).po);}catch(e){}
   return `<div class="tiles">${tile("league","League",L.gl?(L.rip?"R.I.P.":`${L.alive} alive`):`${ordn(st.r)} of ${L.size}`,L.gl?"Guillotine standings":`${recOf(t)}${po&&po!=="–"?" · "+po+" playoff odds":""}`,"lg")}
-  ${tile("matchup","Matchup",L.rip?"Chopped":d.ok?`${f1(d.la)}–${f1(d.lb)}`:d.glRank?`${ordn(d.glRank)} of ${d.glN}`:"–",L.rip?"See who’s next":d.ok?`vs ${esc(d.b)} · ${pc(d.wp)} win`:"This week","week")}
+  ${tile("matchup","Matchup",L.rip?"Chopped":d.ok?`${f1(d.as)}–${f1(d.bs)}`:d.glRank?`${ordn(d.glRank)} of ${d.glN}`:"–",L.rip?"See who’s next":d.ok?`vs ${esc(d.b)} · ${d.live?"live":"projected"} · ${pc(d.wp)} win`:"This week","week")}
   ${tile("roster","Roster",L.rip?"–":al.length?`${al.length} to fix`:"All set",L.rip?"Roster released":al[0]?esc(al[0].msg):"No lineup warnings","ros")}
   ${tile("tupd","Updates",String(tu),"stories for this matchup","news")}</div>`;}
 function vGMLand(){const L=S.L;if(!L)return `<div class="empty">No league loaded.</div>`;let G={buys:[],sells:[]},ms=[],wv=null,tr=[];try{G=tradeSignals(L);}catch(e){}try{ms=mergedMoves();}catch(e){}try{tr=allTrends();}catch(e){}
@@ -8848,11 +8848,11 @@ function rw180Card(L){const li=S.leagues.indexOf(L),me=L.teams[mineIdx(L)];if(!m
   const head=`<div class="row sp rw180h"><h2>Lineup</h2>${nav}</div>`;let body="",foot="";
   if(S.mode!=="live"||L.demo){body=w===S.week?"":`<p class="sub">Past and future weeks load from Sleeper once your account is linked.</p>`;}
   if(!body&&w===S.week){let M=null;try{M=myMatchup(L);}catch(e){}
-    if(!M)body=`<p class="sub">No Week ${w} matchup.</p>`;else{const A=M.A,ls=A.ls,live=A.live!=null&&A.live>0;
+    if(!M)body=`<p class="sub">No Week ${w} matchup.</p>`;else{const A=M.A,ls=A.ls,live=(A.live!=null&&A.live>0)||(M.B.live!=null&&M.B.live>0);/* p215: one kind of number for both sides (was decided by your side alone) */
       const rows=(ls&&ls.starters&&L.allSlots?L.allSlots.map((s,k)=>({slot:s,id:ls.starters[k]})):A.rows.map(r=>({slot:r.slot,id:r.p&&r.p.id}))).map(r=>{if(!r.id||r.id==="0")return rw180Row(r.slot,null,"",w);
         const x={id:r.id,i:rw180Info(r.id)};let v;if(KDEF[r.slot])v=kdPts(L,r.id,ls);else{const pp=ls&&ls.pp&&ls.pp[r.id];v=pp!=null&&(PL[r.id]&&locked(PL[r.id]))?+pp:wkProj(PL[r.id]);}
         const started=ls&&ls.pp&&ls.pp[r.id]!=null&&(KDEF[r.slot]||(PL[r.id]&&locked(PL[r.id])));return rw180Row(r.slot,x,f1(v||0)+(started?"":`<small> proj</small>`),w);}).join("");
-      body=`<div class="rw180s"><span>${live?"Live":"Projected"} <b class="num">${f1(live?A.live:A.proj)}</b> vs ${esc(M.B.t.name)} <b class="num">${f1(M.B.live!=null&&M.B.live>0?M.B.live:M.B.proj)}</b></span><span class="num">${pc(M.wpA)} win</span></div>${rows}`;
+      body=`<div class="rw180s"><span>${live?"Live":"Projected"} <b class="num">${f1(live?(A.live||0):A.proj)}</b> vs ${esc(M.B.t.name)} <b class="num">${f1(live?(M.B.live||0):M.B.proj)}</b>${live?` <small class="sub">· proj ${f1(A.proj)}–${f1(M.B.proj)}</small>`:""}</span><span class="num">${pc(M.wpA)} win</span></div>${rows}`;
       foot=`<div class="row mt"><button class="btn ghost sm" data-go="matchup-${li}">Open matchup</button></div>`;}}
   if(!body){const k=L.id+"|"+w,st=rw180Load(L,w);
     if(st!=="ready")body=`<p class="sub">Loading Week ${w}…</p>`;
