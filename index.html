@@ -9984,6 +9984,26 @@ vMatchup=(function(prev){return function(li,...r){let h=prev(li,...r);try{const 
 vLMx178=(function(prev){return function(li,a,...r){let h=prev(li,a,...r);try{const L=S.leagues[li];const M=L&&mx178(L,a);if(M)h=mh221Ins(h,L,[M.A.ti,M.B.ti]);}catch(e){}return h;};})(vLMx178);
 document.head.insertAdjacentHTML("beforeend",`<style id="v221css">.mhd .mh221{margin-top:2px;opacity:.9}</style>`);
 
+/* v222 (x52, owner "run all of those that improve the app"): QB boom/bust odds use game lines and usage on top of the
+   projection. backtest/x52_qbboom.py (X52_THIS=1: this season's games only, as the app has), x31 definitions (boom top-12
+   QB week, bust outside top 24, half-PPR), fit 2022-24, held out: boom AUC 2025 .632 -> .655, 2026 .661 -> .674, log loss
+   .647 -> .636 / .661 -> .633; bust AUC .608 -> .639 / .653 -> .678, log loss better both seasons; QBs projected 17-21:
+   bottom third said 29% hit 28%, top third said 51% hit 52%. Inputs: Sleeper half-PPR projection, game total, own implied
+   total, own expected margin (data/sched.json), rush attempts per game, best game minus average, sd/mean, games (last 8
+   this season). No line for the game -> x31 projection-only odds. RB/WR/TE unchanged (x28: usage added nothing). */
+const BB222={"boom": [-4.8641, 0.267, 0.1968, 0.4502, 0.357, 0.2638, 0.3626, -0.026, -0.271, 0.3806], "bust": [4.1188, -1.0799, 0.053, -0.5415, -0.4313, -0.3211, -0.0259, -0.038, 0.1685, -0.5528]};
+function bb222Feat(p,pj){try{if(!p||p.pos!=="QB"||!Array.isArray(NFLS)||!NFLS.length)return null;
+  const g=NFLS.find(x=>+x.wk===+S.week&&(x.a===p.team||x.h===p.team));if(!g||g.sp==null||g.tot==null||!isFinite(+g.sp)||!isFinite(+g.tot))return null;
+  const mg=g.h===p.team?+g.sp:-g.sp,tot=+g.tot,imp=(tot+mg)/2;
+  const L=(p.log||[]).filter(e=>e&&e.raw&&+e.wk<+S.week&&e.raw.pts_half_ppr!=null).slice(-8),n=L.length;
+  const pts=L.map(e=>+e.raw.pts_half_ppr),mu=n?pts.reduce((a,b)=>a+b,0)/n:0,car=n?L.reduce((a,e)=>a+(+e.raw.rush_att||0),0)/n:0;
+  const mx=n?Math.max(...pts)-mu:0,cv=n>1&&mu>0?Math.sqrt(pts.reduce((a,x)=>a+(x-mu)*(x-mu),0)/n)/mu:0;
+  return [pj/10,(pj/10)**2,tot/10,imp/10,mg/10,car/5,mx/10,cv,n/8];}catch(e){return null;}}
+bb199Of=(function(prev){return function(p,...r){const b=prev(p,...r);try{if(!b||!p||p.pos!=="QB")return b;
+  const x=LIVE&&LIVE.proj&&LIVE.proj[p.id];let pj=x&&x.pts_half_ppr!=null?+x.pts_half_ppr:null;if(pj==null&&x&&x.pts_ppr!=null)pj=+x.pts_ppr-.5*(+x.rec||0);
+  const f=pj!=null?bb222Feat(p,pj):null;if(!f)return b;const lg=c=>1/(1+Math.exp(-(c[0]+f.reduce((s,v,i)=>s+v*c[i+1],0))));
+  return {...b,boom:lg(BB222.boom),bust:lg(BB222.bust),m222:1};}catch(e){return b;}};})(bb199Of);
+
 /* ===== boot ===== */
 function boot(){Object.keys(AGE).forEach(k=>delete AGE[k]);Object.assign(AGE,JSON.parse(JSON.stringify(AGE0)));S.ageSrc="standard age-curve priors";S.mode="snapshot";S.week=8;S.season=2026;buildSnapshot();buildOpp();S.fmt={type:"dynasty",qb:"sf"};S.leagues=[buildDemo()];selectLeague("demo");}
 setInterval(()=>{if(route()!=="home"||!$("#newsH")||!$("#sheet").hidden||!$("#pal").hidden)return;S.newsI=(S.newsI+1)%NEWS.length;const n=NEWS[S.newsI];const h=$("#newsH");h.classList.remove("fadein");void h.offsetWidth;h.classList.add("fadein");h.textContent=n.h;$("#newsS").textContent=n.src;$("#newsD").textContent=n.d;$("#newsDots").innerHTML=NEWS.map((_,i)=>`<i class="${i===S.newsI?"on":""}"></i>`).join("");},6500);
