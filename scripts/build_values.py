@@ -244,6 +244,23 @@ def main():
     for sid, a in inj.items():
         put(sid, "injh", a)
     note("injury history", len(inj))
+    # x48 (2026-12-12): last completed season's games played and whether it ended on IR/PUP/NFI, for the offseason value
+    # shading (index.html v219). Only Jan-Aug (the season just finished); team games = 17 (2021+).
+    tm = time.gmtime(); injs_season = tm.tm_year - 1 if tm.tm_mon <= 8 else None
+    if injs_season:
+        gp = defaultdict(set); last = {}
+        for r in rows(NV + f"stats_player/stats_player_week_{injs_season}.csv"):
+            if r.get("season_type") == "REG" and r.get("position") in ("QB", "RB", "WR", "TE") and r.get("player_id") in g2s:
+                gp[g2s[r["player_id"]]].add(int(r["week"]))
+        rw = rows(NV + f"weekly_rosters/roster_weekly_{injs_season}.csv")
+        lw = max([int(r["week"]) for r in rw if r.get("game_type") == "REG"] or [0])
+        for r in rw:
+            if r.get("game_type") == "REG" and int(r["week"]) == lw and r.get("gsis_id") in g2s:
+                last[g2s[r["gsis_id"]]] = 1 if r.get("status") == "RES" and r.get("status_description_abbr") in ("R01", "R48", "R04", "R05") else 0
+        n = 0
+        for sid, ws in gp.items():
+            put(sid, "injs", [17 if injs_season >= 2021 else 16, len(ws), last.get(sid, 0)]); n += 1
+        note("last season games", n, season=injs_season)
     os.makedirs(os.path.dirname(OUT) or ".", exist_ok=True)
     out = {"asof": time.strftime("%Y-%m-%dT%H:%MZ", time.gmtime()), "season": cur, "sources": STATUS, "v": V}
     with open(OUT, "w") as fh:

@@ -3307,7 +3307,7 @@ function valueEngine(){const ps=Object.values(PL).filter(p=>POSI.hasOwnProperty(
   const today=new Date().toISOString().slice(0,10);let st=ty==="redraft"?null:vemaLoad();if(st&&st.d!==today)st={d:today,base:st.cur||{},cur:{}};if(!st&&ty!=="redraft")st={d:today,base:{},cur:{}};
   for(const p of ps){const L=has?blendFor(p,dyn,p._mr):null,R=has?blendFor(p,ros,p._rr):null;
     let vl=L?L.v:curve(p._mr),vs=R?R.v:curve(p._rr);const ic=injClass(p);p.ic=ic;
-    {const st=String(p.inj||"");if(/\bout\b|\bir\b|doubt|\bpup\b|\bsus/i.test(st))vl*=.87;else if(/quest/i.test(st)&&!(ic&&ic.c==="min"))vl*=.9;if(ic&&ic.c==="unc")vl*=.9;}
+    {const st=String(p.inj||"");if(/\bout\b|\bir\b|doubt|\bpup\b|\bsus/i.test(st))vl*=.87;else if(/quest/i.test(st)&&!(ic&&ic.c==="min"))vl*=.9;if(ic&&ic.c==="unc")vl*=.9;}try{vl*=inj219(p);}catch(e){}
     if(ic&&(ic.c==="min"||ic.c==="maj")&&p.inj&&ABS.test(p.inj))vs*=ic.c==="maj"?.35:.8;
     let v=ty==="dynasty"?vl:ty==="keeper"?vl*.5+vs*.5:vs;
     const rank=ty==="redraft"?p._rr:(L&&L.parts.length?Math.round(L.parts.reduce((s,x)=>s+x.r*x.w,0)/L.parts.reduce((s,x)=>s+x.w,0)):p._mr);
@@ -9890,6 +9890,36 @@ function ow218Body(p){const s=String(p.inj||"")+" "+String((typeof LIVE!=="undef
 rosPPG=(function(prev){return function(p){const s=String(p&&p.inj||"");if(!p||!/^(IR|PUP|NFI)\b/i.test(s))return prev(p);
   const pj=p.proj;p.inj=null;if(!(pj>0))p.proj=null;let v;try{v=prev(p);}finally{p.inj=s;p.proj=pj;}  /* as replayed: no weekly projection while he is out */if(v==null)return v;const n=ir218Left(p);return v*IR218[n<=5?0:n<=9?1:2];};})(rosPPG);
 wvVec=(function(prev){return function(p,L){const o=prev(p,L);try{const long=/^(ir|pup|nfi|sus)/i.test(String(p.inj||""));if(!long&&wvOut(p)){const c=OW218[ow218Body(p)]||OW218.all;for(let i=1;i<4&&i<o.length;i++)if(o[i]>0)o[i]=o[i]/.6*c[i-1];}}catch(e){}return o;};})(wvVec);
+
+/* ===== p219 (x47/x48, owner 2026-12-12 "injury history by position ... ship any adjustment that's tested and works") =====
+   1) Questionable play rate (x47_q.py; official reports 2016-26, QB-TE regulars): the v127 table (practice x position) +
+   logit shifts for the body part and for having missed his team's last game, fit 2016-23 (shrunk k 20): held out 2024-26
+   log loss .5487 -> .5239, Brier .1843 -> .1744, better in 2024, 2025 and 2026. Hamstring-questionable played 51% (table
+   said 75%), concussion lowest; missed last week 60% (said 75%).
+   2) Offseason dynasty value (x48_pos_history.py + x48b_rerank.py; late-January dynasty ECR 2019-25): players who missed
+   25%+ of their team's games or ended the season on IR/PUP/NFI score less next season than their market rank says
+   (WR -1.7 / -1.3 pts per team game both halves, season-ending WR -1.7 / -2.6, RB -1.8 / -1.6, TE and QB in 2022-25).
+   Rank shifted by +delta log-rank per position (fit 2019-21: QB .1, RB .25, WR .5, TE .05): held out 2022-25
+   within-position order vs next season's points .5839 -> .5951 (every season 2019-25 better), two seasons .6373 -> .6492;
+   agreement with the market a year later .8666 -> .8619 (the market stays more optimistic than the production). Applied
+   Jan 1 - Aug 31 to long-term value, from values.json injs [team games, games played, ended on IR] (build_values.py). */
+const Q219={B:{groin:.249,other:.041,back:.421,hand:.454,shoulder:.065,achilles:.215,hamstring:-.424,calf:.483,concussion:-.732,quad:-.439,ankle:-.088,knee:.249,foot:.135,illness:.118},M:{0:.277,1:-.678}};
+function q219Body(t){const s=String(t||"").toLowerCase();if(!s)return null;
+  return /concuss|head/.test(s)?"concussion":/achilles/.test(s)?"achilles":/hamstring/.test(s)?"hamstring":/knee|mcl|acl|meniscus|patella/.test(s)?"knee":/ankle/.test(s)?"ankle":
+    /foot|toe|heel|lisfranc|plantar/.test(s)?"foot":/calf|shin|leg/.test(s)?"calf":/groin|hip|abdomen|oblique|core|adductor/.test(s)?"groin":/quad|thigh/.test(s)?"quad":
+    /shoulder|collarbone|clavicle|pectoral|chest|rib|arm|bicep|tricep|elbow/.test(s)?"shoulder":/hand|wrist|finger|thumb/.test(s)?"hand":/back|neck|spine/.test(s)?"back":/illness|personal/.test(s)?"illness":"other";}
+function q219Missed(p){const w0=S.week||1;for(let w=w0-1;w>=1&&w>=w0-3;w--){let pl=1;try{pl=wvPlays(p.team,w);}catch(e){}if(!pl)continue;return (p.log||[]).some(x=>+x.wk===w&&x.pts!=null)?0:1;}return 0;}
+q127Pct=(function(prev){return function(p){const q=prev(p);if(!q)return q;try{
+  const lp=typeof LIVE!=="undefined"&&LIVE&&LIVE.players&&LIVE.players[p.id];const b=q219Body((lp&&lp.injury_body_part)||(String(p.inj||"").match(/\(([^)]+)\)/)||[])[1]);
+  const v0=Math.min(.995,Math.max(.005,q.v/100)),z=Math.log(v0/(1-v0))+(Q219.M[q219Missed(p)]||0)+((b&&Q219.B[b])||0);
+  return Object.assign({},q,{v:Math.max(5,Math.min(95,Math.round(100/(1+Math.exp(-z))/5)*5)),b219:b});}catch(e){return q;}};})(q127Pct);
+const V219={QB:.1,RB:.25,WR:.5,TE:.05};
+function inj219On(){const d=new Date(),m=d.getMonth();return m<=7;}   /* Jan-Aug: the season just finished */
+function inj219Flag(p){if(!p||!V219[p.pos]||!inj219On())return null;const v=typeof VAL!=="undefined"&&VAL&&VAL.v&&VAL.v[p.id];const a=v&&v.injs;
+  if(!Array.isArray(a)||a.length<3||a[1]<3)return null;const miss=1-a[1]/a[0];return miss>=.25||a[2]===1?{tg:a[0],gp:a[1],ir:a[2]===1}:null;}
+function inj219(p){const f=inj219Flag(p);if(!f||S.fmt.type==="redraft")return 1;const r=Math.max(1,p._mr||100),d=V219[p.pos];
+  const a=curve(r),b=curve(r*Math.exp(d));return a>0&&b>0?Math.min(1,b/a):1;}
+vb106Why=(function(prev){return function(p,sum){const w=prev(p,sum);try{const f=inj219Flag(p);if(f&&S.fmt.type!=="redraft"&&inj219(p)<.995){const t=`played ${f.gp} of ${f.tg} games last season${f.ir?" and ended it on IR":""} (players like this score less the next season than the market expects)`;return w==="league scoring"?t:w+", "+t;}}catch(e){}return w;};})(vb106Why);
 
 /* ===== boot ===== */
 function boot(){Object.keys(AGE).forEach(k=>delete AGE[k]);Object.assign(AGE,JSON.parse(JSON.stringify(AGE0)));S.ageSrc="standard age-curve priors";S.mode="snapshot";S.week=8;S.season=2026;buildSnapshot();buildOpp();S.fmt={type:"dynasty",qb:"sf"};S.leagues=[buildDemo()];selectLeague("demo");}
