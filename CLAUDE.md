@@ -1303,6 +1303,8 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   (weekday poll gap 30 min), 9 ahead 2h+ (Thursday "won't play"/"expected to play" before Friday designations), 7 after
   Sleeper. Rerun Monday 2026-12-14 for Sunday (5-min polls, 11am-1pm inactives window): build an "early word" line only
   if reporters regularly beat Sleeper by 15+ min.
+- v221 (owner 2026-12-12): Matchup page and the read-only League > Matchups game view show "8–5 · 3rd of 10 · 1st in
+  <division>" under each team name (`mh221`, standing() as My teams; hidden on the built-in demo). QA scripts/qa/v221_test.js.
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
 experience and not have started in a lineup that season; no keeper pick cost. Co-manages one team with another owner.
