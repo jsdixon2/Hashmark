@@ -27,6 +27,6 @@ jobs:
           echo "preview $PV"
           (SITE=$LV node scripts/qa/crawl_live.js > base_crawl.txt 2>&1 || true) & (SITE=$PV node scripts/qa/crawl_live.js > prev_crawl.txt 2>&1 || true) & wait
           (SITE=$LV node scripts/qa/dup_scan.js > base_dup.txt 2>&1 || true) & (SITE=$PV node scripts/qa/dup_scan.js > prev_dup.txt 2>&1 || true) & wait
-          tail -3 base_crawl.txt prev_crawl.txt; grep -h "^FINDINGS" base_dup.txt prev_dup.txt || true
+          for f in base_crawl.txt prev_crawl.txt; do tail -n 3 "$f"; done; grep -h "^FINDINGS" base_dup.txt prev_dup.txt || true
       - name: Compare
         run: python3 scripts/qa/gate_diff.py base_crawl.txt prev_crawl.txt base_dup.txt prev_dup.txt
