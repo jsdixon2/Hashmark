@@ -1328,6 +1328,18 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   state.league_create_season is already 2027 in week 14 (rn193Check looks for 2027 renewals now; none yet). (2) p219 injs:
   build_values' Jan-Aug block replayed on 2025 (609 players, 81 ended on IR); same definition as x48 (games played any
   cause, 3+ games, ranked players). Players on IR with 0 games get no injs (x48 excluded gp < 3 too). (3) refit.yml Feb 20.
+- x53 (improvement #3, new inputs; backtest/x53_snaptrend.py on /tmp/panel.pkl replay rows 2021-26): snap-share trend (last 2
+  games minus season, or last game minus season) as a correction to Hashmark's projection, fit 2021-23, held out 2024-26:
+  multiplicative versions WORSE (4.2033 -> 4.2104, CI -.013..-.002), additive ~0 (CI spans 0). NOT shipped: Sleeper's
+  number + xFP already carry role changes.
+- v224 injury push alerts (improvement #5): built on branch fix224p, NOT deployed. edge/push.js (GET /push/key with a
+  self-generated VAPID key kept in ERR push/vapid.json; POST/DELETE /push/sub storing push endpoint + rostered player ids
+  in ERR push/s/<hash>.json; pushRun each cron minute: new injuries.json status changes to Out/Doubtful/IR/PUP/Sus ->
+  empty VAPID push, max 25/min, 404/410 deletes), sw.js push + notificationclick (reads the feed, names the player),
+  app toggle "Starter ruled out, app closed" (`p224On/Off/Sync`, re-sync daily), privacy policy section + Erase deletes it.
+  Local test /tmp-style harness passed (bad host 400, first run sets baseline, only matching subs pinged, 410 deletes,
+  JWT verifies). The deploy + real-Chrome end-to-end test (push-test.yml reads the private key from R2) was stopped by
+  the session's safety check; waiting for the owner to approve deploying the Worker change and storing push data.
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
 experience and not have started in a lineup that season; no keeper pick cost. Co-manages one team with another owner.
