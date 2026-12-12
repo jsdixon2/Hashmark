@@ -1168,6 +1168,13 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   points (Huddle, My teams cards, league picker, win-chance notifications); Huddle rows add "proj X vs Y" (live
   projections ap/bp, `.hd214`) under LIVE; card tag reads "Score · win chance" when a row is live and no game is on.
   QA scripts/qa/p214_test.js.
+- p215 (owner "check for any other mistakes like that"): searched every per-side live-or-projection choice and every
+  "X vs Y" score pair. Fixed: roster Lineup card (v180 this week) decided live from your side only and picked the
+  opponent's number separately -> one kind for both + "· proj X–Y"; old Team land Matchup tile showed live points
+  pregame (0.0–0.0) -> d.as/d.bs + "live"/"projected". Checked fine: matchup header (both sides from the same Sleeper
+  matchup, PRE204 is matchup-wide), League › Matchups (mx178State per matchup), Wire previews (projections only),
+  probStrip (dead code). QA scripts/qa/p215_scores.js (all score pairs on home/myteam/team/roster/league/matchup/stats;
+  NAMES=pre zeroes scores; its Locker error in pre mode comes from the stubbed empty weekly stats, not the app).
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
 experience and not have started in a lineup that season; no keeper pick cost. Co-manages one team with another owner.
