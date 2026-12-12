@@ -9082,17 +9082,17 @@ document.head.insertAdjacentHTML("beforeend",`<style id="v186css">
 </style>`);
 
 /* ===== v187: privacy policy, terms of use, erase my data (Legal page rewritten for the hosted app) ===== */
-const LG187_DATE="December 11, 2026";
+const LG187_DATE="December 12, 2026";
 vLegal=function(){const out=S.mode!=="live";return `<h1>Privacy and terms</h1>
 <section class="pan mt lg187"><h2>Privacy policy</h2><p class="sub">Last updated ${LG187_DATE}</p>
 <h3>What you give Hashmark</h3><p>Only your Sleeper username. Hashmark never asks for a password, and Sleeper has no sign-in for other apps, so Hashmark can read your public league data but can't post, trade, claim players or change a lineup.</p>
 <h3>Where your data goes</h3><p>Your username and your leagues stay on this device. Your phone asks Sleeper for your leagues directly; Hashmark's servers never receive your username, league or team data. Data everyone shares (player list, weekly stats, projections, NFL scores) comes from copies Hashmark keeps on Cloudflare, which delivers the app. Like any website, Cloudflare handles your IP address to send you the pages; Hashmark does not keep it.</p>
 <h3>Error reports</h3><p>If the app hits an error, it sends a short report so it can be fixed: the page name, the error message, your browser type and your country. Reports contain no username, league, team or player data, and are deleted after 90 days.</p>
 <h3>Usage statistics</h3><p>To learn which features help and where the app is slow, Hashmark counts how it is used: which pages are opened, when the app is opened, how long your leagues take to load, how many leagues of each type (dynasty, keeper, redraft) you have and their sizes, and your screen size, browser and country. Each device gets a random id that is not linked to your Sleeper username, and no username, league, team or player names are sent. The statistics pass through Hashmark's server, which removes your IP address, to PostHog, the analytics service, in the United States, and are kept for up to one year.</p>
-<h3>What Hashmark doesn't do</h3><p>No ads, no tracking cookies, no session recordings, no accounts, and nothing is sold. Nothing about you is shared with advertisers.</p>
+<h3>Injury alerts (optional)</h3><p>If you turn on "Starter ruled out, app closed" under Notifications, your browser’s push address and the Sleeper player ids on your rosters are stored on Hashmark’s server (Cloudflare, in a private bucket) so it can alert you when one of those players is ruled out. No username, league or team is stored. Turning the switch off, or erasing your data below, deletes it from the server; addresses your browser has retired are deleted automatically.</p><h3>What Hashmark doesn't do</h3><p>No ads, no tracking cookies, no session recordings, no accounts, and nothing is sold. Nothing about you is shared with advertisers.</p>
 <h3>Research data</h3><p>Hashmark's models are trained on public Sleeper league data. League ids are scrambled before they are stored, and no usernames, team names or league names are kept. The demo league is a real league with every name and id replaced.</p>
 <h3>Questions</h3><p>Email <a href="mailto:legal@hashmarkff.com">legal@hashmarkff.com</a> about privacy or your data.</p>
-<h3>Erase your data</h3><p>Everything Hashmark keeps that is linked to you is on this device. This button removes all of it: your username, saved settings, cached leagues, the offline copy of the app and the random usage-statistics id, so earlier statistics can no longer be connected to this device.</p>
+<h3>Erase your data</h3><p>Everything Hashmark keeps that is linked to you is on this device, plus, only if you turned on injury alerts, the push record described above, which this button also deletes. This button removes all of it: your username, saved settings, cached leagues, the offline copy of the app and the random usage-statistics id, so earlier statistics can no longer be connected to this device.</p>
 <button class="btn ghost lg187x" data-erase187="1">Erase my data on this device</button><p class="sub lg187m" id="lg187m" role="status"></p>
 </section>
 <section class="pan mt lg187"><h2>Terms of use</h2>
@@ -9107,7 +9107,7 @@ vLegal=function(){const out=S.mode!=="live";return `<h1>Privacy and terms</h1>
 <p>News links go to their publishers and show headlines and short summaries only. Models are fitted and tested on nflverse play-by-play, player and contract data (CC-BY 4.0, contracts from OverTheCap), FTN charting (CC-BY-SA 4.0), ffopportunity expected points, DynastyProcess value history and FantasyPros consensus rank history (via DynastyProcess), CollegeFootballData, sportsbook player props and public Sleeper leagues.</p>
 </section>
 ${out?`<div class="row mt" style="gap:8px;flex-wrap:wrap"><button class="btn" data-lg187in="1">Back to sign in</button></div>`:""}`;};
-async function lg187Erase(){const m=$("#lg187m"),say=t=>{if(m)m.textContent=t;};say("Erasing…");
+async function lg187Erase(){const m=$("#lg187m"),say=t=>{if(m)m.textContent=t;};say("Erasing…");try{if(typeof p224Off==="function")await p224Off();}catch(e){}
   try{localStorage.clear();}catch(e){}try{sessionStorage.clear();}catch(e){}
   try{if(indexedDB.databases){for(const d of await indexedDB.databases())if(d&&d.name)indexedDB.deleteDatabase(d.name);}}catch(e){}
   try{if(window.caches)for(const k of await caches.keys())await caches.delete(k);}catch(e){}
@@ -10010,6 +10010,47 @@ bb199Of=(function(prev){return function(p,...r){const b=prev(p,...r);try{if(!b||
   const x=LIVE&&LIVE.proj&&LIVE.proj[p.id];let pj=x&&x.pts_half_ppr!=null?+x.pts_half_ppr:null;if(pj==null&&x&&x.pts_ppr!=null)pj=+x.pts_ppr-.5*(+x.rec||0);
   const f=pj!=null?bb222Feat(p,pj):null;if(!f)return b;const lg=c=>1/(1+Math.exp(-(c[0]+f.reduce((s,v,i)=>s+v*c[i+1],0))));
   return {...b,boom:lg(BB222.boom),bust:lg(BB222.bust),m222:1};}catch(e){return b;}};})(bb199Of);
+
+/* v224 (owner 2026-12-12, improvement #5): injury push alerts that arrive with the app closed. Opt-in toggle under
+   Notifications. Sends the browser's push address + the Sleeper player ids on your rosters (no username, league or team)
+   to data.hashmarkff.com/push/sub (edge/push.js); the server sends an empty push when one of them turns Out / Doubtful /
+   IR / PUP / Suspended in the injury feed, and sw.js names the player. Why: x18 - late inactive news turns a loss into a
+   win 1 time in 9 team-seasons, but only if you see it before kickoff. Re-syncs the player list at most daily; off ->
+   unsubscribe + delete on the server. Live mode only. iPhone: only after "Add to Home Screen" (iOS 16.4+). */
+const PUSH224="https://data.hashmarkff.com/push";
+const p224Get=()=>{try{return JSON.parse(LS.get("hm_push224")||"null");}catch(e){return null;}};
+const p224Set=o=>{try{o?LS.set("hm_push224",JSON.stringify(o)):localStorage.removeItem("hm_push224");}catch(e){}};
+function p224Support(){return "serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window&&/^https:/.test(location.protocol);}
+function p224Ios(){return /iPhone|iPad|iPod/.test(navigator.userAgent)&&!(window.navigator.standalone||matchMedia("(display-mode: standalone)").matches);}
+function p224Ids(){const s=new Set();try{for(const L of S.leagues||[]){const t=L.teams&&L.teams[mineIdx(L)];if(!t)continue;for(const x of (t.players||t.roster||[]))s.add(String(x.id||x));}}catch(e){}return [...s].filter(x=>/^[0-9A-Z]{1,8}$/.test(x)).sort();}
+const b64u2a=s=>{const p="=".repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(b,c=>c.charCodeAt(0));};
+async function p224State(ids,seen){try{const c=await caches.open("hashmark-push"),r=await c.match("/__push_state"),old=r?await r.json():{};
+  await c.put("/__push_state",new Response(JSON.stringify({ids,seen:seen!=null?seen:(old.seen||Math.floor(Date.now()/1000))})));}catch(e){}}
+async function p224On(){if(!p224Support())throw new Error("unsupported");if(p224Ios())throw new Error("ios");
+  if(Notification.permission!=="granted"&&(await Notification.requestPermission())!=="granted")throw new Error("denied");
+  const k=(await (await fetch(PUSH224+"/key",{cache:"no-store"})).json()).k;const reg=await navigator.serviceWorker.ready;
+  let sub=await reg.pushManager.getSubscription();if(sub){const o=p224Get();if(!o||o.k!==k){try{await sub.unsubscribe();}catch(e){}sub=null;}}
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u2a(k)});
+  const ids=p224Ids();const r=await fetch(PUSH224+"/sub",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({endpoint:sub.endpoint,ids})});
+  if(!r.ok)throw new Error("server "+r.status);await p224State(ids,Math.floor(Date.now()/1000));p224Set({on:1,k,ids:ids.join(","),t:Date.now()});return ids.length;}
+async function p224Off(){try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();
+  if(sub){try{await fetch(PUSH224+"/sub",{method:"DELETE",headers:{"content-type":"application/json"},body:JSON.stringify({endpoint:sub.endpoint})});}catch(e){}try{await sub.unsubscribe();}catch(e){}}}catch(e){}
+  p224Set(null);await p224State([],0);}
+async function p224Sync(){const o=p224Get();if(!o||!o.on||S.mode!=="live"||!p224Support()||Notification.permission!=="granted")return;
+  try{const ids=p224Ids();if(!ids.length)return;const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();
+    if(!sub||ids.join(",")!==o.ids||Date.now()-(o.t||0)>864e5)await p224On();else await p224State(ids);}catch(e){}}
+connectSleeper=(function(prev){return async function(){const r=await prev.apply(this,arguments);setTimeout(()=>p224Sync(),12000);return r;};})(connectSleeper);
+openDrawer=(function(prev){return function(){prev();try{const B=$("#sheetB"),host=B&&B.querySelector(".pfnotif");if(!host||host.querySelector("[data-push224]"))return;
+  const o=p224Get(),on=!!(o&&o.on),sup=p224Support(),ios=p224Ios(),live=S.mode==="live";
+  const why=!live?"Sign in with your Sleeper username to turn this on.":ios?"On iPhone, add Hashmark to your home screen first (Share › Add to Home Screen), then turn this on there.":!sup?"This browser can't receive alerts while the app is closed.":"Works with the app closed. Sends your rostered players' ids (no username or league) to Hashmark's server.";
+  const anchor=host.querySelector('[data-nf="urgent"]');const html=`<button class="pfto" data-push224="1"${(!live||ios||!sup)&&!on?' aria-disabled="true"':""}><span><b>Starter ruled out, app closed</b><em>${esc(why)}</em><em class="p224m"></em></span><span class="sw${on?" on":""}"><i></i></span></button>`;
+  anchor?anchor.insertAdjacentHTML("afterend",html):host.insertAdjacentHTML("beforeend",html);}catch(e){}};})(openDrawer);
+document.addEventListener("click",async e=>{const t=e.target.closest&&e.target.closest("[data-push224]");if(!t)return;e.preventDefault();e.stopPropagation();
+  const m=t.querySelector(".p224m"),sw=t.querySelector(".sw"),o=p224Get();if(t.getAttribute("aria-disabled")==="true"&&!(o&&o.on))return;
+  try{if(o&&o.on){await p224Off();sw.classList.remove("on");m.textContent="Off. Hashmark's server no longer has this device.";}
+    else{m.textContent="Turning on…";const n=await p224On();sw.classList.add("on");m.textContent=`On: watching ${n} players on your rosters.`;}}
+  catch(err){const k=String(err&&err.message||err);m.textContent=k==="denied"?"Notifications are blocked for this site in your browser settings.":k==="ios"?"Add Hashmark to your home screen first.":"Couldn't turn on alerts. Try again in a minute.";}},true);
+document.head.insertAdjacentHTML("beforeend",`<style>.pfto[aria-disabled="true"]{opacity:.55}.p224m:empty{display:none}.p224m{color:var(--acc)!important}</style>`);
 
 /* ===== boot ===== */
 function boot(){Object.keys(AGE).forEach(k=>delete AGE[k]);Object.assign(AGE,JSON.parse(JSON.stringify(AGE0)));S.ageSrc="standard age-curve priors";S.mode="snapshot";S.week=8;S.season=2026;buildSnapshot();buildOpp();S.fmt={type:"dynasty",qb:"sf"};S.leagues=[buildDemo()];selectLeague("demo");}

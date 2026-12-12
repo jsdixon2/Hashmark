@@ -1,4 +1,5 @@
 import { handleAuth } from "./auth.js";
+import { handlePush, pushRun } from "./push.js";
 // Hashmark edge: keeps one shared copy of the Sleeper and ESPN data every user needs, so a million phones
 // read Cloudflare's copy instead of each calling Sleeper/ESPN. Scheduled job writes to R2; GET serves from R2.
 // Bodies are streamed into R2 without parsing (the free plan allows 10 ms of CPU per run).
@@ -69,6 +70,7 @@ const PH_PROPS = new Set(["distinct_id", "$session_id", "$current_url", "$pathna
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS", "Access-Control-Max-Age": "86400", "Access-Control-Expose-Headers": "x-fetched" };
 export default {
   async scheduled(event, env, ctx) {
+    ctx.waitUntil(pushRun(env).catch(() => {}));  // v224 injury push alerts
     ctx.waitUntil(run(env).catch(e => env.DATA.put("_status.json", JSON.stringify({ at: new Date().toISOString(), error: String(e && e.stack || e) }), { httpMetadata: { contentType: "application/json", cacheControl: "no-cache" } })));
   },
   async fetch(req, env, ctx) {
@@ -76,6 +78,8 @@ export default {
     const u = new URL(req.url);
     // email sign-in: built but off (edge/auth.js answers 404 unless AUTH_ENABLED="1" with its bindings)
     const auth = await handleAuth(req, env, CORS); if (auth) return auth;
+    // v224 injury push alerts: GET /push/key, POST/DELETE /push/sub (edge/push.js)
+    const ps = await handlePush(req, env, CORS); if (ps) return ps;
     // crash reports from the app: small JSON, no user or league identifiers; one object per report in R2 (err/<day>/...)
     if (req.method === "POST" && u.pathname === "/_e") {
       const body = (await req.text()).slice(0, 4000);
