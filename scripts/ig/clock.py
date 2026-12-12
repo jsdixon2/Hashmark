@@ -51,7 +51,8 @@ add(SUN, "15:40 15:55 19:40 19:55", SU, kind="snap", test="0")
 add(SUN, " ".join(f"{h:02d}:{m:02d}" for h in range(15, 24) for m in (5, 20, 35, 50)), SU, kind="recap", test="0")
 add(MON, " ".join(f"{h:02d}:{m:02d}" for h in range(0, 2) for m in (5, 20, 35, 50)), SU, kind="recap", test="0")
 # data the posts depend on
-add([TUE, FRI], "08:05", "drift.yml")  # model drift alert (scripts/drift_check.py)
+add([TUE, FRI], "08:05", "drift.yml")
+add([TUE, FRI], "09:23", "injprof.yml")  # injury profiles for the player card (scripts/build_injprof.py)  # model drift alert (scripts/drift_check.py)
 add(ALL, "10:05 18:05", "avail-audit.yml"); add(SUN, "12:40", "avail-audit.yml")   # app recommends only players expected to play (scripts/qa/avail_audit.js)
 add([TUE], "11:13", "rostered.yml"); add([SAT], "07:13", "rostered.yml")
 # injury feed (owner 2026-12-08: accurate injury news all week, fast on game days): every 30 min 7am-midnight, every 5 min

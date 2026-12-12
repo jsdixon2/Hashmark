@@ -9926,6 +9926,53 @@ function inj219(p){const f=inj219Flag(p);if(!f||S.fmt.type==="redraft")return 1;
   const x=mv219(A,r),y=mv219(A,r*Math.exp(d));return x>0&&y>0?Math.max(.6,Math.min(1,y/x)):1;}
 vb106Why=(function(prev){return function(p,sum){const w=prev(p,sum);try{const f=inj219Flag(p);if(f&&S.fmt.type!=="redraft"&&inj219(p)<.995){const t=`played ${f.gp} of ${f.tg} games last season${f.ir?" and ended it on IR":""} (players like this score less the next season than the market expects)`;return w==="league scoring"?t:w+", "+t;}}catch(e){}return w;};})(vb106Why);
 
+/* ===== v220 (owner "go" 2026-12-12): player card "Injury history" =====
+   data/injprof.json (scripts/build_injprof.py, injprof.yml Tue+Fri via ig-clock): absences by season since 2009 from
+   public nflverse data (weekly rosters + official injury reports + stats + snaps), recovery after an Out tag by body part,
+   and the tested career effects (backtest/x49_career.py method: next 3 seasons vs healthy players of the same position,
+   age, production and games the season before; points per team game, missed games count 0). An effect is shown only when
+   its 95% interval excludes 0 in BOTH of the next two seasons; groups that don't pass say "no clear lasting effect".
+   Body parts are what the reports name (no ACL / sprain detail). x50: an extra injury drift in the Value over time chart
+   did not beat the chart held out (2022-24 MAE .341 -> .348 at 1 yr), so the chart is unchanged. */
+let IP220=null,IP220st="idle";
+function ip220Load(){if(IP220st!=="idle")return;IP220st="loading";fetch("data/injprof.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(j=>{IP220=j;IP220st=j?"ready":"err";
+  if(j&&/^#?player/.test(String(location.hash).replace(/^#/,"")))try{render();}catch(e){}}).catch(()=>{IP220st="err";});}
+const IP220B={concussion:"concussion",hamstring:"hamstring",knee:"knee",ankle:"ankle",foot:"foot",calf:"calf",groin:"groin/hip",quad:"quad",shoulder:"shoulder/upper body",hand:"hand/wrist",back:"back",achilles:"Achilles",other:"other",unknown:"injury not listed"};
+function ip220Ok(e){return Array.isArray(e)&&e[0]&&e[1]&&e[0][1]*e[0][2]>0&&e[1][1]*e[1][2]>0&&e[0][0]<0;}
+function ip220Pts(e){return e.filter(Boolean).map(x=>f1(x[0]).replace(/^-/,"−")).join(", ");}
+function ip220Sec(p){if(!p||!/^(QB|RB|WR|TE)$/.test(p.pos))return "";if(!IP220){ip220Load();return "";}const H=IP220.p&&IP220.p[p.id];const st=String(p.inj||"");
+  const cur=[];const lp=typeof LIVE!=="undefined"&&LIVE&&LIVE.players&&LIVE.players[p.id];const bodyTxt=(lp&&lp.injury_body_part)||((st.match(/\(([^)]+)\)/)||[])[1])||"";
+  let b=null;try{b=q219Body(bodyTxt);}catch(e){}
+  if(/^(out|doubt)/i.test(st)&&b&&IP220.out&&IP220.out[b]){const o=IP220.out[b];cur.push(`After an Out or Doubtful tag for a ${IP220B[b]||b} injury, players were back the next game ${pc(o.next)} of the time and within 3 games ${pc(o.in3)}; ${pc(o.over)} missed the rest of the season (${o.n.toLocaleString()} cases since 2009).`);}
+  else if(/^(ir|pup|nfi)\b/i.test(st)){let n=0;try{n=ir218Left(p);}catch(e){}const sh=n<=5?IR218[0]:n<=9?IR218[1]:IR218[2];cur.push(`On ${st.split(/[ (]/)[0].toUpperCase()}. Players on reserve with ${n} games left played about ${pc(sh)} of them, so his rest-of-season number counts that share.`);}
+  else if(/^quest/i.test(st)){try{const q=q127Pct(p);if(q)cur.push(`Questionable${b?` (${IP220B[b]||b})`:""}: plays about ${q.v}% of the time ${q.pr==="DNP"?"after missing practice":q.pr==="LP"?"after a limited practice":q.pr==="FP"?"after a full practice":""}.`.replace(/ \./,"."));}catch(e){}}
+  if(!H&&!cur.length)return "";
+  const rows=(H||[]).slice(-6).reverse().filter(r=>r[1]>0);
+  const rowH=rows.map(r=>{const ab=r[3].map(a=>`${esc(IP220B[a[0]]||a[0])} (${a[2]?"reserve, ":""}${a[1]} game${a[1]===1?"":"s"}${a[3]===0?", rest of the season":a[3]===2?", still out":a[3]===3?", end of season":""})`).join(" · ");
+    return `<div class="row sp ip220r"><span><b>${r[0]}</b> <span class="sub">${r[2]} of ${r[1]} games</span></span><span class="sub ip220a">${ab||"no injury absences"}</span></div>`;}).join("");
+  // outlook from the most recent season with an absence (this season or last)
+  const E=IP220.eff||{},yNow=IP220.season,out=[];let last=null;
+  for(const r of (H||[]).slice().reverse()){if(r[0]<yNow-1)break;if(r[3].length){last=r;break;}}
+  if(last){const w=last[3].slice().sort((a,b)=>(b[1]+(b[3]===0?99:0))-(a[1]+(a[3]===0?99:0)))[0];const done=!w||w[3]!==2;
+    const sev=!w?null:(w[1]>=8||w[3]===0)?"s8":w[1]>=4?"s4":"s1";const grp=!w?null:/^(knee|achilles|foot)$/.test(w[0])?"low":/^(hamstring|calf|groin|quad)$/.test(w[0])?"soft":/^(shoulder|hand|back)$/.test(w[0])?"upper":w[0]==="concussion"?"conc":w[0]==="ankle"?"ankle":null;
+    const pm=(H||[]).filter(r=>r[0]<last[0]).some(r=>r[3].some(a=>a[1]>=8||a[3]===0));
+    const age=p.age;const say=(k,txt)=>{const e=E[k];if(ip220Ok(e)){out.push(`${txt}: ${ip220Pts(e)} points per game over the next ${e.filter(Boolean).length} seasons vs similar healthy players (n ${e[0][3]}).`);return true;}
+      if(e&&e[0]&&e[0][2]<0){out.push(`${txt}: ${f1(e[0][0]).replace(/^-/,"−")} points per game the next season vs similar healthy players, no clear difference after that (n ${e[0][3]}).`);return true;}return false;};
+    if(sev==="s8"){const pos=say("s8_"+p.pos,`${p.pos}s who missed 8+ games or the rest of a season`);if(!pos)out.push(`${p.pos}s who missed 8+ games showed no clear lasting drop once back${E["s8_"+p.pos]&&E["s8_"+p.pos][0]?` (n ${E["s8_"+p.pos][0][3]})`:""}.`);
+      if(grp&&grp!=="low")say("b_"+grp,`Long ${grp==="soft"?"soft-tissue (hamstring, calf, groin, quad)":grp==="upper"?"upper-body":grp==="conc"?"concussion":"ankle"} absences`);
+      if(grp==="low"&&!ip220Ok(E.b_low))out.push("Long knee, Achilles and foot absences showed no clear lasting drop on average (the reports don't separate an ACL from a sprain).");
+      const aAt=age!=null?age-(yNow-last[0]):null;if(aAt>=26&&aAt<=28)say("s8_age2628","Hurt at ages 26 to 28");if(pm)say("s8_second","A second major absence");}
+    else if(sev==="s4"){if(!(grp&&grp!=="low"&&say("b_"+grp,`Absences of 4+ games for a ${grp==="soft"?"soft-tissue":grp==="upper"?"upper-body":grp==="conc"?"concussion":"ankle"} injury`)))out.push("Absences of 4 to 7 games showed no clear lasting effect on later seasons.");}
+    else if(sev==="s1")out.push("Short absences (1 to 3 games) showed no lasting effect on later seasons.");
+    if(!done)out.unshift("This season's absence is still open, so the outlook below uses what has happened so far.");}
+  const none=!last&&H&&rows.length?`<p class="sub ip220c">No injury absences in ${yNow-1}–${yNow}.</p>`:"";
+  return `<section class="pan mt ip220"><div class="row sp"><h2>Injury history</h2><span class="tag">Since 2009</span></div>${cur.map(t=>`<p class="ip220c">${esc(t)}</p>`).join("")}${none}${rowH}
+   ${out.length?`<div class="ip220o"><h3>What usually follows</h3>${out.map(t=>`<p class="sub">${esc(t)}</p>`).join("")}</div>`:""}
+   <p class="sub ip220f">From official NFL injury reports and rosters. Compared with healthy players of the same position, age and production the season before (2010–${yNow-1}); missed games count as 0. Reports name the body part, not the exact injury.</p></section>`;}
+vPlayer=(function(prev){return function(id){const h=prev(id);let s="";try{s=ip220Sec(PL[id]);}catch(e){}if(!s)return h;const i=h.indexOf('<section class="pan mt"><div class="row sp"><h2>News</h2>');return i>=0?h.slice(0,i)+s+h.slice(i):h+s;};})(vPlayer);
+(function(){const st=document.createElement("style");st.textContent=`.ip220 .ip220r{padding:8px 0;border-top:1px solid var(--line,rgba(255,255,255,.08));gap:12px;align-items:flex-start}.ip220 .ip220r:first-of-type{border-top:0}
+ .ip220 .ip220r>span:first-child{white-space:nowrap}.ip220 .ip220a{text-align:right;max-width:58%}.ip220 .ip220c{margin:6px 0 10px}.ip220 .ip220o{margin-top:12px}.ip220 .ip220o h3{font-size:14px;margin:0 0 4px}.ip220 .ip220o p{margin:4px 0}.ip220 .ip220f{margin-top:10px;font-size:12px}`;document.head.appendChild(st);})();
+
 /* ===== boot ===== */
 function boot(){Object.keys(AGE).forEach(k=>delete AGE[k]);Object.assign(AGE,JSON.parse(JSON.stringify(AGE0)));S.ageSrc="standard age-curve priors";S.mode="snapshot";S.week=8;S.season=2026;buildSnapshot();buildOpp();S.fmt={type:"dynasty",qb:"sf"};S.leagues=[buildDemo()];selectLeague("demo");}
 setInterval(()=>{if(route()!=="home"||!$("#newsH")||!$("#sheet").hidden||!$("#pal").hidden)return;S.newsI=(S.newsI+1)%NEWS.length;const n=NEWS[S.newsI];const h=$("#newsH");h.classList.remove("fadein");void h.offsetWidth;h.classList.add("fadein");h.textContent=n.h;$("#newsS").textContent=n.src;$("#newsD").textContent=n.d;$("#newsDots").innerHTML=NEWS.map((_,i)=>`<i class="${i===S.newsI?"on":""}"></i>`).join("");},6500);

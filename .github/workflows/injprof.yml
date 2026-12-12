@@ -1,0 +1,24 @@
+name: injprof
+# Injury profiles for the player card (scripts/build_injprof.py -> data/injprof.json): every player's absences by season since
+# 2009 from public nflverse data, recovery odds after an Out tag, tested career effects (backtest/x49_*). Dispatched by ig-clock
+# (Tue + Fri 9:23 am ET) or by hand; the cron below is only a backup.
+on:
+  schedule: [{cron: "23 15 * * 3"}]
+  workflow_dispatch: {}
+permissions: {contents: write}
+concurrency: {group: data-injprof, cancel-in-progress: false}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/cache@v4
+        with: {path: /tmp/hm_dl, key: injprof-${{ github.run_id }}, restore-keys: injprof-}
+      - run: python3 scripts/build_injprof.py /tmp/hm_dl
+      - run: |
+          python3 -c "import json;d=json.load(open('data/injprof.json'));assert len(d['p'])>300 and len(d['out'])>=6, 'too small'"
+          git config user.name hashmark-bot; git config user.email bot@users.noreply.github.com
+          git add data/injprof.json; git diff --staged --quiet && exit 0
+          git commit -q -m "injury profiles (data/injprof.json)"
+          for i in 1 2 3 4; do git pull --rebase -q -X theirs origin main && git push && exit 0; git rebase --abort 2>/dev/null; sleep 6; done; exit 1
