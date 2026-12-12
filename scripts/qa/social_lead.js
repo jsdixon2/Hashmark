@@ -26,10 +26,13 @@ async function get(u) { try { const r = await fetch(u, { headers: { "user-agent"
     const since = new Date((t - 36 * 3600) * 1000).toISOString(), until = new Date((t + 3 * 3600) * 1000).toISOString();
     const r = await get(`${base}/xrpc/app.bsky.feed.searchPosts?q=${encodeURIComponent('"' + name + '"')}&sort=latest&limit=100&since=${since}&until=${until}`);
     await sleep(400);
-    const ps = (r.j && r.j.posts || []).filter(p => W.test(p.record && p.record.text || ""));
+    const RX = /^Out/.test(to) ? /\b(ruled out|won'?t play|will not play|not expected to play|out (for|vs\.?|against|sunday|monday|thursday|saturday|this week|tonight)|inactive|is out|will be out|has been ruled out)\b/i
+      : /^IR|Injured/.test(to) ? /\b(injured reserve|placed on ir|to ir|on ir)\b/i : /^Doubt/.test(to) ? /\bdoubtful\b/i : /^Quest/.test(to) ? /\bquestionable\b/i
+      : /\b(will play|expected to play|is active|cleared|good to go|no (injury )?designation|full participant|off the injury report|set to play|will suit up)\b/i;
+    const ps = (r.j && r.j.posts || []).filter(p => RX.test(p.record && p.record.text || "") && new RegExp(name.split(" ").slice(-1)[0], "i").test(p.record.text || ""));
     let first = null; for (const p of ps) { const pt = Date.parse(p.record.createdAt || p.indexedAt) / 1000; if (!first || pt < first.t) first = { t: pt, a: p.author && p.author.handle }; }
     ps.forEach(p => authors.add(p.author && p.author.handle));
-    res.push({ to, from, any: (r.j && r.j.posts || []).length, kw: ps.length, lead: first ? (t - first.t) / 60 : null, st: r.s });
+    res.push({ hr: new Date(t*1000).toLocaleString("en-US",{timeZone:"America/New_York",hour:"numeric",hour12:false}), wd: new Date(t*1000).toLocaleString("en-US",{timeZone:"America/New_York",weekday:"short"}), to, from, any: (r.j && r.j.posts || []).length, kw: ps.length, lead: first ? (t - first.t) / 60 : null, st: r.s });
   }
   const has = res.filter(r => r.lead != null), lead = has.map(r => r.lead).sort((a, b) => a - b), med = lead.length ? lead[lead.length >> 1] : null;
   const b = (lo, hi) => lead.filter(m => m >= lo && m < hi).length;
@@ -38,5 +41,6 @@ async function get(u) { try { const r = await fetch(u, { headers: { "user-agent"
   console.log("RESULT earliest worded post vs our feed seeing Sleeper change (minutes; + = Bluesky first): median", med && med.toFixed(0),
     "| after Sleeper", b(-1e9, 0), "| 0-30 (within our poll gap)", b(0, 30), "| 30-120", b(30, 120), "| 2-6h", b(120, 360), "| 6h+", b(360, 1e9));
   const byTo = {}; for (const r of has) { const k = /^Out/.test(r.to) ? "Out" : r.to; (byTo[k] = byTo[k] || []).push(r.lead); }
+  const hrs={};for(const r of has){const k=r.wd+" "+r.hr;(hrs[k]=hrs[k]||[]).push(Math.round(r.lead));}console.log("RESULT feed change time (ET) : leads in min",JSON.stringify(hrs));
   for (const k in byTo) { const a = byTo[k].sort((x, y) => x - y); console.log("RESULT to", k, "n", a.length, "median lead", a[a.length >> 1].toFixed(0), "| 30+ min ahead", a.filter(m => m >= 30).length); }
 })();
