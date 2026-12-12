@@ -1340,6 +1340,9 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   Local test /tmp-style harness passed (bad host 400, first run sets baseline, only matching subs pinged, 410 deletes,
   JWT verifies). The deploy + real-Chrome end-to-end test (push-test.yml reads the private key from R2) was stopped by
   the session's safety check; waiting for the owner to approve deploying the Worker change and storing push data.
+- Props day-before test (improvement #2), 2026-12-12: props-asof sat run still got 429 "exceeded your request limit of 250
+  requests" from OddsPapi (plan cap not reset); it committed an EMPTY bt/props_asof_sat.json.gz (0 fixtures). Rerun when
+  the plan resets (or a different free props source is found); nothing to test until then.
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
 experience and not have started in a lineup that season; no keeper pick cost. Co-manages one team with another owner.
