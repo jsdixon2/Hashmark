@@ -1266,6 +1266,23 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   fitted factor per cell didn't improve MAE (3.623 -> 3.629): left as is. Re-injury: within 6 games of a return, a new
   absence 12-23% vs 17-22% for healthy regulars (RB/WR/TE lower, QB higher; same body part again 5-14%, hamstring and
   shoulder highest) -> no re-injury penalty.
+- x49 (owner 2026-12-12 "injury severity and career projections"): backtest/x49_data.py (x39 extended to 2009-26: nflverse
+  injury reports 2009+, weekly rosters, stats, games.csv; snaps 2016+ only, so 2009-15 regulars use PPR >= 6; pre-2016
+  RES has no IR/PUP detail) -> 2,406 absences; x49_career.py: 2,634 player-seasons 2010-23 of prior-season regulars,
+  expected = healthy players in the same position x age x prior PPG band x prior games cell. Findings (pts per team game,
+  missed = 0): 1-3 games missed -> nothing later (2-3 games slightly positive); 4-7 -> -1.5 for each of the next 3
+  seasons; 8+/season-ending -> -1.2/-1.4/-1.3 (both halves), games played -4/-8/-10 pts of share, still playing -6/-9 pts
+  by Y+2/Y+3. By position (8+): TE worst -3.1/-2.8/-2.1 (still playing -17..-27 pts), WR -1.4/-1.5/-1.4 (PPG -17% Y+2),
+  RB ~0 (RBs who come back recover; age 26+ RB n 29 also ~0), QB n 22 noisy. By body (4+ games): soft tissue
+  -2.2/-2.1/-1.8 (both halves; still playing -17 pts Y+2), upper body -2.0/-3.1/-3.4, ankle -1.9/-1.6/-1.8,
+  knee/achilles/foot -0.5/-0.6/-0.3 (CIs span 0), concussion n 20 noisy. Age (8+): 26-28 worst (-2.0 Y+1; still playing
+  -22 pts by Y+2), <=25 -0.7. Second major -1.4/-2.3/-1.9. Market: players who missed 25%+ or ended on IR fall x1.14
+  further in dynasty rank a year later and x1.21 two years later vs similar-ranked players (ended on IR x1.21 / x1.36).
+  x49_recovery.py: Out-tag absences by body part (median games, back next game, within 3, season over; halves agree
+  for ankle/hamstring/knee/concussion): concussion 57% next game / 87% within 3; hamstring 33% / 81%; ankle 31% / 80%;
+  knee 26% / 75%; foot 21% / 59% (18% season over); hand 21% / 56%. IR rows' body part leaks (after-return reports), so
+  IR timing stays by games left (IR218). Nothing shipped yet: proposed player-card injury profile + value-over-time
+  drift, waiting for "go".
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
 experience and not have started in a lineup that season; no keeper pick cost. Co-manages one team with another owner.
