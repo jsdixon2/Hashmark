@@ -1323,6 +1323,11 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   index.html[:16]}, written by cf-deploy, Cache-Control no-cache -> 304s) and compares with BUILD223 (cf-deploy stamps
   "__HM_BUILD__" in dist/index.html; must appear exactly once). Fallback to the full-page fingerprint only without v.json.
   The launch download itself stays (v206: app-shell cache gave no reopen gain). QA scripts/qa/p223_test.js.
+- Offseason dry run (2026-12-12): (1) v193 fields checked on real Sleeper (scripts/qa/renew_check.js): 2025 leagues status
+  "complete"; 2026 statuses complete / in_season / post_season; previous_league_id links 3 of 5 2026 leagues to 2025 ids;
+  state.league_create_season is already 2027 in week 14 (rn193Check looks for 2027 renewals now; none yet). (2) p219 injs:
+  build_values' Jan-Aug block replayed on 2025 (609 players, 81 ended on IR); same definition as x48 (games played any
+  cause, 3+ games, ranked players). Players on IR with 0 games get no injs (x48 excluded gp < 3 too). (3) refit.yml Feb 20.
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
 experience and not have started in a lineup that season; no keeper pick cost. Co-manages one team with another owner.
