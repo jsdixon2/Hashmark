@@ -14,7 +14,10 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: actions/cache@v4
-        with: {path: /tmp/hm_dl, key: injprof-${{ github.run_id }}, restore-keys: injprof-}
+        with:
+          path: /tmp/hm_dl
+          key: injprof-${{ github.run_id }}
+          restore-keys: injprof-
       - run: python3 scripts/build_injprof.py /tmp/hm_dl
       - run: |
           python3 -c "import json;d=json.load(open('data/injprof.json'));assert len(d['p'])>300 and len(d['out'])>=6, 'too small'"
