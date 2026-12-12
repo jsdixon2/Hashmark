@@ -9973,6 +9973,17 @@ vPlayer=(function(prev){return function(id){const h=prev(id);let s="";try{s=ip22
 (function(){const st=document.createElement("style");st.textContent=`.ip220 .ip220r{padding:8px 0;border-top:1px solid var(--line,rgba(255,255,255,.08));gap:12px;align-items:flex-start}.ip220 .ip220r:first-of-type{border-top:0}
  .ip220 .ip220r>span:first-child{white-space:nowrap}.ip220 .ip220a{text-align:right;max-width:58%}.ip220 .ip220c{margin:6px 0 10px}.ip220 .ip220o{margin-top:12px}.ip220 .ip220o h3{font-size:14px;margin:0 0 4px}.ip220 .ip220o p{margin:4px 0}.ip220 .ip220f{margin-top:10px;font-size:12px}`;document.head.appendChild(st);})();
 
+/* v221 (owner 2026-12-12: "add team record and league standing to matchup page ... see record of opponent"): each team's
+   head on the Matchup page and the read-only League > Matchups view gets "8–5 · 3rd of 12" (+ division place when the
+   league has divisions), from standing() like My teams. Hidden on the built-in demo (no real records). */
+function mh221(L,ti){try{const t=L&&L.teams&&L.teams[ti];if(!t||L.demo)return "";const st=standing(L,ti);
+  return `<div class="sub num mh221">${t.w}–${t.l}${t.t?"–"+t.t:""} · ${ordn(st.r)} of ${L.size||L.teams.length}${st.dv?` · ${ordn(st.dv.r)} in ${esc(st.dv.n)}`:""}</div>`;}catch(e){return "";}}
+function mh221Ins(h,L,tis){try{const i=h.indexOf('<div class="mhd">');if(i<0)return h;let p=i,k=0;
+  while(k<tis.length){const j=h.indexOf("</h2>",p);if(j<0)break;const add=mh221(L,tis[k]);h=h.slice(0,j+5)+add+h.slice(j+5);p=j+5+add.length;k++;}}catch(e){}return h;}
+vMatchup=(function(prev){return function(li,...r){let h=prev(li,...r);try{const L=S.leagues[li];const M=L&&myMatchup(L);if(M)h=mh221Ins(h,L,[M.A.ti,M.B.ti]);}catch(e){}return h;};})(vMatchup);
+vLMx178=(function(prev){return function(li,a,...r){let h=prev(li,a,...r);try{const L=S.leagues[li];const M=L&&mx178(L,a);if(M)h=mh221Ins(h,L,[M.A.ti,M.B.ti]);}catch(e){}return h;};})(vLMx178);
+document.head.insertAdjacentHTML("beforeend",`<style id="v221css">.mhd .mh221{margin-top:2px;opacity:.9}</style>`);
+
 /* ===== boot ===== */
 function boot(){Object.keys(AGE).forEach(k=>delete AGE[k]);Object.assign(AGE,JSON.parse(JSON.stringify(AGE0)));S.ageSrc="standard age-curve priors";S.mode="snapshot";S.week=8;S.season=2026;buildSnapshot();buildOpp();S.fmt={type:"dynasty",qb:"sf"};S.leagues=[buildDemo()];selectLeague("demo");}
 setInterval(()=>{if(route()!=="home"||!$("#newsH")||!$("#sheet").hidden||!$("#pal").hidden)return;S.newsI=(S.newsI+1)%NEWS.length;const n=NEWS[S.newsI];const h=$("#newsH");h.classList.remove("fadein");void h.offsetWidth;h.classList.add("fadein");h.textContent=n.h;$("#newsS").textContent=n.src;$("#newsD").textContent=n.d;$("#newsDots").innerHTML=NEWS.map((_,i)=>`<i class="${i===S.newsI?"on":""}"></i>`).join("");},6500);
