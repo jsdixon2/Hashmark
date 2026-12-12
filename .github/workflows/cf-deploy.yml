@@ -39,7 +39,7 @@ jobs:
         if: ${{ !inputs.preview }}
         run: |
           sleep 15; B=https://hashmarkff.com; bad=0
-          for p in / /data/values.json /data/news.json /bt/hv.json.gz /sw.js /manifest.webmanifest /og.png /fonts/inter-latin-wght-normal.woff2; do c=$(curl -s -o /dev/null -w "%{http_code}" "$B$p"); echo "$c $p"; [ "$c" = 200 ] || bad=1; done
+          for p in / /v.json /data/values.json /data/news.json /bt/hv.json.gz /sw.js /manifest.webmanifest /og.png /fonts/inter-latin-wght-normal.woff2; do c=$(curl -s -o /dev/null -w "%{http_code}" "$B$p"); echo "$c $p"; [ "$c" = 200 ] || bad=1; done
           for p in /CLAUDE.md /HANDOFF.md /backtest/README.md /scripts/build_news.py /data/cfbd_cache.json /bt/leagues.json.gz; do c=$(curl -s -o /dev/null -w "%{http_code}" "$B$p"); b=$(curl -s "$B$p" | head -c 15); echo "$c $p (private) starts: $b"; done
           curl -sI "$B/data/values.json" | grep -iE "cache-control|content-type|x-content-type"
           exit $bad

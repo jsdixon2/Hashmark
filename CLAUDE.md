@@ -1312,6 +1312,12 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   both; bust AUC .608 -> .639 / .653 -> .678; calibrated (top bin said .64 hit .60). Red-zone carries added nothing.
   Week 14 preview: all 30 projected QBs had lines (Allen 41/18 -> 62/8 boom/bust). QA scripts/qa/v222_test.js.
   Not yet in IG scripts/ig/bb.js (QB posts still use x31; switch appdata to the app's bb199Of if QB boom lists diverge).
+- p223 (improvement list #6): Cloudflare Pages sends NO ETag/Last-Modified for HTML (checked on pages.dev and hashmarkff.com,
+  scripts/qa/etag_check.js; data/*.json and sw.js do 304), so "/" is a full ~480 KB br download whenever fetched. The
+  v211 update check fetched "/" 20 s after launch, on returns and every 30 min: now it reads /v.json ({"h": sha256 of
+  index.html[:16]}, written by cf-deploy, Cache-Control no-cache -> 304s) and compares with BUILD223 (cf-deploy stamps
+  "__HM_BUILD__" in dist/index.html; must appear exactly once). Fallback to the full-page fingerprint only without v.json.
+  The launch download itself stays (v206: app-shell cache gave no reopen gain). QA scripts/qa/p223_test.js.
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
 experience and not have started in a lineup that season; no keeper pick cost. Co-manages one team with another owner.
