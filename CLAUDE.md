@@ -1175,6 +1175,15 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   matchup, PRE204 is matchup-wide), League › Matchups (mx178State per matchup), Wire previews (projections only),
   probStrip (dead code). QA scripts/qa/p215_scores.js (all score pairs on home/myteam/team/roster/league/matchup/stats;
   NAMES=pre zeroes scores; its Locker error in pre mode comes from the stubbed empty weekly stats, not the app).
+- p216 (owner "duplicate info like the weather temperature"): scripts/qa/dup_scan.js scans every demo page + player cards
+  (all tabs) + game sheets for a piece repeated in one line, the same line twice, doubled words and the same sentence
+  twice in a card; scripts/qa/dup_ctx.js prints context (NAMES "route=regex;..."). Fixed: League › Transactions trade
+  rows listed every player as both "Added" and "Dropped" (Sleeper adds/drops hold both sides) -> "<team> gets players,
+  picks, FAAB" per team (`tr216`); news "Your player: X" line skips players the headline names (by last name); NFL teams
+  Offense/Defense cards dropped the pill repeating the selected metric; roster To do merges items with the same heading
+  and reason ("Sell when trading reopens: A, B" + reason once; period added before "Trading reopens"); Draft prep shows
+  the same pick reason once. Left as is (expected): different players sharing a school/team schedule/source line,
+  the same best drop on several waiver adds, two separate $0 claims of one player.
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
 experience and not have started in a lineup that season; no keeper pick cost. Co-manages one team with another owner.
