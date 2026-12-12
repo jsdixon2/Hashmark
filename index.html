@@ -1375,7 +1375,7 @@ function teamWeek(L,ti,ls){const t=L.teams[ti];let rows;
 function myMatchup(L){const me=typeof MX178!=="undefined"&&MX178&&MX178.L===L?MX178.a:Math.max(0,L.teams.findIndex(t=>t.mine));let oi=null,la=null,lb=null;
   if(L.matchups&&L.matchups.length){const pr=L.matchups.find(p=>p.some(x=>x.i===me));if(!pr)return null;la=pr.find(x=>x.i===me);lb=pr.find(x=>x!==la);oi=lb.i;}
   else{const pr=[[0,1],[2,3],[4,5]].find(p=>p.includes(me));if(!pr)return null;oi=pr[0]===me?pr[1]:pr[0];}
-  if(oi==null||oi<0||!L.teams[oi])return null;const A=teamWeek(L,me,la),B=teamWeek(L,oi,lb);return {A,B,wpA:winProb(A.proj,B.proj)};}
+  if(oi==null||oi<0||!L.teams[oi])return null;const A=teamWeek(L,me,la),B=teamWeek(L,oi,lb);return {A,B,wpA:winProb(nc216(A),nc216(B))};}
 function alertsFor(W){const out=[];const taken=new Set();
   const best=(slot,than)=>{const b=W.bench.filter(x=>!taken.has(x.id)&&ELIG[slot].includes(x.pos)&&wkProj(x)>than).sort((a,c)=>wkProj(c)-wkProj(a))[0];if(b)taken.add(b.id);return b;};
   const fix=b=>b?`Start ${b.name} (${f1(wkProj(b))} projected)`:"No eligible bench replacement; check free agents";
@@ -1416,7 +1416,7 @@ function vMatchup(li){const L=S.leagues[li];if(!L)return `<div class="empty">Tha
         <p class="sub">Win probability from each lineup’s Week ${S.week} projection and how much fantasy scores swing week to week (calibrated on 44,000 real Sleeper matchups)${A.live!=null?"; during games each player counts his points so far plus his projection for the time left, and the odds tighten as games finish":""}.</p></section>
   <section class="grid2 mt"><div class="pan"><h2>Needs attention</h2>${need.map(a=>alertHtml(a,1)).join("")||`<p>Nothing flagged. Lineup looks set.</p>`}${aB.length?`<h3 class="mt">Their problems</h3>${aB.map(a=>alertHtml(Object.assign({},a,{fix:""}),1)).join("")}`:""}${info.length?`<p class="sub mt">${info.map(a=>esc(a.msg+" · "+a.fix)).join("<br>")}</p>`:""}</div>
     <div class="pan"><h2>Projected edge by position</h2><p class="sub">Your starters minus theirs, ${A.live!=null&&S.mode==="live"?"live projection (points so far plus the time left)":`Week ${S.week} projection`}.</p>${posEdges(A,B)}</div></section>
-  <section class="pan mt"><h2>Lineups</h2>${[...Array(n).keys()].map(k=>`<div class="slotrow">${cell(A.rows[k],0,A)}<span class="chip" style="justify-self:center">${slotLabel((A.rows[k]||B.rows[k]).slot)}</span>${cell(B.rows[k],1,B)}</div>`).join("")}${kdMatchRows(L,A,B)}${Math.abs(A.cal||0)>=.5?`<p class="sub mt">Totals include a ${A.cal>0?"+":"−"}${f1(Math.abs(A.cal))} league-scoring adjustment per team: this league’s scoring has run ${A.cal>0?"above":"below"} projections this season (bonuses and custom points).</p>`:""}</section>
+  <section class="pan mt"><h2>Lineups</h2>${[...Array(n).keys()].map(k=>`<div class="slotrow">${cell(A.rows[k],0,A)}<span class="chip" style="justify-self:center">${slotLabel((A.rows[k]||B.rows[k]).slot)}</span>${cell(B.rows[k],1,B)}</div>`).join("")}${kdMatchRows(L,A,B)}${Math.abs(A.cal||0)>=.5?`<p class="sub mt">${cal216Note(L,A)}</p>`:""}</section>
   <section class="pan mt"><h2>Your bench</h2>${A.bench.slice().sort((a,b)=>wkProj(b)-wkProj(a)).map(p=>mxBench(p,A)).join("")||`<div class="empty">No bench players.</div>`}</section>
   <div class="row mt" style="flex-wrap:wrap"><button class="btn" data-league="${esc(L.id)}">League hub</button><button class="btn ghost" data-tradewith="${B.ti}">Trade with ${esc(B.t.name)}</button>${S.mode==="live"?`<button class="btn ghost" data-refresh="1">Refresh live scores</button>`:""}</div>
   ${S.mode==="live"?`<p class="sub mt">Lineup changes happen in Sleeper; Hashmark reads your lineup but can’t set it.</p>`:`<p class="sub mt">Demo matchup: the model set both lineups by rest-of-season value, so it can start players who are on bye. That’s what the alerts catch.</p>`}`;}
@@ -4598,11 +4598,11 @@ function kdTeam(id){if(/^[A-Z]{2,3}$/.test(id))return id;const m=LIVE&&LIVE.play
 function kdPts(L,id,ls){const t=kdTeam(id),g=t?gameOf({team:t}):null;if(g&&g.bye)return 0;
   if(g&&g.final&&ls&&ls.pp&&ls.pp[id]!=null)return +ls.pp[id];const pr=LIVE&&LIVE.proj&&LIVE.proj[id];return pr?score(pr,L.scoring||{}):0;}
 async function lgCalLoad(L){if(L._calP)return L._calP;L._calP=(async()=>{let v=0;try{if(S.mode!=="live"||L.gl)return (L._cal=0);await loadSPA();if(!SPA)return (L._cal=0);
-  const cal=await (await fetch("bt/calib.json",{cache:"no-cache"})).json(),G=cal.w||{},k0=cal.k0||12;let s=0,n=0;
-  const ws=[];for(let w=1;w<S.week;w++)if(G[S.season+"-"+w])ws.push(w);
+  const k0=4;let s=0,n=0;/* x36 (2026-12-11): the league's own gap from earlier weeks, no all-league subtraction */
+  const ws=[];for(let w=1;w<S.week;w++)if(SPA[S.season+"-"+w])ws.push(w);
   const mus=await Promise.all(ws.map(w=>sj(`${API}/league/${L.id}/matchups/${w}`).catch(()=>null)));
-  ws.forEach((w,i)=>{for(const m of mus[i]||[]){const st=(m.starters||[]).filter(x=>x&&x!=="0");const pj=spaTeam(S.season,w,st,L.scoring);if(pj==null||pj<30||!m.points)continue;s+=m.points-pj-G[S.season+"-"+w][0];n++;}});
-  v=n?s/(n+k0):0;}catch(e){v=0;}L._cal=Math.max(-25,Math.min(25,v));L._calN=1;return L._cal;})();return L._calP;}
+  ws.forEach((w,i)=>{for(const m of mus[i]||[]){const st=(m.starters||[]).filter(x=>x&&x!=="0");const pj=spaTeam(S.season,w,st,L.scoring);if(pj==null||pj<30||!m.points)continue;s+=m.points-pj;n++;}});
+  v=n?s/(n+k0):0;}catch(e){v=0;}L._cal=Math.max(-60,Math.min(60,v));L._calN=1;L._calW216=n;return L._cal;})();return L._calP;}
 function lgCal(L){if(!L)return 0;if(L._cal==null){lgCalLoad(L).then(v=>{if(v)render();});return 0;}return L._cal;}
 teamWeek=(function(prev){return function(L,ti,ls){const r=prev(L,ti,ls);try{let kd=0;
   if(ls&&ls.starters&&L.allSlots)L.allSlots.forEach((s,k)=>{if(KDEF[s]){const id=ls.starters[k];if(id&&id!=="0")kd+=kdPts(L,id,ls);}});
@@ -5324,7 +5324,7 @@ kdPts=(function(prev){return function(L,id,ls){const v=prev(L,id,ls);try{if(S.mo
 /* share of a lineup's pregame projection still to be played */
 function lineupLeft(W){let a=0,b=0;for(const r of W.rows||[]){if(!r.p)continue;const pre=Math.max(0,wkPre(r.p)),gs=gameState(r.p.team);a+=pre;b+=pre*(gs?gs.rem:1);}return a>0?b/a:1;}
 myMatchup=(function(prev){return function(L){const M=prev(L);if(!M||S.mode!=="live")return M;try{const ra=lineupLeft(M.A),rb=lineupLeft(M.B);M.left=[ra,rb];
-  if(ra>.999&&rb>.999)return M;const va=(M.A.proj*WP.k+WP.c)**2*ra,vb=(M.B.proj*WP.k+WP.c)**2*rb,sd=Math.sqrt(va+vb),d=M.A.proj-M.B.proj;
+  if(ra>.999&&rb>.999)return M;const va=(nc216(M.A)*WP.k+WP.c)**2*ra,vb=(nc216(M.B)*WP.k+WP.c)**2*rb,sd=Math.sqrt(va+vb),d=nc216(M.A)-nc216(M.B);
   M.wpA=sd<.25?(d>0?1:d<0?0:.5):1/(1+Math.exp(-1.7*WP.b*d/sd));}catch(e){}return M;};})(myMatchup);
 gameTag=(function(prev){return function(p){try{const gs=p&&gameState(p.team);if(gs&&gs.st==="in"){const lp=livePtsMap();return `${gs.lbl||"live"}${lp.has(p.id)?`, ${f1(lp.get(p.id))} pts so far`:""}`;}}catch(e){}return prev(p);};})(gameTag);
 refreshLive=(function(prev){return async function(...a){await loadGameClock();const r=await prev(...a);for(const L of S.leagues||[]){L._mut=(L._mut||0)+1;L._sum=null;}return r;};})(refreshLive);
@@ -7016,7 +7016,7 @@ wkProj=(function(prev){return function(p){const v=prev(p);try{if(!p||S.mode!=="l
   if(!gs||gs.st!=="in"||gs.pf==null||gs.pa==null||!isFinite(gs.pf)||!isFinite(gs.pa))return v;const lp=livePtsMap();if(!lp.has(p.id))return v;const pts=lp.get(p.id),rest=v-pts;if(!(rest>0))return v;
   return pts+rest*Math.min(1.6,Math.max(.4,1+g*(gs.pf-gs.pa)/10));}catch(e){return v;}};})(wkProj);
 myMatchup=(function(prev){return function(L){const M=prev(L);try{if(!M||S.mode!=="live"||!M.left)return M;const [ra,rb]=M.left;if(ra>.999&&rb>.999)return M;
-  const va=LV123.s*(M.A.proj*WP.k+WP.c)**2*Math.pow(Math.max(0,ra),LV123.p),vb=LV123.s*(M.B.proj*WP.k+WP.c)**2*Math.pow(Math.max(0,rb),LV123.p),sd=Math.sqrt(va+vb),d=M.A.proj-M.B.proj;
+  const va=LV123.s*(nc216(M.A)*WP.k+WP.c)**2*Math.pow(Math.max(0,ra),LV123.p),vb=LV123.s*(nc216(M.B)*WP.k+WP.c)**2*Math.pow(Math.max(0,rb),LV123.p),sd=Math.sqrt(va+vb),d=nc216(M.A)-nc216(M.B);
   M.wpA=sd<.25?(d>0?1:d<0?0:.5):1/(1+Math.exp(-1.7*WP.b*d/sd));if(ra>0||rb>0)M.wpA=Math.max(.001,Math.min(.999,M.wpA));}catch(e){}return M;};})(myMatchup);
 /* report card row from data/report.json `live` (scripts/rpt_live.py, held-out 2025) */
 e8Rows=(function(prev){return function(...a){let h=prev(...a);try{const V=RPT&&RPT.live,m=V&&V.moments&&V.moments["Sunday early games at halftime"];if(!m)return h;
@@ -7879,7 +7879,7 @@ function w151Stories(C){const L=S.L;if(!C||!(C.same||L&&L.demo)||!L||!L.teams)re
   if(!pairs.length)for(let i=0;i+1<L.teams.length;i+=2)pairs.push([i,i+1,null,null]);if(!pairs.length)return [];const {tn,ranked}=C,rk=rid=>ranked.findIndex(q=>+q.rid===+rid)+1,wk=S.week;
   for(const [ia,ib,la,lb] of pairs){const ta=L.teams[ia],tb=L.teams[ib];if(!ta||!tb)continue;const ra=ta.id,rb=tb.id;
     const A=w151Side(L,ia,null),B=w151Side(L,ib,null),fa=w151Form(C,ra),fb=w151Form(C,rb);if(!fa||!fb)continue;
-    const wpa=winProb(A.proj,B.proj),RA=C.rec(ra),RB=C.rec(rb),kA=rk(ra),kB=rk(rb);
+    const wpa=winProb(nc216(A),nc216(B)),RA=C.rec(ra),RB=C.rec(rb),kA=rk(ra),kB=rk(rb);
     const fav=wpa>=.5?{r:ra,s:A,f:fa,k:kA,R:RA,wp:wpa}:{r:rb,s:B,f:fb,k:kB,R:RB,wp:1-wpa},dog=fav.r===ra?{r:rb,s:B,f:fb,k:kB,R:RB}:{r:ra,s:A,f:fa,k:kA,R:RA};
     const formTxt=(r,f)=>f.streak?`${tn(r)} ${f.w?`${tn(r)==="You"?"have":"has"} won`:`${tn(r)==="You"?"have":"has"} lost`} ${f.k} straight`:`${tn(r)} ${tn(r)==="You"?"are":"is"} ${f.w}–${f.l} over the last ${f.k} games`;
     const scoreTxt=f=>f.prk===1?`the league's top scorer in that stretch (${f1(f.ppg)} a game)`:f.prk===f.n?`the lowest-scoring team in that stretch (${f1(f.ppg)} a game)`:f.prk<=3?`${ordn(f.prk)} in scoring over that span (${f1(f.ppg)} a game)`:`${f1(f.ppg)} points a game over that span, ${ordn(f.prk)} in the league`;
@@ -8376,7 +8376,7 @@ function lg175Roles(){const k=(S.leagues||[]).map(L=>L.id+":"+(L._mut||0)).join(
     const add=(p,role)=>{if(!p)return;if(!m.has(p.id))m.set(p.id,[]);m.get(p.id).push({L,role,M});};
     M.A.rows.forEach(r=>add(r.p,"me"));(M.A.bench||[]).forEach(p=>add(p,"bench"));M.B.rows.forEach(r=>add(r.p,"opp"));}
   LG175._r={k,m,t:Date.now()};return m;}
-function lg175Wp(M,dA,dB){try{const pa=M.A.proj+dA,pb=M.B.proj+dB;if(S.mode==="live"&&M.left){const [ra,rb]=M.left;
+function lg175Wp(M,dA,dB){try{const pa=nc216(M.A)+dA,pb=nc216(M.B)+dB;if(S.mode==="live"&&M.left){const [ra,rb]=M.left;
     const va=LV123.s*(pa*WP.k+WP.c)**2*Math.pow(Math.max(0,ra),LV123.p),vb=LV123.s*(pb*WP.k+WP.c)**2*Math.pow(Math.max(0,rb),LV123.p),sd=Math.sqrt(va+vb),d=pa-pb;
     return sd<.25?(d>0?1:d<0?0:.5):1/(1+Math.exp(-1.7*WP.b*d/sd));}return winProb(pa,pb);}catch(e){return null;}}
 function lg175Plays(sum){const out=[];const dr=(sum&&sum.drives)||{};const all=[...(dr.previous||[])];if(dr.current&&!all.some(d=>d.id===dr.current.id))all.push(dr.current);
@@ -9825,6 +9825,16 @@ rosTodo=(function(prev){return function(L,t){const T=prev.apply(this,arguments);
   T.forEach(x=>{const m=/^([^:]{3,60}):\s*(.+)$/.exec(x&&x.t||"");if(!m||!x.s){out.push(x);return;}const k=m[1]+"|"+x.s+"|"+(x.lvl||"");
     if(by[k]){by[k].n.push(m[2]);by[k].x.t=`${m[1]}: ${by[k].n.join(", ")}`;return;}const c=Object.assign({},x);by[k]={x:c,n:[m[2]]};out.push(c);});
   return out;};})(rosTodo);
+/* p216b / x36 (owner 2026-12-11: "-19.1 league-scoring adjustment ... no explanation"): lgCal subtracted the all-league weekly
+   miss (bt/calib.json, +21..+41 pts a team) from this league's own miss, so plain-scoring leagues got large NEGATIVE
+   adjustments while their real scores still ran well ABOVE the projections. Replay on 277k team-weeks of
+   bt/leagues.json.gz (backtest/x36_lgcal.py, x36b_lgcal.py; earlier weeks only): shipped MAE 33.2 / miss +28.8 (worse than
+   no adjustment, 31.3 / +24.1; leagues it put at -15 or lower scored +32.3 above, 92% of team-weeks) -> the league's own
+   gap shrunk by k=4: MAE 21.2, held-out 2025-26 miss +0.3. Win chances use totals WITHOUT it (nc216): WP/LV123 were fitted
+   on unadjusted totals; Brier no adjustment .2116 vs shipped .2119 vs new .2123. */
+function nc216(W){return W?(+W.proj||0)-(+W.cal||0):0;}
+function cal216Note(L,A){const c=A.cal||0,full=lgCal(L)||c;
+  return `Totals include ${c>0?"+":"−"}${f1(Math.abs(c))} per team: in earlier weeks this season, teams here scored ${f1(Math.abs(full))} points ${full>0?"more":"fewer"} than their starters’ projections${full>0?" (bonus and custom scoring, and projections are typical outcomes rather than averages)":""}. Win chances don’t use it.`;}
 /* ===== boot ===== */
 function boot(){Object.keys(AGE).forEach(k=>delete AGE[k]);Object.assign(AGE,JSON.parse(JSON.stringify(AGE0)));S.ageSrc="standard age-curve priors";S.mode="snapshot";S.week=8;S.season=2026;buildSnapshot();buildOpp();S.fmt={type:"dynasty",qb:"sf"};S.leagues=[buildDemo()];selectLeague("demo");}
 setInterval(()=>{if(route()!=="home"||!$("#newsH")||!$("#sheet").hidden||!$("#pal").hidden)return;S.newsI=(S.newsI+1)%NEWS.length;const n=NEWS[S.newsI];const h=$("#newsH");h.classList.remove("fadein");void h.offsetWidth;h.classList.add("fadein");h.textContent=n.h;$("#newsS").textContent=n.src;$("#newsD").textContent=n.d;$("#newsDots").innerHTML=NEWS.map((_,i)=>`<i class="${i===S.newsI?"on":""}"></i>`).join("");},6500);
