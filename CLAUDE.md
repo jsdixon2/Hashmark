@@ -1216,6 +1216,32 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   sustain score, buy/sell signal points (tradeSignals s += .3/.35/.2), coverage-beater index, wind/rain on Edge chips
   (display only now).
 
+- x39-x46 + p218 (owner 2026-12-12 "test IR estimates ... injury types ... history"): data backtest/x39_data.py (nflverse
+  weekly rosters RES R01/R48/R04/R05 + official reports (body part, practice) + snaps + PPR, 2016-26 -> 1,637 absence
+  episodes of regulars; rosters downloaded to /tmp/hm_dl/rw_<y>.csv). Reports name only the body part (no ACL label).
+  SHIPPED p218: (1) x40 IR/PUP/NFI rest of season: app said 7.9 pts/team game vs real 2.7 (2022-24) / 5.0 vs 2.0 (2025-26)
+  (fitted model counted IR as healthy). Now healthy estimate (tag + weekly proj removed) x `IR218` share by team games left
+  (<=5 .235 / 6-9 .359 / 10+ .422, fit 2022-24): held out MAE 4.63 -> 2.55, every season better. (2) x46 Out-tag availability
+  in wvVec: was 60% each of the next 3 weeks; real 40/63/70% (held out 41/67/81); `OW218` per body part (concussion
+  .6/.83/.81 fastest, hamstring/ankle slowest): 4-week miss 11.64 -> 11.40 (CI +.003..+.45). (3) x44 sustain: "Real
+  breakout / Hold" claimed the pace holds; over-performers with sustain >= .6 kept ~30% of the extra (low sustain ~10%),
+  68% fell below their pace; app rule worse than full regression 5 of 6 seasons -> labels "Running hot, partly real" /
+  "Hold: some of it is real" / pill "Partly real" with the tested line (numbers unchanged). (4) x45 coverage beater:
+  "Beats tough coverage" vs "Shrinks" made no difference vs Hashmark next time vs a tough D (-.28 / +.08, CIs span 0) ->
+  card heading "Against tough defenses" + "This season" pill (descriptive only).
+  TESTED, NOT SHIPPED: x41 return games (1,016 first games back): -1.3..-1.5 vs Sleeper both halves (QBs -5..-6.6, hand
+  -3..-5), snaps x.88 game 1 (x.55 after 8+ games out, x.73 with no practice), back to normal by game 2; vs Hashmark
+  +0.2 (already priced): no return / pitch-count / body-part / QB multiplier improved Hashmark's MAE held out (x41b).
+  x43 in-season dynasty value: shipped .87 (out/IR) /.9 (questionable) beats no rule (held out .5350 -> .5367); fitted
+  IR .76 / out .92 / q .92 / back-from-injury 1.0 ties held out on next season, +.004 on two seasons -> kept shipped.
+  x42/x42b history: season-ending injury -> next season -12% PPG vs matched players and -1.8 pts/team game vs its late-Jan
+  dynasty rank (both halves; knee/achilles/foot -2.7); repeat body part / 3+ episodes -> more new injuries next season
+  (+11-15 pts, 2021-25); soft tissue recurs (+7%). Re-rank test (any episode this season +.4 log-rank, fit 2019-21): next
+  season order +.014 held out 2022-25 (2025 -.012), two seasons +.009, but the market a year later -.004 -> NOT shipped
+  (offseason only, mixed); content material.
+  Not testable as predictions: tradeSignals partner points (+.3 contender hurt, +.2 thin position, +.5 age for
+  rebuilders) are matchmaking rules (no acceptance data); old risk parts only apply to players without usage data (v121
+  replaced the rest). Injury feed overnight gap (23:33 -> 07:03 ET) > the app's 6 h freshness limit: by design.
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
 experience and not have started in a lineup that season; no keeper pick cost. Co-manages one team with another owner.
