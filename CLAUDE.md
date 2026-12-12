@@ -1242,6 +1242,30 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   Not testable as predictions: tradeSignals partner points (+.3 contender hurt, +.2 thin position, +.5 age for
   rebuilders) are matchmaking rules (no acceptance data); old risk parts only apply to players without usage data (v121
   replaced the rest). Injury feed overnight gap (23:33 -> 07:03 ET) > the app's 6 h freshness limit: by design.
+- x47/x48 + p219 (owner 2026-12-12 "test everything ... by position ... ship what works"): SHIPPED (1) questionable play
+  rate `Q219` = v127 table + logit shifts by body part and "missed his team's last game" (x47_q.py, official reports
+  2016-26, fit 2016-23 shrunk k 20): held out 2024-26 log loss .5487 -> .5239, Brier .1843 -> .1744, better in 2024/25/26;
+  hamstring Q played 51% (table 75%), concussion lowest (shift -.73), missed last week 60% (said 75%); body from Sleeper
+  injury_body_part / the "(Hamstring)" tag (`q219Body`), missed via p.log + wvPlays (`q219Missed`). (2) offseason dynasty
+  value (x48_pos_history.py, x48b_rerank.py; late-Jan ECR 2019-25, residual vs market by position, halves): missed 25%+ of
+  team games -> next season WR -1.7/-1.3 pts per team game (both halves), TE -.7/-1.1, RB -.5/-.8, QB 0/-1.2; ended on IR
+  WR -1.7/-2.6, RB -1.8/-1.6; no games missed -> underrated (WR +1.0/+.4, TE/RB 2022-25 +1.1/+1.35). Re-rank +delta
+  log-rank (`V219` QB .1 RB .25 WR .5 TE .05, fit 2019-21) for players with injs games played <= 75% (3+ games) or ended
+  on IR: held out 2022-25 next-season order .5839 -> .5951 (every season 2019-25 better), two seasons .6373 -> .6492,
+  market a year later .8666 -> .8619 (market stays optimistic). Value factor = market value at rank x e^delta / at rank
+  (Dynasty Dealer dd / dd_1q scale from values.json, floor .6; VANCH is steeper and gave Jefferson .50 -> .71 on dd).
+  Jan 1-Aug 31 only (`inj219On`), dynasty/keeper long-term value (vl, inside valueEngine), breakdown footer names it.
+  Data: build_values.py writes v[sid].injs = [team games, games played, ended on IR/PUP/NFI] for the season just finished
+  (Jan-Aug runs only; status "last season games"); first appears with the first January build. Games-missed-only flag
+  (without IR) was weaker (held out +.005, 2022 worse): keep both parts.
+  TESTED, NOT SHIPPED: IR share by body part known before IR (x47_ir_pre.py): factors flip between periods (in-game .76 ->
+  1.98, other known 1.14 -> .06), MAE worse; x47b's after-the-stint body part leaks (only returners appear on reports).
+  Players back from an absence (x47b): shipped ROS too low after long absences (4+ games out: real/shipped 1.32 / 1.41
+  both periods; RB 1.17/1.13, WR 1.11/1.22) but MAE factors gained nothing held out; roleAvail's recent-absence cut
+  (x.6 for 1 of the last 3-4 games, x.25 for none) leaves those players ~1.3-1.4x under in mean (x47_recent.py) yet a
+  fitted factor per cell didn't improve MAE (3.623 -> 3.629): left as is. Re-injury: within 6 games of a return, a new
+  absence 12-23% vs 17-22% for healthy regulars (RB/WR/TE lower, QB higher; same body part again 5-14%, hamstring and
+  shoulder highest) -> no re-injury penalty.
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
 experience and not have started in a lineup that season; no keeper pick cost. Co-manages one team with another owner.
