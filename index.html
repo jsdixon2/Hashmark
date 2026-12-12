@@ -1542,7 +1542,7 @@ function vPlayer(id){return vPlayer0(id)+nvPanel(id);}function vPlayer0(id){cons
     <div class="grid4 mt"><div><div class="sub">Opponent</div><b>${m.home?"vs":"at"} ${m.opp}</b></div><div><div class="sub">${m.opp} allows to ${p.pos}s</div><b>${f1(m.allowed)} pts/g, #${m.rank}</b></div><div><div class="sub">Team implied total</div><b>${f1(m.imp)}</b></div><div><div class="sub">Line</div><b>${m.g.fav} −${m.g.sp}, O/U ${m.g.tot}</b></div></div>
     <p class="sub mt">${esc(m.g.venue)}, ${esc(m.g.roof).toLowerCase()}. ${m.g.final?"Played Thursday. ":""}${m.g.wx?`${esc(wx213(m.g))}.`:"No weather factor under a roof."} Defense ranks run through Week 5.</p>`}</section>`:""}
   ${p.log?`<section class="pan mt"><div class="row sp"><h2>Weekly trend</h2>${expBtn(p.name+": game log",()=>lineChart(rows,{w:720,h:260,big:true})+`<div class="mt">${logT}</div>`)}</div>${lineChart(rows)}</section>`:""}
-  ${cb?`<section class="pan mt"><div class="row sp"><h2>Coverage beater</h2><span class="tag ${cb.idx>=.95?"good":"warn"}">${cb.idx>=.95?"Beats tough coverage":"Shrinks vs tough Ds"}</span></div><p>Against stingy ${p.pos} defenses (${cb.ops.join(", ")}: 22nd or lower in ${p.pos} points allowed) he averaged <b>${f1(cb.tm)}</b>, holding <b>${pc(cb.idx)}</b> of his ${f1(cb.m)} average.${cb.sm!=null?` Against the soft ones he averaged <b>${f1(cb.sm)}</b>.`:""}</p><p class="sub">Uses each defense’s fantasy points allowed as the coverage-strength stand-in. True man/zone splits and receiver-vs-corner history need charting data from PFF or Next Gen Stats.</p></section>`:""}
+  ${cb?`<section class="pan mt"><div class="row sp"><h2>Against tough defenses</h2><span class="tag">This season</span></div><p>Against stingy ${p.pos} defenses (${cb.ops.join(", ")}: 22nd or lower in ${p.pos} points allowed) he averaged <b>${f1(cb.tm)}</b>, holding <b>${pc(cb.idx)}</b> of his ${f1(cb.m)} average.${cb.sm!=null?` Against the soft ones he averaged <b>${f1(cb.sm)}</b>.`:""}</p><p class="sub">Uses each defense’s fantasy points allowed as the coverage-strength stand-in. True man/zone splits and receiver-vs-corner history need charting data from PFF or Next Gen Stats.</p></section>`:""}
   <section class="grid2 mt">${p.sched?`<div class="pan"><div class="row sp"><h2>Rest-of-season schedule</h2><span class="sub">rank vs ${p.pos}, 1 = softest</span></div><div class="chips mt">${p.sched.map(([w,o])=>o==="BYE"?`<span class="chip">W${w} bye</span>`:`<span class="chip" style="border-color:${DVP[o][i1]<=10?"var(--mint)":DVP[o][i1]>=23?"var(--rose)":"var(--line)"}">W${w} ${o} <b>${DVP[o][i1]}</b></span>`).join("")}</div><p class="sub mt">Green: top-10 soft. Red: bottom-10 stingy. Average rank ${f1(sch.reduce((s,[,o])=>s+DVP[o][i1],0)/sch.length)}.</p></div>`:""}
     <div class="pan"><h2>Usage</h2>${p.tgt!=null?`<div class="lrow"><span>Targets${S.mode==="live"?"":", through Week 5"}</span><span class="num">${p.tgt}</span></div>`:""}${p.py!=null?`<div class="lrow"><span>Passing yards${S.mode==="live"?"":", through Week 5"}</span><span class="num">${f0(p.py)}</span></div>`:""}${p.log&&p.log.some(x=>x.snap!=null)?`<div class="lrow"><span>Average snap share</span><span class="num">${f1(p.log.filter(x=>x.snap!=null).reduce((s,x)=>s+x.snap,0)/p.log.filter(x=>x.snap!=null).length)}%</span></div>`:""}${p.fin?`<h3 class="mt">Season finishes</h3>${p.fin.map(([y,r])=>`<div class="lrow"><span>${y}</span><b>${r}</b></div>`).join("")}`:""}${p.tgt==null&&p.py==null&&!p.fin?`<p class="sub">Usage splits load from weekly box scores once Sleeper is linked.</p>`:""}</div></section>
   ${histPanel(p)}
@@ -1724,7 +1724,7 @@ const _vTm=vTeam;vTeam=function(i){const L=S.L;return _vTm(i)+(L&&L.teams[i]?gap
 
 function verdictCard(id){const p=PL[id];if(!p)return "";const mine=!!(S.L&&myTeam()&&myTeam().players.includes(id));const n=neutral(p),exp=n?n.ppg:rosPPG(p),pace=p.ppg!=null?p.ppg:exp,gap=pace-exp,thr=Math.max(1.5,exp*.15),risk=p.risk==null?50:p.risk;
   const vals=Object.values(PL).map(x=>x.val),pct=vals.length?vals.filter(v=>v<=p.val).length/vals.length:0;let lab,why;
-  if(gap>=thr&&sustain(p)>=.6){lab=mine?"Hold: real breakout":"Real breakout";why=`Scoring ${f1(pace)} a game against ${f1(exp)} expected, and the usage backs it up (${sustainWhy(p)}).`;}
+  if(gap>=thr&&sustain(p)>=.6){lab=mine?"Hold: some of it is real":"Running hot, partly real";why=`Scoring ${f1(pace)} a game against ${f1(exp)} expected. His usage backs part of it (${sustainWhy(p)}), but players like this kept about a third of the extra and most cooled off (tested 2021-26).`;}
   else if(gap>=thr&&risk>=35){lab=mine?"Sell high":"Overheated";why=`Scoring ${f1(pace)} a game against ${f1(exp)} expected. The underlying usage says the pace is unlikely to hold (${sustainWhy(p)}).`;}
   else if(gap<=-thr&&risk<65){lab=mine?"Hold, due to rise":"Buy low";why=`Scoring ${f1(pace)} a game against ${f1(exp)} expected. His record says production should rise.`;}
   else if(pct>=.8&&risk<50){lab="Core hold";why=`Top-tier value with manageable risk. Production sits near what the model expects.`;}
@@ -2745,7 +2745,7 @@ function sustain(p){const f=p._rf||{},c=p.rc||{},n=(p.log||[]).length;let s=.35;
   if(p.dc===1)s+=.05;if(p.news&&p.news.m<.95)s-=.1;
   return Math.max(0,Math.min(1,s));}
 function sustainWhy(p){const f=p._rf||{},x=[];if(f.snap!=null&&p.pos!=="QB")x.push(`${Math.round(f.snap)}% of snaps lately`);if(f.tdp!=null)x.push(`${Math.round(f.tdp*100)}% of points from TDs`);if((p.log||[]).length)x.push(`${p.log.length} games`);return x.join(", ");}
-function gapTagX(r,mine){if(r.gap>=r.thr){const su=r.p?sustain(r.p):.4;if(su>=.6)return `<span class="pill">${mine?"Hold: real breakout":"Real breakout"}</span>`;return `<span class="pill hot">${mine?(su<.4?"Sell high":"Monitor"):"Overheated"}</span>`;}
+function gapTagX(r,mine){if(r.gap>=r.thr){const su=r.p?sustain(r.p):.4;if(su>=.6)return `<span class="pill">${mine?"Hold: partly real":"Partly real"}</span>`;return `<span class="pill hot">${mine?(su<.4?"Sell high":"Monitor"):"Overheated"}</span>`;}
   return r.gap<=-r.thr?`<span class="pill hot">${mine?"Due to rise":"Buy low"}</span>`:`<span class="pill">Fair</span>`;}
 
 /* team context per league: status, lineup baseline, needs, injuries, depth, picks */
@@ -9871,6 +9871,25 @@ DEFS.edge=["Edge score","1–99: Hashmark’s projection for this week against t
 vEdges=(function(prev){return function(){let h=prev.apply(this,arguments);
   h=h.replace(/(<h2>How the score works<\/h2><p class="sub">)[\s\S]*?(<\/p>)/,"$1Hashmark’s projection for this week against his season points per game: 50 is his usual week, 60 is about 10% more, 40 about 10% less. Expected points are Hashmark’s projection. Boom and bust odds come from players projected like him in 2018-24 (boom = a top-12 week, top 6 at TE; bust = outside the top 24 QB, 36 RB, 48 WR, 18 TE). The chips show the matchup behind it. Tested on 9,912 player-weeks 2021-26: the top 10 each week beat their average 65% of the time, by 3.7 points; the old formula (defense, totals, last game) 51%, by 1.1.$2");
   return h.replace(/<div class="sub">Ceiling odds<\/div>/g,'<div class="sub">Boom odds</div>').replace(/<div class="sub">Dud odds<\/div>/g,'<div class="sub">Bust odds</div>').replace(/>exploit score</g,">edge score<");};})(vEdges);
+
+/* ===== p218 (x40/x46, owner 2026-12-12 "test IR estimates ... injury types"): injured players' rest of season and next weeks =====
+   x40 (backtest/x40_ir_ros.py, rpt_ros rows 2022-26 at weeks 4/5/8/9/11/12 whose nflverse roster status was IR/PUP/NFI;
+   367 player-weeks): the app's rest-of-season estimate for them averaged 7.9 pts per team game vs 2.7 real (2022-24) and
+   5.0 vs 2.0 (2025-26): only 25% of the blend saw the IR tag (x.8) and the fitted model counts IR as healthy. Half never
+   return that season; IR lasts 4+ games. Now: the healthy estimate x the share fitted on 2022-24 by team games left
+   (<=5 .235, 6-9 .359, 10+ .422): held out 2025-26 MAE 4.63 -> 2.55 pts per team game (CI of the gain +1.5..+2.4), mean
+   1.57 vs real 1.96 (was 5.04). Every season 2022-26 better.
+   x46 (backtest/x46_outweeks.py, 800 Out-tag absences 2016-26): wvVec counted an Out player at 60% in each of the next 3
+   weeks; real availability was 40% / 63% / 70% (fit 2016-21; held out 41/67/81), and by injury: concussion returns
+   fastest, hamstring/ankle slowest. Week curve: held out 4-week miss 11.64 -> 11.49 pts (CI +.08..+.22); body-part
+   curves (6 parts with 25+ cases, others the overall curve) 11.40 (CI +.003..+.45). */
+const IR218=[.235,.359,.422],OW218={all:[.4,.63,.7],concussion:[.6,.83,.81],hamstring:[.34,.52,.68],ankle:[.32,.56,.73],groin:[.47,.71,.66],knee:[.34,.65,.76],shoulder:[.53,.69,.65]};
+function ir218Left(p){const w0=S.week||1;let n=0;for(let w=w0;w<=17;w++){try{n+=typeof wvPlays==="function"?wvPlays(p.team,w):1;}catch(e){n++;}}return n;}
+function ow218Body(p){const s=String(p.inj||"")+" "+String((typeof LIVE!=="undefined"&&LIVE&&LIVE.players&&LIVE.players[p.id]&&LIVE.players[p.id].injury_body_part)||"");
+  return /concuss|head/i.test(s)?"concussion":/hamstring/i.test(s)?"hamstring":/ankle/i.test(s)?"ankle":/groin|hip|abdomen|oblique|adductor|core/i.test(s)?"groin":/knee|mcl|meniscus/i.test(s)?"knee":/shoulder|collarbone|clavicle|pectoral|chest|ribs?\b/i.test(s)?"shoulder":"all";}
+rosPPG=(function(prev){return function(p){const s=String(p&&p.inj||"");if(!p||!/^(IR|PUP|NFI)\b/i.test(s))return prev(p);
+  const pj=p.proj;p.inj=null;if(!(pj>0))p.proj=null;let v;try{v=prev(p);}finally{p.inj=s;p.proj=pj;}  /* as replayed: no weekly projection while he is out */if(v==null)return v;const n=ir218Left(p);return v*IR218[n<=5?0:n<=9?1:2];};})(rosPPG);
+wvVec=(function(prev){return function(p,L){const o=prev(p,L);try{const long=/^(ir|pup|nfi|sus)/i.test(String(p.inj||""));if(!long&&wvOut(p)){const c=OW218[ow218Body(p)]||OW218.all;for(let i=1;i<4&&i<o.length;i++)if(o[i]>0)o[i]=o[i]/.6*c[i-1];}}catch(e){}return o;};})(wvVec);
 
 /* ===== boot ===== */
 function boot(){Object.keys(AGE).forEach(k=>delete AGE[k]);Object.assign(AGE,JSON.parse(JSON.stringify(AGE0)));S.ageSrc="standard age-curve priors";S.mode="snapshot";S.week=8;S.season=2026;buildSnapshot();buildOpp();S.fmt={type:"dynasty",qb:"sf"};S.leagues=[buildDemo()];selectLeague("demo");}
