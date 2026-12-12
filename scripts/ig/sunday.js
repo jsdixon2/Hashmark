@@ -108,7 +108,7 @@ async function build(KIND,H){const {page,C,ageH,esc,posted,TAGS,ROWCSS,AD}=H;con
     cap.push(`Biggest projection moves since Saturday night:\n${movers.map(x=>`${x.name} ${x.was.toFixed(1)} → ${x.hm.toFixed(1)}${x.why?` (${x.why})`:''}`).join('\n')}`);}
   if(edges.length>=(early?3:5)){S1.push(page(`<div class="ey">${eyb}best edges</div><h1>${SAT.size?'More edges<br><span>beyond Saturday’s list.</span>':'The best<br><span>matchups left.</span>'}</h1>
      <div class="box" style="top:390px;padding:14px 36px">${edges.map(x=>R(x.name,`${x.pos} · ${esc(x.team)} ${x.home===false?'@':'vs'} ${esc(x.opp)} · ${tlab(x.team)}${x.why[0]?' · '+esc(x.why[0].replace(/\s*\(#\d+\)/,'')):''}`,x.score,'edge')).join('')}</div>
-     <div class="foot">Edge 1–99 blends what the defense allows to his position, his team’s implied points, the over/under, weather and form. 50 = average.</div>`,CSS));
+     <div class="foot">Edge 1–99: Hashmark’s projection vs his season average. 50 = his usual week.</div>`,CSS));
     cap.push(`${SAT.size?'More edges beyond Saturday’s list':'Best edges'}: ${edges.map(x=>`${x.name} ${x.score}`).join(', ')}.`);}
   const rng=x=>`${x.pos} · ${esc(x.team)} · ${tlab(x.team)} · proj ${x.hm.toFixed(1)}`;
   if(ceil.length>=6){S1.push(page(`<div class="ey">${eyb}boom odds</div><h1>Need a big week?<br><span>Best boom odds.</span></h1>

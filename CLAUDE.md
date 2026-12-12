@@ -1194,14 +1194,28 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   / shipped .2119 / new .2123). Owner's 4 leagues (scripts/qa/cal216.js): last-3-week real gap +8.5..+19.9, old cal
   -13..-22, new +10..+20. Note under Lineups (`cal216Note`) says what it is and that win chances don't use it. v213 ranges
   (centred on the league's full level) now match. bt/calib.json / build_calib.py no longer read by the app.
-- Open (2026-12-11, waiting for owner): headline rules `applyNews` (RX season/out/back/q/up/down; m compounds per story over
-  7 days, x0.15..1.15; rosPPG x m; news "out" -> wkProj 0) were never tested. scripts/qa/diag_news.js on the live demo
-  found 23 adjusted players, most misfires: tags every player in a headline (Bateman marked OUT from "Hendrickson ruled
-  out, Bateman questionable"; Sampson x.94 from "Judkins ruled out, opening door for Sampson"; Jacobs/Washington/Tuten
-  x.94 and Skattebo x1.03 from roundups about others), "starting" matches "worst starting QB" (Rattler/Shough x1.07),
-  questionable stacks on Sleeper's own discount + p111. data/news.json git history only from 2026-12-01 (too short to
-  test the ROS effect). Proposed: drop m from rosPPG, keep a news "out" only when the phrase is about that player and
-  Sleeper hasn't updated yet (injury feed refreshes every 30 / 5 min). Also untested: the Edge score weights (exploits).
+- p217 (x37, owner "find tested solutions"): headline multiplier `applyNews` m (questionable x.97 per story, back x1.03,
+  named starter x1.07 + breakout x1.2, demoted x.88) never tested; live demo hits were mostly about other players. Rebuilt the
+  same events from official injury reports + depth charts (backtest/x37_news.py, x37b_fit.py; rpt_ros rows, weeks 5/9/12
+  2022-26): named starter made ROS and next-4 worse, back/questionable/demoted noise. Only an official Out helps: ROS x.87
+  (fit 2022-24, held out 2025-26 3.905 -> 3.706 pts per team game, CI +.02..+.39, 4 of 5 seasons better; fit on all years
+  .79). Now news.m = 1 and _up = 0 after applyNews (news still listed; "Outlook +N%" tag gone; risk/sustain/buy/brk effects
+  gone); `OUT217` x.87 on rosPPG when Sleeper's tag starts "Out" (not IR). wvRate unchanged (per-game rate; wvVec handles
+  missed weeks). Sleeper-confirmed "ruled out" still zeroes wkProj.
+- v217 (x38): Edge score (exploits) hand-set weights tested on 9,912 player-weeks 2021-26 (PPG 9+ PPR,
+  backtest/x38_edge.py): Expected = PPG x (1+.55e) missed 6.39 vs Hashmark 5.97 / Sleeper 6.19 / PPG 6.46 (worse than
+  Hashmark every season); rank corr with real/PPG .141 vs .288 for Hashmark/PPG; top 10 a week +1.08 over average (51%)
+  vs +3.73 (65%); adding e on top of hmProj: 0 gain. Now e = hmProj/PPG - 1, score 50+110e, Expected = hmProj, ceil/dud =
+  bb199 boom/bust (null without Sleeper's projection), first chip "Hashmark projects X (averages Y)"; Coverage beater /
+  breakout / Sleeper-down-week chips dropped; matchup/total/weather/injury chips kept as context. Edges page text, DEFS.edge,
+  IG edges/Sunday/night-story footers updated. QA scripts/qa/v217_test.js (preview: 85 edges, all with boom/bust, sorted;
+  avail_audit all clear).
+- RULE (owner 2026-12-11 "eliminate these type of issues"): no hand-set multiplier, weight or bonus ships without a
+  held-out test (fit on earlier seasons, graded on later ones vs the current number); write the test and numbers here.
+  Still hand-set and untested (check before relying on them): risk score parts (role/health/age, partly graded by v121),
+  sustain score, buy/sell signal points (tradeSignals s += .3/.35/.2), coverage-beater index, wind/rain on Edge chips
+  (display only now).
+
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
 experience and not have started in a lineup that season; no keeper pick cost. Co-manages one team with another owner.

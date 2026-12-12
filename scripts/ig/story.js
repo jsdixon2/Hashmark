@@ -98,7 +98,7 @@ async function nightEdges(){if(!AD||!AD.edgesAll)return null;const S=await data(
   const lbl=DAY==='Mon'?'Monday night':DAY==='Thu'?'Thursday night':DAY==='Sun'?'Sunday night':'Tonight';
   const html=page(`<div class="ey">${lbl} · ${esc(g.a)} @ ${esc(g.h)}</div><h1>Tonight’s<br><span>best edges.</span></h1>
    <div class="box" style="top:640px">${E.map(e=>`<div class="rw"><div><b>${esc(e.name)}</b><small>${e.pos} · ${esc(e.team)} ${e.home===false?'@':'vs'} ${esc(e.opp)}${e.why[0]?` · ${esc(e.why[0].replace(/\s*\(#\d+\)/,''))}`:''}</small></div><div class="n"><em>${e.score}</em><span>edge</span></div></div>`).join('')}</div>
-   <div class="note">Edge 1–99 (50 = average): what the defense allows to his position, team points, over/under, weather and form.</div><div class="cta">Your whole lineup's edges · link in bio</div>`);
+   <div class="note">Edge 1–99: Hashmark’s projection vs his season average (50 = his usual week).</div><div class="cta">Your whole lineup's edges · link in bio</div>`);
   return {type:'night',key:`story-${DATE}-${SLOT}`,html,checks:[C(AD.week&&ageH(AD.built)<3,'app numbers pulled within 3 h'),C(E.every(e=>e.score>=1&&e.score<=99),'edge scores 1-99'),C(E.every(e=>teams.has(e.team)),'every player is in tonight’s game')],title:`Story: ${lbl} edges`};}
 async function waivers(){if(!AD||!AD.trend)return null;const seen=recent('waivers',3);const T=AD.trend.filter(t=>!seen.has(t.name)).slice(0,5);if(T.length<4)return null;
   const html=page(`<div class="ey">Waiver risers · last 24 hours</div><h1>Sleeper’s most added,<br><span>graded.</span></h1>
