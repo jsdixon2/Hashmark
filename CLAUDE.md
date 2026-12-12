@@ -1184,6 +1184,16 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   and reason ("Sell when trading reopens: A, B" + reason once; period added before "Trading reopens"); Draft prep shows
   the same pick reason once. Left as is (expected): different players sharing a school/team schedule/source line,
   the same best drop on several waiver adds, two separate $0 claims of one player.
+- x36 + p216b (owner 2026-12-11: matchup "Totals include a -19.1 league-scoring adjustment ... no explanation"): lgCal
+  subtracted the all-league weekly miss (bt/calib.json G, +21..+41 pts a team: median projections + bonus scoring) from the
+  league's own miss, so plain-scoring leagues got large NEGATIVE adjustments while their real scores ran ABOVE the
+  projections. backtest/x36_lgcal.py + x36b_lgcal.py (277k team-weeks of bt/leagues.json.gz, earlier weeks only): shipped
+  MAE 33.2 / miss +28.8 (worse than none: 31.3 / +24.1; its -15-or-lower leagues scored +32.3 above, 92%) -> league's own
+  gap shrunk k=4 (`lgCalLoad`, cap +-60): MAE 21.2, held-out 2025-26 miss +0.3. Win chances use totals WITHOUT it (`nc216`
+  in the base myMatchup, both live layers, lg175Wp, Wire previews): WP/LV123 fitted on unadjusted totals (Brier none .2116
+  / shipped .2119 / new .2123). Owner's 4 leagues (scripts/qa/cal216.js): last-3-week real gap +8.5..+19.9, old cal
+  -13..-22, new +10..+20. Note under Lineups (`cal216Note`) says what it is and that win chances don't use it. v213 ranges
+  (centred on the league's full level) now match. bt/calib.json / build_calib.py no longer read by the app.
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
 experience and not have started in a lineup that season; no keeper pick cost. Co-manages one team with another owner.
