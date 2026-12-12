@@ -1194,6 +1194,14 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   / shipped .2119 / new .2123). Owner's 4 leagues (scripts/qa/cal216.js): last-3-week real gap +8.5..+19.9, old cal
   -13..-22, new +10..+20. Note under Lineups (`cal216Note`) says what it is and that win chances don't use it. v213 ranges
   (centred on the league's full level) now match. bt/calib.json / build_calib.py no longer read by the app.
+- Open (2026-12-11, waiting for owner): headline rules `applyNews` (RX season/out/back/q/up/down; m compounds per story over
+  7 days, x0.15..1.15; rosPPG x m; news "out" -> wkProj 0) were never tested. scripts/qa/diag_news.js on the live demo
+  found 23 adjusted players, most misfires: tags every player in a headline (Bateman marked OUT from "Hendrickson ruled
+  out, Bateman questionable"; Sampson x.94 from "Judkins ruled out, opening door for Sampson"; Jacobs/Washington/Tuten
+  x.94 and Skattebo x1.03 from roundups about others), "starting" matches "worst starting QB" (Rattler/Shough x1.07),
+  questionable stacks on Sleeper's own discount + p111. data/news.json git history only from 2026-12-01 (too short to
+  test the ROS effect). Proposed: drop m from rosPPG, keep a news "out" only when the phrase is about that player and
+  Sleeper hasn't updated yet (injury feed refreshes every 30 / 5 min). Also untested: the Edge score weights (exploits).
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
 experience and not have started in a lineup that season; no keeper pick cost. Co-manages one team with another owner.
