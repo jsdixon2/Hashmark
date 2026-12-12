@@ -9200,7 +9200,7 @@ finder=(function(prev){return function(){return td192Open(S.L)?prev.apply(this,a
 const td192W=f=>function(L){return td192Open(L&&L.teams?L:S.L)?f.apply(this,arguments):[];};
 rdFinder=td192W(rdFinder);bigDeals=td192W(bigDeals);tradeOpts=td192W(tradeOpts);targetsAll=td192W(targetsAll);tradeTargets=td192W(tradeTargets);fp144=td192W(fp144);
 rosTodo=(function(prev){return function(L,t){const T=prev.apply(this,arguments);if(!Array.isArray(T)||td192Open(L))return T;const c=td192(L);
-  return T.filter(x=>!/^(Sell high|Buy low|Trade target|Trade:)/.test(x.t||"")).map(x=>/^Sell before the offseason/.test(x.t||"")?Object.assign({},x,{t:(x.t||"").replace("Sell before the offseason","Sell when trading reopens"),s:(x.s||"")+" "+c.later}):x);};})(rosTodo);
+  return T.filter(x=>!/^(Sell high|Buy low|Trade target|Trade:)/.test(x.t||"")).map(x=>/^Sell before the offseason/.test(x.t||"")?Object.assign({},x,{t:(x.t||"").replace("Sell before the offseason","Sell when trading reopens"),s:(x.s||"").replace(/[^.!?]$/,"$&.")+" "+c.later}):x);};})(rosTodo);
 gapRows=(function(prev){return function(){const h=prev.apply(this,arguments);if(td192Open(S.L)||typeof h!=="string")return h;
   return h.replace(/>Sell high</g,">Running hot<").replace(/>Buy low</g,">Due to rise<");};})(gapRows);
 function td192Note(){const L=S.L;if(!L||td192Open(L))return "";const c=td192(L);
