@@ -1339,7 +1339,8 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   app toggle "Starter ruled out, app closed" (`p224On/Off/Sync`, re-sync daily), privacy policy section + Erase deletes it.
   Local test /tmp-style harness passed (bad host 400, first run sets baseline, only matching subs pinged, 410 deletes,
   JWT verifies). The deploy + real-Chrome end-to-end test (push-test.yml reads the private key from R2) was stopped by
-  the session's safety check; waiting for the owner to approve deploying the Worker change and storing push data.
+  the session's safety check. Owner 2026-12-13: ON HOLD ("hold off on the push notifications for now"); don't
+  deploy or merge fix224p until he asks.
 - Props day-before test (improvement #2), 2026-12-12: props-asof sat run still got 429 "exceeded your request limit of 250
   requests" from OddsPapi (plan cap not reset); it committed an EMPTY bt/props_asof_sat.json.gz (0 fixtures). Rerun when
   the plan resets (or a different free props source is found); nothing to test until then.
