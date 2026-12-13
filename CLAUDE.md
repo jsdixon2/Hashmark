@@ -1354,6 +1354,15 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   score x positional value rule) graded on e23 rows 2016-23: rank corr .30 with the real pick; projected top 10 went #104
   (median), projected 1st round 22 of 61 in round 1. The devy post no longer shows it; the app still does (Devy Lab
   "Proj. Rd", War Room / Scout tile order): flagged to the owner, not changed.
+- v225 (owner 2026-12-13 "remove actual NFL draft projection ... keep dynasty draft projections ... wait for mock drafts"):
+  the app shows NO projected NFL pick/round/landing slot (x54: the score-based projection missed badly). Prospects are
+  ordered by the dynasty rookie key (`dv225Key` = devy score x position weight, SF QB 1.05 / 1QB .7, TE .8, RB/WR 1: the War
+  Room's existing weights; the War Room's old projected-round multiplier 1.25/1.1/1/.85 removed) -> `dv225Cmp`, `dv225(p)`
+  {all,pos,n} rank within his draft class (cached per CFB + format), `dv225Txt`. Changed: projLine (Devy Lab rows),
+  Devy Lab + Top 10 sort and right column, prospect page tiles ("Dynasty rookie rank #N · 2027 class · Superflex"),
+  Scout hub tiles (Devy Lab / War Room / Draft prep: "dynasty rookie rank"), GM/Home Scout tile, War Room board order and
+  sub line, Devy Lab footnote ("NFL draft projections are paused until expert mock drafts are out"). build_cfb still
+  writes p.proj (unused by the app). Revisit when free expert mock drafts exist (spring); x54 maps NFL pick -> SF rookie slot.
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
 experience and not have started in a lineup that season; no keeper pick cost. Co-manages one team with another owner.
