@@ -18,6 +18,7 @@ async function devy({page,C,esc,TAGS,ROWCSS,AD,STATE}){const d=AD();const D=d&&d
    .meta{font-size:25px;color:#A1A1A6;font-weight:700}`;
   const nmH=s=>{const p=String(s).split(' ');return `${esc(p[0])} <span>${esc(p.slice(1).join(' '))}</span>`;};
   const hw=x=>x.ht?`${Math.floor(x.ht/12)}'${Math.round(x.ht%12)}"${x.wt?`, ${Math.round(x.wt)} lb`:''}`:'';
+  const CW=t=>{const k=String(t||'').toLowerCase().replace(/[^a-z]/g,'');return ({fr:'freshman',freshman:'freshman',so:'sophomore',soph:'sophomore',sophomore:'sophomore',jr:'junior',junior:'junior',sr:'senior',senior:'senior',gr:'graduate',grad:'graduate'})[k]||String(t||'');};
   const n0=v=>Math.round(v).toLocaleString('en-US'),f1=v=>(Math.round(v*10)/10).toFixed(1);
   // owner 2026-12-13: show WHY (real production, size, recruiting, where he ranks), not just a score. Ranks are among the
   // college players at his position in Hashmark's data this season (6+ games). Projected NFL pick is NOT shown: x54 check,
@@ -38,10 +39,10 @@ async function devy({page,C,esc,TAGS,ROWCSS,AD,STATE}){const d=AD();const D=d&&d
   const recTxt=x=>x.rec&&x.rec.stars?`${x.rec.stars}★${x.rec.rank&&x.rec.rank<=300?` · #${x.rec.rank} overall`:''}${x.rec.cls?`, class of ${x.rec.cls}`:''}`:'';
   pick.forEach(x=>{x.rs=reasons(x);x.stat=statLine(x);x.recT=recTxt(x);});
   const slide=x=>page(`<div class="ey">Devy spotlight · ${esc(x.tag||'Prospect')}</div><h1>${nmH(x.n)}</h1>
-   <div class="box" style="top:400px;padding:18px 36px"><div class="meta">${x.pos} · ${esc(x.school)}${x.cls?` · ${x.cls}`:''}${hw(x)?` · ${hw(x)}`:''}</div>
+   <div class="box" style="top:400px;padding:18px 36px"><div class="meta">${x.pos} · ${esc(x.school)}${x.cls?` · ${(c=>c.charAt(0).toUpperCase()+c.slice(1))(CW(x.cls))}`:''}${hw(x)?` · ${hw(x)}`:''}</div>
    ${x.last?`<div class="rw"><div><b>${esc(x.stat)}</b><small>${cur} season · ${x.last.g} games</small></div></div>`:''}
    ${x.rs.map(r=>`<div class="rw"><div><b>${esc(r.v)} <span style="font-size:24px;color:#D1D1D6;font-weight:700">${esc(r.lab)}</span></b><small>among college ${x.pos}s with 6+ games this season</small></div><em>${esc(r.rt)}</em></div>`).join('')}
-   ${x.bo&&x.bo.txt?`<div class="rw"><div><b>Broke out as a ${esc(x.bo.txt.toLowerCase())}</b><small>first season as a featured part of his offense</small></div></div>`:''}
+   ${x.bo&&x.bo.txt?`<div class="rw"><div><b>Broke out as a ${esc(CW(x.bo.txt))}</b><small>first season as a featured part of his offense</small></div></div>`:''}
    ${x.recT?`<div class="rw"><div><b>Recruit: ${esc(x.recT)}</b><small>247Sports composite</small></div></div>`:''}
    <div class="rw"><div><b>Starter odds</b><small>top-12 QB/TE or top-24 RB/WR PPR season in his first 3 NFL years</small></div><em>${esc(x.txt)}</em></div></div>
    <div class="foot">${x.tag==='Riser'?`His share of the offense is up ${Math.round(x.trend*100)}% on last season. `:''}Starter odds: Hashmark’s Devy Lab model, tested on draft classes it never saw (35%+ calls came true 43.5% of the time; 40%+ is the top of the scale).</div>`,CSS);
