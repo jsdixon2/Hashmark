@@ -8,6 +8,9 @@ KIND="${1:-auto}"; OUT=/tmp/ig; mkdir -p $OUT; export IG_STATE=/tmp/ig-state.jso
 if [ "$KIND" = auto ]; then case $(date -u +%w) in 0) KIND=proj;; 1) KIND=playoffs;; 2) KIND=receipts;; 3) KIND=breakout;; 4) KIND=matchups;; 5) KIND=research;; 6) KIND=edges;; *) echo "no feed post today"; exit 0;; esac; fi
 W="npx -y wrangler@3.114.0"
 $W r2 object get hashmark-private/ig/state.json --file $IG_STATE >/dev/null 2>&1 || echo '{}' > $IG_STATE
+# Feed pause (owner 2026-12-13, redesign): while scripts/ig/FEED_PAUSED exists, feed posts are not built; stories and
+# Sunday snapshots keep running. Test runs ignore it.
+if [ -f scripts/ig/FEED_PAUSED ] && [ "${IG_TEST:-}" != 1 ]; then case "$KIND" in story*|baseline|snap|takes) ;; *) echo "feed paused (scripts/ig/FEED_PAUSED): $KIND not built"; exit 0;; esac; fi
 if [ "$KIND" = takes ]; then   # comments on recent posts -> "Takes to test" issue (text only, no usernames); the owner picks one to test
   bash scripts/ig/token.sh && source <(grep '^IG_TOKEN=' "$GITHUB_ENV" | tail -1 | sed 's/^/export /')
   node scripts/ig/publish.js comments 14 > /tmp/takes.json || { echo "could not read comments (the token may need the instagram_manage_comments permission)"; exit 1; }
