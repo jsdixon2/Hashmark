@@ -2901,12 +2901,12 @@ function keyLine(p){const m=p.m||{},bo=p.bo?` · broke out as ${CLS(p.bo.cls)||p
   if(p.pos==="WR"||p.pos==="TE")return `${pc(m.dom)} dominator · ${f1(m.yptpa)} yds/team att · ${pc(m.ts)} target share${bo}`;
   if(p.pos==="RB")return `${pc(m.scrim)} of team scrimmage yds · ${f1(m.ypc)} YPC · ${pc(m.ts)} target share${bo}`;
   const L=p.seasons[p.seasons.length-1]||{};return `${f1(m.ypa)} yds/att · ${L.ptd||0} TD, ${L.int||0} INT this year · ${Math.round(m.rush||0)} rush yds/g`;}
-function projLine(p){if(p.drafted)return `Drafted ${p.drafted.y} · Rd ${p.drafted.r}, pick ${p.drafted.p} · ${p.drafted.t}`;const q=p.proj;if(!q)return "";return q.rd?`Proj. Rd ${q.rd}${q.rd<=2?` (~#${q.pick})`:""}${q.team?` · ${q.team} slot`:""}`:"Proj. Day 3 / UDFA";}
+function projLine(p){if(p.drafted)return `Drafted ${p.drafted.y} · Rd ${p.drafted.r}, pick ${p.drafted.p} · ${p.drafted.t}`;return dv225Txt(p);}
 function vDevyLab(){if(!CFB){loadCfb();return `<div class="topline"><div class="eyebrow">College scouting</div><h1>Devy Lab</h1></div><section class="pan"><p class="sub">${CFBst==="error"?"The college data file isn’t built yet. It appears after the refresh-data GitHub Action runs.":"Loading college data…"}</p></section>`;}
   const yr=+CFB.season,classes=[...new Set(Object.values(CFB.p).filter(p=>!p.drafted).map(p=>p.dclass))].sort();const tab=S.dvTab||String(classes[0]),pos=S.dvPos||"ALL",q=(S.dvQ||"").toLowerCase();
   let xs=Object.values(CFB.p).filter(p=>tab==="drafted"?p.drafted&&p.drafted.y>=yr:!p.drafted&&String(p.dclass)===tab);
   if(pos!=="ALL")xs=xs.filter(p=>p.pos===pos);if(q)xs=xs.filter(p=>(p.n+" "+p.school).toLowerCase().includes(q));
-  xs.sort(tab==="drafted"?(a,b)=>a.drafted.p-b.drafted.p:(a,b)=>(a.proj?a.proj.pick:999)-(b.proj?b.proj.pick:999));
+  xs.sort(tab==="drafted"?(a,b)=>a.drafted.p-b.drafted.p:dv225Cmp);
   const risers=Object.values(CFB.p).filter(p=>!p.drafted&&p.trend>=.35&&p.score>=60).sort((a,b)=>b.trend-a.trend).slice(0,6);
   const names=new Map(Object.values(CFB.p).map(p=>[nrm(p.n),p]));const pn=NW.items.filter(it=>{const t=nrm(it.t);for(const [k,p] of names){if(k.split(" ").length>1&&t.includes(k)){it._cfb=p.id;return true;}}return false;}).slice(0,5);
   const row=(p,i)=>`<button class="dvr" data-go="cfb-${p.id}"><span class="dvn num">${tab==="drafted"?p.drafted.p:i+1}</span>${pos_(p.pos)}<span class="dvm"><b class="ell">${esc(p.n)}${p.trend>=.35?' <span class="up">▲</span>':''}</b><span class="sub ell">${esc(p.school)}${p.cls?" · "+CLS(p.cls):""}${p.conf?" · "+esc(p.conf):""}</span><span class="sub ell">${esc(keyLine(p))}</span><span class="dvp ell">${esc(projLine(p))}</span></span><span class="dvs"><b class="num">${p.score}</b><em>score</em></span></button>`;
@@ -2917,7 +2917,7 @@ function vDevyLab(){if(!CFB){loadCfb();return `<div class="topline"><div class="
   ${risers.length&&tab!=="drafted"?`<section class="pan mt"><div class="row sp"><h2>Risers</h2><span class="tag">vs last season</span></div><div class="chips mt">${risers.map(p=>`<button class="chip" data-go="cfb-${p.id}">${esc(p.pos)} ${esc(p.n)} <span class="up">+${Math.round(p.trend*100)}%</span></button>`).join("")}</div></section>`:""}
   ${pn.length?`<section class="pan mt"><h2>Prospect news</h2>${pn.map(it=>nItem(it,0)).join("")}</section>`:""}
   <section class="pan mt">${xs.slice(0,150).map(row).join("")||`<p class="sub">No prospects match.</p>`}</section>
-  <p class="sub mt">Scores rank production within each position: market share, efficiency, explosive plays and how early a player broke out, adjusted for conference and size. Projected rounds and landing slots are model estimates from those scores and the current NFL standings, not mock drafts.${CFB.recruiting?" Recruiting ratings from CollegeFootballData.":""} Data: cfbfastR-data (CollegeFootballData), nflverse draft and combine results. Updated ${esc((CFB.asof||"").slice(0,10))}.</p>`;}
+  <p class="sub mt">Scores rank production within each position: market share, efficiency, explosive plays and how early a player broke out, adjusted for conference and size. Dynasty rookie rank orders each draft class by that score, weighted by position for your league (QBs up in Superflex, TEs down). NFL draft projections are paused until expert mock drafts are out.${CFB.recruiting?" Recruiting ratings from CollegeFootballData.":""} Data: cfbfastR-data (CollegeFootballData), nflverse draft and combine results. Updated ${esc((CFB.asof||"").slice(0,10))}.</p>`;}
 const pos_=x=>typeof pos==="function"?pos(x):`<span class="tag">${x}</span>`;
 function vCollege(id){if(!CFB){loadCfb();return `<section class="pan"><p class="sub">Loading college data…</p></section>`;}const p=CFB.p[id];if(!p)return `<div class="empty">That prospect isn’t in the college file.</div>`;
   const L=p.seasons,M=p.m||{},ks={WR:[["dom","Dominator rating",pc],["yptpa","Yards per team pass att",f1],["ts","Target share",pc],["ypr","Yards per catch",f1],["x20","20+ yd catches / game",f1]],
@@ -2930,7 +2930,7 @@ function vCollege(id){if(!CFB){loadCfb();return `<section class="pan"><p class="
   const nfl=p.drafted?Object.values(PL).find(q=>nrm(q.name)===nrm(p.n)):null;
   const tr=(p.teams||[]).length>1?`<p class="sub">Transfer history: ${p.teams.map(t=>`${esc(t[1])} (${t[0]})`).join(" → ")}</p>`:"";
   return `<div class="topline"><div class="eyebrow">${esc(p.pos)} · ${esc(p.school)}${p.conf?" · "+esc(p.conf):""}</div><h1>${esc(p.n)}</h1><div class="hsub"><span>${p.cls?CLS(p.cls)+" · ":""}${p.drafted?"Drafted "+p.drafted.y:p.dclass+" draft class"}</span>${p.ht?`<span>${ftin(p.ht)}${p.wt?", "+p.wt+" lb":""}</span>`:""}${p.home?`<span>${esc(p.home)}</span>`:""}</div></div>
-  <section class="pan"><div class="hxk"><div><b class="num">${p.score}</b><span>Devy score</span><em>${p.proj?`#${p.proj.rank} ${p.pos} in the class`:""}</em></div><div><b class="num">${p.drafted?"Rd "+p.drafted.r:p.proj&&p.proj.rd?"Rd "+p.proj.rd:"Day 3"}</b><span>${p.drafted?"Drafted":"Projected round"}</span><em>${p.drafted?`Pick ${p.drafted.p} · ${p.drafted.t}`:p.proj&&p.proj.team?`Model slot: ${p.proj.team}`:"Model estimate"}</em></div><div><b class="num">${p.bo?CLS(p.bo.cls)||p.bo.y:"–"}</b><span>Breakout</span><em>${p.bo?"First season as a featured target/back":"No breakout season yet"}</em></div>${p.rec?`<div><b class="num">${"★".repeat(p.rec.stars||0)}</b><span>Recruit</span><em>${p.rec.rank?"#"+p.rec.rank+" nationally · ":""}class of ${p.rec.cls}</em></div>`:""}</div>
+  <section class="pan"><div class="hxk"><div><b class="num">${p.score}</b><span>Devy score</span><em>${dv225(p)?`${p.pos}${dv225(p).pos} in his class`:""}</em></div><div><b class="num">${p.drafted?"Rd "+p.drafted.r:dv225(p)?"#"+dv225(p).all:"–"}</b><span>${p.drafted?"Drafted":"Dynasty rookie rank"}</span><em>${p.drafted?`Pick ${p.drafted.p} · ${p.drafted.t}`:`${p.dclass} class · ${dv225SF()?"Superflex":"1QB"}`}</em></div><div><b class="num">${p.bo?CLS(p.bo.cls)||p.bo.y:"–"}</b><span>Breakout</span><em>${p.bo?"First season as a featured target/back":"No breakout season yet"}</em></div>${p.rec?`<div><b class="num">${"★".repeat(p.rec.stars||0)}</b><span>Recruit</span><em>${p.rec.rank?"#"+p.rec.rank+" nationally · ":""}class of ${p.rec.cls}</em></div>`:""}</div>
    ${nfl?`<button class="btn ghost mt" data-go="player-${nfl.id}">Open his NFL profile</button>`:""}</section>
   <section class="pan mt"><h2>Profile</h2><div class="rkb rkw mt">${bars}</div><p class="sub mt">Percentiles among FBS ${esc(p.pos)}s on this board, best college season.</p>${L.length>1?chLine([{n:sk==="pyd"?"Passing yards":sk==="scrim"?"Scrimmage share %":"Dominator %",v:series}],L.map(l=>String(l.y)),{h:130}):""}</section>
   <section class="pan mt"><h2>Career</h2><div class="tblw"><table class="tbl"><thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${L.slice().reverse().map(l=>`<tr>${cells(l).map((c,i)=>`<td${i>1?' class="num"':""}>${esc(String(c))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>${tr}${p.portal?`<p class="sub">Transfer portal ${p.portal.y}: ${esc(p.portal.from||"")} → ${esc(p.portal.to||"undecided")}</p>`:""}</section>
@@ -3038,12 +3038,12 @@ function vGMLand(){const L=S.L;if(!L)return `<div class="empty">No league loaded
   ${tile("trade","Trade Lab",G.buys[0]?esc(G.buys[0].p.name):"–",G.buys.length?`${G.buys.length} targets · ${G.sells.length} sell candidates`:"No clear targets yet","trade")}
   ${tile("waivers","Waivers",wv?esc(wv.name):"–",wv?`${wv.pos} · +${f1(wr.g)} lineup pts next 4 wks${wr.bid?` · bid $${wr.bid.bid}`:""}`:"Nothing worth adding","waiv")}
   ${tile("trends","Trends",tr[0]?`${PCT(tr[0].brk)}%`:"–",tr[0]?`${esc(tr[0].name)} breakout odds`:"No signals","trend")}</div>`;}
-function vScoutLand(){if(!CFB&&CFBst==="idle")setTimeout(loadCfb,50);const top=CFB?Object.values(CFB.p).filter(p=>!p.drafted&&p.proj).sort((a,b)=>a.proj.pick-b.proj.pick)[0]:null;
+function vScoutLand(){if(!CFB&&CFBst==="idle")setTimeout(loadCfb,50);const top=CFB?Object.values(CFB.p).filter(p=>!p.drafted&&p.dclass===+S.season+1&&["QB","RB","WR","TE"].includes(p.pos)).sort(dv225Cmp)[0]:null;
   const ris=Object.values(PL).filter(p=>p.adv&&p.adv.ts3!=null&&p.adv.ts!=null).sort((a,b)=>(b.adv.ts3-b.adv.ts)-(a.adv.ts3-a.adv.ts))[0];
   const rk=CFB?Object.values(CFB.p).filter(p=>p.drafted&&p.drafted.y>=+CFB.season).length:0;
   const T=ADV.teams||{},best=Object.entries(T).filter(([,v])=>v.epa!=null).sort((a,b)=>b[1].epa-a[1].epa)[0];
   return `<div class="tiles">${tile("players","Players",ris?esc(ris.name):"Search","Rising usage: "+(ris?`${pc(ris.adv.ts)} → ${pc(ris.adv.ts3)} targets`:"–"),"pl")}
-  ${tile("devy","Devy Lab",top?esc(top.n):"College",top?`${top.pos} · ${esc(top.school)} · #1 projected`:"Loading prospects…","devy")}
+  ${tile("devy","Devy Lab",top?esc(top.n):"College",top?`${top.pos} · ${esc(top.school)} · #1 dynasty rookie`:"Loading prospects…","devy")}
   ${tile("prep","Draft prep",rk?`${rk} rookies`:"Board",S.fmt.type==="redraft"?"Redraft board":"Rookie class and your picks","prep")}
   ${tile("nfl","NFL teams","32",best?`Best offense by EPA: ${best[0]}`:"Team pages","lg")}</div>`;}
 /* ---------- Home overview ---------- */
@@ -3622,7 +3622,7 @@ vOverview=function(){const live=S.mode==="live",SM=sums(),dead=S.leagues.length-
   const tr=movesBy(/Sell high|Buy|Trade target/),wv=movesBy(/Free agent/),news=NW.items.length?feed("mine"):[],L0=liveSet(),G=typeof GAMES!=="undefined"?GAMES:[];
   const mine=new Set();SM.forEach(({L})=>{const t=L.teams[mineIdx(L)];if(t)t.players.forEach(id=>mine.add(id));});
   const myLive=[...mine].filter(id=>L0.has(id)).map(id=>({p:PL[id],v:L0.get(id)})).filter(x=>x.p).sort((a,b)=>(b.v||0)-(a.v||0));
-  let pros=null;if(CFB){pros=Object.values(CFB.p).filter(p=>!p.drafted&&p.proj&&p.dclass===+S.season+1).sort((a,b)=>a.proj.pick-b.proj.pick)[0];}
+  let pros=null;if(CFB){pros=Object.values(CFB.p).filter(p=>!p.drafted&&p.dclass===+S.season+1&&["QB","RB","WR","TE"].includes(p.pos)).sort(dv225Cmp)[0];}
   const T={
    matchup:tile("matchup","Matchups",ok.length?`${wins} of ${ok.length}`:"–",ok.length?`projected wins this week${ok.some(x=>x.d.live)?" · games live":""}`:"No matchups this week","week"),
    roster:tile("roster","Lineups",fixes?`${fixes} to fix`:"All set",fixes?`${urg?urg+" urgent · ":""}across ${SM.filter(x=>x.d.rev).length} team${SM.filter(x=>x.d.rev).length===1?"":"s"}`:"Every lineup is optimal","ros"),
@@ -3631,7 +3631,7 @@ vOverview=function(){const live=S.mode==="live",SM=sums(),dead=S.leagues.length-
    waivers:tile("waivers","Waivers",wv[0]?esc(wv[0].t.replace(/^Add /,"")):"–",wv[0]?`Best add${multiL()?" in "+esc(lgS(wv[0].L)):""}`:"Wire is thin","waiv"),
    news:tile("news","Updates",String(news.length),news[0]?esc(news[0].t):"No news on your players","news"),
    gameday:tile("gameday","Gameday",L0.size?"LIVE":`${G.length} games`,L0.size?`${myLive.length} of your players in play`:"Lines, weather and edges","week"),
-   scout:tile("scout","Scout",pros?esc(pros.n):"Prospects",pros?`#1 projected pick in the ${+S.season+1} class`:"College and NFL scouting","devy")};
+   scout:tile("scout","Scout",pros?esc(pros.n):"Prospects",pros?`#1 dynasty rookie in the ${+S.season+1} class`:"College and NFL scouting","devy")};
   const d=new Date().getDay(),gd=L0.size||d===0||d===1||d===4,ww=d===2||d===3;
   const order=gd?["gameday","matchup","roster","news","moves","waivers","trade","scout"]:ww?["waivers","moves","roster","matchup","trade","news","gameday","scout"]:["matchup","roster","moves","news","gameday","waivers","trade","scout"];
   return `<div class="topline"><h1>Overview</h1><div class="hsub"><span>Week ${S.week}</span><span>${SM.length} team${SM.length===1?"":"s"}${dead?` · ${dead} chopped`:""}</span>${live?"":"<span>Demo league</span>"}</div></div>
@@ -3676,15 +3676,15 @@ vScoutLand=function(){if(!CFB&&CFBst==="idle")setTimeout(loadCfb,50);const ny=+S
   const ris=Object.values(PL).filter(p=>p.adv&&p.adv.ts3!=null&&p.adv.ts!=null&&p.pos!=="QB"&&!lostSeason(p)).map(p=>({p,d:p.adv.ts3-p.adv.ts})).sort((a,b)=>b.d-a.d).slice(0,4);
   const plRows=ris.map(({p})=>mrow(`${pos(p.pos)} ${esc(p.name)}`,`${pc(p.adv.ts)}→${pc(p.adv.ts3)}`,null,{go:"player-"+p.id})).join("");
   let dv="",dp="",top=null,cls=[];if(CFB){const all=Object.values(CFB.p).filter(p=>!p.drafted&&p.active!==false);
-    const dcl=ny+1,dvy=all.filter(p=>p.dclass===dcl&&p.proj).sort((a,b)=>a.proj.pick-b.proj.pick).slice(0,4);top=dvy[0];dv=dvy.map(p=>mrow(`${p.pos} ${esc(p.n)}`,p.proj.rd?`Rd ${p.proj.rd}`:"Day 3",null,{go:"cfb-"+Object.keys(CFB.p).find(k=>CFB.p[k]===p)})).join("");
-    cls=all.filter(p=>p.dclass===ny&&p.proj).sort((a,b)=>a.proj.pick-b.proj.pick).slice(0,4);dp=cls.map(p=>mrow(`${p.pos} ${esc(p.n)}`,p.proj.rd?`Rd ${p.proj.rd}`:"Day 3",null,{go:"cfb-"+Object.keys(CFB.p).find(k=>CFB.p[k]===p)})).join("");}
+    const dcl=ny+1,dvy=all.filter(p=>p.dclass===dcl&&["QB","RB","WR","TE"].includes(p.pos)).sort(dv225Cmp).slice(0,4);top=dvy[0];dv=dvy.map(p=>mrow(`${p.pos} ${esc(p.n)}`,dv225(p)?`#${dv225(p).all}`:"–",null,{go:"cfb-"+Object.keys(CFB.p).find(k=>CFB.p[k]===p)})).join("");
+    cls=all.filter(p=>p.dclass===ny&&["QB","RB","WR","TE"].includes(p.pos)).sort(dv225Cmp).slice(0,4);dp=cls.map(p=>mrow(`${p.pos} ${esc(p.n)}`,dv225(p)?`#${dv225(p).all}`:"–",null,{go:"cfb-"+Object.keys(CFB.p).find(k=>CFB.p[k]===p)})).join("");}
   let firsts=0;if(S.fmt.type!=="redraft")for(const L of liveLgs()){try{const pk=picksOf(L,mineIdx(L));if(pk)firsts+=pk.own.filter(o=>o.y===ny&&o.r===1).length;}catch(e){}}
   const T=ADV.teams||{},off=Object.entries(T).filter(([,v])=>v.epa!=null).sort((a,b)=>b[1].epa-a[1].epa),mxe=off.length?Math.max(...off.slice(0,5).map(x=>Math.abs(x[1].epa)),.01):1;
   const nfRows=off.slice(0,5).map(([t,v])=>mrow(`<span class="tb3" style="background:${(TEAMS[t]||["",""])[1]}">${t}</span>`,(v.epa>=0?"+":"")+v.epa.toFixed(2),Math.abs(v.epa)/mxe*100,{go:"nfl-"+t})).join("");
   return `<div class="tiles big">
    ${rtile("players","pl","Players",ris[0]?esc(ris[0].p.name):"Search",ris[0]?"biggest target-share jump (last 3 games)":"every NFL skill player",`<div class="mcap">Target share, season → last 3</div>${plRows}`)}
-   ${rtile("devy","devy","Devy Lab",top?esc(top.n):"College",top?`${top.pos} · ${esc(top.school)} · #1 in the ${ny+1} class`:"loading prospects…",dv?`<div class="mcap">${ny+1} class · projected draft round</div>${dv}`:"")}
-   ${rtile("prep","prep","Draft prep",cls[0]?esc(cls[0].n):"Board",S.fmt.type==="redraft"?"redraft board":`${ny} class${firsts?` · you own ${firsts} first${firsts===1?"":"s"}`:""}`,dp?`<div class="mcap">Projected draft round</div>${dp}`:"")}
+   ${rtile("devy","devy","Devy Lab",top?esc(top.n):"College",top?`${top.pos} · ${esc(top.school)} · #1 in the ${ny+1} class`:"loading prospects…",dv?`<div class="mcap">${ny+1} class · dynasty rookie rank</div>${dv}`:"")}
+   ${rtile("prep","prep","Draft prep",cls[0]?esc(cls[0].n):"Board",S.fmt.type==="redraft"?"redraft board":`${ny} class${firsts?` · you own ${firsts} first${firsts===1?"":"s"}`:""}`,dp?`<div class="mcap">${ny} class · dynasty rookie rank</div>${dp}`:"")}
    ${rtile("nfl","lg","NFL teams",off[0]?off[0][0]:"32",off[0]?"best offense by EPA per play":"team pages",nfRows?`<div class="mcap">Offensive EPA per play</div>${nfRows}`:"")}</div>`;};
 /* landings show every league: no league bar there */
 hubHeader=(function(prev){return function(r){let h=prev(r);const hk=hubOf(r);if(hk&&HUBS[hk].lg&&r===HUBS[hk].land)h=h.replace(/<div class="lgbar[\s\S]*<\/div><\/div>$/,"</div>").replace(/(<div class="hpath">[\s\S]*?)(<\/div>)/,`$1<span class="lgall">All leagues</span>$2`);return h;};})(hubHeader);
@@ -4033,10 +4033,10 @@ function wrStance(L){const mi=mineIdx(L);let ts={st:"balanced",po:.5,rank:mi+1,n
   const o=wrLoad(L).stance;return {auto,cur:o||auto,why,ts,age};}
 const STN={load:"Load up",balanced:"Balanced",rebuild:"Rebuild"};
 function wrPool(L,stance){const ny=+S.season+1,out=[],keeper=L.type===1;
-  if(CFB){const ps=Object.entries(CFB.p).filter(([,p])=>!p.drafted&&p.dclass===ny&&p.proj&&["QB","RB","WR","TE"].includes(p.pos)).sort((a,b)=>a[1].proj.pick-b[1].proj.pick).slice(0,72);
+  if(CFB){const ps=Object.entries(CFB.p).filter(([,p])=>!p.drafted&&p.dclass===ny&&["QB","RB","WR","TE"].includes(p.pos)).sort((a,b)=>dv225Cmp(a[1],b[1])).slice(0,72);
     const PV=S.fmt.qb==="sf"?{QB:1.05,RB:1,WR:1,TE:.8}:{QB:.7,RB:1,WR:1,TE:.8};
-    const ranked=ps.map(([id,p])=>({id,p,s:(p.score||50)*PV[p.pos]*(p.proj.rd===1?1.25:p.proj.rd===2?1.1:p.proj.rd<=3?1:.85)})).sort((a,b)=>b.s-a.s);
-    ranked.forEach((x,i)=>out.push({id:"c:"+x.id,k:"rook",name:x.p.n,pos:x.p.pos,sub:`${x.p.school} · Proj. ${x.p.proj.rd?"Rd "+x.p.proj.rd:"Day 3"}${x.p.proj.team?" · "+x.p.proj.team:""}`,go:"cfb-"+x.id,v:rv(i+1),age:21,young:true}));}
+    const ranked=ps.map(([id,p])=>({id,p,s:(p.score||50)*PV[p.pos]})).sort((a,b)=>b.s-a.s);
+    ranked.forEach((x,i)=>out.push({id:"c:"+x.id,k:"rook",name:x.p.n,pos:x.p.pos,sub:`${x.p.school}${dv225(x.p)?` · ${x.p.pos}${dv225(x.p).pos} in the class`:""}`,go:"cfb-"+x.id,v:rv(i+1),age:21,young:true}));}
   let keepN=0;if(keeper){keepN=+(L.lset&&L.lset.max_keepers)||3;
     L.teams.forEach((t,ti)=>{const ps=t.players.map(id=>PL[id]).filter(p=>p&&POSI.hasOwnProperty(p.pos)).sort((a,b)=>b.val-a.val);ps.slice(keepN).filter(p=>p.val>=400&&!lostSeason(p)).forEach(p=>out.push({id:p.id,k:"drop",name:p.name,pos:p.pos,sub:`${p.team} · likely not kept by ${t.mine?"you":t.name}`,go:"player-"+p.id,v:p.val,age:p.age,ros:rosPPG(p)}));});
     freeAgents().filter(p=>p.val>=700).forEach(p=>out.push({id:p.id,k:"fa",name:p.name,pos:p.pos,sub:`${p.team} · free agent`,go:"player-"+p.id,v:p.val,age:p.age,ros:rosPPG(p)}));}
@@ -4111,8 +4111,8 @@ shellPost=(function(prev){return function(){const r=route();prev();if(r!=="prep"
 /* Devy Lab: compact top 10 above prospect news; full list continues from #11 */
 vDevyLab=(function(prev){return function(){const h=prev();if(!CFB)return h;const yr=+CFB.season,classes=[...new Set(Object.values(CFB.p).filter(p=>!p.drafted).map(p=>p.dclass))].sort();const tab=S.dvTab||String(classes[0]),pos0=S.dvPos||"ALL",q=(S.dvQ||"").toLowerCase();
   let xs=Object.entries(CFB.p).filter(([,p])=>tab==="drafted"?p.drafted&&p.drafted.y>=yr:!p.drafted&&String(p.dclass)===tab);if(pos0!=="ALL")xs=xs.filter(([,p])=>p.pos===pos0);if(q)xs=xs.filter(([,p])=>(p.n+" "+p.school).toLowerCase().includes(q));
-  xs.sort(tab==="drafted"?(a,b)=>a[1].drafted.p-b[1].drafted.p:(a,b)=>(a[1].proj?a[1].proj.pick:999)-(b[1].proj?b[1].proj.pick:999));const top=xs.slice(0,10);if(!top.length)return h;
-  const box=`<section class="pan mt t10"><div class="row sp"><h2>Top 10 · ${tab==="drafted"?"drafted rookies":tab+" class"}</h2><span class="tag">${pos0==="ALL"?"All positions":pos0}</span></div><div class="t10g">${top.map(([id,p],i)=>`<button class="t10r" data-go="cfb-${id}"><span class="num">${i+1}</span>${pos(p.pos)}<span class="ell"><b>${esc(p.n)}</b> <span class="sub">${esc(p.school)}</span></span><span class="sub num">${tab==="drafted"?`${p.drafted.r}.${p.drafted.p}`:p.proj&&p.proj.rd?"Rd "+p.proj.rd:"D3"}</span></button>`).join("")}</div></section>`;
+  xs.sort(tab==="drafted"?(a,b)=>a[1].drafted.p-b[1].drafted.p:(a,b)=>dv225Cmp(a[1],b[1]));const top=xs.slice(0,10);if(!top.length)return h;
+  const box=`<section class="pan mt t10"><div class="row sp"><h2>Top 10 · ${tab==="drafted"?"drafted rookies":tab+" class"}</h2><span class="tag">${pos0==="ALL"?"All positions":pos0}</span></div><div class="t10g">${top.map(([id,p],i)=>`<button class="t10r" data-go="cfb-${id}"><span class="num">${i+1}</span>${pos(p.pos)}<span class="ell"><b>${esc(p.n)}</b> <span class="sub">${esc(p.school)}</span></span><span class="sub num">${tab==="drafted"?`${p.drafted.r}.${p.drafted.p}`:dv225(p)?"#"+dv225(p).all:"–"}</span></button>`).join("")}</div></section>`;
   let out=h;const rs=out.indexOf('<section class="pan mt"><div class="row sp"><h2>Risers</h2>');if(rs>=0)out=out.slice(0,rs)+box+out.slice(rs);else{const pn=out.indexOf('<section class="pan mt"><h2>Prospect news</h2>');const k=pn>=0?pn:out.indexOf('<section class="pan mt"><button class="dvr"');out=out.slice(0,k)+box+out.slice(k);}
   // drop the first 10 rows from the full list (they're in the box)
   let n=0;out=out.replace(/<button class="dvr"[\s\S]*?<\/button>(?=<button class="dvr"|<\/section>)/g,m=>(++n<=10?"":m));
@@ -10010,6 +10010,20 @@ bb199Of=(function(prev){return function(p,...r){const b=prev(p,...r);try{if(!b||
   const x=LIVE&&LIVE.proj&&LIVE.proj[p.id];let pj=x&&x.pts_half_ppr!=null?+x.pts_half_ppr:null;if(pj==null&&x&&x.pts_ppr!=null)pj=+x.pts_ppr-.5*(+x.rec||0);
   const f=pj!=null?bb222Feat(p,pj):null;if(!f)return b;const lg=c=>1/(1+Math.exp(-(c[0]+f.reduce((s,v,i)=>s+v*c[i+1],0))));
   return {...b,boom:lg(BB222.boom),bust:lg(BB222.bust),m222:1};}catch(e){return b;}};})(bb199Of);
+
+/* v225 (owner 2026-12-13): no projected NFL draft pick anywhere (x54 check: the score-based NFL pick missed badly on the
+   2016-23 classes). Prospects are ordered by the dynasty rookie board key (score x position weight, as the War Room):
+   dv225Key / dv225Cmp; dv225(p) = {all, pos, n} rank within his draft class; cached per CFB load + format. */
+function dv225SF(){return !S.fmt||S.fmt.qb==="sf";}
+function dv225Key(p){const PV=dv225SF()?{QB:1.05,RB:1,WR:1,TE:.8}:{QB:.7,RB:1,WR:1,TE:.8};return (p.score||50)*(PV[p.pos]||.8);}
+function dv225Cmp(a,b){return dv225Key(b)-dv225Key(a)||String(a.n).localeCompare(String(b.n));}
+const DV225={c:null,f:null,m:null};
+function dv225Ranks(){const sf=dv225SF();if(DV225.c===CFB&&DV225.f===sf&&DV225.m)return DV225.m;const m=new Map(),by={};
+  for(const p of Object.values(CFB.p)){if(p.drafted||!["QB","RB","WR","TE"].includes(p.pos))continue;(by[p.dclass]=by[p.dclass]||[]).push(p);}
+  for(const k in by){const xs=by[k].sort(dv225Cmp),pc={};xs.forEach((p,i)=>{pc[p.pos]=(pc[p.pos]||0)+1;m.set(p,{all:i+1,pos:pc[p.pos],n:xs.length});});}
+  DV225.c=CFB;DV225.f=sf;DV225.m=m;return m;}
+function dv225(p){try{return CFB&&p&&!p.drafted?dv225Ranks().get(p)||null:null;}catch(e){return null;}}
+function dv225Txt(p){const r=dv225(p);return r?`Dynasty rookie #${r.all} in the ${p.dclass} class · ${p.pos}${r.pos}`:"";}
 
 /* ===== boot ===== */
 function boot(){Object.keys(AGE).forEach(k=>delete AGE[k]);Object.assign(AGE,JSON.parse(JSON.stringify(AGE0)));S.ageSrc="standard age-curve priors";S.mode="snapshot";S.week=8;S.season=2026;buildSnapshot();buildOpp();S.fmt={type:"dynasty",qb:"sf"};S.leagues=[buildDemo()];selectLeague("demo");}
