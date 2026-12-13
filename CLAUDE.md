@@ -1363,6 +1363,18 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   Scout hub tiles (Devy Lab / War Room / Draft prep: "dynasty rookie rank"), GM/Home Scout tile, War Room board order and
   sub line, Devy Lab footnote ("NFL draft projections are paused until expert mock drafts are out"). build_cfb still
   writes p.proj (unused by the app). Revisit when free expert mock drafts exist (spring); x54 maps NFL pick -> SF rookie slot.
+- IG redesign (owner 2026-12-13, canvas "Hashmark Instagram redesign"; branch igredesign, merge into main was stopped by the
+  session's safety check, waiting for the owner): scripts/ig/series.js = one cover layout per series (dark weekly calls, light
+  proof/research, graphite injuries/devy, orange pins), inside slides (list/steps/text, 9 rows max, compact from 8), reel =
+  slides in a 9:16 frame + end card (ffmpeg xfade), cover.jpg = padded cover, story frames. Feed = one series post a day as a
+  reel shared to the feed: Sun proj (The Call), Mon tested (follower takes first, else next research topic; research.js),
+  Tue receipts, Wed breakout + histreel (Throwback cover on the animated reel), Thu startem (edges + matchups + best lineup;
+  lineup still saved for Tuesday), Fri injuries (Who's playing), Sat devy. coverOnly = keep reels2 animation, swap cover.
+  Pins: kinds pin-start / pin-record / pin-how (single images, post by hand). STORYK in make.js (news, sunday, early, recap,
+  streamers, spotlight, playoffs, lgrade, edges, matchups, lineup, twins, redraft, reportcard) = 1080x1920 story frames
+  (publish.js posts each frame); race + call reels go to the Reels tab only (REEL_FEED 0). verify.js knows startem and
+  story:<kind>. scripts/ig/FEED_PAUSED (on main) stops feed posts; stories run; delete it to resume. Test builds 2026-12-13:
+  every series kind passed in Actions (test=1) on live data.
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
 experience and not have started in a lineup that season; no keeper pick cost. Co-manages one team with another owner.
