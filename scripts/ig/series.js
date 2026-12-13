@@ -25,7 +25,7 @@ function frame(id,inner,footL,footR,tag){const [tg,th]=SER[id]||SER.call,t=TH[th
 .mut{color:${t.mut}}.acc{color:${t.accT}}h1{${G};letter-spacing:-.04em;line-height:.98}
 .rw{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:22px 0;border-bottom:2px solid ${t.line}}.rw:last-child{border:0}
 .rw b{display:block;font-size:40px;font-weight:700;letter-spacing:-.01em}.rw small{display:block;font-size:27px;font-weight:600;color:${t.mut};margin-top:4px}
-.rw .v{display:flex;gap:30px;align-items:baseline;flex:none}.rw .a{${G};font-size:54px;color:${t.accT}}.rw .b{font-size:32px;font-weight:600;color:${t.mut};min-width:92px;text-align:right}
+.rw.cp{padding:14px 0}.rw.cp b{font-size:34px}.rw.cp small{font-size:24px;margin-top:2px}.rw.cp .a{font-size:46px}.rw .v{display:flex;gap:30px;align-items:baseline;flex:none}.rw .a{${G};font-size:54px;color:${t.accT}}.rw .b{font-size:32px;font-weight:600;color:${t.mut};min-width:92px;text-align:right}
 .ch{display:flex;justify-content:flex-end;gap:30px;font-size:22px;font-weight:800;letter-spacing:2.6px;color:${t.mut};padding-bottom:8px}
 .tk{display:flex;gap:28px;align-items:flex-start;padding:26px 0;border-bottom:2px solid ${t.line}}.tk:last-child{border:0}.tk i{font-style:normal;flex:0 0 72px;height:72px;border-radius:50%;background:${t.acc};color:${th==='orange'?'#fff':'#fff'};display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800}
 .tk b{display:block;font-size:38px;font-weight:700}.tk small{display:block;font-size:29px;line-height:1.35;color:${t.mut};font-weight:500;margin-top:6px}
@@ -65,7 +65,7 @@ const C={
 // ---------- inside slides ----------
 const listSlide=(s,p)=>`<div style="${G};font-size:${p.h.length>26?60:68}px;letter-spacing:-1.6px;line-height:1.05;margin-bottom:${p.sub?8:20}px">${esc(p.h)}</div>${p.sub?`<div class="mut" style="font-size:30px;font-weight:600;margin-bottom:18px">${esc(p.sub)}</div>`:''}
   ${p.colA?`<div class="ch"><span class="acc">${esc(p.colA)}</span>${p.colB?`<span style="min-width:92px;text-align:right">${esc(p.colB)}</span>`:''}</div>`:''}
-  ${p.rows.slice(0,8).map(r=>`<div class="rw"><div style="min-width:0"><b>${esc(r.n)}</b>${r.m?`<small>${esc(r.m)}</small>`:''}</div><div class="v">${r.a!=null?`<span class="a">${esc(r.a)}</span>`:''}${r.b!=null?`<span class="b">${esc(r.b)}</span>`:''}</div></div>`).join('')}`;
+  ${p.rows.slice(0,9).map(r=>`<div class="rw${p.rows.length>7?' cp':''}"><div style="min-width:0"><b>${esc(r.n)}</b>${r.m?`<small>${esc(r.m)}</small>`:''}</div><div class="v">${r.a!=null?`<span class="a">${esc(r.a)}</span>`:''}${r.b!=null?`<span class="b">${esc(r.b)}</span>`:''}</div></div>`).join('')}`;
 const stepSlide=(s,p)=>`<div style="${G};font-size:72px;letter-spacing:-1.8px;line-height:1.02;margin-bottom:20px">${esc(p.h)}</div>${p.items.map((x,i)=>`<div class="tk"><i>${i+1}</i><div><b>${esc(x[0])}</b>${x[1]?`<small>${esc(x[1])}</small>`:''}</div></div>`).join('')}`;
 const textSlide=(s,p)=>`<div style="${G};font-size:72px;letter-spacing:-1.8px;line-height:1.02;margin-bottom:32px">${esc(p.h)}</div><div style="font-size:40px;line-height:1.45;font-weight:500">${p.html||esc(p.text)}</div>`;
 // series = {id, cover:{...}, footL, footR, slides:[{type:'list'|'steps'|'text', ...}]}
