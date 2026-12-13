@@ -63,7 +63,7 @@ if(process.env.IG_DEVY==='1'){try{await p.evaluate(()=>{if(typeof loadCfb==='fun
     return {season:+CFB.season,asof:CFB.asof,p:Object.values(CFB.p).filter(x=>!x.drafted&&['QB','RB','WR','TE'].includes(x.pos)).map(x=>{let o=null;try{o=dvOdds(x);}catch(e){}
       return {id:x.id,n:x.n,pos:x.pos,school:x.school,conf:x.conf||'',cls:typeof CLS==='function'?CLS(x.cls):'',dclass:x.dclass,score:x.score,trend:x.trend,odds:fin(o)?+o.toFixed(3):null,
         txt:fin(o)?dvOddsTxt(o,true):null,proj:x.proj||null,key:typeof keyLine==='function'?keyLine(x):'',projTxt:typeof projLine==='function'?projLine(x):'',stars:x.rec&&x.rec.stars||null,
-        use:x.use&&fin(x.use.overall)?x.use.overall:null,ppa:x.ppa&&fin(x.ppa.tot)?x.ppa.tot:null,ht:x.ht,wt:x.wt,comps:(x.comps||[]).slice(0,3)};})};});
+        use:x.use&&fin(x.use.overall)?x.use.overall:null,ppa:x.ppa&&fin(x.ppa.tot)?x.ppa.tot:null,ht:x.ht,wt:x.wt,comps:(x.comps||[]).slice(0,3),last:(x.seasons||[])[x.seasons.length-1]||null,m:x.m||null,bo:x.bo?{y:x.bo.y,txt:typeof CLS==='function'?CLS(x.bo.cls):''}:null,rec:x.rec?{stars:x.rec.stars||null,rank:x.rec.rank||null,cls:x.rec.cls||null}:null};})};});
 }catch(e){console.log('devy failed',e.message);}}
 if(FRESH){D.fresh=true;const J=JSON.parse(FRESH);D.status={};for(const [id,x] of Object.entries(J))if(x.team&&['QB','RB','WR','TE'].includes(x.position))D.status[id]=[x.injury_status||null,x.team,x.position,x.depth_chart_order||null,`${x.first_name} ${x.last_name}`,x.practice_participation||null,x.injury_body_part||null];}
 // K and D/ST: the demo league has no K/DST slots, so score them here from Sleeper's projections (same formula as the

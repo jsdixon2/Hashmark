@@ -1344,6 +1344,16 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
 - Props day-before test (improvement #2), 2026-12-12: props-asof sat run still got 429 "exceeded your request limit of 250
   requests" from OddsPapi (plan cap not reset); it committed an EMPTY bt/props_asof_sat.json.gz (0 fixtures). Rerun when
   the plan resets (or a different free props source is found); nothing to test until then.
+- Devy post rework (owner 2026-12-13: "worth targeting", more informative, why they're targets): scripts/ig/devy.js slides =
+  pos · school · class · height/weight, this season's stat line, up to 3 stats where he ranks in the top 25% of college
+  players at his position with 6+ games in cfb.json ("#1 of 321" / "top 4%"), breakout class, recruiting stars + national
+  rank, starter odds last; appdata exports last season, m, bo, rec. Checks: current-season stats, a top-25% stat each, no
+  NaN. x54 (backtest/x54_rookieslot.py -> x54_results.json): SF 12-team rookie drafts 2019-26 (bt/leagues.json.gz, 512
+  drafts): rookie pick ~ log(NFL pick) per position, fit 2019-23, held out 2024-26 MAE 2.22 picks for the top 12 (class
+  order by NFL pick 3.34), 3.70 vs 5.27 top 24; middle-half band 55%. NOT used: the app's projected NFL pick (build_cfb
+  score x positional value rule) graded on e23 rows 2016-23: rank corr .30 with the real pick; projected top 10 went #104
+  (median), projected 1st round 22 of 61 in round 1. The devy post no longer shows it; the app still does (Devy Lab
+  "Proj. Rd", War Room / Scout tile order): flagged to the owner, not changed.
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
 experience and not have started in a lineup that season; no keeper pick cost. Co-manages one team with another owner.
