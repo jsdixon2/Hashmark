@@ -14,8 +14,11 @@ def add(days, times, wf, **inp):
         for t in times.split(): S.append((d, t, wf, inp))
 A = "ig-auto.yml"; ST = "ig-story.yml"; SU = "ig-sunday.yml"
 # daily feed post + one retry 25 min later
+# owner 2026-12-13 redesign: one series post a day on the feed (Sun The Call, Mon We tested it, Tue Receipts, Wed Breakout watch
+# + Throwback reel, Thu Start 'em, Fri Who's playing, Sat Devy); playoffs (Mon) and edges (Sat) post as STORIES now (make.js
+# STORYK), matchups/research were folded into Start 'em / We tested it.
 for d, t, k in [(SUN, "09:47", "proj"), (MON, "12:47", "playoffs"), (TUE, "11:47", "receipts"), (WED, "11:47", "breakout"),
-                (THU, "11:47", "matchups"), (FRI, "12:47", "research"), (SAT, "11:47", "edges")]:
+                (SAT, "11:47", "edges")]:
     h, m = map(int, t.split(":")); r = f"{h + (m + 25) // 60:02d}:{(m + 25) % 60:02d}"
     add(d, f"{t} {r}", A, kind=k, test="0")
 add(TUE, "19:00 19:25 19:50", A, kind="streamers", test="0"); add(MON, "17:47 18:12", A, kind="reportcard", test="0"); add(WED, "17:47 18:12", A, kind="spotlight", test="0"); add(SAT, "15:47 16:12", A, kind="devy", test="0")  # proof.js: first Monday only; add(WED, "08:30", A, kind="streamers", test="0")
@@ -23,9 +26,9 @@ add(TUE, "19:00 19:25 19:50", A, kind="streamers", test="0"); add(MON, "17:47 18
 # (Monday, next unposted entry in asks.js), history story (Wednesday night), call-for-takes story (Thursday night),
 # comments -> "Takes to test" issue (Monday morning). extra.js / asks.js gate themselves by date and state.
 add(MON, "19:47 20:12", A, kind="monthly", test="0")   # make.js: days 8-14 twins, 15-21 redraft
-add(TUE, "13:47 14:12", A, kind="race", test="0"); add(MON, "15:47 16:12", A, kind="ask", test="0")
+add(TUE, "13:47 14:12", A, kind="race", test="0"); add(MON, "15:47 16:12", A, kind="tested", test="0")   # follower takes first, else the next research topic
 add(WED, "21:00 21:25", A, kind="histreel", test="0")   # owner 2026-12-07: history is a reel now (was a story)
-add(MON, "10:00 10:25", A, kind="call", test="0")      # the one big call from Sunday's recaps
+add(MON, "10:00 10:25", A, kind="call", test="0")      # the one big call from Sunday's recaps (Reels tab only since 2026-12-13)
 add(THU, "21:00 21:25", ST, kind="story-askprompt", test="0")   # call for takes (story)
 add(MON, "08:40", A, kind="takes", test="0")
 add(FRI, "20:47 21:12 21:37", A, kind="injuries", test="0"); add(SAT, "09:02", A, kind="injuries", test="0")   # not 09:17: news runs then and ig-auto keeps one pending run
@@ -34,7 +37,7 @@ add(FRI, "20:47 21:12 21:37", A, kind="injuries", test="0"); add(SAT, "09:02", A
 # both kinds still run by hand (dispatch ig-auto kind=picks / nflresults). Restore by uncommenting:
 # add(THU, "15:00 15:25", A, kind="picks", test="0"); add(TUE, "15:00 15:25", A, kind="nflresults", test="0")
 # weekly lineups: Thursday picks, Saturday check story (after the final injury report), Tuesday grade
-add(THU, "17:00 17:25", A, kind="lineup", test="0")
+add(THU, "17:00 17:25", A, kind="startem", test="0")   # top starts + defenses to attack + best lineup (lineup saved for Tuesday)
 add(SAT, "10:30 10:55", ST, kind="story-lineup", test="0")
 add(TUE, "09:30 09:55 10:20", A, kind="lgrade", test="0")
 add(ALL, " ".join(f"{h:02d}:17" for h in range(7, 23)), A, kind="news", test="0")

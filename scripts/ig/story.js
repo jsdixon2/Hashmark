@@ -91,7 +91,7 @@ function spotlight(){const L=[];const add=(d,re)=>{const dir=path.join(ROOT,d);i
   add('marketing/instagram',/^0[1-6]-.*\.png$/);add('marketing/instagram/drafts',/^\d\d-.*\.png$/);add('marketing/instagram/promo',/^01-promo\.png$/);
   const i=((STATE.spot||0)%L.length+L.length)%L.length,f=L[i];
   return {type:'spotlight',key:`story-${DATE}-${SLOT}`,spot:i+1,html:frame('data:image/png;base64,'+fs.readFileSync(f).toString('base64'),'What hashmark does','Free for your Sleeper leagues · link in bio'),checks:[C(L.length>=6,`${L.length} feature images to rotate`)],title:`Story: spotlight ${path.basename(f)}`};}
-function teaser(){const today=Object.entries(STATE.posted||{}).filter(([k,v])=>v&&v.img&&!/^story|^news|^launch/.test(k)&&new Date(v.t*1000).toLocaleDateString('en-CA',{timeZone:'America/New_York'})===DATE).sort((a,b)=>b[1].t-a[1].t)[0];
+function teaser(){const today=Object.entries(STATE.posted||{}).filter(([k,v])=>v&&v.img&&!v.story&&!/^story|^news|^launch/.test(k)&&new Date(v.t*1000).toLocaleDateString('en-CA',{timeZone:'America/New_York'})===DATE).sort((a,b)=>b[1].t-a[1].t)[0];
   if(!today)return null;return {type:'teaser',key:`story-${DATE}-${SLOT}`,html:frame(today[1].img,'New post','Tap our profile for the full post'),checks:[C(/^https:\/\/cdn\.hashmarkff\.com\/ig\//.test(today[1].img),`teases ${today[0]}`)],title:`Story: teaser for ${today[0]}`};}
 async function nightEdges(){if(!AD||!AD.edgesAll)return null;const S=await data('sched.json');const night=S.games.filter(g=>g.day===DATE&&g.time>='19:00'&&!g.final);if(!night.length)return null;
   const teams=new Set(night.flatMap(g=>[g.a,g.h]));const E=AD.edgesAll.filter(e=>teams.has(e.team)).slice(0,5);if(E.length<3)return null;const g=night[0];

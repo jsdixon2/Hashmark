@@ -11,8 +11,8 @@ const fs=require('fs'),path=require('path');
 const KIND=process.argv[2],DIR=process.argv[3];const PJ=path.join(DIR,'post.json');
 const post=JSON.parse(fs.readFileSync(PJ,'utf8'));if(post.none||post.dry)process.exit(0);
 const type=post.story?('story:'+(post.type||'')):KIND;
-const WEEK=new Set(['proj','edges','matchups','streamers','lineup','story:night','story:tot','story:kdst','story:lucheck']);
-const SEASON=new Set(['playoffs','breakout','spotlight','story:waivers']);
+const WEEK=new Set(['proj','edges','matchups','streamers','lineup','startem','story:edges','story:matchups','story:streamers','story:lineup','story:night','story:tot','story:kdst','story:lucheck']);
+const SEASON=new Set(['playoffs','breakout','spotlight','story:playoffs','story:spotlight','story:waivers']);
 // a past-tense post can name a few forward-looking players (history reel: this week's best boom odds): post.verify lists
 // exactly those names and post.verifyMode says which rule applies; nobody else in the post is checked
 const mode=post.verifyMode||(WEEK.has(type)?'week':SEASON.has(type)?'season':null);

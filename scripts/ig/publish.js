@@ -31,7 +31,8 @@ function parse(body){const m=body.match(/<!--\s*ig:(\{.*?\})\s*-->/s);if(!m)thro
       `<!-- CAPTION -->\n\`\`\`text\n${post.caption}\n\`\`\`\n<!-- /CAPTION -->\n\n<!-- ig:${JSON.stringify(meta)} -->\n`);return;}
   if(CMD==='post'){const P=parse(fs.readFileSync(A,'utf8'));let uid=(process.env.IG_USER_ID||'').trim();if(!uid){if(FB())throw new Error('IG_USER_ID is required with a Facebook-type token');uid=String((await call('GET','/me',{fields:'user_id'})).user_id);}
     if(P.caption.length>2200)throw new Error('caption is over 2,200 characters');let creation;
-    if(P.story){creation=(await call('POST',`/${uid}/media`,{image_url:P.images[0],media_type:'STORIES'})).id;}
+    if(P.story){for(const u of P.images.slice(0,-1)){const c0=(await call('POST',`/${uid}/media`,{image_url:u,media_type:'STORIES'})).id;await ready(c0);await publish(uid,c0);}   // multi-frame stories (owner 2026-12-13)
+      creation=(await call('POST',`/${uid}/media`,{image_url:P.images[P.images.length-1],media_type:'STORIES'})).id;}
     else if(P.images.length===1){creation=(await call('POST',`/${uid}/media`,{image_url:P.images[0],caption:P.caption})).id;}
     else{const kids=[];for(const u of P.images.slice(0,10)){const k=(await call('POST',`/${uid}/media`,{image_url:u,is_carousel_item:'true'})).id;await ready(k);kids.push(k);}
       creation=(await call('POST',`/${uid}/media`,{media_type:'CAROUSEL',children:kids.join(','),caption:P.caption})).id;}

@@ -108,7 +108,8 @@ async function histreel({C,STATE,wk,season,OUT,TAGS,posted,players,stats}){if(!w
     C(P.length>=3,`${P.length} panels: ${P.map(p=>p.h+' '+p.items.length).join(', ')}`),C(!/NaN|undefined|null|Infinity/.test(items),'no NaN/undefined in the panels'),
     C(!c||!c.pb||(c.pb.car===v('carries')),'play-by-play carries = box score carries'),C(!r.over.length,`layout fits (${r.over.join(',')||'ok'})`)];
   const thisWk=tie.length===3?`\n\nThis week (${wk}), best boom odds at ${pos} (Sleeper’s projection, healthy players): ${tie.map(x=>`${x.name} (${x.team} ${x.opp}) ${Math.round(x.boom*100)}%`).join(', ')}. A boom = ${pos==='TE'?'top-6':'top-12'} ${pos} week.`:'';
-  return {key,reel:true,hist:[id(g)],checks,html:[],title:`This week in fantasy history: week ${wk}, ${g[0]} ${g[1]}`,
+  const bl=String(bigLabel).split(' ');const series={id:'throwback',coverOnly:true,footL:'This week in fantasy history',cover:{year:String(g[0]),name:g[1],sub:`${pos} · ${tm} vs ${op} · Week ${wk}`,big:String(big),bigLab:bl.length>1?bl.slice(0,-1).join(' ')+'<br>'+bl[bl.length-1]:bl[0],small:`${ppr} PPR points`}};
+  return {key,reel:true,hist:[id(g)],checks,html:[],series,title:`This week in fantasy history: week ${wk}, ${g[0]} ${g[1]}`,
     verify:tie.map(x=>x.name),verifyMode:'week',
     caption:`This week in fantasy history: Week ${wk}, ${g[0]}. ${g[1]} (${pos}, ${tm}) vs ${op}: ${big} ${bigLabel}, ${f1(ppr)} PPR points.\n\n${fact}\n\n${P.filter(p=>p.h!=='Then and now'||true).map(p=>`${p.h}\n${p.items.filter(x=>!/boom odds/.test(x[0])).map(x=>`• ${x[0]} — ${x[1]}`).join('\n')}`).join('\n\n')}${thisWk}\n\nStats: nflverse (CC-BY 4.0): weekly stats, schedules and play-by-play since ${H.first}. Betting lines from nflverse schedules.\n\n${TAGS}`};}
 

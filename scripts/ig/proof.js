@@ -76,8 +76,11 @@ async function receipts({C,posted,season,wk}){const T2=require('./tpl.js');const
     <div><div style="font:700 36px I">${r[1]}</div><div style="font:500 28px/1.4 I;color:#A1A1A6;margin-top:6px">${r[2]}</div></div></div>`).join('')}</div>`});
   const checks=[C(L.w>=wk-1||!wk,`graded week ${L.w}, this week ${wk}`),C(L.n>=150,`${L.n} players graded`),C(L.hm>2&&L.hm<9&&L.sl>2&&L.sl<9,`average misses ${f2(L.hm)} / ${f2(L.sl)}`),
     C(won<=nw&&W.every(w=>w.n>=100),`season tally recounted: ${won} of ${nw}`),C(Math.abs(mh-ms)<1.5,'season gap plausible')];
+  const series={id:'receipts',footL:'Points per player · PPR',cover:{lead:`Week ${L.w}, graded`,h:weekWon?'Closer than Sleeper.':'Sleeper was closer.',ours:f2(L.hm),theirs:f2(L.sl),season:`Since week ${W[0].w}: closer in ${won} of ${nw} weeks`},
+    slides:[{type:'list',h:'Week by week',sub:'Average miss per player. Lower is better.',colA:'OURS',colB:'SLEEPER',rows:W.slice(-8).reverse().map(w=>({n:`Week ${w.w}`,m:w.hm<w.sl?'Hashmark closer':'Sleeper closer',a:f2(w.hm),b:f2(w.sl)}))},
+      {type:'steps',h:'No edits. No hindsight.',items:[['Locked at kickoff','Every projection is saved the moment its game starts and can’t be changed.'],['Checked against real stats','Each player’s final stat line, PPR scoring.'],['Posted every Tuesday','Good weeks and bad. If Sleeper wins, you’ll see it here.']]}]};
   const capHead=won===nw?`${cap(word(nw))} weeks, ${word(won)} wins.`:weekWon?`Week ${L.w}: a win.`:`Week ${L.w}: a miss, and it stays on the record.`;
-  return {key,checks,title:`Week ${L.w}: we keep score`,html:[s1,s2,s3],weekly:{w:L.w,hm:L.hm,sl:L.sl},
+  return {key,checks,series,title:`Week ${L.w}: we keep score`,html:[s1,s2,s3],weekly:{w:L.w,hm:L.hm,sl:L.sl},
     caption:`${capHead} Week ${L.w}, our projections missed players’ real scores by ${f2(L.hm)} points on average (Sleeper’s projection: ${f2(L.sl)}).\n\nSince week ${W[0].w}: closer in ${won} of ${nw} weeks, ${f2(mh)} vs ${f2(ms)} points per player.\n\nHow we grade: every projection is locked the moment its game kicks off, then checked against the player’s final stat line (PPR, ${N.toLocaleString('en-US')} players so far). Posted every Tuesday, good weeks and bad.\n\nWe keep score. Free for your Sleeper leagues: link in bio.\n\n${T2.TAGS2}`};}
 
 // story: our biggest misses of the latest graded week, with what happened
