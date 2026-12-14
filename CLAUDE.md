@@ -1388,6 +1388,11 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   nopass/fgonly/outgained/turnovers/scoredlost/nonqb, key weird-<id>; fumbles counted on pass/run plays only; non-QB passers
   = ids.csv position != QB with < 60 career attempts; add topics by extending the script and rerunning it), `league` 4th
   Monday via kind monthly (themes managers/draftday/groupchat in fun.js). No auto replies to the comments these ask for.
+- IG fun ideas, owner review 2026-12-14 (mockups in the session only): NOT wanted: story stickers (poll/bracket/slider),
+  playoff survival kit, horoscopes. BOOKMARKED for the offseason: "Rules to steal" (owner wants better rule recommendations
+  first). Liked so far: Name the team, Finish the five, Rank the pain, Would you rather, Draft it back, One stat, Blind
+  resume, Hot take court (needs new wording, not guilty/not guilty), $10 lineup, Mount Rushmore, Tell me without telling me,
+  The trade you regret. One stat and Blind resume must rotate players every week (generated from tm.json, no repeats).
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
 experience and not have started in a lineup that season; no keeper pick cost. Co-manages one team with another owner.
