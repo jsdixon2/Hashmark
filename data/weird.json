@@ -1,0 +1,258 @@
+{
+"built": "2026-12-14T16:01Z",
+"src": "nflverse play-by-play, regular season 1999+",
+"T": [
+{
+"id": "nopass",
+"lead": "Week 13, 2021 \u00b7 Patriots at Bills",
+"big": "2",
+"bigLab": "completions.",
+"h": "They won.",
+"sub": "2 of 3 passing for 19 yards. Final: 14\u201310.",
+"list": "Wins with almost no passing",
+"colA": "PASS YDS",
+"colB": "SCORE",
+"rows": [
+{
+"n": "Patriots at Bills, 2021",
+"m": "2 of 3 passing",
+"a": "19",
+"b": "14\u201310"
+},
+{
+"n": "Browns at Bills, 2009",
+"m": "2 of 18 passing",
+"a": "23",
+"b": "6\u20133"
+},
+{
+"n": "Panthers at Falcons, 2006",
+"m": "4 of 10 passing",
+"a": "32",
+"b": "10\u20133"
+},
+{
+"n": "Texans at Raiders, 2006",
+"m": "7 of 19 passing",
+"a": "32",
+"b": "23\u201314"
+},
+{
+"n": "Texans at Steelers, 2002",
+"m": "3 of 14 passing",
+"a": "33",
+"b": "24\u20136"
+}
+]
+},
+{
+"id": "fgonly",
+"lead": "Week 10, 2007 \u00b7 Bengals at Ravens",
+"big": "7",
+"bigLab": "field goals.<br>No touchdowns.",
+"h": "They won.",
+"sub": "Every point came off the kicker\u2019s foot. Final: 21\u20137.",
+"list": "Won without a touchdown",
+"colA": "FGS",
+"colB": "SCORE",
+"rows": [
+{
+"n": "Bengals at Ravens, 2007",
+"m": "all points from field goals",
+"a": "7",
+"b": "21\u20137"
+},
+{
+"n": "Washington vs Giants, 2024",
+"m": "all points from field goals",
+"a": "7",
+"b": "21\u201318"
+},
+{
+"n": "Rams vs Broncos, 2006",
+"m": "all points from field goals",
+"a": "6",
+"b": "18\u201310"
+},
+{
+"n": "Cowboys vs Washington, 2011",
+"m": "all points from field goals",
+"a": "6",
+"b": "18\u201316"
+},
+{
+"n": "Ravens at Lions, 2013",
+"m": "all points from field goals",
+"a": "6",
+"b": "18\u201316"
+}
+]
+},
+{
+"id": "outgained",
+"lead": "Week 17, 2000 \u00b7 Ravens vs Jets",
+"big": "380",
+"bigLab": "more yards<br>for the other team.",
+"h": "They still won.",
+"sub": "144 yards to 524. Final: 34\u201320.",
+"list": "Most outgained winners",
+"colA": "OUTGAINED",
+"colB": "SCORE",
+"rows": [
+{
+"n": "Ravens vs Jets, 2000",
+"m": "144 yards to 524",
+"a": "380",
+"b": "34\u201320"
+},
+{
+"n": "Texans at Steelers, 2002",
+"m": "48 yards to 422",
+"a": "374",
+"b": "24\u20136"
+},
+{
+"n": "Dolphins vs Rams, 2020",
+"m": "147 yards to 471",
+"a": "324",
+"b": "28\u201317"
+},
+{
+"n": "Buccaneers vs Eagles, 2006",
+"m": "196 yards to 506",
+"a": "310",
+"b": "23\u201321"
+},
+{
+"n": "Titans vs Jaguars, 2006",
+"m": "99 yards to 397",
+"a": "298",
+"b": "24\u201317"
+}
+]
+},
+{
+"id": "turnovers",
+"lead": "Week 12, 2000 \u00b7 Titans vs Browns",
+"big": "7",
+"bigLab": "turnovers.",
+"h": "They won anyway.",
+"sub": "4 interceptions, 3 lost fumbles. Final: 24\u201310.",
+"list": "Most giveaways in a win",
+"colA": "TURNOVERS",
+"colB": "SCORE",
+"rows": [
+{
+"n": "Titans vs Browns, 2000",
+"m": "4 INT \u00b7 3 lost fumbles",
+"a": "7",
+"b": "24\u201310"
+},
+{
+"n": "Cowboys at Bills, 2007",
+"m": "5 INT \u00b7 1 lost fumble",
+"a": "6",
+"b": "25\u201324"
+},
+{
+"n": "Bears at Cardinals, 2006",
+"m": "4 INT \u00b7 2 lost fumbles",
+"a": "6",
+"b": "24\u201323"
+},
+{
+"n": "Jaguars vs Browns, 2010",
+"m": "4 INT \u00b7 2 lost fumbles",
+"a": "6",
+"b": "24\u201320"
+},
+{
+"n": "Falcons vs Cardinals, 2012",
+"m": "5 INT \u00b7 1 lost fumble",
+"a": "6",
+"b": "23\u201319"
+}
+]
+},
+{
+"id": "scoredlost",
+"lead": "Week 11, 2018 \u00b7 Chiefs at Rams",
+"big": "51",
+"bigLab": "points scored.",
+"h": "They lost.",
+"sub": "Final: 51\u201354.",
+"list": "Most points in a loss",
+"colA": "POINTS",
+"colB": "SCORE",
+"rows": [
+{
+"n": "Chiefs at Rams, 2018",
+"m": "lost by 3",
+"a": "51",
+"b": "51\u201354"
+},
+{
+"n": "Giants at Saints, 2015",
+"m": "lost by 3",
+"a": "49",
+"b": "49\u201352"
+},
+{
+"n": "Browns at Bengals, 2004",
+"m": "lost by 10",
+"a": "48",
+"b": "48\u201358"
+},
+{
+"n": "Cowboys vs Broncos, 2013",
+"m": "lost by 3",
+"a": "48",
+"b": "48\u201351"
+},
+{
+"n": "Saints vs 49ers, 2019",
+"m": "lost by 2",
+"a": "46",
+"b": "46\u201348"
+}
+]
+},
+{
+"id": "nonqb",
+"lead": "Trick plays since 1999",
+"big": "7",
+"bigLab": "touchdown<br>passes.",
+"h": "LaDainian Tomlinson",
+"sub": "A running back, with 7 touchdown passes.",
+"list": "Most TD passes by a non-quarterback",
+"colA": "TD PASSES",
+"rows": [
+{
+"n": "LaDainian Tomlinson",
+"m": "running back",
+"a": "7"
+},
+{
+"n": "Antwaan Randle El",
+"m": "wide receiver",
+"a": "6"
+},
+{
+"n": "Mohamed Sanu",
+"m": "wide receiver",
+"a": "4"
+},
+{
+"n": "Derrick Henry",
+"m": "running back",
+"a": "4"
+},
+{
+"n": "Clinton Portis",
+"m": "running back",
+"a": "3"
+}
+]
+}
+]
+}

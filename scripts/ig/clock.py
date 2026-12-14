@@ -25,7 +25,7 @@ add(TUE, "19:00 19:25 19:50", A, kind="streamers", test="0"); add(MON, "17:47 18
 # owner 2026-12-06: monthly twins (2nd Monday) and rookie re-draft (3rd Monday), weekly race reel (Tuesday), you ask we test
 # (Monday, next unposted entry in asks.js), history story (Wednesday night), call-for-takes story (Thursday night),
 # comments -> "Takes to test" issue (Monday morning). extra.js / asks.js gate themselves by date and state.
-add(MON, "19:47 20:12", A, kind="monthly", test="0")   # make.js: days 8-14 twins, 15-21 redraft
+add(MON, "19:47 20:12", A, kind="monthly", test="0")   # make.js: days 8-14 twins, 15-21 redraft, 22-28 league (The league)
 add(TUE, "13:47 14:12", A, kind="race", test="0"); add(MON, "15:47 16:12", A, kind="tested", test="0")   # follower takes first, else the next research topic
 add(WED, "21:00 21:25", A, kind="histreel", test="0")   # owner 2026-12-07: history is a reel now (was a story)
 add(MON, "10:00 10:25", A, kind="call", test="0")      # the one big call from Sunday's recaps (Reels tab only since 2026-12-13)
@@ -37,7 +37,8 @@ add(FRI, "20:47 21:12 21:37", A, kind="injuries", test="0"); add(SAT, "09:02", A
 # both kinds still run by hand (dispatch ig-auto kind=picks / nflresults). Restore by uncommenting:
 # add(THU, "15:00 15:25", A, kind="picks", test="0"); add(TUE, "15:00 15:25", A, kind="nflresults", test="0")
 # weekly lineups: Thursday picks, Saturday check story (after the final injury report), Tuesday grade
-add(THU, "17:00 17:25", A, kind="startem", test="0")   # top starts + defenses to attack + best lineup (lineup saved for Tuesday)
+add(THU, "17:00 17:25", A, kind="startem", test="0")
+add(THU, "18:47 19:12", A, kind="guess", test="0"); add(SAT, "13:47 14:12", A, kind="weird", test="0")   # owner 2026-12-14 fun series (scripts/ig/fun.js)   # top starts + defenses to attack + best lineup (lineup saved for Tuesday)
 add(SAT, "10:30 10:55", ST, kind="story-lineup", test="0")
 add(TUE, "09:30 09:55 10:20", A, kind="lgrade", test="0")
 add(ALL, " ".join(f"{h:02d}:17" for h in range(7, 23)), A, kind="news", test="0")

@@ -1380,6 +1380,14 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   (publish.js posts each frame); race + call reels go to the Reels tab only (REEL_FEED 0). verify.js knows startem and
   story:<kind>. scripts/ig/FEED_PAUSED (on main) stops feed posts; stories run; delete it to resume. Test builds 2026-12-13:
   every series kind passed in Actions (test=1) on live data.
+- Fun series (owner 2026-12-14 "schedule that"; scripts/ig/fun.js, series.js covers guess/weird/league, all feed reels):
+  `guess` Thu 6:47 pm ET (Guess the career: retired QB/RB/WR/TE, rookie 1999+, last season <= tm.json last-1, 6+ seasons,
+  top 40 career PPR per position, position rotates by week, key guess-<tm.json P index>; seasons 6 per slide, clues rookie
+  season / college / teams, answer last; nflverse totals can differ from official by a few yards, caption says so),
+  `weird` Sat 1:47 pm (Weird but true: data/weird.json from scripts/build_weird.py on pbp 1999+ in /tmp/hm_dl, topics
+  nopass/fgonly/outgained/turnovers/scoredlost/nonqb, key weird-<id>; fumbles counted on pass/run plays only; non-QB passers
+  = ids.csv position != QB with < 60 career attempts; add topics by extending the script and rerunning it), `league` 4th
+  Monday via kind monthly (themes managers/draftday/groupchat in fun.js). No auto replies to the comments these ask for.
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
 experience and not have started in a lineup that season; no keeper pick cost. Co-manages one team with another owner.
