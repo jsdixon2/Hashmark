@@ -1308,6 +1308,11 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   (weekday poll gap 30 min), 9 ahead 2h+ (Thursday "won't play"/"expected to play" before Friday designations), 7 after
   Sleeper. Rerun Monday 2026-12-14 for Sunday (5-min polls, 11am-1pm inactives window): build an "early word" line only
   if reporters regularly beat Sleeper by 15+ min.
+  Rerun 2026-12-14 (Fri-Sun, 93 changes, 64 with a status-worded post): Sunday 56 changes, 35 matched, median lead 17 min,
+  4 after Sleeper. Sunday 11am-1pm inactives window n 12: median 21, 8 of 12 15+ min ahead, but 2 of those were 18-31 h
+  (Friday/Saturday "won't play" posts); same-day leads 15-237 min in 6 of 12. Leads are vs our 5-min Sunday poll (~2-3
+  min generous to Bluesky). Matching = name + status wording, not checked that the post says the same status. One Sunday,
+  small n: nothing built; owner decides.
 - v221 (owner 2026-12-12): Matchup page and the read-only League > Matchups game view show "8–5 · 3rd of 10 · 1st in
   <division>" under each team name (`mh221`, standing() as My teams; hidden on the built-in demo). QA scripts/qa/v221_test.js.
 - v222 (x52, owner "run all that improve the app"): QB boom/bust odds = x31 definitions + game total, own implied total,
