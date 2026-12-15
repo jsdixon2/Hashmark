@@ -1417,6 +1417,18 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   prompt keyed (no repeats). make.js ONCE guard: guess/weird/nameteam/onestat/truth/blind/five/fan skip when a key of
   that series was posted in the last 12 h (retries would otherwise post the next item). Test a format directly:
   IG_TEST=1 IG_STATE=/dev/null node scripts/ig/make.js fan-<fmt> <dir>. Rate the trade (real archive trades) not built yet.
+- Comment games (owner 2026-12-14: "I will handle replies on my own, you handle the rest. If someone wins a guess, notify me"):
+  NO automatic replies, likes or DMs. Posts with a game (post.json `game`: guess/onestat/five {type name, ans}, nameteam
+  {teamyear}, nameyear {year}, prime {score: a,h,day,time}, blind/whohad/twotruths/wyr {pick}, truth {vote}, pain {order})
+  are registered by auto.sh in private state.games with the media id. scripts/ig/winners.js (ig-winners.yml, hourly :08 via
+  clock.py; test=1 prints counts only; seed input registers a post made outside auto.sh, used for MNF PIT-JAX 2026-12-14):
+  first correct comment for name/teamyear/year (full name, or last name alone/after a filler word), closest score posted
+  before kickoff once sched.json is final (wrong winner last, then distance, a named right winner breaks ties), one vote
+  per account for pick/vote/order (closed after 20 h, truth 48 h). Winner -> issue "Winner: <post>" (label ig-winner,
+  assigned) with a MASKED handle, time and comment text (@mentions stripped); handles live only in private state
+  (games[k].win, shout). Story story-winners daily 11:15 ET (story.js winners(): state.shout from the last 26 h, max 4;
+  P.quiet: no STORYB64 in tests and no approval issue when a check fails). Truth tally (5+ votes) opens Monday's tested
+  caption (make.js). Logs print counts only. Hand-approved posts (/post) are not registered.
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
 experience and not have started in a lineup that season; no keeper pick cost. Co-manages one team with another owner.
