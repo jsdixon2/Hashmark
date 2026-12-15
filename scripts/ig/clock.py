@@ -38,6 +38,7 @@ add(FRI, "20:47 21:12 21:37", A, kind="injuries", test="0"); add(SAT, "09:02", A
 # add(THU, "15:00 15:25", A, kind="picks", test="0"); add(TUE, "15:00 15:25", A, kind="nflresults", test="0")
 # weekly lineups: Thursday picks, Saturday check story (after the final injury report), Tuesday grade
 add(THU, "17:00 17:25", A, kind="startem", test="0")
+add(ALL, "11:30 17:15 18:00", A, kind="prime", test="0")   # primetime spotlight: next unposted night/Saturday game today (scripts/ig/prime.js)
 add(THU, "18:47 19:12", A, kind="guess", test="0"); add(SAT, "13:47 14:12", A, kind="weird", test="0")   # owner 2026-12-14 fun series (scripts/ig/fun.js)   # top starts + defenses to attack + best lineup (lineup saved for Tuesday)
 add(SAT, "10:30 10:55", ST, kind="story-lineup", test="0")
 add(TUE, "09:30 09:55 10:20", A, kind="lgrade", test="0")
@@ -56,6 +57,7 @@ add(SUN, " ".join(f"{h:02d}:{m:02d}" for h in range(15, 24) for m in (5, 20, 35,
 add(MON, " ".join(f"{h:02d}:{m:02d}" for h in range(0, 2) for m in (5, 20, 35, 50)), SU, kind="recap", test="0")
 # data the posts depend on
 add([TUE, FRI], "08:05", "drift.yml")
+add([TUE, FRI], "09:40", "h2h.yml")  # head-to-head archive for the primetime spotlight (scripts/build_h2h.py)
 add([TUE, FRI], "09:23", "injprof.yml")  # injury profiles for the player card (scripts/build_injprof.py)  # model drift alert (scripts/drift_check.py)
 add(ALL, "10:05 18:05", "avail-audit.yml"); add(SUN, "12:40", "avail-audit.yml")   # app recommends only players expected to play (scripts/qa/avail_audit.js)
 add([TUE], "11:13", "rostered.yml"); add([SAT], "07:13", "rostered.yml")

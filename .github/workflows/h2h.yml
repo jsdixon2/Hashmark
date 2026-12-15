@@ -1,0 +1,26 @@
+name: h2h
+# Head-to-head archive for the IG primetime spotlight (scripts/build_h2h.py -> bt/nfl/h2h.json.gz, games since 1999 with top
+# player lines). Dispatched by ig-clock (Tue + Fri 9:40 am ET, after Monday/Thursday games) or by hand; cron is a backup.
+on:
+  schedule: [{cron: "40 15 * * 3"}]
+  workflow_dispatch: {}
+permissions: {contents: write}
+concurrency: {group: data-h2h, cancel-in-progress: false}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/hm_dl
+          key: h2h-${{ github.run_id }}
+          restore-keys: h2h-
+      - run: python3 scripts/build_h2h.py
+      - run: |
+          python3 -c "import json,gzip;d=json.load(gzip.open('bt/nfl/h2h.json.gz','rt'));n=sum(len(v) for v in d['P'].values());assert n>7000, n"
+          git config user.name hashmark-bot; git config user.email bot@users.noreply.github.com
+          git add bt/nfl/h2h.json.gz; git diff --staged --quiet && exit 0
+          git commit -q -m "head-to-head archive (bt/nfl/h2h.json.gz)"
+          for i in 1 2 3 4; do git pull --rebase -q -X theirs origin main && git push && exit 0; git rebase --abort 2>/dev/null; sleep 6; done; exit 1

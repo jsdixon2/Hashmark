@@ -14,6 +14,7 @@ const TH={dark:{bg:'#0B0B0C',fg:'#FFFFFF',mut:'#A1A1A6',line:'rgba(255,255,255,.
   orange:{bg:'#E85A0C',fg:'#FFFFFF',mut:'rgba(255,255,255,.88)',line:'rgba(255,255,255,.38)',acc:'#111111',accT:'#111111',mk:'#FFFFFF',card:'rgba(0,0,0,.12)',inv:'#111111'}};
 const SER={call:['THE CALL','dark'],startem:['START ’EM','dark'],playing:['WHO’S PLAYING','graphite'],tested:['WE TESTED IT','light'],receipts:['RECEIPTS','light'],
   throwback:['THROWBACK','dark'],breakout:['BREAKOUT WATCH','dark'],devy:['DEVY','graphite'],pin:['START HERE','orange'],record:['OUR RECORD','light'],how:['HOW TO START','dark'],
+  prime:['PRIMETIME','dark'],
   guess:['GUESS THE CAREER','dark'],weird:['WEIRD BUT TRUE','graphite'],league:['THE LEAGUE','light']};
 const MARK=(fg,bar)=>`<svg width="44" height="44" viewBox="10 10 80 80" aria-hidden="true"><rect x="12" y="44.5" width="76" height="11" rx="5.5" fill="${fg}"/>${[[20,12.5],[66,12.5],[20,60.5],[66,60.5]].map(([x,y])=>`<rect x="${x}" y="${y}" width="14" height="27" rx="3" fill="${bar}"/>`).join('')}</svg>`;
 const G=`font-family:G;font-weight:700`;
@@ -63,6 +64,9 @@ const C={
   record:d=>`<div class="acc" style="font-size:30px;font-weight:800;letter-spacing:3.2px">EVERY CALL IS GRADED</div><div style="${G};font-size:208px;line-height:.9;letter-spacing:-8px;margin-top:36px">${esc(d.big)}</div>
     <div style="font-size:48px;line-height:1.3;font-weight:600;margin-top:36px">${esc(d.sub)}</div><div class="mut" style="display:flex;flex-direction:column;gap:20px;margin-top:52px;font-size:34px;font-weight:600">${d.lines.map(l=>`<span>${esc(l)}</span>`).join('')}</div>`,
   how:()=>{const t=th('how');return `<h1 style="font-size:116px">Set up in <span class="acc">10 seconds.</span></h1><div style="display:flex;flex-direction:column;gap:36px;margin-top:64px">${['Go to hashmarkff.com','Type your Sleeper username','See every move for every league'].map((s,i)=>`<div style="display:flex;gap:32px;align-items:center"><b style="width:88px;height:88px;border-radius:50%;background:${t.acc};display:flex;align-items:center;justify-content:center;font-size:40px;flex:none">${i+1}</b><span style="font-size:44px;font-weight:600">${s}</span></div>`).join('')}</div>`;},
+  prime:d=>`<div class="mut" style="font-size:38px;font-weight:600">${esc(d.lead)}</div>
+    <div class="acc" style="${G};font-size:${String(d.big).length>5?240:300}px;line-height:.85;letter-spacing:-12px;margin-top:14px">${esc(d.big)}</div>
+    <h1 style="font-size:104px;margin-top:30px">${d.h}</h1><div class="mut" style="font-size:38px;font-weight:600;margin-top:28px">${esc(d.sub)}</div>`,
   guess:d=>`<div class="mut" style="font-size:40px;font-weight:600">${esc(d.lead)}</div>
     <div style="display:flex;align-items:center;gap:44px;margin-top:20px"><span class="acc" style="${G};font-size:400px;line-height:.8;letter-spacing:-12px">?</span><h1 style="font-size:118px">${d.h}</h1></div>
     <div style="display:flex;gap:24px;margin-top:48px">${d.tiles.map(([v,l])=>`<div style="flex:1;padding:32px;border-radius:36px;background:${th('guess').card}"><div style="${G};font-size:${v.length>6?72:84}px;line-height:1">${esc(v)}</div><div class="mut" style="font-size:28px;font-weight:700;margin-top:12px">${esc(l)}</div></div>`).join('')}</div>

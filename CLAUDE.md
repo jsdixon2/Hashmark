@@ -1393,6 +1393,18 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   first). Liked so far: Name the team, Finish the five, Rank the pain, Would you rather, Draft it back, One stat, Blind
   resume, Hot take court (needs new wording, not guilty/not guilty), $10 lineup, Mount Rushmore, Tell me without telling me,
   The trade you regret. One stat and Blind resume must rotate players every week (generated from tm.json, no repeats).
+- Primetime spotlight (owner 2026-12-14 "build it all", first manual post Steelers at Jaguars MNF wk 14,
+  marketing/instagram/primetime/): kind `prime` (scripts/ig/prime.js, series cover `prime`), clock daily 11:30/17:15/18:00 ET:
+  next unposted game TODAY kicking off later (Thu/Mon/other weekdays from 4 pm, Sunday from 7 pm, any Saturday), key
+  prime-<season>-<wk>-<away>-<home>. Slides: cover (regular-season series since 1999 + playoffs), head to head (records, each
+  team at home, streak, average score), last 5 meetings, craziest meeting (facts() score: playoffs, OT, 55+ points, upset by
+  spread_line, 5+ turnovers, 400 pass / 150 rush / 150 rec / 35 PPR; "most points" only when it is the series max), series
+  records (biggest win, most points, best passing/rushing/receiving game since 2006), then and now (best PPR game per team
+  since 2006 + tonight's top Sleeper PPR projection, healthy, 8+; post.verify checks only those current names), your call.
+  Data bt/nfl/h2h.json.gz from scripts/build_h2h.py (nflverse games.csv + stats_player_week; codes OAK->LV, SD->LAC,
+  STL->LA; h2h.yml Tue+Fri 9:40 via clock). nflverse player lines miss yards in old seasons (Corey Dillon 2000: 251 vs
+  official 278), hence player records only from 2006 and the caption note. No city names (franchises moved): "at home".
+  Test: IG_PRIME_NOW='{"date":"2026-12-17","hm":"17:00"}' IG_TEST=1 IG_STATE=/dev/null node scripts/ig/make.js prime <dir>.
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
 experience and not have started in a lineup that season; no keeper pick cost. Co-manages one team with another owner.
