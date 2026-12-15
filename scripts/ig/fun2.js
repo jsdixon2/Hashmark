@@ -29,7 +29,7 @@ function onestat(posted,TAGS,wkNo){const T=TM();
     const other=pos==='QB'?(f==='ryd'?`${n0(a[5])} passing yards, ${a[6]} TD passes`:f==='pyd'?`${a[6]} TD passes, ${a[7]} interceptions`:`${n0(a[5])} passing yards`)
       :pos==='RB'?(f==='ryd'?`${a[10]} rushing TDs, ${a[11]} catches`:`${n0(a[9])} rushing yards`):`${a[11]} catches, ${n0(a[12])} yards, ${a[13]} TD`.replace(new RegExp(`^${a[F[f]]} catches, `),'');
     const clues=[[`A ${POSN[pos]}. That year he also had ${other}.`,''],[`He played for the ${team}.`,''],col?[`College: ${col}`,'']:[`He was in his ${ordinal(Object.keys(T.S[x.p]).filter(y=>+y<=x.y).length)} season.`,'']];
-    return {key:`onestat-${x.p}-${x.y}`,title:`One stat: ${nm(T,x.p)} ${x.y}`,html:[],checks:[C(!posted(`onestat-${x.p}-${x.y}`),'not posted yet'),C(x.v>0&&rank<=25,`#${rank} since ${MIN}`)],
+    return {key:`onestat-${x.p}-${x.y}`,title:`One stat: ${nm(T,x.p)} ${x.y}`,html:[],game:{type:'name',ans:[nm(T,x.p)],year:x.y},checks:[C(!posted(`onestat-${x.p}-${x.y}`),'not posted yet'),C(x.v>0&&rank<=25,`#${rank} since ${MIN}`)],
       series:{id:'onestat',footL:'Comment the player and the year',cover:{lead:'One number. Name the player.',big:n0(x.v),h:`${cap(lab)}.<br>One season.`,sub:`The #${rank} season by a ${POSN[pos]} since ${MIN}. Comment the player and the year.`},
         slides:[{type:'steps',h:'Clues',items:clues},{type:'text',h:'It was…',html:ans(`${nm(T,x.p)}, ${x.y}`,`${team}. ${n0(x.v)} ${lab}.<br><br><span class="mut">How many clues did you need?</span>`)}]},
       caption:`One stat 🏈\n\n${n0(x.v)} ${lab} in one season. Name the player and the year. Clues inside, answer at the end.\n\nStats: nflverse, regular season since ${MIN}.\n\n${TAGS}`};}
@@ -55,7 +55,7 @@ function blind(posted,TAGS,wkNo){const T=TM();const ORD=['WR','RB','QB','TE'];
     const longer=A.car>B.car?A:B,other=longer===A?B:A,L=longer===A?'A':'B';const cl=x=>(T.P[x.p][2]||'').split(';')[0].trim();
     const carTxt=x=>`${x.yy.length} seasons · ${n0(x.car)} career ${pos==='QB'?'passing':pos==='RB'?'rushing':'receiving'} yards`;
     const box=(lbl,x)=>`<div style="flex:1;padding:32px;border-radius:36px;background:rgba(255,255,255,.08)"><div style="font-family:G;font-weight:700;font-size:48px">Player ${lbl}</div><div class="mut" style="font-size:30px;font-weight:600;margin-top:10px">${desc(x)}</div></div>`;
-    return {key,title:`Blind résumé: ${nm(T,A.p)} vs ${nm(T,B.p)}`,html:[],checks:[C(!posted(key),'not posted yet'),C(best.d<=.25,'first three seasons within 25%')],
+    return {key,title:`Blind résumé: ${nm(T,A.p)} vs ${nm(T,B.p)}`,html:[],game:{type:'pick',opts:['A','B'],ans:L},checks:[C(!posted(key),'not posted yet'),C(best.d<=.25,'first three seasons within 25%')],
       series:{id:'blind',footL:'Stats: first three NFL seasons',cover:{lead:`Two ${POSN[pos]}s. First three seasons.`,h:'Same start.<br>Who kept going?',hs:116,extra:`<div style="display:flex;gap:20px;margin-top:44px">${box('A',A)}${box('B',B)}</div>`},
         slides:[{type:'steps',h:'One clue each',items:[[`Player A: rookie year ${A.yy[0]}${cl(A)?`, ${cl(A)}`:''}`,''],[`Player B: rookie year ${B.yy[0]}${cl(B)?`, ${cl(B)}`:''}`,'']]},
           {type:'text',h:'Comment A or B',html:`Which one finished with ${n0(longer.car)} career ${pos==='QB'?'passing':pos==='RB'?'rushing':'receiving'} yards?<br><br><span class="mut">Answer on the next slide.</span>`},
@@ -74,7 +74,7 @@ function five(posted,TAGS,wkNo){const T=TM();
     const fmt=v=>f==='pts'?v.toFixed(1):n0(v);
     const rows=top.map((z,i)=>i===hid?{n:'? ? ?',m:'Who is it?',a:'?'}:{n:`${nm(T,z.p)} · ${z.y}`,m:teamOf(T,z.p,z.y),a:fmt(z.v)});
     const col=(T.P[x.p][2]||'').split(';')[0].trim();
-    return {key,title:`Finish the five: ${h}`,html:[],checks:[C(!posted(key),'not posted yet'),C(rows.length===5,'five rows')],
+    return {key,title:`Finish the five: ${h}`,html:[],game:{type:'name',ans:[nm(T,x.p)],year:x.y},checks:[C(!posted(key),'not posted yet'),C(rows.length===5,'five rows')],
       series:{id:'five',footL:`Regular season, ${MIN} to today`,cover:{lead:`${h}, since ${MIN}`,h:`Five seasons.<br>We’ll show <span class="acc">four.</span>`,hs:124,sub:'Name the one we hid.'},
         slides:[{type:'list',h,sub:`Since ${MIN}`,colA:lab.toUpperCase().split(' ').pop(),rows},
           {type:'steps',h:'Clues',items:[[`${fmt(x.v)} ${lab} in ${x.y}`,''],[`He played for the ${teamOf(T,x.p,x.y)}`,''],col?[`College: ${col}`,'']:[`A ${POSN[T.P[x.p][1]]}`,'']]},
@@ -98,7 +98,7 @@ function nameteam(posted,TAGS){const T=TM();const R=teamSeasons();
   const PO={WC:'the Wild Card round',DIV:'the Divisional round',CON:'the conference title game',SB:'the Super Bowl'};const lastPo=r.po[r.po.length-1];
   const fin=!r.po.length?'They missed the playoffs.':lastPo.w&&lastPo.t==='SB'?'They won the Super Bowl.':`Their season ended in ${PO[lastPo.t]||'the playoffs'}.`;
   const qcol=qb?(T.P[qb[0]][2]||'').split(';')[0].trim():'';const rec=`${r.w}–${r.l}${r.tie?`–${r.tie}`:''}`;
-  return {key,title:`Name the team: ${r.s} ${nk(r.t)}`,html:[],checks:[C(!posted(key),'not posted yet'),C(L.length>=3,`${L.length} offense rows`),C(r.reg>=16,'full season')],
+  return {key,title:`Name the team: ${r.s} ${nk(r.t)}`,html:[],game:{type:'teamyear',team:fr(r.t),nick:nk(r.t),year:r.s},checks:[C(!posted(key),'not posted yet'),C(L.length>=3,`${L.length} offense rows`),C(r.reg>=16,'full season')],
     series:{id:'nameteam',footL:'Comment your guess before the answer',cover:{lead:'One season. No names.',big:rec,h:'Name the team.',extra:`<div style="display:flex;gap:20px;margin-top:40px">${[[n0(r.pf),'points scored'],[n0(r.pa),'points allowed']].map(([v,l])=>`<div style="flex:1;padding:30px;border-radius:36px;background:#1C1C1F"><div style="font-family:G;font-weight:700;font-size:72px;line-height:1">${v}</div><div class="mut" style="font-size:28px;font-weight:700;margin-top:12px">${l}</div></div>`).join('')}</div>`},
       slides:[{type:'list',h:'The offense',sub:'Regular season',colA:'YARDS',colB:'TD',rows:L},
         {type:'steps',h:'Still stuck? Clues.',items:[[`Points scored: #${rank} in the NFL that year`,''],[fin,''],qcol?[`Their QB played college ball at ${qcol}`,'']:[`It was after ${MIN}`,'']]},
@@ -113,7 +113,7 @@ const TBANK=['Kickers should be removed from fantasy.','You should never draft a
 function truth(posted,TAGS){const RS=require('./research.js'),AK=require('./asks.js').T.filter(x=>!x.html);
   const next=AK.find(t=>!posted('ask-'+t.id))||RS.T.find(t=>!posted('research-'+t.id));let take=next&&TAKES[next.id],link=!!take,key=next?`truth-${next.id}`:null;
   if(!take||posted(key)){link=false;const i=TBANK.findIndex((t,j)=>!posted(`truth-bank-${j}`));if(i<0)return null;take=TBANK[i];key=`truth-bank-${i}`;}
-  return {key,title:`Truth or trash: ${take}`,html:[],checks:[C(!posted(key),'not posted yet')],
+  return {key,title:`Truth or trash: ${take}`,html:[],game:{type:'vote',take,topic:link?next.id:null},checks:[C(!posted(key),'not posted yet')],
     series:{id:'truth',footL:'Comment 🔥 truth or 🗑️ trash',cover:{lead:'This week’s take',h:`“${esc(take)}”`,hs:take.length>48?88:100,sub:'Truth or trash? Comment 🔥 for truth, 🗑️ for trash.'},
       slides:[{type:'steps',h:'How it works',items:[['Vote in the comments','🔥 truth or 🗑️ trash.'],[link?'Monday: the data verdict':'We test the best takes','We run it against years of real results.'],['Got a take?','Comment it. The best ones end up here.']]}]},
     caption:`Truth or trash? 🔥🗑️\n\n“${take}”\n\nComment 🔥 for truth or 🗑️ for trash.${link?' Monday we post what the data says.':''}\n\nGot a take you want tested? Comment it.\n\n${TAGS}`};}
@@ -132,11 +132,11 @@ const TELL=[['You know a backup TE’s injury status in a city you’ve never vi
 function textPost(id,key,title,cover,slides,cap,TAGS,foot){return {key,title,html:[],checks:[C(true,'prompt from the bank')],series:{id,footL:foot,cover,slides},caption:`${cap}\n\n${TAGS}`};}
 const FAN={
  wyr:(posted,TAGS)=>{const i=WYR.findIndex((x,j)=>!posted(`wyr-${j}`));if(i<0)return null;const [a,b]=WYR[i];
-   return textPost('wyr',`wyr-${i}`,`Would you rather: ${a} / ${b}`,{lead:'Pick one. No “both”.',h:'Would you rather…',extra:`<div style="display:flex;flex-direction:column;gap:22px;margin-top:44px"><div style="padding:36px;border-radius:36px;background:#E85A0C;color:#fff"><div style="font-family:G;font-weight:700;font-size:54px;line-height:1.1">A · ${esc(a)}</div></div><div style="padding:36px;border-radius:36px;border:3px solid rgba(0,0,0,.14)"><div style="font-family:G;font-weight:700;font-size:54px;line-height:1.1">B · ${esc(b)}</div></div></div>`},
-     [{type:'text',h:'Your turn',html:`Comment A or B, and why.<br><br><span class="mut">Bonus: tell us your record this season. Does it change your answer?</span>`}],`Would you rather? 🤔\n\nA: ${a}\nB: ${b}\n\nComment A or B.`,TAGS,'Comment A or B');},
+   const _w=textPost('wyr',`wyr-${i}`,`Would you rather: ${a} / ${b}`,{lead:'Pick one. No “both”.',h:'Would you rather…',extra:`<div style="display:flex;flex-direction:column;gap:22px;margin-top:44px"><div style="padding:36px;border-radius:36px;background:#E85A0C;color:#fff"><div style="font-family:G;font-weight:700;font-size:54px;line-height:1.1">A · ${esc(a)}</div></div><div style="padding:36px;border-radius:36px;border:3px solid rgba(0,0,0,.14)"><div style="font-family:G;font-weight:700;font-size:54px;line-height:1.1">B · ${esc(b)}</div></div></div>`},
+     [{type:'text',h:'Your turn',html:`Comment A or B, and why.<br><br><span class="mut">Bonus: tell us your record this season. Does it change your answer?</span>`}],`Would you rather? 🤔\n\nA: ${a}\nB: ${b}\n\nComment A or B.`,TAGS,'Comment A or B');_w.game={type:'pick',opts:['A','B'],ans:null,a,b};return _w;},
  pain:(posted,TAGS)=>{const i=PAIN.findIndex((x,j)=>!posted(`pain-${j}`));if(i<0)return null;const [t,items]=PAIN[i];
-   return textPost('pain',`pain-${i}`,`Rank the pain: ${t}`,{lead:`${t} edition`,h:'Rank the pain.',hs:140,sub:'Six ways it goes wrong. Worst first.<br><br><b>Comment your order: 3-1-6-2-5-4</b>'},
-     [{type:'steps',h:`${t}: the options`,items},{type:'text',h:'Your turn',html:`Comment your order, worst first.<br><br><span class="mut">We’ll share the most common ranking in our story.</span>`}],`Rank the pain: ${t.toLowerCase()} edition 😩\n\nSix ways it goes wrong. Comment your order, worst first.`,TAGS,'Comment your order, worst first');},
+   const _p=textPost('pain',`pain-${i}`,`Rank the pain: ${t}`,{lead:`${t} edition`,h:'Rank the pain.',hs:140,sub:'Six ways it goes wrong. Worst first.<br><br><b>Comment your order: 3-1-6-2-5-4</b>'},
+     [{type:'steps',h:`${t}: the options`,items},{type:'text',h:'Your turn',html:`Comment your order, worst first.<br><br><span class="mut">We’ll share your verdict in our story.</span>`}],`Rank the pain: ${t.toLowerCase()} edition 😩\n\nSix ways it goes wrong. Comment your order, worst first.`,TAGS,'Comment your order, worst first');_p.game={type:'order',n:items.length,items:items.map(x=>x[0])};return _p;},
  rushmore:(posted,TAGS)=>{const pool=[...Object.keys(NICK).filter(t=>t!=='JAC').map(t=>['team',t]),...RUSH.map(x=>['x',x])];const it=pool.find(([k,v])=>!posted(`rushmore-${v}`));if(!it)return null;const [k,v]=it;
    const what=k==='team'?`${nk(v)} fantasy`:v==='your league'?'your league’s':`fantasy ${v}`;const slots=k==='team'||!['your league'].includes(v)?['','','','']:['The champ','The trade king','The waiver genius','The one who never wins'];
    return textPost('rushmore',`rushmore-${v}`,`Mount Rushmore: ${what}`,{lead:'Mount Rushmore',h:`${cap(what)}.<br>Four names.`,hs:120,extra:`<div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:44px">${slots.map((x,i)=>`<div style="height:120px;padding:24px;border-radius:30px;border:3px dashed rgba(0,0,0,.2);font-size:32px;font-weight:700;display:flex;align-items:center;justify-content:center;text-align:center">${x||i+1}</div>`).join('')}</div>`},
@@ -159,21 +159,21 @@ const FAN={
    const lieI=seed(x.p)%facts.length;const lie=facts[lieI];let bad;
    if(/best season/.test(lie[0]))bad=`His best season: ${n0(Math.round(ys[bestY].a[i]*1.28/10)*10)} ${lab} (${bestY})`;else if(/career/.test(lie[0]))bad=lie[0].replace(String(tds),String(Math.round(tds*1.45)+3));else if(/rookie/.test(lie[0]))bad=`He was a rookie in ${pl[3]-2}`;else{const o=T.P.find(q=>q&&q[1]===pos&&q[2]&&q[2].split(';')[0].trim()!==col&&q[3]>=MIN);bad=`He played college ball at ${o[2].split(';')[0].trim()}`;}
    const three=facts.slice(0,3);if(lieI>=3)three[2]=facts[lieI];const lieIdx=three.indexOf(lie);three[lieIdx]=[bad,false];
-   const key=`twotruths-${x.p}`;return {key,title:`Two truths and a lie: ${pl[0]}`,html:[],checks:[C(!posted(key),'not posted yet'),C(three.filter(z=>!z[1]).length===1,'exactly one lie')],
+   const key=`twotruths-${x.p}`;return {key,title:`Two truths and a lie: ${pl[0]}`,html:[],game:{type:'pick',opts:['1','2','3'],ans:String(lieIdx+1)},checks:[C(!posted(key),'not posted yet'),C(three.filter(z=>!z[1]).length===1,'exactly one lie')],
      series:{id:'twotruths',footL:'Comment 1, 2 or 3',cover:{lead:`${cap(POSN[pos])} · ${pl[0]}`,h:'Two truths.<br>One lie.',hs:140,sub:'Which one is fake? Comment 1, 2 or 3.'},
        slides:[{type:'steps',h:'Which one is the lie?',items:three.map(z=>[z[0],''])},{type:'text',h:`Number ${lieIdx+1} was the lie`,html:`<b>The truth:</b> ${esc(lie[0])}.<br><br><span class="mut">Did you get it? Stats: nflverse, regular season.</span>`}]},
      caption:`Two truths and a lie 🕵️\n\n${pl[0]}: two of these are true, one is fake. Comment 1, 2 or 3 before you swipe.\n\nStats: nflverse, regular season.\n\n${TAGS}`};},
  whohad:(posted,TAGS)=>{const T=TM();const Q=[];for(const [p,ys] of Object.entries(T.S)){const pl=T.P[p];const yy=Object.keys(ys).map(Number);if(pl[3]<MIN||yy.length<4||!POSN[pl[1]])continue;const i=pl[1]==='QB'?5:pl[1]==='RB'?9:12;Q.push({p:+p,pos:pl[1],v:yy.reduce((s,y)=>s+ys[y].a[i],0),n:yy.length});}
    for(const pos of ['WR','RB','QB','TE']){const L=Q.filter(z=>z.pos===pos).sort((a,b)=>b.v-a.v).slice(0,60);for(let i=0;i+1<L.length;i++){const a=L[i],b=L[i+1];const key=`whohad-${a.p}-${b.p}`;if(posted(key)||a.v-b.v<40||(a.v-b.v)/a.v>.06)continue;
      const [A,B]=seed(key)%2?[a,b]:[b,a];const lab=pos==='QB'?'passing yards':pos==='RB'?'rushing yards':'receiving yards';
-     return {key,title:`Who had more: ${nm(T,a.p)} or ${nm(T,b.p)}`,html:[],checks:[C(!posted(key),'not posted yet'),C(a.v>b.v,'answer is the larger total')],
+     return {key,title:`Who had more: ${nm(T,a.p)} or ${nm(T,b.p)}`,html:[],game:{type:'pick',opts:['A','B'],ans:a===A?'A':'B'},checks:[C(!posted(key),'not posted yet'),C(a.v>b.v,'answer is the larger total')],
        series:{id:'whohad',footL:'Career, regular season, since each player’s rookie year',cover:{lead:`Career ${lab}`,h:'Who had more?',hs:140,extra:`<div style="display:flex;flex-direction:column;gap:22px;margin-top:44px">${[A,B].map((z,j)=>`<div style="padding:36px;border-radius:36px;background:#1C1C1F"><div style="font-family:G;font-weight:700;font-size:58px">${'AB'[j]} · ${esc(nm(T,z.p))}</div><div class="mut" style="font-size:32px;margin-top:8px">${z.n} seasons</div></div>`).join('')}</div>`},
          slides:[{type:'text',h:'Comment A or B',html:`Gut call, no googling.<br><br><span class="mut">Answer on the next slide.</span>`},{type:'text',h:`${a===A?'A':'B'}: ${esc(nm(T,a.p))}`,html:`${esc(nm(T,a.p))}: ${n0(a.v)} career ${lab}.<br>${esc(nm(T,b.p))}: ${n0(b.v)}.<br><br><span class="mut">Separated by ${n0(a.v-b.v)} yards.</span>`}]},
        caption:`Who had more? 🤔\n\nCareer ${lab} through ${T.last}: ${nm(T,A.p)} or ${nm(T,B.p)}? Comment A or B before you swipe.\n\nStats: nflverse, regular season.\n\n${TAGS}`};}}return null;},
  nameyear:(posted,TAGS)=>{const T=TM();const yrs=[];for(let y=MIN;y<=T.last;y++)if(!posted(`nameyear-${y}`))yrs.push(y);if(!yrs.length)return null;const y=yrs[seed('ny'+yrs.length)%yrs.length];
    const L=[];for(const [p,ys] of Object.entries(T.S))if(ys[y]&&POSN[T.P[p][1]])L.push({p:+p,v:ys[y].a[2]/10});L.sort((a,b)=>b.v-a.v);const top=L.slice(0,5);const key=`nameyear-${y}`;
    const champ=Object.values(H2H()).flat().find(g=>g.s===y&&g.t==='SB');const sbw=champ?nk(champ.as>champ.hs?champ.a:champ.h):'';
-   return {key,title:`Name the year: ${y}`,html:[],checks:[C(!posted(key),'not posted yet'),C(top.length===5,'five rows')],
+   return {key,title:`Name the year: ${y}`,html:[],game:{type:'year',year:y},checks:[C(!posted(key),'not posted yet'),C(top.length===5,'five rows')],
      series:{id:'nameyear',footL:'PPR points, regular season',cover:{lead:'The top 5 fantasy scorers of one season',h:'Name the year.',hs:140,sub:'Comment the year before the answer.'},
        slides:[{type:'list',h:'The top five',sub:'PPR points, regular season',colA:'PTS',rows:top.map(z=>({n:nm(T,z.p),m:`${T.P[z.p][1]} · ${teamOf(T,z.p,y)}`,a:z.v.toFixed(1)}))},
          {type:'steps',h:'Clues',items:[[sbw?`The ${sbw} won the Super Bowl that season`:'It was after 2005',''],[`The #1 scorer was in his ${ordinal(Object.keys(T.S[top[0].p]).filter(q=>+q<=y).length)} season`,'']]},

@@ -60,6 +60,10 @@ add(SUN, " ".join(f"{h:02d}:{m:02d}" for h in range(15, 24) for m in (5, 20, 35,
 add(MON, " ".join(f"{h:02d}:{m:02d}" for h in range(0, 2) for m in (5, 20, 35, 50)), SU, kind="recap", test="0")
 # data the posts depend on
 add([TUE, FRI], "08:05", "drift.yml")
+# comment games (owner 2026-12-14): winners.js reads comments hourly, picks winners (issue to the owner, who replies himself);
+# results go in a story the next morning
+add(ALL, " ".join(f"{h:02d}:08" for h in range(24)), "ig-winners.yml")
+add(ALL, "11:15 11:40", ST, kind="story-winners", test="0")
 add([TUE, FRI], "09:40", "h2h.yml")  # head-to-head archive for the primetime spotlight (scripts/build_h2h.py)
 add([TUE, FRI], "09:23", "injprof.yml")  # injury profiles for the player card (scripts/build_injprof.py)  # model drift alert (scripts/drift_check.py)
 add(ALL, "10:05 18:05", "avail-audit.yml"); add(SUN, "12:40", "avail-audit.yml")   # app recommends only players expected to play (scripts/qa/avail_audit.js)

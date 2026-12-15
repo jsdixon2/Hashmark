@@ -153,6 +153,22 @@ async function kdst(){if(!AD||!AD.stream)return null;const st=AD.stream;const K=
    `.hd{font-size:24px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#FF7A2E;margin:10px 0 2px}`);
   return {type:'kdst',key:`story-${DATE}-${SLOT}`,html,checks:[C(AD.week===st.week&&ageH(AD.built)<3,'app numbers pulled within 3 h'),C(st.n>=200,`roster % from ${st.n} leagues`),C([...K,...D].every(x=>x.pct<st.cut[x.pos]&&!started(x.pos==='DEF'?x.team:x.team)),'all under the cutoff and not yet played')],title:'Story: K and D/ST streamers'};}
 
+// comment games (owner 2026-12-14): results from scripts/ig/winners.js (state.shout) that came in since yesterday's story
+function winners(){const cut=Date.now()/1000-26*3600;const E=(STATE.shout||[]).filter(e=>e.ready>=cut).slice(-4);if(!E.length)return null;
+  const lab=t=>String(t||'').split(':')[0];const rest=t=>String(t||'').split(':').slice(1).join(':').trim();const pct=(a,b)=>Math.round(100*a/Math.max(1,b));
+  const card=e=>{let h,b;
+    if(e.type==='score'){h=`${lab(e.title)} · ${rest(e.title)}`;b=`Final: ${esc(e.final)}<br><b>@${esc(e.u)}</b> ${e.d===0?'called the exact score':`was closest (off by ${e.d})`}`;}
+    else if(e.type==='name'||e.type==='teamyear'||e.type==='year'){h=lab(e.title);b=`It was ${esc(rest(e.title))}.<br><b>@${esc(e.u)}</b> got it first${e.yr?', year included':''}.`;}
+    else if(e.type==='vote'){const tr=e.tally.trash||0,tu=e.tally.truth||0;h=`Truth or trash`;b=`“${esc(e.take||rest(e.title))}”<br><b>${tr>=tu?`${pct(tr,e.nv)}% 🗑️ trash`:`${pct(tu,e.nv)}% 🔥 truth`}</b> · ${e.nv} votes`;}
+    else if(e.type==='pick'){const top=Object.entries(e.tally).sort((a,b)=>b[1]-a[1])[0];h=lab(e.title);
+      b=e.ans?`${pct(e.tally[e.ans]||0,e.nv)}% got it right (${e.ans}).<br><b>Most picked: ${esc(top[0])}</b> · ${e.nv} votes`:`<b>${pct(top[1],e.nv)}% picked ${esc(top[0])}</b> · ${e.nv} votes`;}
+    else if(e.type==='order'){const i=e.avg.map((v,j)=>[v,j]).sort((a,b)=>a[0]-b[0])[0][1];h=`Rank the pain · ${esc(rest(e.title))}`;b=`Worst, by your votes:<br><b>${esc((e.items||[])[i]||'#'+(i+1))}</b> · ${e.nv} rankings`;}
+    return `<div class="wc"><div class="wh">${esc(h)}</div><div class="wb">${b}</div></div>`;};
+  const html=page(`<div class="ey">From the comments</div><h1>You played.<br><span>Here’s how it went.</span></h1><div class="wl">${E.map(card).join('')}</div><div class="cta">New games every day · comment to play</div>`,
+   `.wl{position:absolute;left:80px;right:80px;top:600px;display:flex;flex-direction:column;gap:22px}.cta{bottom:250px}.wc{background:#111215;border:2px solid #212227;border-radius:36px;padding:30px 40px}
+    .wh{font-size:24px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#FF7A2E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wb{font-size:34px;line-height:1.35;font-weight:600;color:#D1D1D6;margin-top:10px}.wb b{color:#F5F5F7}`);
+  return {type:'winners',key:`story-winners-${DATE}`,title:'Story: comment game results',html,quiet:true,checks:[C(E.length>=1,`${E.length} results`),C(E.every(e=>e.type!=='pick'&&e.type!=='vote'&&e.type!=='order'||e.nv>=3),'3+ votes behind every tally')]};}
+
 (async()=>{let P=null;const T=KIND.replace(/^story-?/,'');
   const pick={am:{Mon:'spot',Fri:'spot',Tue:'graded',Sat:'kdst'},pm:{Mon:'night',Thu:'night',Sun:'night',Tue:'misses',Wed:'tot',Sat:'tot',Fri:'stat'}};
   if(T==='lineup'){P=await lucheck();if(!P){fs.writeFileSync(path.join(OUT,'post.json'),JSON.stringify({none:true,kind:'story'}));console.log('no lineup to check');return;}}
@@ -162,6 +178,7 @@ async function kdst(){if(!AD||!AD.stream)return null;const st=AD.stream;const K=
     html:page(`<div class="ey">You ask, we test</div><h1>Got a fantasy take?<br><span>We’ll test it.</span></h1>
      <div class="box" style="top:760px;padding:50px 56px"><div style="font-size:40px;line-height:1.45;font-weight:600;color:#D1D1D6">“Never start a rookie in December.”<br>“He always torches that defense.”<br><br>Comment the take you hear every Sunday on our latest post. We run the best ones through real games and post the verdict.</div></div>
      <div class="cta">Comment on our latest post</div>`)};}
+  if(T==='winners'){P=winners();if(!P){fs.writeFileSync(path.join(OUT,'post.json'),JSON.stringify({none:true,kind:'story'}));console.log('no comment-game results to share');return;}}
   if(T==='late'){P=await late();if(!P){fs.writeFileSync(path.join(OUT,'post.json'),JSON.stringify({none:true,kind:'story'}));console.log('no late inactives to report');return;}}
   // owner 2026-12-06: no daily cap, but no repeats: the afternoon slot takes a type that neither today's am nor pm story uses
   let type=['spot','teaser','night','waivers','tot','stat','graded','kdst','misses'].includes(T)?T:SLOT==='mid'?null:(pick[SLOT][DAY]||(SLOT==='am'?'teaser':'spot'));
@@ -172,10 +189,10 @@ async function kdst(){if(!AD||!AD.stream)return null;const st=AD.stream;const K=
   if(!P)P=spotlight();
   P.checks.push(scan(P.html),C(!posted(P.key),`not posted in this slot yet (${P.key})`),C(!(((STATE.day||{})[DATE]||{}).types||[]).includes(P.type)||['spot','spotlight','teaser'].includes(P.type),`no repeat of a story type already posted today (${P.type})`));
   const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1080,height:1920}});await pg.setContent(P.html,{waitUntil:'load'});await pg.evaluate(()=>document.fonts.ready);await pg.waitForTimeout(400);
-  const over=await pg.evaluate(()=>[...document.querySelectorAll('.box,.pl,.cta,.note,h1,.big,.t,.ph')].some(e=>{const r=e.getBoundingClientRect();return r.bottom>1700||e.scrollWidth>e.clientWidth+2;}));
+  const over=await pg.evaluate(()=>[...document.querySelectorAll('.box,.pl,.cta,.note,h1,.big,.t,.ph')].some(e=>{const r=e.getBoundingClientRect();return r.bottom>1700||e.scrollWidth>e.clientWidth+2;})||(()=>{const l=document.querySelector('.wl'),c=document.querySelector('.cta');return !!(l&&c&&l.getBoundingClientRect().bottom>c.getBoundingClientRect().top-24);})());
   P.checks.push(C(!over,over?'something runs into the bottom of the screen':'layout fits the story safe area'));
   await pg.screenshot({path:path.join(OUT,'1.png')});
-  if(process.env.IG_TEST==='1'){await pg.evaluate(()=>{document.body.style.zoom='.5';});await pg.setViewportSize({width:540,height:960});const j=await pg.screenshot({type:'jpeg',quality:55});console.log('STORYB64 '+j.toString('base64'));}
+  if(process.env.IG_TEST==='1'&&!P.quiet){await pg.evaluate(()=>{document.body.style.zoom='.5';});await pg.setViewportSize({width:540,height:960});const j=await pg.screenshot({type:'jpeg',quality:55});console.log('STORYB64 '+j.toString('base64'));}
   await b.close();
-  const post={kind:'story',story:true,type:P.type,names:P.names||null,key:P.key,lswap:P.lswap||null,announced:P.announced||null,hist:P.hist||null,spot:P.spot||null,news:false,title:P.title,caption:'',images:['1.png'],checks:P.checks,ok:P.checks.every(c=>c.ok)};
+  const post={kind:'story',story:true,quiet:!!P.quiet,type:P.type,names:P.names||null,key:P.key,lswap:P.lswap||null,announced:P.announced||null,hist:P.hist||null,spot:P.spot||null,news:false,title:P.title,caption:'',images:['1.png'],checks:P.checks,ok:P.checks.every(c=>c.ok)};
   fs.writeFileSync(path.join(OUT,'1.html'),P.html||'');fs.writeFileSync(path.join(OUT,'post.json'),JSON.stringify(post,null,1));console.log(JSON.stringify({...post},null,1));})().catch(e=>{console.error(e);process.exit(1);});

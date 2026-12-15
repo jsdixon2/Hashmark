@@ -88,7 +88,7 @@ async function build(posted,TAGS){const pk=pickGame(posted);if(!pk)return null;c
   const checks=[C(!posted(key),'not posted yet'),C(all.length>=3,`${all.length} meetings since 1999`),C(ra+rb+ties===reg.length,'series record adds up'),
     C(S.every(s=>s.type!=='list'||s.rows.every(r=>r.a&&!/undefined|NaN/.test(r.a+r.n+r.m))),'every row has numbers')];
   const sr=lead?`The ${nk(lead)} lead the regular-season series ${hi}–${lo}${ties?`–${ties}`:''} since 1999.`:`Since 1999 the regular-season series is dead even: ${ra}–${rb}.`;
-  return {key,title:`Primetime: ${nk(A)} at ${nk(B)}`,html:[],checks,verify:vnames.length?vnames:null,verifyMode:vnames.length?'week':null,
+  return {key,title:`Primetime: ${nk(A)} at ${nk(B)}`,html:[],checks,game:{type:'score',a:G.a,h:G.h,day:G.day,time:G.time,wk:G.wk,season},verify:vnames.length?vnames:null,verifyMode:vnames.length?'week':null,
     series:{id:'prime',footL:`${nk(A)} vs ${nk(B)} since 1999`,cover,slides:S},
     caption:`${nk(A)} at ${nk(B)}, ${dayN?dayN+' night':'tonight'} 🏈\n\n${sr}${po.length?` In the playoffs: ${nk(A)} ${pa}, ${nk(B)} ${pb}.`:''} Swipe for the craziest meeting and the series records.\n\nComment your final score. Closest guess gets a shoutout in our story.\n\nSource: nflverse game results and box scores. Older player lines can differ from official totals by a few yards.\n\n${TAGS}`};}
 module.exports={build,pickGame};

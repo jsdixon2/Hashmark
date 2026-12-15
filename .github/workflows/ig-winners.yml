@@ -1,0 +1,56 @@
+name: ig-winners
+# Comment games (owner 2026-12-14): reads the comments on posts with a game (guess posts, primetime score guesses, votes),
+# picks winners and opens a "Winner:" issue for the owner, who writes the reply himself. Results go in the next morning's
+# shoutout story (ig-story kind story-winners). Dispatched hourly by scripts/ig/clock.py.
+# Handles never appear in this public log or in issues (issues show a masked handle); they live only in the private state.
+# Manual inputs: test=1 reads and prints counts only (no state write, no issues). seed = JSON to register a post that went up
+# outside auto.sh: {"key":"prime-2026-14-PIT-JAX","cap":"<caption start>","title":"Primetime: Steelers at Jaguars","game":{...}}.
+on:
+  workflow_dispatch:
+    inputs:
+      test: {description: "1 = read and print counts only", default: "0"}
+      seed: {description: "optional JSON: register a post by its caption start", default: ""}
+permissions: {contents: read, issues: write}
+concurrency: {group: ig-winners, cancel-in-progress: false}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CLOUDFLARE_API_TOKEN: "${{ secrets.CLOUDFLARE_API_TOKEN }}"
+      CLOUDFLARE_ACCOUNT_ID: "${{ secrets.CLOUDFLARE_ACCOUNT_ID }}"
+      IG_TOKEN_SECRET: "${{ secrets.IG_TOKEN }}"
+      IG_USER_ID: "${{ secrets.IG_USER_ID }}"
+      GH_TOKEN: "${{ github.token }}"
+      IG_SEED: "${{ inputs.seed }}"
+      TEST: "${{ inputs.test }}"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - name: Read comments, pick winners
+        run: |
+          set -uo pipefail
+          W="npx -y wrangler@3.114.0"
+          bash scripts/ig/token.sh >/dev/null && source <(grep '^IG_TOKEN=' "$GITHUB_ENV" | tail -1 | sed 's/^/export /')
+          $W r2 object get hashmark-private/ig/state.json --file /tmp/ig-state.json >/dev/null 2>&1 || { echo "no state"; exit 1; }
+          python3 -c "import json;print(len(json.load(open('/tmp/ig-state.json')).get('games',{})),'games in state')"
+          node scripts/ig/winners.js /tmp/ig-state.json /tmp/win || exit 1
+          [ "${TEST:-0}" = 1 ] && { echo "test: nothing written"; python3 -c "import json;print(len(json.load(open('/tmp/win/issues.json'))),'winner notices would open')"; exit 0; }
+          # merge into a fresh copy (another workflow may have written the state meanwhile)
+          $W r2 object get hashmark-private/ig/state.json --file /tmp/ig-state.json >/dev/null 2>&1 || exit 1
+          python3 - <<'PY'
+          import json,time
+          s=json.load(open('/tmp/ig-state.json'));p=json.load(open('/tmp/win/patch.json'))
+          G=s.setdefault('games',{})
+          for k,v in p['games'].items():G.setdefault(k,{}).update(v)
+          s['shout']=(s.get('shout',[])+p['shout'])[-40:]
+          cut=time.time()-21*864e2
+          for k in [k for k,g in G.items() if g.get('done') and g.get('t',0)<cut]:del G[k]
+          json.dump(s,open('/tmp/ig-state.json','w'))
+          PY
+          $W r2 object put hashmark-private/ig/state.json --file /tmp/ig-state.json --content-type application/json >/dev/null 2>&1 || { echo "state not saved"; exit 1; }
+          gh label create ig-winner --color E85A0C --description "Comment game winner: reply on Instagram" --force >/dev/null
+          python3 -c "import json;[open(f'/tmp/win/i{n}.md','w').write(i['body']) or open(f'/tmp/win/i{n}.t','w').write(i['title']) for n,i in enumerate(json.load(open('/tmp/win/issues.json')))]"
+          for f in /tmp/win/i*.md; do [ -f "$f" ] || continue; gh issue create --title "$(cat "${f%.md}.t")" --label ig-winner --assignee "$GITHUB_REPOSITORY_OWNER" --body-file "$f" >/dev/null && echo "winner notice opened"; done
+          echo done

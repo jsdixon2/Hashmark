@@ -41,7 +41,7 @@ npx playwright install --with-deps chromium >/dev/null 2>&1
 case "$KIND" in sunday|early|baseline|snap|injuries|lineup|startem|story-lineup) export IG_FRESH=1;; esac
 case "$KIND" in lineup|startem|story-lineup) export IG_KD=1;; esac
 case "$KIND" in devy) export IG_DEVY=1;; esac
-case "$KIND" in story-late|story-history|story-askprompt) ;; proj|edges|breakout|matchups|streamers|playoffs|injuries|lineup|startem|spotlight|devy|sunday|early|baseline|snap|story*) export IG_APPDATA=/tmp/appdata.json IG_FRESH=1; node scripts/ig/appdata.js $IG_APPDATA || case "$KIND" in story*) echo "app numbers unavailable: story falls back";; *) exit 1;; esac;; esac
+case "$KIND" in story-late|story-history|story-askprompt|story-winners) ;; proj|edges|breakout|matchups|streamers|playoffs|injuries|lineup|startem|spotlight|devy|sunday|early|baseline|snap|story*) export IG_APPDATA=/tmp/appdata.json IG_FRESH=1; node scripts/ig/appdata.js $IG_APPDATA || case "$KIND" in story*) echo "app numbers unavailable: story falls back";; *) exit 1;; esac;; esac
 case "$KIND" in nameteam|onestat|truth|blind|five|fan|fan-*|prime|weird|league|monthly|race|histreel|call|research|ask|recordreel|proj|edges|breakout|matchups|playoffs|streamers|lineup|startem|tested|injuries|receipts|devy|auto) reel_ready;; esac
 case "$KIND" in story*) node scripts/ig/story.js "$KIND" $OUT || exit 1;; *) node scripts/ig/make.js "$KIND" $OUT || exit 1;; esac
 # Sunday snapshots: store this run's projections + statuses for the movers slide and the slate recaps
@@ -82,11 +82,15 @@ if python3 -c "import json,sys;sys.exit(0 if json.load(open('$OUT/post.json')).g
   rr=$(REEL_FEED=$(python3 -c "import json;print(0 if json.load(open('$OUT/post.json')).get('kind') in ('race','call') else 1)") node scripts/ig/publish.js reel "https://cdn.hashmarkff.com/ig/$RID/reel.mp4" /tmp/reelcap.txt "https://cdn.hashmarkff.com/ig/$RID/cover.jpg" 2>&1) || { echo "reel not posted: $rr"; exit 1; }
   link=$(echo "$rr" | tail -1 | python3 -c "import json,sys;print(json.load(sys.stdin).get('permalink',''))")
   $W r2 object get hashmark-private/ig/state.json --file $IG_STATE >/dev/null 2>&1 || true
-  python3 - "$RK" "$link" "https://cdn.hashmarkff.com/ig/$RID/cover.jpg" <<'PY'
+  python3 - "$RK" "$link" "https://cdn.hashmarkff.com/ig/$RID/cover.jpg" "$(echo "$rr" | tail -1)" <<'PY'
 import json,sys,time,datetime,zoneinfo;p='/tmp/ig-state.json'
 try:s=json.load(open(p))
 except Exception:s={}
-s.setdefault('posted',{})[sys.argv[1]]={'t':int(time.time()),'url':sys.argv[2],'img':sys.argv[3]};P=json.load(open('/tmp/ig-reelpost.json'))
+try:mid=str(json.loads(sys.argv[4]).get('id',''))
+except Exception:mid=''
+s.setdefault('posted',{})[sys.argv[1]]={'t':int(time.time()),'url':sys.argv[2],'img':sys.argv[3],'id':mid};P=json.load(open('/tmp/ig-reelpost.json'))
+# comment games (owner 2026-12-14): scripts/ig/winners.js reads the comments of posts with a game and picks winners
+if P.get('game') and mid:s.setdefault('games',{})[sys.argv[1]]={**P['game'],'id':mid,'t':int(time.time()),'url':sys.argv[2],'title':P.get('title','')}
 if P.get('hist'):s['hist']=(s.get('hist',[])+P['hist'])[-500:]
 # list reels (owner 2026-12-11) replace carousels: keep what the Tuesday grades and no-repeat rules read
 if P.get('names'):s['feednames']=(s.get('feednames',[])+[{'t':int(time.time()),'kind':P.get('kind'),'names':P['names']}])[-30:]
@@ -118,12 +122,16 @@ if [ "$OK" = 1 ] && [ "${IG_AUTO:-1}" != 0 ]; then
   if res=$(node scripts/ig/publish.js post /tmp/body.md 2>&1); then
     link=$(echo "$res" | tail -1 | python3 -c "import json,sys;print(json.load(sys.stdin).get('permalink',''))")
     $W r2 object get hashmark-private/ig/state.json --file $IG_STATE >/dev/null 2>&1 || true   # re-read: another run may have written since
-    python3 - "$KEY" "$NEWS" "$link" "https://cdn.hashmarkff.com/ig/$ID/1.png" "$OUT/post.json" <<'PY'
+    python3 - "$KEY" "$NEWS" "$link" "https://cdn.hashmarkff.com/ig/$ID/1.png" "$OUT/post.json" "$(echo "$res" | tail -1)" <<'PY'
 import json,sys,time,datetime,zoneinfo;k,news,link,img,pj=sys.argv[1],sys.argv[2]=='1',sys.argv[3],sys.argv[4],sys.argv[5];p='/tmp/ig-state.json'
 try:s=json.load(open(p))
 except Exception:s={}
+try:mid=str(json.loads(sys.argv[6]).get('id',''))
+except Exception:mid=''
 post=json.load(open(pj));day=datetime.datetime.now(zoneinfo.ZoneInfo('America/New_York')).strftime('%Y-%m-%d')
-s.setdefault('posted',{})[k]={'t':int(time.time()),'url':link,'img':img,'story':bool(post.get('story'))};d=s.setdefault('day',{}).setdefault(day,{});d['posts']=d.get('posts',0)+1
+s.setdefault('posted',{})[k]={'t':int(time.time()),'url':link,'img':img,'story':bool(post.get('story')),'id':mid};
+if post.get('game') and mid and not post.get('story'):s.setdefault('games',{})[k]={**post['game'],'id':mid,'t':int(time.time()),'url':link,'title':post.get('title','')}
+d=s.setdefault('day',{}).setdefault(day,{});d['posts']=d.get('posts',0)+1
 if news:d['news']=d.get('news',0)+1
 if post.get('story'):d['stories']=d.get('stories',0)+1
 if post.get('story') and post.get('type'):d.setdefault('types',[]).append(post['type'])
@@ -164,6 +172,7 @@ fi
 save_snap
 if [ "$OK" != 1 ] || [ "${IG_AUTO:-1}" = 0 ]; then
   [ "$NEWS" = 1 ] && [ "$OK" != 1 ] && { echo "news held back"; exit 0; }
+  grep -q '"quiet": *true' $OUT/post.json && { echo "comment-game story held back (no approval issue: it names commenters)"; exit 0; }
   gh issue list --label ig-draft --state open --limit 50 --json title -q '.[].title' | grep -qxF "Instagram: $TITLE" && { echo "approval issue already open: $TITLE"; exit 0; }
   printf '%s\n\n**Checks**\n%s\n' "$(cat /tmp/body.md)" "$CHECKS" | gh issue create --title "Instagram: $TITLE" --label ig-draft --assignee "$GITHUB_REPOSITORY_OWNER" --body-file - >/dev/null
   echo "held for review: $KEY"

@@ -30,7 +30,7 @@ function guess(posted,TAGS,wkNo){const d=rd('tm.json'),P=d.P,last=d.last;const S
   slides.push({type:'text',h:'It was…',html:`<div style="font-family:G;font-weight:700;font-size:${nm.length>16?118:150}px;line-height:.95;letter-spacing:-5px;color:#FF7A2E">${nm.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</div><div style="margin-top:36px">${teams.join(', ')} · ${first} to ${lastY}<br><br><span class="mut">How many seasons did you need? Comment the year number.</span></div>`});
   const checks=[C(!posted('guess-'+x.p),'not posted yet'),C(rows.length===ys.length&&rows.length>=6,`${rows.length} seasons shown`),C(tiles.every(t=>/^[\d,]+$/.test(t[0])),'career totals are numbers'),
     C(rows.every(r=>/^[\d,]+$/.test(r.a)&&/^\d+$/.test(r.b)),'every season has numbers')];
-  return {key:'guess-'+x.p,title:`Guess the career: ${nm}`,html:[],checks,
+  return {key:'guess-'+x.p,title:`Guess the career: ${nm}`,html:[],checks,game:{type:'name',ans:[nm]},
     series:{id:'guess',footL:'Comment your guess before the answer',cover:{lead:`${ys.length} seasons. ${teams.length===1?'1 team':`${teams.length} teams`}.`,h:`Name the<br>${POSN[pos]}.`,tiles,cta:'One season at a time. Comment the moment you know.'},slides},
     caption:`Guess the career 🏈\n\n${ys.length} seasons, one at a time. Comment your guess the moment you know, and how many seasons it took you. No googling.\n\nAnswer at the end.\n\nStats: nflverse, regular season. Official totals can differ by a few yards.\n\n${TAGS}`};}
 function weird(posted,TAGS){const W=rd('weird.json');const t=(W.T||[]).find(z=>!posted('weird-'+z.id));if(!t)return null;
