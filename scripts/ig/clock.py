@@ -38,7 +38,10 @@ add(FRI, "20:47 21:12 21:37", A, kind="injuries", test="0"); add(SAT, "09:02", A
 # add(THU, "15:00 15:25", A, kind="picks", test="0"); add(TUE, "15:00 15:25", A, kind="nflresults", test="0")
 # weekly lineups: Thursday picks, Saturday check story (after the final injury report), Tuesday grade
 add(THU, "17:00 17:25", A, kind="startem", test="0")
-add(ALL, "11:30 17:15 18:00", A, kind="prime", test="0")   # primetime spotlight: next unposted night/Saturday game today (scripts/ig/prime.js)
+add(ALL, "11:30 17:15 18:00", A, kind="prime", test="0")
+add(TUE, "20:15 20:40", A, kind="nameteam", test="0"); add(WED, "13:30 13:55", A, kind="onestat", test="0"); add(FRI, "12:30 12:55", A, kind="truth", test="0")   # fun2.js weekly
+add(SAT, "10:30 10:55", A, kind="blind", test="0"); add(SUN, "21:00 21:25", A, kind="five", test="0")
+add(TUE, "21:30 21:55", A, kind="fan", test="0"); add(WED, "19:30 19:55", A, kind="fan", test="0"); add(SAT, "21:00 21:25", A, kind="fan", test="0")   # fan slot: rotates fun2.js FMT   # primetime spotlight: next unposted night/Saturday game today (scripts/ig/prime.js)
 add(THU, "18:47 19:12", A, kind="guess", test="0"); add(SAT, "13:47 14:12", A, kind="weird", test="0")   # owner 2026-12-14 fun series (scripts/ig/fun.js)   # top starts + defenses to attack + best lineup (lineup saved for Tuesday)
 add(SAT, "10:30 10:55", ST, kind="story-lineup", test="0")
 add(TUE, "09:30 09:55 10:20", A, kind="lgrade", test="0")

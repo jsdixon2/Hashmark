@@ -1405,6 +1405,18 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   STL->LA; h2h.yml Tue+Fri 9:40 via clock). nflverse player lines miss yards in old seasons (Corey Dillon 2000: 251 vs
   official 278), hence player records only from 2006 and the caption note. No city names (franchises moved): "at home".
   Test: IG_PRIME_NOW='{"date":"2026-12-17","hm":"17:00"}' IG_TEST=1 IG_STATE=/dev/null node scripts/ig/make.js prime <dir>.
+- Fan series set 2 (owner 2026-12-14 "build it all"; scripts/ig/fun2.js, covers via series.js C.gen; all feed reels):
+  weekly nameteam Tue 8:15 pm ET (team-seasons 2006+ with 13+ wins / 30+ ppg / title / 2 or fewer wins, results from
+  bt/nfl/h2h.json.gz, offense rows from tm.json), onestat Wed 1:30 pm (top-25 single-season marks 2006+, stat rotates by
+  week), truth Fri 12:30 pm ("Truth or trash", 🔥/🗑️: previews the topic Monday's tested posts next (TAKES by asks.js /
+  research.js id, keys ask-/research-), else TBANK), blind Sat 10:30 am (same-position pair, rookie 2006+, retired,
+  first three seasons within 25%, careers 1.6x+ apart; yards rounded "about"; no player reused), five Sun 9 pm (LISTS
+  2006+, one of #2-#4 hidden). Fan slot Tue 9:30 / Wed 7:30 / Sat 9 pm: FMT rotation wyr, whohad, pain, nameyear,
+  rushmore (32 teams + positions), twotruths, confess, bestfive, sentence, budget, unpopular, draftback (players.csv
+  draft picks, all first-round QB-TE, split slides when 10+), tellme (once); index = number of fan keys posted. Every
+  prompt keyed (no repeats). make.js ONCE guard: guess/weird/nameteam/onestat/truth/blind/five/fan skip when a key of
+  that series was posted in the last 12 h (retries would otherwise post the next item). Test a format directly:
+  IG_TEST=1 IG_STATE=/dev/null node scripts/ig/make.js fan-<fmt> <dir>. Rate the trade (real archive trades) not built yet.
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
 experience and not have started in a lineup that season; no keeper pick cost. Co-manages one team with another owner.

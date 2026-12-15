@@ -15,6 +15,7 @@ const TH={dark:{bg:'#0B0B0C',fg:'#FFFFFF',mut:'#A1A1A6',line:'rgba(255,255,255,.
 const SER={call:['THE CALL','dark'],startem:['START ’EM','dark'],playing:['WHO’S PLAYING','graphite'],tested:['WE TESTED IT','light'],receipts:['RECEIPTS','light'],
   throwback:['THROWBACK','dark'],breakout:['BREAKOUT WATCH','dark'],devy:['DEVY','graphite'],pin:['START HERE','orange'],record:['OUR RECORD','light'],how:['HOW TO START','dark'],
   prime:['PRIMETIME','dark'],
+  nameteam:["NAME THE TEAM", "dark"],onestat:["ONE STAT", "dark"],truth:["TRUTH OR TRASH", "light"],blind:["BLIND RÉSUMÉ", "graphite"],five:["FINISH THE FIVE", "graphite"],wyr:["WOULD YOU RATHER", "light"],pain:["RANK THE PAIN", "light"],rushmore:["MOUNT RUSHMORE", "light"],confess:["CONFESSION BOOTH", "light"],twotruths:["TWO TRUTHS AND A LIE", "dark"],whohad:["WHO HAD MORE?", "dark"],nameyear:["NAME THE YEAR", "graphite"],bestfive:["BEST FIVE EVER", "graphite"],sentence:["FINISH THE SENTENCE", "light"],unpopular:["UNPOPULAR OPINIONS", "light"],budget:["$10 LINEUP", "dark"],draftback:["DRAFT IT BACK", "dark"],tellme:["TELL ME WITHOUT TELLING ME", "light"],
   guess:['GUESS THE CAREER','dark'],weird:['WEIRD BUT TRUE','graphite'],league:['THE LEAGUE','light']};
 const MARK=(fg,bar)=>`<svg width="44" height="44" viewBox="10 10 80 80" aria-hidden="true"><rect x="12" y="44.5" width="76" height="11" rx="5.5" fill="${fg}"/>${[[20,12.5],[66,12.5],[20,60.5],[66,60.5]].map(([x,y])=>`<rect x="${x}" y="${y}" width="14" height="27" rx="3" fill="${bar}"/>`).join('')}</svg>`;
 const G=`font-family:G;font-weight:700`;
@@ -64,6 +65,10 @@ const C={
   record:d=>`<div class="acc" style="font-size:30px;font-weight:800;letter-spacing:3.2px">EVERY CALL IS GRADED</div><div style="${G};font-size:208px;line-height:.9;letter-spacing:-8px;margin-top:36px">${esc(d.big)}</div>
     <div style="font-size:48px;line-height:1.3;font-weight:600;margin-top:36px">${esc(d.sub)}</div><div class="mut" style="display:flex;flex-direction:column;gap:20px;margin-top:52px;font-size:34px;font-weight:600">${d.lines.map(l=>`<span>${esc(l)}</span>`).join('')}</div>`,
   how:()=>{const t=th('how');return `<h1 style="font-size:116px">Set up in <span class="acc">10 seconds.</span></h1><div style="display:flex;flex-direction:column;gap:36px;margin-top:64px">${['Go to hashmarkff.com','Type your Sleeper username','See every move for every league'].map((s,i)=>`<div style="display:flex;gap:32px;align-items:center"><b style="width:88px;height:88px;border-radius:50%;background:${t.acc};display:flex;align-items:center;justify-content:center;font-size:40px;flex:none">${i+1}</b><span style="font-size:44px;font-weight:600">${s}</span></div>`).join('')}</div>`;},
+  gen:d=>`${d.lead?`<div class="mut" style="font-size:38px;font-weight:600">${esc(d.lead)}</div>`:''}
+    ${d.big?`<div class="acc" style="${G};font-size:${d.bs||(String(d.big).length>5?230:300)}px;line-height:.85;letter-spacing:-12px;margin-top:12px">${esc(d.big)}</div>`:''}
+    <h1 style="font-size:${d.hs||(String(d.h).replace(/<[^>]+>/g,'').length>34?96:116)}px;margin-top:${d.big?28:14}px">${d.h}</h1>
+    ${d.sub?`<div class="mut" style="font-size:40px;line-height:1.35;font-weight:500;margin-top:28px">${d.sub}</div>`:''}${d.extra||''}`,
   prime:d=>`<div class="mut" style="font-size:38px;font-weight:600">${esc(d.lead)}</div>
     <div class="acc" style="${G};font-size:${String(d.big).length>5?240:300}px;line-height:.85;letter-spacing:-12px;margin-top:14px">${esc(d.big)}</div>
     <h1 style="font-size:104px;margin-top:30px">${d.h}</h1><div class="mut" style="font-size:38px;font-weight:600;margin-top:28px">${esc(d.sub)}</div>`,
@@ -84,7 +89,7 @@ const listSlide=(s,p)=>`<div style="${G};font-size:${p.h.length>26?60:68}px;lett
 const stepSlide=(s,p)=>`<div style="${G};font-size:72px;letter-spacing:-1.8px;line-height:1.02;margin-bottom:20px">${esc(p.h)}</div>${p.items.map((x,i)=>`<div class="tk"><i>${i+1}</i><div><b>${esc(x[0])}</b>${x[1]?`<small>${esc(x[1])}</small>`:''}</div></div>`).join('')}`;
 const textSlide=(s,p)=>`<div style="${G};font-size:72px;letter-spacing:-1.8px;line-height:1.02;margin-bottom:32px">${esc(p.h)}</div><div style="font-size:40px;line-height:1.45;font-weight:500">${p.html||esc(p.text)}</div>`;
 // series = {id, cover:{...}, footL, footR, slides:[{type:'list'|'steps'|'text', ...}]}
-function slides(S){const n=1+(S.slides||[]).length;const out=[frame(S.id,C[S.id](S.cover),S.footL,S.footR||(n>1?`1 / ${n}`:''),S.tag)];
+function slides(S){const n=1+(S.slides||[]).length;const out=[frame(S.id,(C[S.id]||C.gen)(S.cover),S.footL,S.footR||(n>1?`1 / ${n}`:''),S.tag)];
   (S.slides||[]).forEach((p,i)=>{const body=p.type==='steps'?stepSlide(S.id,p):p.type==='text'?textSlide(S.id,p):listSlide(S.id,p);
     out.push(frame(S.id,`<div class="box">${body}</div>`,p.foot||S.footL,`${i+2} / ${n}`,S.tag));});return out;}
 // ---------- reel + story frames (ffmpeg, Playwright) ----------
