@@ -5,7 +5,7 @@
 // and WARM (after everything has loaded). Live-scoring lines are listed separately.
 // Usage: SITE=https://hashmarkff.com/ W=1440 node scripts/qa/h01_flicker.js   (Actions: needs Sleeper/cdn)
 const {chromium}=require('playwright');const SITE=process.env.SITE||'https://hashmarkff.com/';const W=+(process.env.W||1440);
-const ROUTES=(process.env.ROUTES||'roster,waivers,players,matchup,home').split(',');
+const DUMP=process.env.NAMES==='dump';const ROUTES=(DUMP?'home':(process.env.ROUTES||'roster,waivers,players,matchup,home')).split(',');
 const REC=()=>{window.__snaps=[];let t=0,pend=false;const grab=()=>{pend=false;const v=document.querySelector('#view');if(!v)return;
   const g=document.querySelector('#gate');if(g&&g.offsetParent!==null&&!document.querySelector('#view').innerText.trim())return;
   window.__snaps.push({t:performance.now(),h:location.hash,x:v.innerText});};
@@ -32,7 +32,8 @@ function analyse(snaps,route){const S=snaps;if(!S.length)return {n:0,ch:[],bad:[
     if(pass==='cold'){await p.waitForFunction(()=>typeof S!=='undefined'&&S.mode==='live'&&S.leagues&&S.leagues.length,null,{timeout:120000}).catch(()=>{});
       await p.evaluate(r=>{window.__snaps=[];location.hash='#'+r;},r);await p.waitForTimeout(12000);}
     else{await p.evaluate(()=>{location.hash='#trends';});await p.waitForTimeout(1500);await p.evaluate(r=>{window.__snaps=[];location.hash='#'+r;},r);await p.waitForTimeout(9000);}
-    const snaps=await p.evaluate(()=>window.__snaps);const a=analyse(snaps,r);const live=await p.evaluate(()=>{try{return !!(typeof liveSet==='function'?liveSet().size:0);}catch(e){return false;}});
+    const snaps=await p.evaluate(()=>window.__snaps);
+    if(DUMP&&snaps.length){const nl=x=>x.split('\n').filter(l=>/\d/.test(l)).slice(0,40).join(' ¦ ');console.log(`DUMP ${pass} first: `+nl(snaps[0].x));console.log(`DUMP ${pass} last: `+nl(snaps[snaps.length-1].x));}const a=analyse(snaps,r);const live=await p.evaluate(()=>{try{return !!(typeof liveSet==='function'?liveSet().size:0);}catch(e){return false;}});
     const ch=a.ch.filter(x=>!/LIVE|Q[1-4] |\bOT\b|Halftime/.test(x));total+=ch.length+a.bad.length;
     console.log(`\n== ${pass} #${r} (${(a.hs||[]).join(' ')}): ${a.n} redraws, ${ch.length} lines changed, ${a.bad.length} impossible values${live?' (games live)':''}${errs.length?', errors: '+errs.join(' | '):''}`);
     for(const x of a.bad)console.log('   IMPOSSIBLE '+x);for(const x of ch.slice(0,25))console.log('   CHANGED '+x);if(ch.length>25)console.log(`   ... ${ch.length-25} more`);
