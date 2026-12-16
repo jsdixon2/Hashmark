@@ -11,7 +11,7 @@ const REC=()=>{window.__snaps=[];let t=0,pend=false;const grab=()=>{pend=false;c
   window.__snaps.push({t:performance.now(),h:location.hash,x:v.innerText});};
   const go=()=>new MutationObserver(()=>{if(!pend){pend=true;setTimeout(grab,60);}}).observe(document.documentElement,{subtree:true,childList:true,characterData:true});
   if(document.documentElement)go();else document.addEventListener('readystatechange',go,{once:true});};
-function analyse(snaps,route){const S=snaps.filter(s=>s.h==='#'+route||(route==='home'&&(s.h===''||s.h==='#home')));if(!S.length)return {n:0,ch:[],bad:[]};
+function analyse(snaps,route){const S=snaps;if(!S.length)return {n:0,ch:[],bad:[],hs:[]};
   const t0=S[0].t;const first={},last={},seen={};const bad=new Set();
   for(const s of S){if(s.t-t0>8000)break;const L=s.x.split('\n').map(l=>l.trim()).filter(Boolean);
     const cnt={};for(const l of L){const shape=l.replace(/[−-]?\d[\d,]*\.?\d*/g,'#');if(!/#/.test(shape))continue;cnt[shape]=(cnt[shape]||0)+1;const k=shape+'§'+cnt[shape];
@@ -20,7 +20,7 @@ function analyse(snaps,route){const S=snaps.filter(s=>s.h==='#'+route||(route===
       for(const m of l.matchAll(/([−-]\d[\d,]*\.\d)\s*(?:pts|proj|points|this wk)?/g)){const v=+m[1].replace('−','-').replace(/,/g,'');if(v<-5)bad.add(`${Math.round(s.t-t0)}ms: ${l.slice(0,140)}`);}
       for(const m of l.matchAll(/(\d{2,3}\.\d)\s*(?:proj|this wk)/g)){if(+m[1]>60&&!/team|lineup|total|vs|Proj \d/i.test(l))bad.add(`${Math.round(s.t-t0)}ms: ${l.slice(0,140)}`);}}}
   const ch=[];for(const k in first)if(first[k].l!==last[k].l)ch.push(`${first[k].t}ms "${first[k].l.slice(0,110)}" -> ${last[k].t}ms "${last[k].l.slice(0,110)}"`);
-  return {n:S.length,ch,bad:[...bad].slice(0,12)};}
+  return {n:S.length,ch,bad:[...bad].slice(0,12),hs:[...new Set(S.map(s=>s.h))]};}
 (async()=>{const b=await chromium.launch();let total=0;
   let wctx=null,wp=null;const werrs=[];
   for(const pass of ['cold','warm'])for(const r of ROUTES){
@@ -29,12 +29,14 @@ function analyse(snaps,route){const S=snaps.filter(s=>s.h==='#'+route||(route===
       p.on('pageerror',e=>errs.push(e.message.slice(0,160)));await p.goto(SITE);await p.waitForSelector('#gDemo',{timeout:60000});await p.click('#gDemo');}
     if(pass==='warm'){if(!wp){wctx=ctx;wp=p;await p.waitForFunction(()=>typeof S!=='undefined'&&S.mode==='live'&&S.leagues&&S.leagues.length,null,{timeout:120000});await p.waitForTimeout(30000);}
       p=wp;ctx=null;}
-    if(pass==='cold'){await p.waitForFunction(()=>typeof S!=='undefined'&&S.mode==='live',null,{timeout:120000}).catch(()=>{});
+    if(pass==='cold'){await p.waitForFunction(()=>typeof S!=='undefined'&&S.mode==='live'&&S.leagues&&S.leagues.length,null,{timeout:120000}).catch(()=>{});
       await p.evaluate(r=>{window.__snaps=[];location.hash='#'+r;},r);await p.waitForTimeout(12000);}
     else{await p.evaluate(()=>{location.hash='#trends';});await p.waitForTimeout(1500);await p.evaluate(r=>{window.__snaps=[];location.hash='#'+r;},r);await p.waitForTimeout(9000);}
     const snaps=await p.evaluate(()=>window.__snaps);const a=analyse(snaps,r);const live=await p.evaluate(()=>{try{return !!(typeof liveSet==='function'?liveSet().size:0);}catch(e){return false;}});
     const ch=a.ch.filter(x=>!/LIVE|Q[1-4] |\bOT\b|Halftime/.test(x));total+=ch.length+a.bad.length;
-    console.log(`\n== ${pass} #${r}: ${a.n} redraws, ${ch.length} lines changed, ${a.bad.length} impossible values${live?' (games live)':''}${errs.length?', errors: '+errs.join(' | '):''}`);
+    console.log(`\n== ${pass} #${r} (${(a.hs||[]).join(' ')}): ${a.n} redraws, ${ch.length} lines changed, ${a.bad.length} impossible values${live?' (games live)':''}${errs.length?', errors: '+errs.join(' | '):''}`);
     for(const x of a.bad)console.log('   IMPOSSIBLE '+x);for(const x of ch.slice(0,25))console.log('   CHANGED '+x);if(ch.length>25)console.log(`   ... ${ch.length-25} more`);
     if(ctx)await ctx.close();}
+  if(wp){const d=await wp.evaluate(()=>{const o={};for(const x of Object.values(PL)){if(!['QB','RB','WR','TE'].includes(x.pos))continue;const r=hmProj(x);if(!r||typeof r.m!=='number')continue;const k=x.pos;o[k]=o[k]||{n:0,min:1e9,max:-1e9,neg:0,over:0};o[k].n++;o[k].min=Math.min(o[k].min,r.m);o[k].max=Math.max(o[k].max,r.m);if(r.m<0)o[k].neg++;if(r.m>60)o[k].over++;}return o;});
+    console.log('\nhmProj by position (n, min, max, negative, over 60): '+Object.entries(d).map(([k,o])=>`${k} ${o.n} ${o.min.toFixed(1)} ${o.max.toFixed(1)} ${o.neg} ${o.over}`).join(' | '));}
   console.log(`\nTOTAL problems: ${total}`);await b.close();})();
