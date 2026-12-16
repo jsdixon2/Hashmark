@@ -1,0 +1,37 @@
+// H-01: numbers that change after a screen first shows. Opens the live demo and records every line of #view
+// (numbers swapped for #, so a line keeps its identity) at every redraw for 8 s after a page appears, then reports
+// lines whose numbers changed and any impossible value ever shown (a week projection below 0 or above 60, a
+// 4-week total below 0). Two passes per route: COLD (route opened the moment the demo starts, like the audit saw it)
+// and WARM (after everything has loaded). Live-scoring lines are listed separately.
+// Usage: SITE=https://hashmarkff.com/ W=1440 node scripts/qa/h01_flicker.js   (Actions: needs Sleeper/cdn)
+const {chromium}=require('playwright');const SITE=process.env.SITE||'https://hashmarkff.com/';const W=+(process.env.W||1440);
+const ROUTES=(process.env.ROUTES||'roster,waivers,players,matchup,home').split(',');
+const REC=()=>{window.__snaps=[];let t=0,pend=false;const grab=()=>{pend=false;const v=document.querySelector('#view');if(!v)return;
+  const g=document.querySelector('#gate');if(g&&g.offsetParent!==null&&!document.querySelector('#view').innerText.trim())return;
+  window.__snaps.push({t:performance.now(),h:location.hash,x:v.innerText});};
+  new MutationObserver(()=>{if(!pend){pend=true;setTimeout(grab,60);}}).observe(document.documentElement,{subtree:true,childList:true,characterData:true});};
+function analyse(snaps,route){const S=snaps.filter(s=>s.h==='#'+route||(route==='home'&&(s.h===''||s.h==='#home')));if(!S.length)return {n:0,ch:[],bad:[]};
+  const t0=S[0].t;const first={},last={},seen={};const bad=new Set();
+  for(const s of S){if(s.t-t0>8000)break;const L=s.x.split('\n').map(l=>l.trim()).filter(Boolean);
+    const cnt={};for(const l of L){const shape=l.replace(/[−-]?\d[\d,]*\.?\d*/g,'#');if(!/#/.test(shape))continue;cnt[shape]=(cnt[shape]||0)+1;const k=shape+'§'+cnt[shape];
+      if(!(k in first))first[k]={l,t:Math.round(s.t-t0)};last[k]={l,t:Math.round(s.t-t0)};
+      // impossible values: weekly projections / points next to proj|pts|this wk, or a 4-week total
+      for(const m of l.matchAll(/([−-]\d[\d,]*\.\d)\s*(?:pts|proj|points|this wk)?/g)){const v=+m[1].replace('−','-').replace(/,/g,'');if(v<-5)bad.add(`${Math.round(s.t-t0)}ms: ${l.slice(0,140)}`);}
+      for(const m of l.matchAll(/(\d{2,3}\.\d)\s*(?:proj|this wk)/g)){if(+m[1]>60&&!/team|lineup|total|vs|Proj \d/i.test(l))bad.add(`${Math.round(s.t-t0)}ms: ${l.slice(0,140)}`);}}}
+  const ch=[];for(const k in first)if(first[k].l!==last[k].l)ch.push(`${first[k].t}ms "${first[k].l.slice(0,110)}" -> ${last[k].t}ms "${last[k].l.slice(0,110)}"`);
+  return {n:S.length,ch,bad:[...bad].slice(0,12)};}
+(async()=>{const b=await chromium.launch();let total=0;
+  for(const pass of ['cold','warm'])for(const r of ROUTES){
+    const ctx=await b.newContext({viewport:{width:W,height:900},isMobile:W<700,hasTouch:W<700});await ctx.addInitScript(REC);const p=await ctx.newPage();
+    const errs=[];p.on('pageerror',e=>errs.push(e.message.slice(0,160)));
+    await p.goto(SITE);await p.waitForSelector('#gDemo',{timeout:60000});await p.click('#gDemo');
+    if(pass==='cold'){await p.waitForFunction(()=>typeof S!=='undefined'&&S.mode==='live',null,{timeout:120000}).catch(()=>{});
+      await p.evaluate(r=>{window.__snaps=[];location.hash='#'+r;},r);await p.waitForTimeout(12000);}
+    else{await p.waitForFunction(()=>typeof S!=='undefined'&&S.mode==='live'&&S.leagues&&S.leagues.length,null,{timeout:120000});await p.waitForTimeout(30000);
+      await p.evaluate(()=>{location.hash='#trends';});await p.waitForTimeout(1500);await p.evaluate(r=>{window.__snaps=[];location.hash='#'+r;},r);await p.waitForTimeout(9000);}
+    const snaps=await p.evaluate(()=>window.__snaps);const a=analyse(snaps,r);const live=await p.evaluate(()=>{try{return !!(typeof liveSet==='function'?liveSet().size:0);}catch(e){return false;}});
+    const ch=a.ch.filter(x=>!/LIVE|Q[1-4] |\bOT\b|Halftime/.test(x));total+=ch.length+a.bad.length;
+    console.log(`\n== ${pass} #${r}: ${a.n} redraws, ${ch.length} lines changed, ${a.bad.length} impossible values${live?' (games live)':''}${errs.length?', errors: '+errs.join(' | '):''}`);
+    for(const x of a.bad)console.log('   IMPOSSIBLE '+x);for(const x of ch.slice(0,25))console.log('   CHANGED '+x);if(ch.length>25)console.log(`   ... ${ch.length-25} more`);
+    await ctx.close();}
+  console.log(`\nTOTAL problems: ${total}`);await b.close();})();
