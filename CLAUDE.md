@@ -1429,6 +1429,17 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   (games[k].win, shout). Story story-winners daily 11:15 ET (story.js winners(): state.shout from the last 26 h, max 4;
   P.quiet: no STORYB64 in tests and no approval issue when a check fails). Truth tally (5+ votes) opens Monday's tested
   caption (make.js). Logs print counts only. Hand-approved posts (/post) are not registered.
+- v226 (H-01, owner "fix h-01" from the UX audit 2026-12-16; branch h01, preview h01.hashmark-em1.pages.dev): the "numbers
+  change after the screen loads" bug (audit: Roster -988.0 -> 23.1, Waivers -11.5 -> 34.1) was v99's count-up, not the
+  model: m99Nums animated every .num/.tb/.hxlab/.hdh from 0 on first view and "ticked" from the last number stored under a
+  key without the league, so rows painted 0.0 and climbed (caught at ~65% mid-count) or passed through other rows'
+  values. H-02's award numbers (145.4 -> 155.2, each 93.7% of final) were the same count-up caught mid-way. Now
+  (`NUM226`): no count-up from 0 anywhere; only .stbig/.hdsc/.hdwp tick between two real values of the same number in the
+  same league, never across a sign change. Guard on hmProj (QB-TE): m < 0 -> 0, > 60 or not a number -> null; both file
+  er183 "proj226". Real data 2026-12-16: hmProj 0.0-23.8, guard never fires. scripts/qa/h01_flicker.js (qa-script;
+  NAMES=dump prints first/last text of Home): records #view at every redraw for 8 s; live before: Roster 21 lines
+  changed + 4 impossible, Players 40 + 1; preview after: 0 / 0 (Home cards that appear when history loads are
+  additions, not changes). qa-gate h01: 0 new issues.
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
 experience and not have started in a lineup that season; no keeper pick cost. Co-manages one team with another owner.
