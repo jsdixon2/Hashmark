@@ -1,0 +1,14 @@
+Copyright (c) 2026 Hashmark (hashmarkff.com). All rights reserved.
+
+This repository is published so the Hashmark app and its data pipeline can be built and hosted. It is NOT open source.
+No license is granted to copy, modify, merge, publish, distribute, sublicense, sell, or create derivative works from any
+part of it, including the code, models, model parameters, analysis, data files, text, images and design, except as
+required for GitHub's own service to display it.
+
+Third-party material keeps its own license:
+- fonts/: Inter and Space Grotesk, SIL Open Font License 1.1 (fonts/OFL-Inter.txt, fonts/OFL-SpaceGrotesk.txt).
+- Data from third parties (Sleeper, nflverse (CC-BY 4.0), FTN charting via nflverse (CC-BY-SA 4.0), DynastyProcess,
+  CollegeFootballData, OverTheCap via nflverse, and others listed on the app's "Privacy and terms" page) belongs to
+  its owners and is used under their terms.
+
+Contact: legal@hashmarkff.com
