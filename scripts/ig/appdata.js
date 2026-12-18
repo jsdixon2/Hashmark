@@ -14,7 +14,7 @@ let FRESH=null;if(process.env.IG_FRESH==='1'){try{const r=await fetch('https://a
 try{const st=await (await fetch('https://api.sleeper.app/v1/state/nfl',{signal:AbortSignal.timeout(20000)})).json();
   if(st&&st.week&&+st.week>+(st.display_week||0)&&st.season_type==='regular'){const fixed=JSON.stringify({...st,display_week:st.week});console.log('state: display_week',st.display_week,'->',st.week);
     await p.route(u=>/\/state\/nfl$/.test(u.pathname),r=>r.fulfill({status:200,contentType:'application/json',body:fixed,headers:{'access-control-allow-origin':'*','cache-control':'no-store','last-modified':new Date().toUTCString(),'x-fetched':new Date().toISOString()}}));}}catch(e){console.log('state check failed',e.message);}
-await p.goto('https://hashmarkff.com/',{waitUntil:'domcontentloaded'});await p.waitForSelector('#gDemo',{timeout:60000});await p.click('#gDemo');
+await p.goto((process.env.IG_SITE||process.env.SITE||'https://hashmarkff.com/'),{waitUntil:'domcontentloaded'});await p.waitForSelector('#gDemo',{timeout:60000});await p.click('#gDemo');
 for(let i=0;i<60;i++){await p.waitForTimeout(3000);const ok=await p.evaluate(()=>typeof S!=='undefined'&&S.demo184&&S.mode==='live'&&!document.querySelector('#gate.on'));if(ok)break;if(i===59)throw new Error('demo did not open');}
 await p.waitForTimeout(15000);
 let RO=null;try{RO=JSON.parse(fs.readFileSync(require('path').join(__dirname,'..','..','data','rostered.json'),'utf8'));}catch(e){}
