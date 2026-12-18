@@ -4,7 +4,7 @@ name: cf-deploy
 on:
   push:
     branches: [main]
-    paths: ["index.html", "sw.js", "manifest.webmanifest", "icon*", "og.png", "fonts/**", ".github/workflows/cf-deploy.yml"]
+    paths: ["index.html", "scripts/build_dist.mjs", "sw.js", "manifest.webmanifest", "icon*", "og.png", "fonts/**", ".github/workflows/cf-deploy.yml"]
   workflow_run:
     workflows: ["refresh-data", "refresh-news", "nflverse-pull"]
     types: [completed]
@@ -23,6 +23,8 @@ jobs:
         run: |
           mkdir -p dist/data dist/bt/idp dist/fonts
           cp index.html sw.js manifest.webmanifest icon* og.png dist/ && cp fonts/* dist/fonts/
+          # published copy without comments or extra whitespace (scripts/build_dist.mjs; logic untouched, top-level names kept, fails the deploy on any mismatch)
+          npm i --no-save --silent terser@5 csso@5 acorn@8 && node scripts/build_dist.mjs index.html dist/index.html
           H=$(sha256sum index.html | cut -c1-16); [ "$(grep -c __HM_BUILD__ dist/index.html)" = 1 ] && sed -i "s/__HM_BUILD__/$H/" dist/index.html; printf '{"h":"%s"}' "$H" > dist/v.json; echo "build $H"
           for f in data/*.json; do case "$f" in data/cfbd_cache.json) ;; *) cp "$f" dist/data/ ;; esac; done
           cp bt/calib.json bt/hv.json.gz bt/sleeper_proj.json.gz dist/bt/ && cp bt/idp/ecr.json dist/bt/idp/

@@ -4,3 +4,10 @@ backtest/dl/
 backtest/*.pkl
 backtest/*.json
 __pycache__/
+
+# research and build notes live in the private repo (hashmark-private)
+backtest/
+.build/
+CLAUDE.md
+HANDOFF.md
+docs/

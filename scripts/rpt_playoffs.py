@@ -1,4 +1,4 @@
-"""Report card: playoff and title odds (key playoff_odds). Backtest numbers from backtest/e32_fix.json (backtest/e32_*.py):
+"""Report card: playoff and title odds (key playoff_odds). Backtest numbers from scripts/rpt_data/e32_fix.json (written by the e32 backtest in the private research repo):
 the app's season simulation replayed for 617 archived Sleeper leagues 2022-25 (bt/rosters.json.gz exact weekly rosters)
 at the weeks after weeks 4, 8 and 11 and in the last regular-season week, with what the app knew then (record so far,
 real remaining schedule, each team's best lineup by the app's rest-of-season pts/game). PO.u/PO.sh refit on 2022-23
@@ -10,7 +10,7 @@ def _g(x):
     return {"brier": x["brier"], "log_loss": x["ll"], "n": x["n"]}
 
 def section(ctx=None):
-    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "backtest", "e32_fix.json")
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "rpt_data", "e32_fix.json")
     try:
         R = json.load(open(p))
     except Exception:
