@@ -1,6 +1,7 @@
 name: backtest-data
 on:
   push:
+    branches: [main]
     paths: ["scripts/fetch_bt.py", ".github/workflows/backtest.yml"]
   schedule: [{cron: "17 9 * * 2"}]
   workflow_dispatch: {}

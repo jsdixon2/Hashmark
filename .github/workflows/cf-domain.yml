@@ -2,6 +2,7 @@ name: cf-domain
 # One-time: connect hashmarkff.com + www to the Pages project and report status. Prints no secrets.
 on:
   push:
+    branches: [main]
     paths: [".github/workflows/cf-domain.yml", "scripts/cf/domain.sh", "scripts/cf/domain_check.sh", "scripts/cf/r2_setup.sh", "scripts/cf/cdn_check.sh"]
   workflow_dispatch: {}
 permissions: {contents: read}

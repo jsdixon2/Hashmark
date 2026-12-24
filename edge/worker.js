@@ -88,8 +88,15 @@ export default {
     // email sign-in: built but off (edge/auth.js answers 404 unless AUTH_ENABLED="1" with its bindings)
     const auth = await handleAuth(req, env, CORS); if (auth) return auth;
     // crash reports from the app: small JSON, no user or league identifiers; one object per report in R2 (err/<day>/...)
-    if (req.method === "POST" && (u.pathname === "/_e" || u.pathname === "/_p") && overLimit(u.pathname, req.headers.get("cf-connecting-ip") || "?"))
-      return new Response(null, { status: 429, headers: { ...CORS, "retry-after": "60" } });
+    if (req.method === "POST" && (u.pathname === "/_e" || u.pathname === "/_p")) {
+      const ip = req.headers.get("cf-connecting-ip") || "?";
+      // Shared limiter (wrangler.toml RL_E / RL_P, Workers Rate Limiting): one count per Cloudflare location, unlike the
+      // in-memory counter, which each instance keeps separately (12 rapid test posts all passed it on 2026-12-24).
+      // A limiter error never blocks a report.
+      const rl = u.pathname === "/_e" ? env.RL_E : env.RL_P;
+      let shared = true; if (rl) { try { shared = (await rl.limit({ key: ip })).success; } catch (e) { shared = true; } }
+      if (!shared || overLimit(u.pathname, ip)) return new Response(null, { status: 429, headers: { ...CORS, "retry-after": "60" } });
+    }
     if (req.method === "POST" && u.pathname === "/_e") {
       const body = (await req.text()).slice(0, 4000);
       let d; try { d = JSON.parse(body); } catch (e) { return new Response("bad", { status: 400, headers: CORS }); }

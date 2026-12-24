@@ -1,6 +1,7 @@
 name: idp-data
 on:
   push:
+    branches: [main]
     paths: ["scripts/fetch_idp.py", ".github/workflows/idp.yml"]
   schedule: [{cron: "41 10 * * 2"}]
   workflow_dispatch: {}

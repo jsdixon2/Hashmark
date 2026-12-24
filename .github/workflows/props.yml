@@ -1,6 +1,7 @@
 name: props-archive
 on:
   push:
+    branches: [main]
     paths: ["scripts/fetch_props_hist.py", ".github/workflows/props.yml"]
   schedule: [{cron: "41 10 * * 2"}]
   workflow_dispatch: {}

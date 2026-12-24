@@ -24,7 +24,9 @@ jobs:
       - name: Crawl and scan both sites
         env: {BR_IN: "${{ inputs.branch || github.event.workflow_run.head_branch }}"}
         run: |
-          BR="$BR_IN"; case "$BR" in *[!A-Za-z0-9._-]*|"") echo "bad branch name"; exit 1;; esac; PV="https://$BR.hashmark-em1.pages.dev/"; LV=https://hashmarkff.com/
+          BR=$(printf '%s' "$BR_IN" | tr 'A-Z' 'a-z' | sed 's/[^a-z0-9]/-/g' | cut -c1-28 | sed 's/-*$//'); [ -n "$BR" ] || { echo "no branch name"; exit 1; }
+          PV="https://$BR.hashmark-em1.pages.dev/"; LV=https://hashmarkff.com/
+          c=$(curl -s -o /dev/null -w "%{http_code}" "$PV"); [ "$c" = 200 ] || { echo "no preview at $PV (HTTP $c): deploy it with cf-deploy first"; exit 1; }
           echo "preview $PV"
           (SITE=$LV node scripts/qa/crawl_live.js > base_crawl.txt 2>&1 || true) & (SITE=$PV node scripts/qa/crawl_live.js > prev_crawl.txt 2>&1 || true) & wait
           (SITE=$LV node scripts/qa/dup_scan.js > base_dup.txt 2>&1 || true) & (SITE=$PV node scripts/qa/dup_scan.js > prev_dup.txt 2>&1 || true) & wait

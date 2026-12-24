@@ -5,6 +5,7 @@ on:
   schedule: [{cron: "4,19,34,49 * * * *"}]
   workflow_dispatch: {}
   push:
+    branches: [main]
     paths: ["scripts/build_demo.py", ".github/workflows/demo.yml"]
 permissions: {contents: read}
 concurrency: {group: demo, cancel-in-progress: false}

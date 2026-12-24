@@ -8,6 +8,7 @@ on:
       site: {description: "site URL", required: false, default: "https://hashmarkff.com/"}
       net: {description: "network throttle (4g or none)", required: false, default: "none"}
       newuser: {description: "1 = sign in through the form like a new visitor", required: false, default: "0"}
+permissions: {contents: read}
 jobs:
   run:
     runs-on: ubuntu-latest

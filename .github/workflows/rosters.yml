@@ -1,6 +1,7 @@
 name: roster-archive
 on:
   push:
+    branches: [main]
     paths: ["scripts/fetch_rosters.py", ".github/workflows/rosters.yml"]
   workflow_dispatch: {}
 permissions: {contents: write}

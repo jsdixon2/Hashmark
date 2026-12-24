@@ -1,6 +1,7 @@
 name: keeper-archive
 on:
   push:
+    branches: [main]
     paths: ["scripts/fetch_keepers.py", ".github/workflows/keepers.yml"]
   workflow_dispatch: {}
 permissions: {contents: write}

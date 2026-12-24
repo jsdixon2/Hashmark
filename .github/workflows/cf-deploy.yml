@@ -10,9 +10,9 @@ on:
     types: [completed]
   workflow_dispatch:
     inputs:
-      preview: {description: "preview branch name (blank = production)", required: false, default: ""}
+      preview: {description: "preview name (blank = production from main; from any other branch blank = a preview named after the branch)", required: false, default: ""}
 permissions: {contents: read}
-concurrency: {group: "cf-deploy-${{ inputs.preview || 'main' }}", cancel-in-progress: true}
+concurrency: {group: "cf-deploy-${{ inputs.preview || github.ref_name }}", cancel-in-progress: true}
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -34,10 +34,17 @@ jobs:
         env: {CLOUDFLARE_API_TOKEN: "${{ secrets.CLOUDFLARE_API_TOKEN }}", CLOUDFLARE_ACCOUNT_ID: "${{ secrets.CLOUDFLARE_ACCOUNT_ID }}"}
         run: npx -y wrangler@3.114.0 pages project create hashmark --production-branch main || true
       - name: Deploy
-        env: {CLOUDFLARE_API_TOKEN: "${{ secrets.CLOUDFLARE_API_TOKEN }}", CLOUDFLARE_ACCOUNT_ID: "${{ secrets.CLOUDFLARE_ACCOUNT_ID }}", PREVIEW: "${{ inputs.preview || 'main' }}"}
-        run: npx -y wrangler@3.114.0 pages deploy dist --project-name hashmark --branch "$PREVIEW" --commit-dirty=true
+        env: {CLOUDFLARE_API_TOKEN: "${{ secrets.CLOUDFLARE_API_TOKEN }}", CLOUDFLARE_ACCOUNT_ID: "${{ secrets.CLOUDFLARE_ACCOUNT_ID }}", PREVIEW_IN: "${{ inputs.preview }}", REF: "${{ github.ref_name }}", EV: "${{ github.event_name }}"}
+        run: |
+          # Production only from main (push / workflow_run always run on main). A manual run from another branch with no
+          # preview name used to publish that branch's code to hashmarkff.com; now it becomes a preview named after it.
+          P="$PREVIEW_IN"; if [ -z "$P" ] && [ "$EV" = workflow_dispatch ] && [ "$REF" != main ]; then P="$REF"; fi; P="${P:-main}"
+          case "$P" in *[!A-Za-z0-9._/-]*) echo "bad preview name"; exit 1;; esac
+          [ "$P" != main ] || [ "$REF" = main ] || { echo "production deploys run from main only"; exit 1; }
+          echo "deploying as: $P"
+          npx -y wrangler@3.114.0 pages deploy dist --project-name hashmark --branch "$P" --commit-dirty=true
       - name: Smoke test the live site
-        if: ${{ !inputs.preview }}
+        if: ${{ !inputs.preview && github.ref_name == 'main' }}
         run: |
           sleep 15; B=https://hashmarkff.com; bad=0
           for p in / /v.json /data/values.json /data/news.json /bt/hv.json.gz /sw.js /manifest.webmanifest /og.png /fonts/inter-latin-wght-normal.woff2; do c=$(curl -s -o /dev/null -w "%{http_code}" "$B$p"); echo "$c $p"; [ "$c" = 200 ] || bad=1; done

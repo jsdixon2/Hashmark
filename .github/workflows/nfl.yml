@@ -1,6 +1,7 @@
 name: nflverse-pull
 on:
   push:
+    branches: [main]
     paths: ["scripts/build_nfl.py", "scripts/build_hv.py", ".github/workflows/nfl.yml"]
   schedule: [{cron: "7 13 * * 2"}]
   workflow_dispatch: {}
