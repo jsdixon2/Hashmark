@@ -1548,6 +1548,11 @@ Findings + owner steps were given in chat. Code fixes (p227, edge, workflows, he
   fine (CDP, not subject to CSP). IG appdata.js checked against the CSP preview: works. scripts/qa/csp_diag.js prints
   console errors / violations / failed requests / mode for a site. gate_diff.py now FAILS when a scan printed no summary
   line (crashed): before, a crashed preview crawl counted as zero problems and the gate passed.
+- Follow-ups (same day, owner "do everything that doesn't compromise the UI"): Worker RL_E/RL_P rate-limit bindings
+  (wrangler.toml); data/secret workflows' push triggers main-only; cf-deploy never deploys production from a non-main
+  ref (manual runs from a branch become previews named after it); qa-gate maps branch names to Cloudflare aliases
+  (lowercase, non-alphanumerics -> "-", 28 chars); p228 forwarder carries the username in #hmu=<user>|<route>; privacy
+  policy names Cloudflare Web Analytics (if it is turned off, remove that paragraph and the two csp.py entries).
 - Repo: my old branch claude/festive-planck-liolqe reset to main (it carried the pre-Dec-13 history). 24 other branches
   still carry it (fix205-224p, cal216, dup216, hist-ctx, ig-v2, igreels, news217, perf202, probe221), incl. 11 commits
   authored with the owner's personal email: owner step to delete. Old GitHub Pages (jsdixon2.github.io/Hashmark) serves

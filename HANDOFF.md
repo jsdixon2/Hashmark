@@ -6,6 +6,44 @@ Newest session at the top.
 
 ---
 
+## 2026-12-24 (later): security follow-ups C-F + deploy guard (p228), on main
+Owner: "Do everything that doesn't compromise the user interface and experience of the app ... I just want safety and
+security stronger." So only the security/safety items were done; A/B (ESPN game summaries + scoreboard fallback) are
+feature/reliability fixes and were left for a separate "go".
+
+### What changed
+- Worker: Workers Rate Limiting bindings RL_E (10/min per IP) and RL_P (60/min) in edge/wrangler.toml
+  ([[unsafe.bindings]] type "ratelimit", wrangler 3.x syntax); shared across instances in a Cloudflare location. The
+  in-memory counter stays as a second layer; a limiter error never blocks a report. Tested with a stub (3 allowed ->
+  4th/5th 429; throwing limiter -> 204; no binding -> 204).
+- Workflows: push triggers of backtest, idp, keepers, nfl, props, rosters (commit data) and cf-domain, demo (use
+  Cloudflare secrets) now `branches: [main]` (props-archive had committed onto a feature branch). perf-live has
+  `permissions: {contents: read}`.
+- cf-deploy: a MANUAL run from any branch other than main with a blank preview name used to deploy that branch to
+  production (hashmarkff.com). Now it deploys a preview named after the branch, and production refuses non-main refs;
+  the live smoke test runs only for main. Tested: dispatched from claude/festive-planck-liolqe with no input ->
+  "deploying as: claude/festive-planck-liolqe", alias claude-festive-planck-liolqe.hashmark-em1.pages.dev, live untouched.
+- qa-gate: branch names map to Cloudflare's alias (lowercase, other chars -> "-", 28 chars, trailing "-" dropped)
+  instead of "bad branch name", and it fails clearly when no preview exists at that address. Tested with
+  branch=claude/festive-planck-liolqe: both scans finished, GATE new 0. (The automatic workflow_run gate uses main's
+  copy of qa-gate.yml, so it only benefits after this merge.)
+- p228 (index.html, first inline script): the github.io forwarder sends the saved username as #hmu=<user>|<route>
+  (the # part never reaches a server; ?u= did); the receiver reads #hmu= or the old ?u=, keeps the [\w.-]{1,40} check,
+  restores the route. Tested 6 cases (route kept, bad encoding and unsafe names ignored, old ?u still works).
+- Privacy policy (LG187_DATE December 24, 2026): discloses Cloudflare Web Analytics (cookieless page counts); data
+  sources line says leagues are stored without names with IDs replaced by one-way hashes (was "anonymous").
+
+### Still open
+- Code, waiting for "go": A ESPN per-game summary mirror (live game page can't load on hashmarkff.com), B ESPN
+  scoreboard: keep the stale cdn copy instead of a direct (CORS-blocked) fallback.
+- 12 test crash reports ("rate limit check 2026-12-24") expire with the 90-day R2 rule; not deleted.
+- Old branches NOT deleted by Claude: several (e.g. fix224p push alerts, igredesign) hold unmerged work the owner put on
+  hold; delete only after checking each one.
+- Owner-only: Cloudflare WAF rate-limit rule, GitHub Pages off, GitHub email privacy + secret scanning, R2-only token,
+  App Store items (see the entry below).
+
+---
+
 ## 2026-12-24: security audit + fixes (p227, csp.py, Worker limits, sign-in hardening), on main (c1fc270)
 Owner: "full end to end security audit ... as if submitted to the App Store at the end of the week", then "fix the code
 items and give me the steps for the rest". Detail of each fix is in CLAUDE.md "Security audit 2026-12-24".
