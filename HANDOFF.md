@@ -1,8 +1,56 @@
-# Hashmark — session handoff (updated 2026-11-12)
+# Hashmark — session handoff (updated 2026-12-24)
 
 What this session did, so the next Claude agent can carry on. Read `CLAUDE.md` first: it has the owner's standing
 instructions, code conventions and the status of every engine. This file adds the detail behind the latest changes.
 Newest session at the top.
+
+---
+
+## 2026-12-24: security audit + fixes (p227, csp.py, Worker limits, sign-in hardening), on main (c1fc270)
+Owner: "full end to end security audit ... as if submitted to the App Store at the end of the week", then "fix the code
+items and give me the steps for the rest". Detail of each fix is in CLAUDE.md "Security audit 2026-12-24".
+
+### What changed
+- Live site headers (scripts/cf/csp.py, run by cf-deploy): hash-only Content-Security-Policy, X-Frame-Options DENY,
+  HSTS 1 year, COOP. Verified live on hashmarkff.com after the merge; demo, service worker, share images fine.
+  Any new host the app fetches -> add to CONNECT in csp.py. No inline onclick=/onerror= attributes, ever.
+- Worker (edge/worker.js): per-IP/per-instance limits on /_e and /_p; bad %-paths 404; ?week= digits only.
+  CAVEAT verified live: 12 rapid POSTs to /_e all returned 204 (each Cloudflare instance counts separately), so the
+  in-code limit barely works in production. The owner's dashboard rate-limit rule is the real limit (open item 1).
+  Those 12 test reports sit in the error bucket with message "rate limit check 2026-12-24" (key audit-test).
+- Dormant email sign-in (edge/auth.js): signout-all + session versions, malformed tokens 401, verify limit, optional
+  Turnstile, hex magic-link nonce (fixed a ~40% broken-link bug). docs/email-signin.md has security notes.
+- App p227: ESPN team codes escaped in gameday links, news opens http(s) only (build_news.py filters too), Erase
+  deletes IndexedDB by name.
+- Workflows: dispatch inputs reach shell only via env vars (12 files); qa-gate/qa-script validate names.
+- QA: gate_diff.py fails when a scan crashed (a crashed preview crawl used to PASS as 0 issues - happened on this very
+  change); crawl_live/dup_scan poll with page.evaluate (Playwright 1.47 waitForFunction uses eval = blocked by CSP);
+  other QA scripts use bypassCSP. New: scripts/qa/csp_diag.js.
+- Branch claude/festive-planck-liolqe was reset to main (removed the old pre-Dec-13 history from that branch).
+
+### Open items found in the audit (not fixed; see the owner's chat reply for steps)
+Owner-only (dashboard/account): 1 Cloudflare rate-limit rule on data.hashmarkff.com /_e,/_p; 2 GitHub Pages still
+serves the whole repo at jsdixon2.github.io/Hashmark; 3 24 old branches carry the old history + 11 commits with the
+owner's personal email; 4 Cloudflare Web Analytics injected but not in the privacy policy; 5 GitHub email privacy +
+secret scanning/push protection/Dependabot; 6 one Cloudflare token for everything (split: R2-only token for ig/errors/
+demo jobs); 7 private repo would exceed free Actions minutes (ig-clock runs ~24/7); 8 App Store blockers (no iOS
+project, ESPN/Sleeper data rights, developer account, icon, privacy labels).
+Code (Claude can fix, waiting for "go"):
+- A. Live game page (v175/v176) can't work on hashmarkff.com: it fetches ESPN's per-game summary
+  (site.api.espn.com .../nfl/summary?event=) directly; ESPN sends no CORS header and the Worker only mirrors the
+  scoreboard. Fix: Worker copies summaries of in-progress games (every minute in game windows) to
+  cdn espn/summary/<id>.json; v182 map adds the summary URL.
+- B. ESPN scoreboard fallback: a crawl on live logged "blocked by CORS" for the direct scoreboard URL. The fallback
+  to the direct URL can never succeed in a browser; for ESPN, keep the stale cdn copy instead of falling back.
+- C. In-code Worker limits are per instance: use the Workers Rate Limiting binding (ratelimits in wrangler.toml,
+  free) for a shared per-IP count, keep the in-memory one as a second layer.
+- D. Data workflows with a push trigger and no branch filter commit to whatever branch was pushed (props-archive
+  committed to claude/festive-planck-liolqe on 2026-12-24): backtest, idp, keepers, nfl, props, rosters. cf-domain
+  also runs on any branch push with the Cloudflare token. Fix: `branches: [main]` under push.
+- E. qa-gate auto-run (workflow_run) rejects branch names with "/" (all claude/* branches) -> always fails; map "/"
+  to "-" like Cloudflare's preview aliases do, instead of rejecting.
+- F. Low: ?u=<username> in the github.io forwarder URL (move to the # fragment); public-salt id hashing in archives
+  is pseudonymous, not anonymous (say "hashed" not "anonymous"); delete the 12 audit-test error reports.
 
 ---
 

@@ -4,6 +4,9 @@ Sleeper-connected fantasy football PWA. The whole app is one file, `index.html`,
 Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actions (`.github/workflows/`).
 
 ## How the owner works
+- HANDOFF RULE (owner 2026-12-24): after ANY change that lands (code, workflow, data rule, owner decision), add a dated
+  entry at the TOP of HANDOFF.md (what changed, why, how it was tested, open items) and update the matching CLAUDE.md
+  notes in the same commit. The next agent reads CLAUDE.md, then HANDOFF.md's top entries.
 - Rebuild the analytics engines one at a time to *dominate* (not just beat) public benchmarks; measure on real outcomes,
   give a breakdown of weaknesses and fixes, then **stop and wait for "go"** before building each engine.
 - Pull as much free, legal data as helps accuracy. Never scrape sportsbooks or KeepTradeCut directly.
