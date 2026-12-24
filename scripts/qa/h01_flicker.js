@@ -25,7 +25,7 @@ function analyse(snaps,route){const S=snaps;if(!S.length)return {n:0,ch:[],bad:[
   let wctx=null,wp=null;const werrs=[];
   for(const pass of ['cold','warm'])for(const r of ROUTES){
     let ctx,p,errs=[];
-    if(pass==='cold'||!wp){ctx=await b.newContext({viewport:{width:W,height:900},isMobile:W<700,hasTouch:W<700});await ctx.addInitScript(REC);p=await ctx.newPage();
+    if(pass==='cold'||!wp){ctx=await b.newContext({bypassCSP:true,viewport:{width:W,height:900},isMobile:W<700,hasTouch:W<700});await ctx.addInitScript(REC);p=await ctx.newPage();
       p.on('pageerror',e=>errs.push(e.message.slice(0,160)));await p.goto(SITE);await p.waitForSelector('#gDemo',{timeout:60000});await p.click('#gDemo');}
     if(pass==='warm'){if(!wp){wctx=ctx;wp=p;await p.waitForFunction(()=>typeof S!=='undefined'&&S.mode==='live'&&S.leagues&&S.leagues.length,null,{timeout:120000});await p.waitForTimeout(30000);}
       p=wp;ctx=null;}

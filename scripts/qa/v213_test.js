@@ -1,7 +1,7 @@
 // v213/p213 check: matchup team range = middle half ("usually X-Y", no "likely" left), weather text without repeats.
 // Usage: SITE=... node scripts/qa/v213_test.js
 const {chromium}=require('playwright');const SITE=process.env.SITE||'https://hashmarkff.com/';
-(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const p=await ctx.newPage();
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({bypassCSP:true,viewport:{width:390,height:844},isMobile:true,hasTouch:true});const p=await ctx.newPage();
  const errs=[];p.on('pageerror',e=>errs.push(e.message));
  if(process.env.PRE||process.env.NAMES==="pre"){const z=o=>{if(Array.isArray(o))return o.map(z);if(o&&typeof o==='object'){for(const k in o){if(k==='players_points'&&o[k]&&typeof o[k]==='object'){for(const q in o[k])o[k][q]=0;}else if(k==='points'&&typeof o[k]==='number')o[k]=0;else o[k]=z(o[k]);}}return o;};
   await p.route(/demo\/demo\.json/,async r=>{const res=await r.fetch();const j=z(await res.json());await r.fulfill({response:res,body:JSON.stringify(j)});});

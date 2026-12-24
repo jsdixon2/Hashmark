@@ -1538,6 +1538,13 @@ Findings + owner steps were given in chat. Code fixes (p227, edge, workflows, he
 - Workflows: workflow_dispatch inputs / workflow_run branch names reach shell only through env vars (14 run lines in 12
   files); qa-gate and qa-script validate branch/script names. errors.yml step env merged (a second env: key would have
   silently dropped the Cloudflare credentials).
+- QA under the CSP: Playwright 1.47/1.49 (pinned in workflows) implement waitForFunction with eval, which the CSP blocks
+  ("Refused to evaluate a string as JavaScript"). crawl_live.js and dup_scan.js poll with page.evaluate instead
+  (`waitFn`) so the gate still tests the real policy; the other diagnostic scripts open contexts with bypassCSP:true.
+  New QA scripts against the live site: do the same (never waitForFunction). page.evaluate, addInitScript, route are
+  fine (CDP, not subject to CSP). IG appdata.js checked against the CSP preview: works. scripts/qa/csp_diag.js prints
+  console errors / violations / failed requests / mode for a site. gate_diff.py now FAILS when a scan printed no summary
+  line (crashed): before, a crashed preview crawl counted as zero problems and the gate passed.
 - Repo: my old branch claude/festive-planck-liolqe reset to main (it carried the pre-Dec-13 history). 24 other branches
   still carry it (fix205-224p, cal216, dup216, hist-ctx, ig-v2, igreels, news217, perf202, probe221), incl. 11 commits
   authored with the owner's personal email: owner step to delete. Old GitHub Pages (jsdixon2.github.io/Hashmark) serves

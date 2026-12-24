@@ -1,6 +1,6 @@
 // p215: every team "score vs score" pair on the main pages, with its label line, live (default) or pregame (NAMES=pre).
 const {chromium}=require('playwright');const SITE=process.env.SITE||'https://hashmarkff.com/';
-(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const p=await ctx.newPage();
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({bypassCSP:true,viewport:{width:390,height:844},isMobile:true,hasTouch:true});const p=await ctx.newPage();
  const errs=[];p.on('pageerror',e=>errs.push(e.message));
  if(process.env.NAMES==="pre"){const z=o=>{if(Array.isArray(o))return o.map(z);if(o&&typeof o==='object'){for(const k in o){if(k==='players_points'&&o[k]&&typeof o[k]==='object'){for(const q in o[k])o[k][q]=0;}else if(k==='points'&&typeof o[k]==='number')o[k]=0;else o[k]=z(o[k]);}}return o;};
   await p.route(/demo\/demo\.json/,async r=>{const res=await r.fetch();const j=z(await res.json());await r.fulfill({response:res,body:JSON.stringify(j)});});

@@ -1,7 +1,7 @@
 // v217/p217 check on the live demo: headline factor gone (news.m == 1, no _up), Sleeper "Out" players get x.87 on rest of
 // season, Edge list = Hashmark projection vs PPG with boom/bust odds; Edges/Gameday/Home pages render without NaN.
 const {chromium}=require('playwright');const SITE=process.env.SITE||'https://hashmarkff.com/';
-(async()=>{const b=await chromium.launch();const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+(async()=>{const b=await chromium.launch();const p=await b.newPage({bypassCSP:true});const errs=[];p.on('pageerror',e=>errs.push(e.message));
  await p.goto(SITE);await p.waitForSelector('#gDemo',{timeout:60000});await p.click('#gDemo');
  await p.waitForFunction(()=>typeof S!=='undefined'&&S.mode==='live'&&S.leagues&&S.leagues.length,null,{timeout:120000});await p.waitForTimeout(25000);
  const o=await p.evaluate(()=>{const has=typeof OUT217!=='undefined';const ns=Object.values(PL).filter(p=>p.news);

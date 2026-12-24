@@ -1,7 +1,7 @@
 // Locker consistency check on the live demo: titles / finals / playoff record from the history analysis (top card) vs
 // the Sleeper-wide panel (mrSeasons), per season, numbers only (the demo is anonymised). Usage: node diag_locker.js
 const {chromium}=require('playwright');const SITE=process.env.SITE||'https://hashmarkff.com/';
-(async()=>{const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:390,height:844}})).newPage();
+(async()=>{const b=await chromium.launch();const p=await (await b.newContext({bypassCSP:true,viewport:{width:390,height:844}})).newPage();
  p.on('pageerror',e=>console.log('pageerror',e.message.slice(0,200)));
  await p.goto(SITE);await p.waitForSelector('#gDemo',{timeout:60000});await p.click('#gDemo');
  await p.waitForFunction(()=>typeof S!=='undefined'&&S.mode==='live'&&!document.querySelector('#gate.on'),null,{timeout:120000});

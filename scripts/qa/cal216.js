@@ -1,7 +1,7 @@
 // x36/p216b check on a real Sleeper user (numbers only): per league the scoring calibration, team totals and win chance.
 // Usage: SITE=... HM_USER=<sleeper username> node scripts/qa/cal216.js
 const {chromium}=require('playwright');const SITE=process.env.SITE||'https://hashmarkff.com/';const U=process.env.HM_USER||'jackdixon';
-(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:390,height:844}});
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({bypassCSP:true,viewport:{width:390,height:844}});
  await ctx.addInitScript(u=>{try{localStorage.setItem('hm_user',u);}catch(e){}},U);const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
  await p.goto(SITE);await p.waitForFunction(()=>typeof S!=='undefined'&&S.mode==='live'&&S.leagues&&S.leagues.length,null,{timeout:120000});await p.waitForTimeout(25000);
  const o=await p.evaluate(async()=>{const out=[];for(const L of S.leagues){if(L.rip)continue;try{await lgCalLoad(L);}catch(e){}

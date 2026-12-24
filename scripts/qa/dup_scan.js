@@ -3,10 +3,11 @@
 // the same sentence twice inside one card. Prints each finding with its page. SITE env.
 const {chromium}=require('playwright');const SITE=process.env.SITE||'https://hashmarkff.com/';
 const ROUTES=["home","myteam","matchup-0","roster","team","league","wire","tx","rules","gm","moves","waivers","trade","trade-calc","trade-finder","trends","players","edges","gameday","news","scout","devy","nfl","tm","stats","report","week","prep","legal"];
+const waitFn=async(p,f,o)=>{const end=Date.now()+((o&&o.timeout)||30000);for(;;){if(await p.evaluate(f).catch(()=>false))return;if(Date.now()>end)throw new Error('waitFn timeout');await p.waitForTimeout(250);}}; // polls with evaluate: works under the site's CSP (old Playwright's waitForFunction needs eval)
 (async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const p=await ctx.newPage();
  const errs=[];p.on('pageerror',e=>errs.push(e.message));
  await p.goto(SITE);await p.waitForSelector('#gDemo',{timeout:60000});await p.click('#gDemo');
- await p.waitForFunction(()=>typeof S!=='undefined'&&S.mode==='live'&&S.leagues&&S.leagues.length,null,{timeout:120000});await p.waitForTimeout(20000);
+ await waitFn(p,()=>typeof S!=='undefined'&&S.mode==='live'&&S.leagues&&S.leagues.length,{timeout:120000});await p.waitForTimeout(20000);
  const scan=async(where,sel)=>p.evaluate(([where,sel])=>{const out=[];const root=document.querySelector(sel);if(!root)return out;
    root.querySelectorAll('details').forEach(d=>d.open=true);
    const norm=s=>s.toLowerCase().replace(/\s+/g,' ').trim();

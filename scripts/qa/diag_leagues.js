@@ -1,7 +1,7 @@
 // Per-league health for a real Sleeper user (numbers only, no names): does leagueSummary/leagueDigest work, and if not why.
 // Usage: SITE=... HM_USER=<sleeper username> node scripts/qa/diag_leagues.js
 const {chromium}=require('playwright');const SITE=process.env.SITE||'https://hashmarkff.com/';const U=process.env.HM_USER||'jackdixon';
-(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:390,height:844}});
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({bypassCSP:true,viewport:{width:390,height:844}});
  await ctx.addInitScript(u=>{try{localStorage.setItem('hm_user',u);}catch(e){}},U);const p=await ctx.newPage();
  await p.goto(SITE);await p.waitForFunction(()=>typeof S!=='undefined'&&S.mode==='live'&&S.leagues&&S.leagues.length,null,{timeout:120000});await p.waitForTimeout(20000);
  const o=await p.evaluate(()=>{const st=e=>String(e&&e.stack||e).split('\n').slice(0,6).map(x=>x.trim().replace(/https?:\/\/[^ )]+?:(\d+):(\d+)/,'L$1:$2')).join(' < ');

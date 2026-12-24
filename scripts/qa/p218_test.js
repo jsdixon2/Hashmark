@@ -1,7 +1,7 @@
 // p218 check on the live demo: IR/PUP/NFI players' rest-of-season (healthy x games-left share), Out players' 4-week
 // vector (body-part availability curve), player cards for them render; no NaN; numbers only.
 const {chromium}=require('playwright');const SITE=process.env.SITE||'https://hashmarkff.com/';
-(async()=>{const b=await chromium.launch();const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+(async()=>{const b=await chromium.launch();const p=await b.newPage({bypassCSP:true});const errs=[];p.on('pageerror',e=>errs.push(e.message));
  await p.goto(SITE);await p.waitForSelector('#gDemo',{timeout:60000});await p.click('#gDemo');
  await p.waitForFunction(()=>typeof S!=='undefined'&&S.mode==='live'&&S.leagues&&S.leagues.length,null,{timeout:120000});await p.waitForTimeout(25000);
  const o=await p.evaluate(()=>{const has=typeof IR218!=='undefined';const all=Object.values(PL).filter(p=>/^(QB|RB|WR|TE)$/.test(p.pos));

@@ -1,6 +1,6 @@
 // v222: QB boom/bust with lines + usage. Prints each projected QB's inputs and old (x31) vs new odds; checks ranges.
 const {chromium}=require('playwright');const SITE=process.env.SITE||'https://hashmarkff.com/';
-(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+(async()=>{const b=await chromium.launch();const p=await b.newPage({bypassCSP:true,viewport:{width:390,height:844}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
  await p.goto(SITE);await p.waitForSelector('#gDemo',{timeout:60000});await p.click('#gDemo');
  await p.waitForFunction(()=>typeof S!=='undefined'&&S.mode==='live'&&S.leagues&&S.leagues.length,null,{timeout:120000});await p.waitForTimeout(15000);
  const r=await p.evaluate(()=>{const out=[];let bad=0,nf=0;for(const q of Object.values(PL)){if(q.pos!=="QB")continue;const x=LIVE.proj&&LIVE.proj[q.id];const pj=x&&x.pts_half_ppr;if(!(pj>=10))continue;

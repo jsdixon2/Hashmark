@@ -1,6 +1,6 @@
 // Prints context lines around patterns on given routes (NAMES = "route=regex;route=regex").
 const {chromium}=require('playwright');const SITE=process.env.SITE||'https://hashmarkff.com/';
-(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const p=await ctx.newPage();
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({bypassCSP:true,viewport:{width:390,height:844},isMobile:true,hasTouch:true});const p=await ctx.newPage();
  await p.goto(SITE);await p.waitForSelector('#gDemo',{timeout:60000});await p.click('#gDemo');
  await p.waitForFunction(()=>typeof S!=='undefined'&&S.mode==='live'&&S.leagues&&S.leagues.length,null,{timeout:120000});await p.waitForTimeout(20000);
  for(const pair of (process.env.NAMES||'').split(';').filter(Boolean)){const [r,re]=pair.split('=');await p.evaluate(r=>{location.hash='#'+r;},r);await p.waitForTimeout(2500);

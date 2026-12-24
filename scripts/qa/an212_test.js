@@ -1,7 +1,7 @@
 // v212 check: anonymous usage events. Records every beacon/fetch to /_p, walks the demo and (USER env) a real sign-in,
 // then prints the events and fails loudly if any payload contains the username, a league id or a team/league name.
 const {chromium}=require('playwright');const SITE=process.env.SITE||'https://hashmarkff.com/';const USER=process.env.HM_USER||'jackdixon';
-async function run(b,label,fn){const ctx=await b.newContext({viewport:{width:390,height:844}});
+async function run(b,label,fn){const ctx=await b.newContext({bypassCSP:true,viewport:{width:390,height:844}});
  await ctx.addInitScript(()=>{try{localStorage.setItem('hm_an_test','1');}catch(e){}window.__an=[];const sb=navigator.sendBeacon.bind(navigator);
   navigator.sendBeacon=(u,d)=>{if(String(u).includes('/_p')){d.text().then(t=>window.__an.push(t));}return sb(u,d);};
   const f=window.fetch;window.fetch=function(u,o){if(String(u).includes('/_p')&&o&&o.body)window.__an.push(String(o.body));return f.apply(this,arguments);};});

@@ -2,10 +2,11 @@
 // NaN/undefined/null text, impossible numbers, horizontal overflow, empty cards, script errors, slow pages.
 // Usage: SITE=https://hashmarkff.com/ node scripts/qa/crawl_live.js   (Actions only: needs Sleeper/cdn)
 const {chromium}=require('playwright');const SITE=process.env.SITE||'https://hashmarkff.com/';const W=+(process.env.W||390);
+const waitFn=async(p,f,o)=>{const end=Date.now()+((o&&o.timeout)||30000);for(;;){if(await p.evaluate(f).catch(()=>false))return;if(Date.now()>end)throw new Error('waitFn timeout');await p.waitForTimeout(250);}}; // polls with evaluate: works under the site's CSP (old Playwright's waitForFunction needs eval)
 (async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:W,height:844},isMobile:W<700,hasTouch:W<700});
  const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push('pageerror: '+e.message.slice(0,200)+' @ '+String(e.stack||'').split('\n').slice(1,5).map(x=>x.trim()).join(' < ').slice(0,400)));p.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource/.test(m.text()))errs.push('console: '+m.text().slice(0,200));});
  await p.goto(SITE);await p.waitForSelector('#gDemo',{timeout:60000});await p.click('#gDemo');
- await p.waitForFunction(()=>typeof S!=='undefined'&&S.mode==='live'&&S.leagues&&S.leagues.length,null,{timeout:120000});await p.waitForTimeout(25000);
+ await waitFn(p,()=>typeof S!=='undefined'&&S.mode==='live'&&S.leagues&&S.leagues.length,{timeout:120000});await p.waitForTimeout(25000);
  const info=await p.evaluate(()=>({nl:S.leagues.length,week:S.week,ids:Object.values(PL).filter(x=>['QB','RB','WR','TE'].includes(x.pos)&&x.team&&x.team!=='FA').sort((a,b)=>(b.val||0)-(a.val||0)).slice(0,4).map(x=>x.id),
    game:(typeof GAMES!=='undefined'&&GAMES[0])?GAMES[0].a+'-'+GAMES[0].h:null,team:(typeof GAMES!=='undefined'&&GAMES[0])?GAMES[0].a:'KC'}));
  console.log('demo: week',info.week,'leagues',info.nl);

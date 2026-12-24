@@ -1,6 +1,6 @@
 // Lists RBs the v208 next-man-up rule boosts this week (live demo, fresh Sleeper player list) with the out lead back.
 const {chromium}=require('playwright');const SITE=process.env.SITE||'https://hashmarkff.com/';
-(async()=>{const b=await chromium.launch();const ctx=await b.newContext();const p=await ctx.newPage();
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({bypassCSP:true});const p=await ctx.newPage();
  await p.route('**/players-lite.json',r=>r.abort());
  await p.goto(SITE);await p.waitForSelector('#gDemo',{timeout:60000});await p.click('#gDemo');
  await p.waitForFunction(()=>typeof S!=='undefined'&&S.mode==='live'&&S.leagues&&S.leagues.length,null,{timeout:120000});await p.waitForTimeout(25000);
