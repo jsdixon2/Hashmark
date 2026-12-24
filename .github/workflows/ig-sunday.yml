@@ -43,6 +43,7 @@ jobs:
         with: {node-version: "22"}
       - run: npm i --no-save playwright@1.49.1 >/dev/null
       - name: Pick the slot
+        env: {KIND_IN: "${{ inputs.kind }}"}
         run: |
           case "${{ github.event.schedule }}" in
             "15 3 * * 0"|"15 4 * * 0"|"45 4 * * 0") k=baseline;;
@@ -51,7 +52,7 @@ jobs:
             "28,38,48 16 * * 0"|"28,38,48 17 * * 0") k=story-late;;
             "40,55 19 * * 0"|"40,55 20 * * 0"|"40,55 23 * * 0"|"40,55 0 * * 1") k=snap;;
             "5,20,35,50 20-23 * * 0"|"5,20,35,50 1-5 * * 1") k=recap;;
-            *) k="${{ inputs.kind }}";; esac
+            *) k="$KIND_IN";; esac
           echo "KIND=$k" >> "$GITHUB_ENV"; echo "slot: $k"
       - name: Build, check, post
         run: bash scripts/ig/auto.sh "$KIND"

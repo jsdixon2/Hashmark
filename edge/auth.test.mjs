@@ -30,6 +30,22 @@ assert.equal((await call(on, "PUT", "/auth/me", { settings: { big: "x".repeat(90
 // rate limit
 for (let i = 0; i < 4; i++) await call(on, "POST", "/auth/start", { email: "gm@example.com" });
 assert.equal((await call(on, "POST", "/auth/start", { email: "gm@example.com" })).status, 429);
+// hardening: malformed tokens are 401 (not a crash); sign out everywhere revokes old tokens
+for (const bad of ["x", "a.b", "a.b.c", "%%%.%%%", ""]) assert.equal((await call(on, "GET", "/auth/me", null, bad)).status, 401, "malformed " + bad);
+await call(on, "POST", "/auth/start", { email: "rev@example.com" });
+let tok2 = (await (await call(on, "POST", "/auth/verify", { email: "rev@example.com", code: mail[mail.length - 1].code })).json()).token;
+assert.equal((await call(on, "POST", "/auth/signout-all", null, tok2)).status, 200);
+assert.equal((await call(on, "GET", "/auth/me", null, tok2)).status, 401, "revoked token still works");
+await call(on, "POST", "/auth/start", { email: "rev@example.com" });
+tok2 = (await (await call(on, "POST", "/auth/verify", { email: "rev@example.com", code: mail[mail.length - 1].code })).json()).token;
+assert.equal((await call(on, "GET", "/auth/me", null, tok2)).status, 200, "new sign-in after revoke");
+// Turnstile: required once TURNSTILE_SECRET is set
+const realFetch = globalThis.fetch; globalThis.fetch = async () => new Response(JSON.stringify({ success: false }));
+const ts = { ...on, TURNSTILE_SECRET: "x" };
+assert.equal((await call(ts, "POST", "/auth/start", { email: "t@example.com" })).status, 403);
+globalThis.fetch = async () => new Response(JSON.stringify({ success: true }));
+assert.equal((await call(ts, "POST", "/auth/start", { email: "t@example.com", turnstile: "tok" })).status, 200);
+globalThis.fetch = realFetch;
 // erase
 assert.equal((await call(on, "DELETE", "/auth/me", null, token)).status, 200);
 assert.equal((await call(on, "GET", "/auth/me", null, token)).status, 404);

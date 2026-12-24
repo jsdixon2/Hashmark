@@ -21,3 +21,15 @@ Hashmark signs people in with their Sleeper username only. Email sign-in is buil
 4. Privacy policy (v187): it currently says Hashmark keeps nothing about you on its servers. Before switching on, add:
    email + Sleeper username + settings are stored for people who choose to sign in, why, how long, and that
    "Erase my data" also deletes the account (call `au190.erase()`). Update LG187_DATE.
+
+## Security notes (audit 2026-12-24)
+- Tokens carry a session version: `POST /auth/signout-all` makes every earlier token stop working (offer it as
+  "Sign out everywhere"). Malformed tokens get 401, never a crash. `/auth/verify` is limited to 30 tries per IP per hour.
+- Turnstile: set the Worker secret `TURNSTILE_SECRET` (and put the site key in the app's sign-in sheet) and `/auth/start`
+  then requires `{turnstile: <token>}`. Do this before switching on, or anyone can make the Worker email strangers.
+- The link is `#signin-<email>-<nonce>`; the nonce is hex (no "-"), so split on the LAST "-". Clear it from the
+  address bar right after reading it (history.replaceState) so it doesn't stay in history or get shared.
+- Keep the token out of localStorage (`AUTH190.key` = "hm_auth" today): in the browser, keep it in memory and use a
+  short-lived token; in the iOS app, store it in the Keychain via the wrapper. A token in localStorage can be read by
+  any script that ever runs on the page.
+

@@ -18,5 +18,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: "22"}
       - run: ulimit -n 65535 || true; node scripts/load/launch.mjs 200 50 first first
-      - run: node scripts/load/launch.mjs ${{ inputs.repeat_launches || '3000' }} 300 repeat repeat
-      - run: ulimit -n 65535 || true; node scripts/load/launch.mjs ${{ inputs.spike || '600' }} ${{ inputs.spike || '600' }} spike repeat
+      - env: {N: "${{ inputs.repeat_launches || '3000' }}"}
+        run: node scripts/load/launch.mjs "$N" 300 repeat repeat
+      - env: {N: "${{ inputs.spike || '600' }}"}
+        run: ulimit -n 65535 || true; node scripts/load/launch.mjs "$N" "$N" spike repeat

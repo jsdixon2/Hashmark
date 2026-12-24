@@ -29,4 +29,5 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: "22"}
       - run: npm i --no-save playwright@1.49.1 >/dev/null
-      - run: bash scripts/ig/auto.sh "${{ inputs.kind || 'story' }}"
+      - env: {KIND_IN: "${{ inputs.kind || 'story' }}"}
+        run: bash scripts/ig/auto.sh "$KIND_IN"

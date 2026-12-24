@@ -105,7 +105,7 @@ def parse(raw):
             link = g("link").get("href", "")
         desc = clean(text(g("description")) or text(g("summary")) or text(g("content")), 280)
         ts = when(text(g("pubDate")) or text(g("published")) or text(g("updated")) or text(g("date")))
-        if title and link:
+        if title and link and re.match(r"https?://", link, re.I):  # only web links reach the app (audit 2026-12-24)
             out.append((title, link, desc, ts))
     return out
 

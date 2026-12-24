@@ -66,6 +66,17 @@ const PH_KEY = "phc_yNKjJUoPMf2TMrkBkFGjUECeKbqnj9T7EGRcrvSuSNGi";
 const PH_EVENTS = new Set(["$pageview", "app_open", "leagues_loaded", "leagues_failed", "signin_view", "demo_open", "sheet_open", "share", "update_prompt", "analytics_off"]);
 const PH_PROPS = new Set(["distinct_id", "$session_id", "$current_url", "$pathname", "$host", "$screen_width", "$lib", "$referring_domain", "route", "mode", "standalone", "device", "theme", "build",
   "returning", "ms", "leagues", "dynasty", "keeper", "redraft", "other", "superflex", "idp", "sizes", "kind", "action", "first", "qa", "live_games", "launch_ms", "error"]);
+// Abuse limits for the two write endpoints (audit 2026-12-24): per visitor IP and per Worker instance, per minute.
+// The app sends at most 6 crash reports a visit and an analytics batch every ~8 s, so real users never reach these.
+// In-memory and per instance (approximate, free plan); the Cloudflare dashboard rate-limit rule is the hard limit.
+const LIM = { "/_e": { ip: 10, all: 300 }, "/_p": { ip: 60, all: 3000 } };
+const HITS = new Map();
+function overLimit(path, ip) {
+  const L = LIM[path], m = Math.floor(Date.now() / 60000);
+  if (HITS.size > 20000) HITS.clear();
+  const bump = (k) => { const h = HITS.get(k); const n = h && h.m === m ? h.n + 1 : 1; HITS.set(k, { m, n }); return n; };
+  return bump(path + "|" + ip) > L.ip || bump(path + "|*") > L.all;
+}
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS", "Access-Control-Max-Age": "86400", "Access-Control-Expose-Headers": "x-fetched" };
 export default {
   async scheduled(event, env, ctx) {
@@ -77,6 +88,8 @@ export default {
     // email sign-in: built but off (edge/auth.js answers 404 unless AUTH_ENABLED="1" with its bindings)
     const auth = await handleAuth(req, env, CORS); if (auth) return auth;
     // crash reports from the app: small JSON, no user or league identifiers; one object per report in R2 (err/<day>/...)
+    if (req.method === "POST" && (u.pathname === "/_e" || u.pathname === "/_p") && overLimit(u.pathname, req.headers.get("cf-connecting-ip") || "?"))
+      return new Response(null, { status: 429, headers: { ...CORS, "retry-after": "60" } });
     if (req.method === "POST" && u.pathname === "/_e") {
       const body = (await req.text()).slice(0, 4000);
       let d; try { d = JSON.parse(body); } catch (e) { return new Response("bad", { status: 400, headers: CORS }); }
@@ -103,9 +116,9 @@ export default {
       if (out.length) ctx.waitUntil(fetch("https://us.i.posthog.com/batch/", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ api_key: PH_KEY, batch: out }) }).catch(() => {}));
       return new Response(null, { status: 204, headers: CORS });
     }
-    let key = decodeURIComponent(u.pathname.replace(/^\/+/, ""));
+    let key; try { key = decodeURIComponent(u.pathname.replace(/^\/+/, "")); } catch (e) { return new Response("not found", { status: 404, headers: CORS }); }
     if (key === "sleeper/players/nfl/trending/add") { /* query ignored: one shared list */ }
-    if (key === "espn/scoreboard" && u.searchParams.get("week")) key = `espn/scoreboard/week/${u.searchParams.get("week")}`;
+    if (key === "espn/scoreboard" && /^\d{1,2}$/.test(u.searchParams.get("week") || "")) key = `espn/scoreboard/week/${u.searchParams.get("week")}`;
     if (!/^(sleeper|espn)\/|^_status\.json$/.test(key)) return new Response("not found", { status: 404, headers: CORS });
     const cache = caches.default, ck = new Request(u.origin + "/" + key);
     let res = await cache.match(ck);

@@ -12,6 +12,11 @@
 //       GET  /auth/me (Bearer) -> {email, sleeper, settings}
 //       PUT  /auth/me (Bearer) {sleeper?, settings?} -> saves what the app syncs (username + small settings only)
 //       DELETE /auth/me (Bearer) -> deletes the account (the privacy policy's "erase" for server data)
+//       POST /auth/signout-all (Bearer) -> every token issued so far stops working (session version bump)
+// Hardening (audit 2026-12-24): tokens carry the account's session version (revocable); malformed tokens are a plain
+// 401; /auth/verify is limited per IP; with TURNSTILE_SECRET set, /auth/start needs a Cloudflare Turnstile token
+// ({turnstile}) so the endpoint can't be used to email-bomb people. Keep the app's token in memory or the iOS
+// Keychain, not localStorage.
 // Stored per account: email (lower-case), Sleeper username, settings JSON (<= 8 KB), created/updated times. Nothing else.
 
 const enc = new TextEncoder();
@@ -25,12 +30,23 @@ async function sign(payload, secret) {
   return body + "." + sig;
 }
 async function verifyToken(tok, secret) {
-  const [body, sig] = String(tok || "").split(".");
-  if (!body || !sig) return null;
-  const ok = await crypto.subtle.verify("HMAC", await hmacKey(secret), fromB64u(sig), enc.encode(body));
-  if (!ok) return null;
-  const p = JSON.parse(new TextDecoder().decode(fromB64u(body)));
-  return p.exp > Date.now() ? p : null;
+  try {
+    const [body, sig, extra] = String(tok || "").split(".");
+    if (!body || !sig || extra !== undefined) return null;
+    const ok = await crypto.subtle.verify("HMAC", await hmacKey(secret), fromB64u(sig), enc.encode(body));
+    if (!ok) return null;
+    const p = JSON.parse(new TextDecoder().decode(fromB64u(body)));
+    return p && typeof p.uk === "string" && p.exp > Date.now() ? p : null;
+  } catch (e) { return null; }  // malformed base64 / JSON: signed out, never a 500
+}
+async function turnstileOk(env, token, ip) {
+  if (!env.TURNSTILE_SECRET) return true;  // not configured: off
+  if (!token) return false;
+  try {
+    const r = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST",
+      body: new URLSearchParams({ secret: env.TURNSTILE_SECRET, response: String(token).slice(0, 2048), remoteip: ip }) });
+    return !!(await r.json()).success;
+  } catch (e) { return false; }
 }
 const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,24}$/i;
 const SLEEPER = /^[\w.-]{1,40}$/;
@@ -65,9 +81,10 @@ export async function handleAuth(req, env, cors) {
   if (u.pathname === "/auth/start" && req.method === "POST") {
     const email = String(body.email || "").trim().toLowerCase();
     if (!EMAIL.test(email)) return json({ error: "Enter a valid email address." }, 400, H);
+    if (!(await turnstileOk(env, body.turnstile, ip))) return json({ error: "Please confirm you're not a robot." }, 403, H);
     if (await limited(env, "ip:" + ip, 10, 3600) || await limited(env, "em:" + await sha256(email), 5, 3600)) return json({ error: "Too many tries. Wait a bit and try again." }, 429, H);
     const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1e6).padStart(6, "0");
-    const nonce = b64u(crypto.getRandomValues(new Uint8Array(24)));
+    const nonce = [...crypto.getRandomValues(new Uint8Array(24))].map(x => x.toString(16).padStart(2, "0")).join("");  // hex: the link is #signin-<email>-<nonce>, so no "-" inside
     await env.USERS.put("otp:" + await sha256(email), JSON.stringify({ code: await sha256(code + email), nonce: await sha256(nonce), tries: 0 }), { expirationTtl: 900 });
     const link = `${env.APP_ORIGIN || "https://hashmarkff.com"}/#signin-${encodeURIComponent(email)}-${nonce}`;
     if (!(await sendMail(env, email, code, link))) return json({ error: "Couldn't send the email. Try again." }, 502, H);
@@ -75,6 +92,7 @@ export async function handleAuth(req, env, cors) {
   }
 
   if (u.pathname === "/auth/verify" && req.method === "POST") {
+    if (await limited(env, "vip:" + ip, 30, 3600)) return json({ error: "Too many tries. Wait a bit and try again." }, 429, H);
     const email = String(body.email || "").trim().toLowerCase();
     const k = "otp:" + await sha256(email), raw = await env.USERS.get(k);
     if (!raw) return json({ error: "That code expired. Ask for a new one." }, 400, H);
@@ -88,14 +106,20 @@ export async function handleAuth(req, env, cors) {
     const uk = "user:" + await sha256(email);
     const acct = JSON.parse((await env.USERS.get(uk)) || "null") || { email, sleeper: "", settings: {}, created: Date.now() };
     acct.seen = Date.now(); await env.USERS.put(uk, JSON.stringify(acct));
-    return json({ token: await sign({ uk, exp: Date.now() + 30 * 864e5 }, env.AUTH_SECRET), email }, 200, H);
+    return json({ token: await sign({ uk, sv: acct.sv || 0, exp: Date.now() + 30 * 864e5 }, env.AUTH_SECRET), email }, 200, H);
   }
 
-  if (u.pathname === "/auth/me") {
+  if (u.pathname === "/auth/me" || u.pathname === "/auth/signout-all") {
     const p = await verifyToken((req.headers.get("authorization") || "").replace(/^Bearer /, ""), env.AUTH_SECRET);
     if (!p) return json({ error: "Signed out." }, 401, H);
     const acct = JSON.parse((await env.USERS.get(p.uk)) || "null");
     if (!acct) return json({ error: "No account." }, 404, H);
+    if ((p.sv || 0) !== (acct.sv || 0)) return json({ error: "Signed out." }, 401, H);  // revoked by signout-all
+    if (u.pathname === "/auth/signout-all") {
+      if (req.method !== "POST") return json({ error: "not found" }, 404, H);
+      acct.sv = (acct.sv || 0) + 1; acct.updated = Date.now(); await env.USERS.put(p.uk, JSON.stringify(acct));
+      return json({ ok: true }, 200, H);
+    }
     if (req.method === "GET") return json({ email: acct.email, sleeper: acct.sleeper, settings: acct.settings }, 200, H);
     if (req.method === "PUT") {
       if (body.sleeper !== undefined) { const s = String(body.sleeper).trim(); if (s && !SLEEPER.test(s)) return json({ error: "bad username" }, 400, H); acct.sleeper = s; }

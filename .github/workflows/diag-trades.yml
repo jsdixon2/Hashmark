@@ -6,4 +6,5 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - run: python3 scripts/diag/trade_settings.py "${{ inputs.user }}"
+      - env: {HM_DIAG_USER: "${{ inputs.user }}"}
+        run: python3 scripts/diag/trade_settings.py "$HM_DIAG_USER"

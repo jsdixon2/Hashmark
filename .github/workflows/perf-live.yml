@@ -17,4 +17,5 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: 20}
       - run: npm i --no-save playwright@1.47.2 >/dev/null 2>&1 && npx playwright install --with-deps chromium >/dev/null 2>&1
-      - run: NEWUSER="${{ inputs.newuser == '1' && '1' || '' }}" NET="${{ inputs.net }}" SITE="${{ inputs.site }}" node scripts/perf/live_perf.js "${{ inputs.user }}" "${{ inputs.cpu }}"
+      - env: {NEWUSER: "${{ inputs.newuser == '1' && '1' || '' }}", NET: "${{ inputs.net }}", SITE: "${{ inputs.site }}", PUSER: "${{ inputs.user }}", PCPU: "${{ inputs.cpu }}"}
+        run: node scripts/perf/live_perf.js "$PUSER" "$PCPU"

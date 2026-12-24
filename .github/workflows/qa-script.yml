@@ -16,4 +16,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: 20}
       - run: npm i --no-save playwright@1.47.2 >/dev/null 2>&1 && npx playwright install --with-deps chromium >/dev/null 2>&1
-      - run: SITE="${{ inputs.site }}" NAMES="${{ inputs.names }}" node "scripts/qa/${{ inputs.script }}.js"
+      - env: {SITE: "${{ inputs.site }}", NAMES: "${{ inputs.names }}", QS: "${{ inputs.script }}"}
+        run: |
+          case "$QS" in *[!A-Za-z0-9_-]*|"") echo "bad script name"; exit 1;; esac
+          node "scripts/qa/$QS.js"

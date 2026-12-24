@@ -1514,3 +1514,31 @@ experience and not have started in a lineup that season; no keeper pick cost. Co
 - v191 (owner: sign-in screen lost the logo): brandMarks() ran only on render/shellPost, so a gate drawn later showed plain
   "Hashmark"; gateShow wrapper now calls brandMarks(gate); gate wordmark 46px (mark + lowercase hashmark).
 
+
+## Security audit 2026-12-24 (owner: "full end to end security audit ... as if submitted to the App Store this week")
+Findings + owner steps were given in chat. Code fixes (p227, edge, workflows, headers):
+- Security headers: scripts/cf/csp.py (run by cf-deploy after dist/ is built) adds to `/*`: Content-Security-Policy with
+  script-src = 'self' + SHA-256 hashes of the inline scripts in dist/index.html (computed after the __HM_BUILD__ stamp;
+  the app has 2 inline scripts and NO inline event handlers - keep it that way: onclick=/onerror= attributes would be
+  blocked), style-src 'unsafe-inline', img data:/blob:, connect-src self + api.sleeper.app + data./cdn.hashmarkff.com +
+  site.api.espn.com + cloudflareinsights.com; frame-ancestors 'none', object-src 'none', base-uri 'self';
+  X-Frame-Options DENY; HSTS 1 year + subdomains; COOP same-origin. A NEW HOST THE APP FETCHES MUST BE ADDED TO CONNECT
+  in csp.py. Cloudflare Web Analytics is injected at the edge for browsers (static.cloudflareinsights.com beacon, not in
+  the privacy policy): allowed in the CSP so nothing changed; owner to disable it or disclose it. Tested: built dist +
+  local server with these headers: live-mode crawl of 37 routes (fake Sleeper, payloads in every user string) 0 errors,
+  0 payloads ran; direct injection probe (img onerror, svg onload, appended <script>) blocked; demo + service worker +
+  blob share images fine; crawl_live 40 pages, same 2 flags as before (#moves empty card, #wire big number).
+- Worker: /_e and /_p limited per IP (10 / 60 a minute) and per instance (300 / 3000), in memory (approximate; the
+  dashboard rate-limit rule is the hard limit); malformed %-paths -> 404 (was a crash); ?week= digits only.
+- Dormant sign-in (edge/auth.js): session version in tokens + POST /auth/signout-all; malformed tokens -> 401; /auth/verify
+  30 per IP per hour; Turnstile required on /auth/start when TURNSTILE_SECRET is set; magic-link nonce is hex (base64url
+  could contain "-" and break the #signin-<email>-<nonce> link; the test failed ~40% of runs). docs/email-signin.md notes.
+- App (p227): ESPN team codes escaped in gameday- links; news links open only if http(s) (build_news.py also drops
+  others); Erase deletes the "hm" IndexedDB by name (Firefox). XSS test kit: scratchpad au/mkmock.py + xss*.js.
+- Workflows: workflow_dispatch inputs / workflow_run branch names reach shell only through env vars (14 run lines in 12
+  files); qa-gate and qa-script validate branch/script names. errors.yml step env merged (a second env: key would have
+  silently dropped the Cloudflare credentials).
+- Repo: my old branch claude/festive-planck-liolqe reset to main (it carried the pre-Dec-13 history). 24 other branches
+  still carry it (fix205-224p, cal216, dup216, hist-ctx, ig-v2, igreels, news217, perf202, probe221), incl. 11 commits
+  authored with the owner's personal email: owner step to delete. Old GitHub Pages (jsdixon2.github.io/Hashmark) serves
+  the WHOLE repo (CLAUDE.md, HANDOFF.md, bt/leagues.json.gz...): owner step to turn Pages off / make the repo private.

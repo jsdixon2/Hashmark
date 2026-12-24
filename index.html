@@ -2049,7 +2049,7 @@ vHome=function(){const r=route();if(r==="news")return vNews();if(r.startsWith("n
   catch(e){console.error(e);return _vH9();}};
 document.addEventListener("click",e=>{const rb=e.target.closest("[data-roster]");if(rb){e.stopPropagation();e.preventDefault();const L=S.leagues[+rb.dataset.roster];if(S.L!==L)selectLeague(L.id);go("team-"+mineIdx(L));return;}
   const ns=e.target.closest("[data-nscope]");if(ns){S.nscope=ns.dataset.nscope;render();return;}
-  const nu=e.target.closest("[data-nurl]");if(nu&&!e.target.closest("[data-go]")){window.open(nu.dataset.nurl,"_blank","noopener");}},true);
+  const nu=e.target.closest("[data-nurl]");if(nu&&!e.target.closest("[data-go]")&&/^https?:\/\//i.test(nu.dataset.nurl||"")){window.open(nu.dataset.nurl,"_blank","noopener");}},true);
 
 
 const _cd9=closeDrawer;closeDrawer=function(){_cd9();document.documentElement.classList.remove("noscroll");};
@@ -8439,7 +8439,7 @@ function lg175PlayRow(pl,G,opt){const pa=lg175Parse1(pl,[G.a,G.h]);const R=lg175
 function vLiveGame(key){const [a,h]=key.split("-");const sb=LG175.sb||{};const G=sb[key];if(!LG175.sb||Date.now()-LG175.sbAt>25000)lg175LoadSB().then(()=>{if(route()==="gameday-"+key)bgRender();});
   if(!G)return `<section class="pan"><p class="sub">${LG175.sb?"ESPN isn't listing this game right now.":"Loading the game…"}</p></section>`;
   const sum=LG175.sum[G.id];if(!sum||Date.now()-(LG175.at[G.id]||0)>25000)lg175LoadSum(G.id).then(()=>{if(route()==="gameday-"+key)bgRender();});
-  const live=G.state==="in",chips=Object.values(sb).filter(x=>x.state!=="pre").sort((x,y)=>(y.state==="in")-(x.state==="in")).slice(0,8).map(x=>`<button class="lg175chipg${x.a+"-"+x.h===key?" on":""}" data-go="gameday-${x.a}-${x.h}">${tbadge(x.a,"sm")}<b class="num">${esc(String(x.as??""))}</b><span class="${x.state==="in"?"lg175lvt":"sub"}">${x.state==="in"?"● "+esc(`${+x.period>4?"OT":"Q"+(x.period||"")} ${x.clock||""}`):"Final"}</span><b class="num">${esc(String(x.hs??""))}</b>${tbadge(x.h,"sm")}</button>`).join("");
+  const live=G.state==="in",chips=Object.values(sb).filter(x=>x.state!=="pre").sort((x,y)=>(y.state==="in")-(x.state==="in")).slice(0,8).map(x=>`<button class="lg175chipg${x.a+"-"+x.h===key?" on":""}" data-go="gameday-${esc(x.a)}-${esc(x.h)}">${tbadge(x.a,"sm")}<b class="num">${esc(String(x.as??""))}</b><span class="${x.state==="in"?"lg175lvt":"sub"}">${x.state==="in"?"● "+esc(`${+x.period>4?"OT":"Q"+(x.period||"")} ${x.clock||""}`):"Final"}</span><b class="num">${esc(String(x.hs??""))}</b>${tbadge(x.h,"sm")}</button>`).join("");
   const offId=G.sit&&G.sit.possession?String(G.sit.possession):null;const F=live?lg175Field(G,sum):"";
   const qn=+G.period||0,qtxt=/half/i.test(G.name+G.detail)?"Half":/END_PERIOD/i.test(G.name)?`End Q${qn}`:`${qn>4?"OT":"Q"+qn} ${G.clock||""}`;const clk=live?`<div class="clock"><i class="dot"></i>${esc(qtxt)}</div>`:`<div class="sub">${esc(G.detail||"")}</div>`;
   const bar=`<div class="lg175bar"><div class="side"><div class="tcol">${tbadge(G.a)}<small>${offId===G.aid?'<i class="ballic"></i>':""}${esc(G.arec)}</small></div><span class="sc${+G.as<+G.hs?" dim":""}">${esc(String(G.as??0))}</span></div>
@@ -8465,7 +8465,7 @@ async function lg175Feed(L){const M=myMatchup(L);if(!M)return null;await lg175Lo
   out.sort((x,y)=>(y.ts-x.ts)||(y.i-x.i));return {M,rows:out};}
 function lg175FeedHtml(L,F){if(!F)return `<section class="pan"><p class="sub">Loading the live feed…</p></section>`;const M=F.M;
   const rows=F.rows.slice(0,80).map(x=>{const dw=x.me?lg175Wp(M,x.v,0)-lg175Wp(M,0,0):lg175Wp(M,0,x.v)-lg175Wp(M,0,0);const head=lg175Head(x.pa)||x.pa.typ;
-    return `<div class="lg175pl${x.me?" hl":""}" data-go="gameday-${x.G.a}-${x.G.h}" role="link"><span class="lg175q">${esc(x.e.p.team)} ${esc(lg175Clock(x.pl))}</span><div><div class="pt">${x.pa.td?'<span class="lg175chip td">TD</span>':""}${esc(head)}</div><div class="ps">${esc(x.G.a)} @ ${esc(x.G.h)} · ${x.me?"your":"their"} ${esc(x.e.p.pos)}</div></div><div class="lg175fp ${x.me?"me":"op"}">${x.v>0?"+":""}${f1(x.v)}<small>${isFinite(dw)?(Math.round(dw*100)===0?"win ±0%":`win ${dw>0?"+":"−"}${Math.abs(Math.round(dw*100))}%`):""}</small></div></div>`;});
+    return `<div class="lg175pl${x.me?" hl":""}" data-go="gameday-${esc(x.G.a)}-${esc(x.G.h)}" role="link"><span class="lg175q">${esc(x.e.p.team)} ${esc(lg175Clock(x.pl))}</span><div><div class="pt">${x.pa.td?'<span class="lg175chip td">TD</span>':""}${esc(head)}</div><div class="ps">${esc(x.G.a)} @ ${esc(x.G.h)} · ${x.me?"your":"their"} ${esc(x.e.p.pos)}</div></div><div class="lg175fp ${x.me?"me":"op"}">${x.v>0?"+":""}${f1(x.v)}<small>${isFinite(dw)?(Math.round(dw*100)===0?"win ±0%":`win ${dw>0?"+":"−"}${Math.abs(Math.round(dw*100))}%`):""}</small></div></div>`;});
   return `<section class="pan">${rows.length?lst(rows,25,""):`<p class="sub">No scoring plays for either lineup yet. Plays show here as soon as your or their starters touch the ball.</p>`}</section><p class="sub mt">Points per play are worked out from ESPN's play descriptions in this league's scoring (Sleeper's official numbers can differ slightly). Win change = how much that play alone moved your win chance.</p>`;}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-mxt]");if(!b)return;e.stopPropagation();S.mxTab=b.dataset.mxt;render();},true);
 vMatchup=(function(prev){return function(li){const h=prev(li);try{const L=S.leagues[li];if(!L||L.gl)return h;const anyStarted=Object.values(LG175.sb||{}).some(G=>G.state!=="pre")||(()=>{try{return liveSet().size>0;}catch(e){return false;}})();
@@ -9109,7 +9109,7 @@ vLegal=function(){const out=S.mode!=="live";return `<h1>Privacy and terms</h1>
 ${out?`<div class="row mt" style="gap:8px;flex-wrap:wrap"><button class="btn" data-lg187in="1">Back to sign in</button></div>`:""}`;};
 async function lg187Erase(){const m=$("#lg187m"),say=t=>{if(m)m.textContent=t;};say("Erasing…");
   try{localStorage.clear();}catch(e){}try{sessionStorage.clear();}catch(e){}
-  try{if(indexedDB.databases){for(const d of await indexedDB.databases())if(d&&d.name)indexedDB.deleteDatabase(d.name);}}catch(e){}
+  try{if(indexedDB.databases){for(const d of await indexedDB.databases())if(d&&d.name)indexedDB.deleteDatabase(d.name);}}catch(e){}try{indexedDB.deleteDatabase("hm");}catch(e){}
   try{if(window.caches)for(const k of await caches.keys())await caches.delete(k);}catch(e){}
   try{if(navigator.serviceWorker)for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();}catch(e){}
   say("Done. Everything Hashmark kept on this device is gone.");setTimeout(()=>{location.replace(location.pathname);},1400);}
