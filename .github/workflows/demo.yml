@@ -12,7 +12,7 @@ concurrency: {group: demo, cancel-in-progress: false}
 jobs:
   demo:
     runs-on: ubuntu-latest
-    env: {CLOUDFLARE_API_TOKEN: "${{ secrets.CLOUDFLARE_API_TOKEN }}", CLOUDFLARE_ACCOUNT_ID: "${{ secrets.CLOUDFLARE_ACCOUNT_ID }}"}
+    env: {CLOUDFLARE_API_TOKEN: "${{ secrets.CF_R2_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}", CLOUDFLARE_ACCOUNT_ID: "${{ secrets.CLOUDFLARE_ACCOUNT_ID }}"}
     steps:
       - uses: actions/checkout@v5
       - run: python3 scripts/build_demo.py /tmp/demo.json

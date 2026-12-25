@@ -11,7 +11,7 @@ jobs:
     if: inputs.confirm == 'post'
     runs-on: ubuntu-latest
     env:
-      CLOUDFLARE_API_TOKEN: "${{ secrets.CLOUDFLARE_API_TOKEN }}"
+      CLOUDFLARE_API_TOKEN: "${{ secrets.CF_R2_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}"
       CLOUDFLARE_ACCOUNT_ID: "${{ secrets.CLOUDFLARE_ACCOUNT_ID }}"
       IG_TOKEN_SECRET: "${{ secrets.IG_TOKEN }}"
       IG_USER_ID: "${{ secrets.IG_USER_ID }}"
