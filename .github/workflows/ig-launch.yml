@@ -23,6 +23,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: "22"}
       - run: npm i --no-save playwright@1.49.1
+      - name: ffmpeg (ubuntu-26.04 runners ship without it)
+        run: command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null)
       - run: bash scripts/ig/token.sh
       - name: Publish, last file first (the first file ends up top-left of the grid)
         run: |

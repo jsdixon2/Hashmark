@@ -6,6 +6,62 @@ Newest session at the top.
 
 ---
 
+## 2026-12-24 (night): regroup - full list of unfinished work + ffmpeg fix for IG reels, on main
+Owner: "tell me every unfinished step ... I want everything from security to unmerged ideas ... protect the app from
+malware and bad actors before I even think about collecting email sign-in and payment options."
+
+### What changed
+- ig-auto / ig-story / ig-sunday / ig-launch: new step installs ffmpeg when missing. GitHub's ubuntu-latest moved to
+  ubuntu-26.04 (log: "Image: ubuntu-26.04"), which ships without ffmpeg, so every reel post died with
+  "spawnSync ffmpeg ENOENT" (Thu Dec 24 "Guess the career" 6:47 pm + retry). Tested: test-mode ig-auto run (below).
+- No app, data or model change.
+
+### Where everything stands (checked 2026-12-24; most-urgent first)
+Security, before any email sign-in or payments (owner's order):
+1. Repo is PUBLIC and GitHub Pages is ON (has_pages true): jsdixon2.github.io/Hashmark serves every file, incl. the
+   research code and archives. Owner: Settings > Pages > Unpublish; then decide Option 1 (split1) / private repo.
+2. split1 (NOT merged, waiting for the owner's approval): research code -> private repo, published app minified
+   (scripts/build_dist.mjs), LICENSE, Terms ownership clause. Conflicts with main in cf-deploy.yml + index.html
+   (LG187_DATE): rebase, keep build_dist BEFORE `python3 scripts/cf/csp.py dist` (CSP hashes must match the minified
+   scripts), keep main's December 24 date, re-run qa-gate/appdata_smoke/avail_audit/h01/p223/csp_diag on the preview.
+   The private copy prepared in the old session (/home/claude/hashmark-private) is local to that session's container:
+   rebuild it from split1's removed paths if it is gone. Private repo costs Actions minutes: ~58,600 min/month used,
+   ~52,600 of them the ig-clock posting loop; free private quota is 2,000 -> move the clock to the edge Worker cron
+   (or a $5/mo runner) BEFORE going private, or posting stops.
+3. History: old commits still hold the research code; a filter-repo rewrite + force push + GitHub Support cache purge
+   is needed for it to really be gone (dry run worked on a mirror). Pause all workflows while doing it.
+4. Cloudflare WAF rate-limit rule on data.hashmarkff.com /_e /_p (owner, dashboard). In-code limits are approximate.
+5. One Cloudflare API token does everything: split (R2-only token for IG/errors/demo jobs; Pages/Workers token only in
+   cf-deploy/edge-deploy).
+6. GitHub: 2FA, email privacy, Dependabot security updates (disabled), delete stale branches (list below).
+7. Small code items offered, not done: mask the stripped IG token too (token.sh masks the raw one); PostHog key is a
+   public ingest key by design (low), could move to a Worker secret.
+8. Bot protection: Cloudflare Bot Fight / WAF managed rules with exceptions for our own jobs (IG appdata, qa crawls,
+   Instagram's image fetcher on cdn ig/*). Not tested yet.
+9. Push alerts (fix224p) ON HOLD by owner. Email sign-in (edge/auth.js, dormant) needs: items 1-6 done, Turnstile,
+   KV + secrets, privacy-policy rewrite (docs/email-signin.md). Payments: Stripe Checkout (no card data touches us),
+   needs sign-in first, terms/refund policy, tax setup; Apple requires in-app purchase for digital features in an iOS app.
+Waiting for "go" (code):
+- ESPN A (per-game summary mirror; live game page can't load on hashmarkff.com) and B (scoreboard: keep stale cdn copy).
+- UX audit step 1 (H-03 auto-linker in rows, H-04 waiver fallback, H-06 names/"PIT PIT", H-10 empty matchup text,
+  H-05 formatting, H-15, H-16); rest of the audit triaged in chat (H-14/24/25/26 not needed; H-11/H-27 on hold).
+Unmerged branches (ahead of main): fix224p (push, on hold); split1 (above); hist-ctx 4, ig-v2 3, perf202 6, probe221 2,
+fix205-207 1 each = old previews/wip already shipped in another form or test-only -> safe to delete after a look.
+Everything else is merged (ahead 0) and can be deleted.
+Research / scheduled:
+- x51 reporter test: rerun Mon 2026-12-28 (reminder set); not conclusive (11/17 same-day, CI 41-83%). No change.
+- Props day-before test: OddsPapi quota; bt/props_asof_sat.json.gz is empty (Dec 12). Rerun props-asof ASOF=sat when
+  the plan resets.
+- IG bb.js still uses x31 for QBs (app uses v222).
+- Offseason: first January build_values writes injs (p219 goes live Jan 1); refit.yml + build-tm Feb 20; renewal check
+  (v193) on real 2027 leagues; NFL draft projections paused until mock drafts (v225); Rules to steal bookmarked;
+  Rate the trade not built.
+- IG: 7 open ig-draft approval issues (#23-#75) are stale and can be closed; issue #6 Takes to test stays.
+App Store (later): native wrapper (Capacitor) + push (guideline 4.2), Apple developer account, privacy labels, data
+rights for Sleeper/ESPN, icons/screens.
+
+---
+
 ## 2026-12-24 (later): security follow-ups C-F + deploy guard (p228), on main
 Owner: "Do everything that doesn't compromise the user interface and experience of the app ... I just want safety and
 security stronger." So only the security/safety items were done; A/B (ESPN game summaries + scoreboard fallback) are

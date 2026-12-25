@@ -1447,6 +1447,9 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   NAMES=dump prints first/last text of Home): records #view at every redraw for 8 s; live before: Roster 21 lines
   changed + 4 impossible, Players 40 + 1; preview after: 0 / 0 (Home cards that appear when history loads are
   additions, not changes). qa-gate h01: 0 new issues.
+- IG runners (2026-12-24): ubuntu-latest = ubuntu-26.04 has no ffmpeg; ig-auto/ig-story/ig-sunday/ig-launch install it
+  when missing. Any new workflow that renders video needs the same step. Full open-items list: HANDOFF.md 2026-12-24
+  (night) "Where everything stands".
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
 experience and not have started in a lineup that season; no keeper pick cost. Co-manages one team with another owner.
