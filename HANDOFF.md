@@ -6,6 +6,36 @@ Newest session at the top.
 
 ---
 
+## 2026-12-25: security steps 1-3 started (owner: "do not merge anything until tested for functionality and my approval")
+Owner asked for steps 1-3 of the regroup plan, free options first. NOTHING merged. Branch status:
+- split1 (Option 1) REBASED onto main 37ec705 (conflicts: cf-deploy paths -> both build_dist.mjs and csp.py; LG187_DATE
+  kept at December 24 - bump it to the merge date when merging, the Terms gain the Ownership paragraph; main's newer
+  CLAUDE.md/HANDOFF.md/docs/email-signin.md/refit.yml/bt-backfill.yml copied into the private copy before removal).
+  Deploy order checked: cp -> build_dist (minify) -> __HM_BUILD__ stamp -> csp.py, so CSP hashes are of the minified
+  scripts (local build: node --check ok, stamp once, 2 hashes). Preview split1.hashmark-em1.pages.dev re-tested
+  2026-12-25: qa-gate new 0 (crawl live 1 / preview 1, duplicates 15 / 15); appdata_smoke identical on preview and live
+  (brk 10, brkAll 102, edges 12, edgesAll 101, kd 64, proj 115, projAll 284, ros 171, status 853, stream 7, trend 15);
+  avail_audit all clear; csp_diag live mode, no errors; p223 ok; h01 same as live (one Home number "0" -> "155.2" at
+  ~6.7 s on cold load, identical on hashmarkff.com = pre-existing, history-loading placeholder; add to the UX list).
+  1,420 -> 1,217 KB published. Waiting for owner approval + private repo.
+- Option 1 keeps THIS repo public (the app + data jobs), so the Instagram posting clock does NOT need to move for cost;
+  only a fully private repo would need it (~58,600 Actions min/month vs 2,000 free). Not built.
+- sec1 (NOT merged): the 11 storage-only workflows (demo, errors, ig-auto, ig-carousel, ig-launch, ig-publish, ig-refresh,
+  ig-story, ig-sunday, ig-winners, injury-feed) use secrets.CF_R2_TOKEN || secrets.CLOUDFLARE_API_TOKEN; cf-deploy,
+  edge-deploy, cf-domain keep the full token. They only run wrangler r2 object / the R2 REST API. Test after the owner
+  adds CF_R2_TOKEN (account permission Workers R2 Storage: Edit): dispatch ig-auto test=1, injury-feed, errors from sec1.
+- Correction: the 11 commits with the owner's personal email are on MAIN (all 33 branches contain them), not only old
+  branches; only the history rewrite removes them. Script ops/scrub_history.sh is in the PRIVATE copy (git-filter-repo,
+  backup bundle first, removes research paths + rewrites the email via mailmap; owner fills in his noreply address).
+  Run only after split1 is merged, branches deleted, workflows paused, owner approval.
+- Branches still to delete (owner approval): every branch except main, split1, sec1, fix224p (push, on hold).
+- Owner steps given in chat 2026-12-25: GitHub Pages off, 2FA, email privacy + noreply, Dependabot, private repo
+  creation, Cloudflare free rate-limit rule (1 rule on the free plan) on data.hashmarkff.com /_e /_p, R2-only token,
+  NO Bot Fight Mode (free plan has no exceptions: would block our Actions jobs on hashmarkff.com and Instagram's
+  fetcher on cdn).
+
+---
+
 ## 2026-12-24 (night): regroup - full list of unfinished work + ffmpeg fix for IG reels, on main
 Owner: "tell me every unfinished step ... I want everything from security to unmerged ideas ... protect the app from
 malware and bad actors before I even think about collecting email sign-in and payment options."
