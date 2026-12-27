@@ -12,6 +12,10 @@ then 0 targets) and said "test 1 and 2". Results and numbers: private copy CLAUD
 trim for leading vs trailing teams) beats the shipped live rule on 2025 and 2026 for RB/WR/TE (QB mixed) - waiting for
 owner "go" + a live win-odds check; test 2 (spread/total in WR/TE boom-bust) not worth shipping. Scripts and results are
 in the private copy only (research moves private with split1).
+2026-12-27 rerun on 2018-26 (owner "test everything on more past seasons"): player live rule better every season 2022-26, but
+live WIN ODDS get worse with it in all 8 seasons 2019-26 (any version) -> v123 stays for win odds; owner decides whether to
+use the new rule for displayed live projections only. QB boom/bust (v222) confirmed every season; WR/TE: no. Details: private
+CLAUDE.md "x55b/x55c".
 
 ---
 
