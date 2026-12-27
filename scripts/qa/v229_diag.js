@@ -21,6 +21,12 @@ const { chromium } = require("playwright");
         o.push([u, r.status, r.headers.get("last-modified"), r.headers.get("x-fetched"), "events", n, "week", wk, "in progress", live]); } catch (e) { o.push([u, "ERR", String(e).slice(0, 80)]); } }
     return o; });
   for (const x of sb) console.log("SB", JSON.stringify(x));
+  const gc = await page.evaluate(async () => { const before = { t: GCLK.t, n: Object.keys(GCLK.m || {}).length, age_s: GCLK.t ? Math.round((Date.now() - GCLK.t) / 1000) : null };
+    let err = null; try { await loadGameClock(true); } catch (e) { err = String(e).slice(0, 120); }
+    const m = GCLK.m || {}; return { before, after_n: Object.keys(m).length, err, CAR: m.CAR || null, gsCAR: gameState("CAR") }; });
+  console.log("GCLK", JSON.stringify(gc));
+  await page.waitForTimeout(40000);
+  console.log("GCLK40", await page.evaluate(() => JSON.stringify({ t_age: GCLK.t ? Math.round((Date.now() - GCLK.t) / 1000) : null, n: Object.keys(GCLK.m || {}).length })));
   console.log("ED182", await page.evaluate(() => typeof ED182 !== "undefined" ? JSON.stringify(ED182) : "none")); for (const x of r.rows) console.log("ROW", JSON.stringify(x));
   await b.close();
 })();
