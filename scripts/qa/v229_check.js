@@ -8,7 +8,7 @@ async function grab(browser, url) {
   const page = await ctx.newPage(); await page.goto(url, { waitUntil: "domcontentloaded" });
   try { await page.click("text=Preview with a demo league", { timeout: 15000 }); } catch (e) {}
   for (let i = 0; i < 60; i++) { const ok = await page.evaluate(() => typeof S !== "undefined" && S.leagues && S.leagues.length > 0 && typeof myMatchup === "function"); if (ok) break; await page.waitForTimeout(1000); }
-  await page.waitForTimeout(8000);
+  await page.waitForTimeout(70000);
   return page.evaluate(() => {
     const out = { mode: S.mode, has229: typeof LV229 !== "undefined", leagues: [] };
     for (const L of S.leagues) {
