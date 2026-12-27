@@ -10075,7 +10075,9 @@ nc216=(function(prev){return function(W){return prev(W)-((W&&W.d229)||0);};})(nc
 async function gc230(){try{if(S.mode!=="live")return;await loadGameClock(true);if(!GCLK.ok){await new Promise(r=>setTimeout(r,5000));await loadGameClock(true);}
   if(!Object.values(GCLK.m||{}).some(x=>x&&x.st==="in"))return;for(let i=0;i<40&&WARM202;i++)await new Promise(r=>setTimeout(r,500));
   for(const L of S.leagues||[]){L._mut=(L._mut||0)+1;L._sum=null;}if(!S.quiet)try{bgRender();}catch(e){}}catch(e){}}
-connectSleeper=(function(prev){return async function(...a){const r=await prev.apply(this,a);try{gc230();}catch(e){}return r;};})(connectSleeper);
+/* connectSleeper resolves only after the launch warm-up (~35 s on a slow phone), so start when live mode first selects a league */
+connectSleeper=(function(prev){return async function(...a){S._gc230=0;return prev.apply(this,a);};})(connectSleeper);
+selectLeague=(function(prev){return function(...a){const r=prev.apply(this,a);try{if(S.mode==="live"&&!S._gc230){S._gc230=1;gc230();}}catch(e){}return r;};})(selectLeague);
 /* /v230 */
 
 /* ===== boot ===== */
