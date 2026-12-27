@@ -11,6 +11,8 @@ Newest session at the top.
   x55b lead/trail rule (LV229); every win chance keeps v123 (teamWeek stores each side's difference in W.d229, nc216 removes it).
   Pregame check (scripts/qa/v229_check.js): preview = live exactly. Live-game check scheduled 2026-12-27 2:40 pm ET; qa-gate
   dispatched. Waiting for owner approval after the live check.
+- x57 / x57b eight untested factors (routes, close-game usage, opposing / own starters out, new team / coach change, Next Gen
+  Stats, referee crews, age 30+ late): none improves Hashmark's projection on 2023-26. Details: private CLAUDE.md "x57".
 - x56 playoff stakes: betting lines already price must-win games and eliminated teams; players vs Sleeper show nothing that
   holds in both halves. Nothing shipped. Details: private CLAUDE.md "x56".
 
