@@ -9,8 +9,11 @@ Newest session at the top.
 ## 2026-12-27: v229 preview + playoff-stakes test x56 (nothing merged)
 - v229 on branch fix229 (preview fix229.hashmark-em1.pages.dev, NOT merged): during games, player and team projections use the
   x55b lead/trail rule (LV229); every win chance keeps v123 (teamWeek stores each side's difference in W.d229, nc216 removes it).
-  Pregame check (scripts/qa/v229_check.js): preview = live exactly. Live-game check scheduled 2026-12-27 2:40 pm ET; qa-gate
-  dispatched. Waiting for owner approval after the live check.
+  Pregame check (scripts/qa/v229_check.js): preview = live exactly. qa-gate fix229 passed. Live check 2026-12-27 ~2:50 pm ET
+  (week 16, 1 pm games in progress, demo league): win chance 77.74% on both; projections 147.2-129.4 live vs 144.2-126.3
+  preview (d229 -3.0/-3.1 = the difference), 5 in-progress players moved (e.g. Young 11.8 -> 10.6, DeVito 8.9 -> 6.3).
+  Waiting for owner approval. Side note (existing, not v229): the ESPN game clock (GCLK) first fills 20-60 s after launch
+  (lv130 refresh); until then gameState has no scores, so live margin rules (v123/v229) don't apply in the first minute.
 - x57 / x57b eight untested factors (routes, close-game usage, opposing / own starters out, new team / coach change, Next Gen
   Stats, referee crews, age 30+ late): none improves Hashmark's projection on 2023-26. Details: private CLAUDE.md "x57".
 - x56 playoff stakes: betting lines already price must-win games and eliminated teams; players vs Sleeper show nothing that
