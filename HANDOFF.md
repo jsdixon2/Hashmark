@@ -6,6 +6,24 @@ Newest session at the top.
 
 ---
 
+## 2026-12-27 (afternoon): v229 + v230 MERGED to main (owner: "fix it then merge changes, make sure nothing breaks")
+- v229: during games, player and team projections use the x55b lead/trail rule (LV229: QB -.36/+.10, RB -.22/+.18, WR
+  -.38/+.06, TE -.44/+.08 per 10 pts when leading / trailing, clamp .4-1.6); win chances keep v123 (teamWeek stores each
+  side's difference in W.d229, nc216 subtracts it before every win-chance formula: myMatchup v123 layer, lg175Wp, Wire).
+- v230: the ESPN game clock (GCLK: live scores, Q/Final labels, margins for v123/v229) loads as soon as live mode first
+  selects a league (selectLeague hook; connectSleeper only resolves after the launch warm-up). gc_diag before: first
+  scoreboard request 34-35 s after live mode (it waited for the first lv130 refresh); after: 1 s. Calls are UNFORCED on
+  purpose: v130 drops forced loadGameClock(true) unless LV130.run or a user event (GCLK.t=0 passes the 40 s throttle).
+  Then, only if a game is in progress and after WARM202, summaries reset + bgRender.
+- Tested on preview fix229 during week 16 games: qa-gate pass (crawl new 0, duplicates 19 -> 17); v229_check win chance
+  equal to live (diff .0003 = games moving between loads), 5 players moved, team totals -2.9/-3.7; appdata_smoke identical
+  on preview and live; avail_audit all clear; csp_diag live mode, no errors; p223 ok; h01 same as live (the known "0" ->
+  155.2 history placeholder); perf-live cpu 4: preview live 6.3 s / Huddle 10.7 s vs live 9.0 s / 15.6 s (no regression).
+- New QA scripts: scripts/qa/v229_check.js (demo, live vs preview), v229_diag.js, gc_diag.js (game clock timing),
+  appdata_smoke.js (copied from split1).
+
+---
+
 ## 2026-12-27: v229 preview + playoff-stakes test x56 (nothing merged)
 - v229 on branch fix229 (preview fix229.hashmark-em1.pages.dev, NOT merged): during games, player and team projections use the
   x55b lead/trail rule (LV229); every win chance keeps v123 (teamWeek stores each side's difference in W.d229, nc216 removes it).

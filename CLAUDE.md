@@ -1450,6 +1450,9 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
 - IG runners (2026-12-24): ubuntu-latest = ubuntu-26.04 has no ffmpeg; ig-auto/ig-story/ig-sunday/ig-launch install it
   when missing. Any new workflow that renders video needs the same step. Full open-items list: HANDOFF.md 2026-12-24
   (night) "Where everything stands".
+- v229 (x55b, owner approved 2026-12-27): live player/team projections use LV229 lead/trail slopes; win chances keep v123
+  via W.d229 removed in nc216. v230: game clock loads when live mode first selects a league (gc230, unforced calls: v130
+  drops forced loadGameClock(true) outside LV130.run / user events). New QA: scripts/qa/v229_check.js, gc_diag.js.
 ## Owner's leagues
 Sleeper username `jackdixon`. One keeper league: 8 keepers (6 regular + 2 taxi); taxi keepers must have 0-1 years of
 experience and not have started in a lineup that season; no keeper pick cost. Co-manages one team with another owner.
