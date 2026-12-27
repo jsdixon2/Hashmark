@@ -14,6 +14,13 @@ const { chromium } = require("playwright");
     }
     return o;
   });
-  console.log(JSON.stringify({ mode: r.mode, lpSize: r.lpSize, gclk: r.gclk })); for (const x of r.rows) console.log("ROW", JSON.stringify(x));
+  console.log(JSON.stringify({ mode: r.mode, lpSize: r.lpSize, gclk: r.gclk }));
+  const sb = await page.evaluate(async () => { const o = [];
+    for (const u of ["https://cdn.hashmarkff.com/espn/scoreboard", "https://cdn.hashmarkff.com/espn/scoreboard/week/17", "https://data.hashmarkff.com/espn/scoreboard", "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard"]) {
+      try { const r = await fetch(u, { cache: "no-cache" }); let n = -1, live = 0, wk = null; try { const j = await r.json(); n = (j.events || []).length; wk = j.week && j.week.number; live = (j.events || []).filter(e => e.status && e.status.type && e.status.type.state === "in").length; } catch (e) {}
+        o.push([u, r.status, r.headers.get("last-modified"), r.headers.get("x-fetched"), "events", n, "week", wk, "in progress", live]); } catch (e) { o.push([u, "ERR", String(e).slice(0, 80)]); } }
+    return o; });
+  for (const x of sb) console.log("SB", JSON.stringify(x));
+  console.log("ED182", await page.evaluate(() => typeof ED182 !== "undefined" ? JSON.stringify(ED182) : "none")); for (const x of r.rows) console.log("ROW", JSON.stringify(x));
   await b.close();
 })();
