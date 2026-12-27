@@ -6,6 +6,15 @@ Newest session at the top.
 
 ---
 
+## 2026-12-26: pace / game-script tests x55 (nothing shipped)
+Owner asked (Panthers 45-20 Bengals, wk 15: Young 22 att 253 yds 3 TD before half, 9 att 87 yds after; McMillan 171 yds 2 TD
+then 0 targets) and said "test 1 and 2". Results and numbers: private copy CLAUDE.md "x55". Short: test 1 (separate live
+trim for leading vs trailing teams) beats the shipped live rule on 2025 and 2026 for RB/WR/TE (QB mixed) - waiting for
+owner "go" + a live win-odds check; test 2 (spread/total in WR/TE boom-bust) not worth shipping. Scripts and results are
+in the private copy only (research moves private with split1).
+
+---
+
 ## 2026-12-25: security steps 1-3 started (owner: "do not merge anything until tested for functionality and my approval")
 Owner asked for steps 1-3 of the regroup plan, free options first. NOTHING merged. Branch status:
 - split1 (Option 1) REBASED onto main 37ec705 (conflicts: cf-deploy paths -> both build_dist.mjs and csp.py; LG187_DATE
