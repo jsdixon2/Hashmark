@@ -10052,6 +10052,35 @@ hmProj=(function(prev){return function(p){const r=prev.apply(this,arguments);try
   if(typeof x!=="number"||!isFinite(x)||x>60){er183("proj226","implausible projection "+p.pos+" "+x,"");return null;}
   if(x<0){er183("proj226","negative projection "+p.pos+" "+x.toFixed(2),"");return Object.assign({},r,{m:0},r.lo!=null?{lo:Math.max(0,r.lo)}:{},r.hi!=null?{hi:Math.max(0,r.hi)}:{});}}catch(e){}return r;};})(hmProj);
 
+/* ===== v229: live player/team projections lean on the score by lead vs trail; win chances keep v123 (backtest x55b) =====
+   x55b (2018-26 play-by-play, Sleeper pregame, fit 2018-23): points still to come x clamp(.4,1.6, 1 + g x margin/10) with
+   separate slopes when the team leads / trails (QB -.36/+.10, RB -.22/+.18, WR -.38/+.06, TE -.44/+.08; trailing players
+   also score less of what's left). Player miss vs v123 lower in every season 2022-26 (gain .05-.11 pts, CIs above 0).
+   Live WIN ODDS got worse with it in all 8 seasons (3.35M live league states, Brier .1251 -> .1256), so win chances keep
+   v123: teamWeek records each side's difference (d229) and nc216 removes it before any win-chance formula. */
+const LV229={g:{QB:[-.36,.10],RB:[-.22,.18],WR:[-.38,.06],TE:[-.44,.08]}},D229=new Map();
+wkProj=(function(prev){return function(p){const v=prev(p);try{if(!p)return v;D229.delete(p.id);if(S.mode!=="live")return v;const g0=LV123.g[p.pos],g=LV229.g[p.pos];if(g0==null||!g)return v;
+  const gs=gameState(p.team);if(!gs||gs.st!=="in"||gs.pf==null||gs.pa==null||!isFinite(gs.pf)||!isFinite(gs.pa))return v;const lp=livePtsMap();if(!lp.has(p.id))return v;
+  const pts=lp.get(p.id),m=gs.pf-gs.pa,f0=Math.min(1.6,Math.max(.4,1+g0*m/10)),f1=Math.min(1.6,Math.max(.4,1+(m>0?g[0]:g[1])*m/10)),r=(v-pts)/f0;if(!(r>0))return v;
+  const nv=pts+r*f1;D229.set(p.id,nv-v);return nv;}catch(e){return v;}};})(wkProj);
+teamWeek=(function(prev){return function(...a){const W=prev(...a);try{if(W&&S.mode==="live"){let d=0;for(const r of W.rows||[])if(r.p){wkProj(r.p);d+=D229.get(r.p.id)||0;}W.d229=d;}}catch(e){}return W;};})(teamWeek);
+nc216=(function(prev){return function(W){return prev(W)-((W&&W.d229)||0);};})(nc216);
+/* /v229 */
+
+/* ===== v230: game clock right after sign-in (was: first fill 20-60 s after launch, at the first lv130 refresh) =====
+   gc_diag on hashmarkff.com 2026-12-27 during games: leagues loaded at 1 s, first ESPN scoreboard request at 36 s, so
+   live scores, Final/Q labels and the live margin rules (v123/v229) were missing for the first ~35 s. Now the clock loads
+   as soon as connectSleeper finishes in live mode (one retry after 5 s if both requests failed).
+   Unforced calls: v130 drops forced loadGameClock(true) unless LV130.run or a user event; GCLK.t=0 lets the 40 s throttle pass. Only when a game is in
+   progress does it refresh the numbers (summaries reset + quiet redraw), after the launch warm-up (WARM202) is done. */
+async function gc230(){try{if(S.mode!=="live")return;GCLK.t=0;await loadGameClock();if(!GCLK.ok){await new Promise(r=>setTimeout(r,5000));GCLK.t=0;await loadGameClock();}
+  if(!Object.values(GCLK.m||{}).some(x=>x&&x.st==="in"))return;for(let i=0;i<40&&WARM202;i++)await new Promise(r=>setTimeout(r,500));
+  for(const L of S.leagues||[]){L._mut=(L._mut||0)+1;L._sum=null;}if(!S.quiet)try{bgRender();}catch(e){}}catch(e){}}
+/* connectSleeper resolves only after the launch warm-up (~35 s on a slow phone), so start when live mode first selects a league */
+connectSleeper=(function(prev){return async function(...a){S._gc230=0;return prev.apply(this,a);};})(connectSleeper);
+selectLeague=(function(prev){return function(...a){const r=prev.apply(this,a);try{if(S.mode==="live"&&!S._gc230){S._gc230=1;gc230();}}catch(e){}return r;};})(selectLeague);
+/* /v230 */
+
 /* ===== boot ===== */
 function boot(){Object.keys(AGE).forEach(k=>delete AGE[k]);Object.assign(AGE,JSON.parse(JSON.stringify(AGE0)));S.ageSrc="standard age-curve priors";S.mode="snapshot";S.week=8;S.season=2026;buildSnapshot();buildOpp();S.fmt={type:"dynasty",qb:"sf"};S.leagues=[buildDemo()];selectLeague("demo");}
 setInterval(()=>{if(route()!=="home"||!$("#newsH")||!$("#sheet").hidden||!$("#pal").hidden)return;S.newsI=(S.newsI+1)%NEWS.length;const n=NEWS[S.newsI];const h=$("#newsH");h.classList.remove("fadein");void h.offsetWidth;h.classList.add("fadein");h.textContent=n.h;$("#newsS").textContent=n.src;$("#newsD").textContent=n.d;$("#newsDots").innerHTML=NEWS.map((_,i)=>`<i class="${i===S.newsI?"on":""}"></i>`).join("");},6500);
