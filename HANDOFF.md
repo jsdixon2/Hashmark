@@ -6,6 +6,16 @@ Newest session at the top.
 
 ---
 
+## 2026-12-27: v229 preview + playoff-stakes test x56 (nothing merged)
+- v229 on branch fix229 (preview fix229.hashmark-em1.pages.dev, NOT merged): during games, player and team projections use the
+  x55b lead/trail rule (LV229); every win chance keeps v123 (teamWeek stores each side's difference in W.d229, nc216 removes it).
+  Pregame check (scripts/qa/v229_check.js): preview = live exactly. Live-game check scheduled 2026-12-27 2:40 pm ET; qa-gate
+  dispatched. Waiting for owner approval after the live check.
+- x56 playoff stakes: betting lines already price must-win games and eliminated teams; players vs Sleeper show nothing that
+  holds in both halves. Nothing shipped. Details: private CLAUDE.md "x56".
+
+---
+
 ## 2026-12-26: pace / game-script tests x55 (nothing shipped)
 Owner asked (Panthers 45-20 Bengals, wk 15: Young 22 att 253 yds 3 TD before half, 9 att 87 yds after; McMillan 171 yds 2 TD
 then 0 targets) and said "test 1 and 2". Results and numbers: private copy CLAUDE.md "x55". Short: test 1 (separate live
