@@ -6,6 +6,24 @@ Newest session at the top.
 
 ---
 
+## 2026-12-27 (night): "unslop" pass v231 on branch unslop (preview, NOT merged) + boom/bust test x58
+- Owner: make the app not read as AI-generated. Audit of 18 live screens: wording already plain (no AI phrasing); the AI look is
+  visual: card-in-card tile grids, orange on everything (titles, h2 ticks, kickers), spaced-out capital labels, empty
+  "None right now" tiles, self-grading badges (Beats Sleeper / Calibrated / Honest), Locker trait chips, Space Grotesk +
+  Inter, truncated names, the lone dice emoji, dotted underlines, landing page = logo + glow + one input.
+- v231 (.build/v231.js, one CSS block + us231() after every render; display only, no numbers change): system font stack
+  (SF on Apple devices; wordmark keeps Exo 2), tabular numbers; page titles + h2 ticks + kickers neutral (orange stays for
+  yours / live / buttons / bars); caps labels -> sentence case; nested sections flattened, borders off; e8row badges
+  (.cf) and Locker trait chips (LBLS names) hidden; empty hub tiles and "Depth only" waiver rows hidden; .ell / name rows
+  wrap to 2 lines; tm177li dice hidden; link underlines off; Home's "update every 30 seconds" line hidden.
+  Tested: local built-in demo before/after (0 page errors), qa-gate unslop pass (crawl 1/1 new 0, duplicates 14/14 new 0).
+  Not done yet (phase 2, waiting for owner feedback): grouped-list layout instead of 2x2 tile grids, landing page around a
+  real phone screenshot, methodology lines behind info buttons, persona title decision.
+- x58 boom/bust (private CLAUDE.md "x58"): adding projected weekly rank fixes season drift; 7 of 8 better in 2025 AND 2026.
+  Not shipped (needs owner OK + app/IG implementation).
+
+---
+
 ## 2026-12-27 (afternoon): v229 + v230 MERGED to main (owner: "fix it then merge changes, make sure nothing breaks")
 - v229: during games, player and team projections use the x55b lead/trail rule (LV229: QB -.36/+.10, RB -.22/+.18, WR
   -.38/+.06, TE -.44/+.08 per 10 pts when leading / trailing, clamp .4-1.6); win chances keep v123 (teamWeek stores each
