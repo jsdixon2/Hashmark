@@ -6,6 +6,18 @@ Newest session at the top.
 
 ---
 
+## 2026-12-28 (evening) - v232 box-score redesign (preview on branch unslop, NOT merged)
+- Why: owner on v231 "the AI slop doesn't look any different. Do better". v231 only changed fonts/labels; the look came from layout.
+- What (.build/v232.js, display only, no numbers/routes change): pure black + one grey surface (#161616, divider #2B2B2B); scores
+  and stats in Barlow Condensed 600/700 (fonts/barlow-condensed-latin-*.woff2, OFL); hub tile grids (.tiles/.tile/.rtile) ->
+  one grouped list (title left, number right, chevron, icons hidden); top pill tabs -> text tabs with underline (#chrome
+  .htabs); Huddle move: no glowing border, orange only on the label + Open; roster glance boxes (.kpis) -> 3-column
+  box-score strip, v159 glow removed; floating dock -> flat tab bar; holdings/trend bars grey; Urgent/Sell pills -> coloured
+  text; team tiles flat colour.
+- Tested: node --check; local demo screenshots of home/gm/roster/matchup/myteam/scout/players (0 page errors);
+  preview unslop.hashmark-em1.pages.dev; qa-gate unslop (see run 52393703203).
+- Open: owner verdict; then phase 2 (players list rows, filter chips, landing page, light-mode check, desktop columns).
+
 ## 2026-12-27 (afternoon): v229 + v230 MERGED to main (owner: "fix it then merge changes, make sure nothing breaks")
 - v229: during games, player and team projections use the x55b lead/trail rule (LV229: QB -.36/+.10, RB -.22/+.18, WR
   -.38/+.06, TE -.44/+.08 per 10 pts when leading / trailing, clamp .4-1.6); win chances keep v123 (teamWeek stores each
