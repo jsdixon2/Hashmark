@@ -1320,6 +1320,9 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   11am-1pm window n 9 [-48,-21,9,17,19,247,265,1162,1295], same-day (<= 360 min) 7, 4 of 7 15+ min ahead. Pooled same-day
   (15 counts as 15+; the Dec 14 note's "6 of 10" missed the 15) 11 of 17 = 65%, Wilson 95% 41-83%: not conclusive (straddles
   60%, n < 40). Next rerun Mon 2026-12-28.
+  Rerun 2026-12-28 (Fri-Sun Dec 25-27, 76 changes, 42 worded): Sunday 30, 12 matched, median lead 13, 2 after Sleeper; 11am-1pm
+  window n 5 [-1,12,12,81,81] (all same-day), 2 of 5 15+ min ahead. Pooled same-day 13 of 22 = 59%, Wilson 95% 39-77%: not
+  conclusive. Next rerun Mon 2027-01-04.
 - v221 (owner 2026-12-12): Matchup page and the read-only League > Matchups game view show "8–5 · 3rd of 10 · 1st in
   <division>" under each team name (`mh221`, standing() as My teams; hidden on the built-in demo). QA scripts/qa/v221_test.js.
 - v222 (x52, owner "run all that improve the app"): QB boom/bust odds = x31 definitions + game total, own implied total,
