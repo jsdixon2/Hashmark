@@ -100,7 +100,7 @@ function gl237Data(x){const T=sz237Stats(x,true);if(T.length<4)return null;const
   const myRid=(x.rosters.find(q=>q.uid===HX.data.uid||(q.co||[]).includes(HX.data.uid))||{}).rid,mt=T.find(t=>+t.rid===+myRid);if(mt&&!szn.some(s=>+s.rid===+myRid))add("Survivor",mt,`${mt.v.length} weeks`,last(mt)===mx?"still standing":`${ordn(1+T.filter(t=>last(t)>last(mt)||last(t)===last(mt)&&t.v[t.v.length-1].p>mt.v[mt.v.length-1].p).length)} of ${T.length}`);
   return {po:true,over:al.length===1,w:mx,stage:"Guillotine",season:x.season,lg:x.name,team:[],player:[],szn,me:null,myRid};}
 awData=(function(prev){return function(x){try{const L=S.leagues.find(l=>l.id===x.id);if(L){const key=[x.weeks.length,L.br234?L.br234.cur+":"+[...L.br234.W,...L.br234.L].map(g=>g.w??"-").join(""):"",S.week].join("|"),c=x._aw237;
-    if(c&&c.key===key&&c.g===HX.data&&c.B===L.br234)return c.A||prev(x);const A=x.gl?gl237Data(x):po237Data(x,L);x._aw237={key,g:HX.data,B:L.br234,A};if(A)return A;}}catch(e){console.error(e);}return prev(x);};})(awData);
+    if(c&&c.key===key&&c.g===HX.data&&c.B===L.br234)return c.A||prev(x);const A=x.gl||L.gl?gl237Data(x):po237Data(x,L);x._aw237={key,g:HX.data,B:L.br234,A};if(A)return A;}}catch(e){console.error(e);}return prev(x);};})(awData);
 const aw237Row=(a,you)=>`<div class="awr${you?" mine":""}"><div><div class="awk">${esc(a.k)}</div><div class="aww">${esc(a.who)}</div><div class="aws">${esc(a.sub||"")}</div></div><b class="num">${esc(a.val)}</b></div>`;
 const aw237Mine=A=>A.team.concat(A.szn||[],A.player).filter(a=>+a.rid===+A.myRid);
 const aw237Szn=A=>A.stage==="Guillotine"||A.over?"Season awards":"Season awards: out of the title race";
