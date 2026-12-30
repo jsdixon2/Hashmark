@@ -6,7 +6,7 @@ Newest session at the top.
 
 ---
 
-## 2026-12-30 (evening) - v239: devy score = tested starter odds, draft plan reads long-term needs (branch devy239, WAITING FOR OWNER APPROVAL)
+## 2026-12-30 (evening) - v239: devy score = tested starter odds, draft plan reads long-term needs (merged 2026-12-30, owner approved)
 - Owner: are devy scores accurate, and why no RBs in his dynasty draft plan? Two causes: (1) board order = hand-set production score x
   position weight, which under-ranked RBs (3.1 per top 12, real rookie drafts 4.8); (2) "need" used this season's rest-of-season
   points (an RB room with a 29-year-old starter read as fine) and its 6% bump was worth less than one board spot.
@@ -20,6 +20,7 @@ Newest session at the top.
   Known: 98+ rated recruits did better than their odds (17 expected, 23 starters).
 - Retest fixes: the plan respects a board the user reordered; empty startup rosters have no "need"; prep239 can run twice; phone
   big-board rows show the full name (buttons under it) with position rank first.
+- qa-gate: 0 page issues; it failed on 6 "sentence twice" flags in Devy Lab, all different players who share a school/class line (checked).
 - QA: scripts/qa/v239_test.js + v239_edge.js (demo), diag_wr239.js (owner's leagues, no league/team names).
 
 ## 2026-12-30 (afternoon) - v238: The Wire in the playoffs, Locker playoff status, guillotine finish (merged 2026-12-30, owner approved)
