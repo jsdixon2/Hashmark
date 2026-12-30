@@ -21,14 +21,14 @@ function need239(L,mi,add){const n=n239(L),keep=L.type===1?(+(L.lset&&L.lset.max
   return P.map(q=>{const xs=per.map(o=>o[q]),avg=xs.reduce((s,x)=>s+x,0)/xs.length||1,me=xs[mi];return {pos:q,me,gap:me/avg-1,rank:xs.filter(x=>x>me).length+1,n:xs.length};}).sort((a,b)=>a.gap-b.gap);}
 const isNeed239=x=>x.gap<=-.1;
 function plan239(L,mi,B,slots){const taken=new Set(),add={},N=L.teams.length;
-  return slots.map(s=>{const free=B.rows.filter(x=>!taken.has(x.id)&&x.cr>=s.o)/* was s.o-1: at 1.02 it offered the #1 player */,need=need239(L,mi,add).filter(isNeed239),bpa=free[0];let t=bpa,why="";
+  return slots.map(s=>{const free=B.rows.filter(x=>!taken.has(x.id)&&x.cr>=s.o)/* was s.o-1: at 1.02 it offered the #1 player */,cnt=q=>(add[q]||[]).length,need=need239(L,mi,add).filter(isNeed239).sort((a,b)=>cnt(a.pos)-cnt(b.pos)||a.gap-b.gap),/* positions the plan has not covered come first */bpa=free[0];let t=bpa,why="";
     const floor=s.o>N?.85:.95,wv=x=>x.k==="rook"&&L.type!==1&&CFB?dv225Key(CFB.p[x.id.slice(2)]):x.bv;
     if(bpa){const i=need.findIndex(z=>z.pos===bpa.pos);
-      for(const z of (i<0?need:need.slice(0,i))){const j=free.findIndex(x=>x.pos===z.pos);if(j>0&&j<=12&&wv(free[j])>=floor*wv(bpa)){t=free[j];break;}}
+      for(const z of need.filter((z,k)=>i<0||(k<i&&cnt(z.pos)<=cnt(bpa.pos)))){const j=free.findIndex(x=>x.pos===z.pos);if(j>0&&j<=12&&wv(free[j])>=floor*wv(bpa)){t=free[j];break;}}
       const z=need.find(z=>z.pos===t.pos);
       if(z)why=`Your ${z.pos}s rank ${ordn(z.rank)} of ${z.n} teams in value.`;
       if(t!==bpa)why+=` Best overall there: ${bpa.name} (${bpa.pos}).`;
-      if(need.length&&need[0].pos!==t.pos){const w=need[0],j=free.findIndex(x=>x.pos===w.pos);if(j>0)why=`Your biggest need is ${w.pos}. The best one there is ${free[j].name}, ${j} spot${j===1?"":"s"} lower on your board.`;}
+      if(need.length&&need[0].pos!==t.pos&&!cnt(need[0].pos)){const w=need[0],j=free.findIndex(x=>x.pos===w.pos);if(j>0)why=`Your biggest need left is ${w.pos}. The best one there is ${free[j].name}, ${j} spot${j===1?"":"s"} lower on your board.`;}
       taken.add(t.id);(add[t.pos]=add[t.pos]||[]).push(t.v);}
     const av=t?[t].concat(free.filter(x=>x!==t).slice(0,2)):[];return {s,av,t,why:why.trim(),need:!!(t&&need.some(z=>z.pos===t.pos))};});}
 function needH239(L,mi){try{const xs=need239(L,mi);if(!xs.length)return "";const o=["QB","RB","WR","TE"];
