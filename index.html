@@ -10094,9 +10094,13 @@ function gl233(id,hit){try{const k="hm_gl233",m=JSON.parse(localStorage.getItem(
    Sleeper has them), and fills the missing matchup_id of the current week's matchups (sj wrapper: every caller that
    pairs by matchup_id - loadLeague, refreshLive, roster Lineup weeks - gets the pairs). Matchup page: stage line
    ("Championship · Week 17"); League + Matchup pages: Playoff bracket card (rounds, points, winner, you). Round weeks:
-   playoff_round_type 0 one week per round, 1 two weeks per round, 2 two-week final. ===== */
+   playoff_round_type 0 one week per round, 2 two weeks per round (checked on a real league: round 1 Weeks 14-15, the
+   combined winner advanced), 1 two-week championship only (no league to check). Toilet bowl (playoff_type 0): Sleeper's
+   losers-bracket "w" is the team that scored FEWER points (it moves on to last place; checked: 108.30 beat 109.54);
+   consolation (type 1) advances the higher score. Second week of a two-week round: myMatchup adds the first week's
+   lead to the gap (same spread), so the win chance is for the combined total. ===== */
 const BR234={};
-function br234Weeks(B,r){const ps=B.ps,t=B.rt,R=B.R;if(t===1)return [ps+2*(r-1),ps+2*(r-1)+1];if(t===2&&r===R)return [ps+r-1,ps+r];return [ps+r-1];}
+function br234Weeks(B,r){const ps=B.ps,t=B.rt,R=B.R;if(t===2)return [ps+2*(r-1),ps+2*(r-1)+1];if(t===1&&r===R)return [ps+r-1,ps+r];return [ps+r-1];}
 async function br234Load(l,week){const s=l.settings||{},ps=+s.playoff_week_start||0;if(!ps||week<ps)return;
   try{const id=l.league_id,[wb,lb]=await Promise.all(["winners_bracket","losers_bracket"].map(b=>sj(`${API}/league/${id}/${b}`).catch(()=>[])));
     if(!(wb||[]).length)return;const R=Math.max(...wb.map(b=>b.r||1));
@@ -10109,7 +10113,7 @@ async function br234Load(l,week){const s=l.settings||{},ps=+s.playoff_week_start
       const x={side,r:b.r,m:b.m,p:b.p||null,t1:pick(b.t1,b.t1_from),t2:pick(b.t2,b.t2_from),w:b.w??null,l:b.l??null,weeks:br234Weeks(B,b.r)};
       x.s1=x.t1!=null?x.weeks.reduce((a,w)=>a+((B.pts[w]||{})[x.t1]||0),0):null;x.s2=x.t2!=null?x.weeks.reduce((a,w)=>a+((B.pts[w]||{})[x.t2]||0),0):null;
       x.done=x.w!=null||(x.weeks.every(w=>w<week)&&x.t1!=null&&x.t2!=null&&x.s1>0&&x.s2>0&&x.s1!==x.s2);
-      if(x.w==null&&x.done){x.w=x.s1>x.s2?x.t1:x.t2;x.l=x.w===x.t1?x.t2:x.t1;}
+      const tb=side==="L"&&B.pt===0;if(x.w==null&&x.done){x.w=(x.s1>x.s2)!==tb?x.t1:x.t2;x.l=x.w===x.t1?x.t2:x.t1;}x.tb=tb;
       by[b.m]=x;out.push(x);}return out;};
     B.W=settle(wb,"W");B.L=settle(lb,"L");
     for(const x of [...B.W,...B.L])if(x.t1!=null&&x.t2!=null)for(const w of x.weeks){const mp=B.wk[w]=B.wk[w]||{},mid=(x.side==="W"?900:950)+x.m;mp[x.t1]=mid;mp[x.t2]=mid;}
@@ -10124,15 +10128,25 @@ function br234Lab(B,x){if(x.side==="W"){if(x.p===1)return "Championship";if(x.p)
   return x.p?ordn(B.pteams+x.p)+" place game":"Consolation · round "+x.r;}
 function br234Mine(L){const B=L&&L.br234,me=L&&L.teams.find(t=>t.mine);if(!B||!me)return null;return [...B.W,...B.L].find(x=>x.weeks.includes(B.cur)&&(x.t1===me.id||x.t2===me.id))||null;}
 function br234Card(L){const B=L&&L.br234;if(!B)return "";const nm=id=>{const t=L.teams.find(t=>t.id===id);return t?t.name:"To be decided";},me=(L.teams.find(t=>t.mine)||{}).id;
-  const live=(x,id)=>{if(!x.weeks.includes(B.cur))return null;const m=(L.matchups||[]).flat().find(z=>z&&L.teams[z.i]&&L.teams[z.i].id===id);return m?m.pts:null;};
-  const row=(x,id,s)=>{const v=live(x,id)??s,win=x.done&&x.w===id,lose=x.done&&x.l===id;
+  const live=(x,id)=>{if(!x.weeks.includes(B.cur)||id==null)return null;const m=(L.matchups||[]).flat().find(z=>z&&L.teams[z.i]&&L.teams[z.i].id===id);if(!m)return null;return x.weeks.filter(w=>w<B.cur).reduce((a,w)=>a+((B.pts[w]||{})[id]||0),0)+(m.pts||0);};
+  const row=(x,id,s)=>{const v=live(x,id)??s,o=id===x.t1?x.s2:x.s1,win=x.done&&v!=null&&o!=null&&v>o,lose=x.done&&v!=null&&o!=null&&v<o;
     return `<div class="br234r${win?" w":""}${lose?" l":""}${id===me?" me":""}"><span class="ell">${esc(id==null?"To be decided":nm(id))}${id===me?' <em>you</em>':""}</span><b class="num">${v!=null&&(v>0||x.done)?f1(v):""}</b></div>`;};
   const sec=(arr,title)=>{if(!arr.length)return "";const rs=[...new Set(arr.map(x=>x.r))];
     return `<h3 class="br234h">${title}</h3>`+rs.map(r=>{const xs=arr.filter(x=>x.r===r),wk=xs[0].weeks;
       return `<div class="br234rd"><div class="meta">Week ${wk.join("–")}${wk.includes(B.cur)?" · this week":""}</div>`+xs.map(x=>`<div class="br234m${(x.t1===me||x.t2===me)?" mine":""}"><div class="meta">${esc(br234Lab(B,x))}</div>${row(x,x.t1,x.s1)}${row(x,x.t2,x.s2)}</div>`).join("")+`</div>`;}).join("");};
-  return `<section class="pan mt br234"><h2>Playoff bracket</h2>${sec(B.W,"Playoffs")}${B.L.length?`<details${(B.L.some(x=>x.t1===me||x.t2===me)&&!B.W.some(x=>x.weeks.includes(B.cur)&&(x.t1===me||x.t2===me)))?" open":""}><summary>${B.pt===0?"Toilet bowl":"Consolation bracket"}</summary>${sec(B.L,B.pt===0?"Toilet bowl":"Consolation")}</details>`:""}</section>`;}
+  return `<section class="pan mt br234"><h2>Playoff bracket</h2>${sec(B.W,"Playoffs")}${B.L.length?`${B.pt===0?"":""}<details${(B.L.some(x=>x.t1===me||x.t2===me)&&!B.W.some(x=>x.weeks.includes(B.cur)&&(x.t1===me||x.t2===me)))?" open":""}><summary>${B.pt===0?"Toilet bowl":"Consolation bracket"}</summary>${B.pt===0?'<p class="meta">In the toilet bowl the team that loses each game moves on. The loser of the final finishes last.</p>':""}${sec(B.L,B.pt===0?"Toilet bowl":"Consolation")}</details>`:""}</section>`;}
+function br234Carry(L,a,b){const B=L&&L.br234;if(!B||a==null||b==null)return null;const x=[...B.W,...B.L].find(x=>x.weeks.includes(B.cur)&&x.weeks[0]<B.cur&&((x.t1===a&&x.t2===b)||(x.t1===b&&x.t2===a)));
+  if(!x)return null;const pw=x.weeks.filter(w=>w<B.cur),pa=pw.reduce((s,w)=>s+((B.pts[w]||{})[a]||0),0),pb=pw.reduce((s,w)=>s+((B.pts[w]||{})[b]||0),0);return {x,pa,pb,lead:pa-pb,pw};}
+myMatchup=(function(prev){return function(L){const M=prev(L);try{if(!M||!L||!L.br234)return M;const c=br234Carry(L,M.A.t.id,M.B.t.id);if(!c)return M;
+  const d=nc216(M.A)-nc216(M.B),w=M.wpA,done=M.left&&M.left[0]<=0&&M.left[1]<=0;M.carry234=c;
+  if(done){const t=d+c.lead;M.wpA=t>0?1:t<0?0:.5;return M;}
+  let k=null;if(w>.002&&w<.998&&Math.abs(d)>=.5)k=Math.log(w/(1-w))/d;
+  if(!(k>0)){const sd=Math.sqrt((nc216(M.A)*WP.k+WP.c)**2+(nc216(M.B)*WP.k+WP.c)**2)||1;k=1.7*WP.b/sd;}
+  M.wpA=Math.max(.001,Math.min(.999,1/(1+Math.exp(-k*(d+c.lead)))));}catch(e){}return M;};})(myMatchup);
 vMatchup=(function(prev){return function(li){let h=prev(li);try{const L=S.leagues[li];if(!L||L.gl||!L.br234)return h;const x=br234Mine(L);
-  if(x)h=`<div class="br234st">${esc(br234Lab(L.br234,x))} · Week ${x.weeks.join("–")}</div>`+h;h+=br234Card(L);}catch(e){}return h;};})(vMatchup);
+  if(x){let extra="";const me=L.teams.find(t=>t.mine),op=me&&L.teams.find(t=>t.id===(x.t1===me.id?x.t2:x.t1));const c=me&&op&&br234Carry(L,me.id,op.id);
+    if(c){const n=x.weeks.indexOf(L.br234.cur)+1,ld=c.lead;extra=` · week ${n} of ${x.weeks.length} · ${Math.abs(ld)<.05?"tied":(ld>0?"you lead by ":"you trail by ")+f1(Math.abs(ld))} after Week ${c.pw.join("–")}`;}
+    h=`<div class="br234st">${esc(br234Lab(L.br234,x))} · Week ${x.weeks.join("–")}${esc(extra)}</div>`+(c?`<p class="meta br234c">Two-week round: the combined score decides it. Win chances include the ${f1(c.pa)}–${f1(c.pb)} from Week ${c.pw.join("–")}.</p>`:"")+h;}h+=br234Card(L);}catch(e){}return h;};})(vMatchup);
 vLeague=(function(prev){return function(){let h=prev();try{const L=S.L;if(L&&!L.gl&&L.br234)h+=br234Card(L);}catch(e){}return h;};})(vLeague);
 (function(){const st=document.createElement("style");st.textContent=`
 .br234st{display:inline-block;margin:2px 0 10px;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc);font:600 13px var(--fb)}
