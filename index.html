@@ -2597,7 +2597,7 @@ function vStats(){const D=HX.data;
   const m0=D.me;if(!m0||!m0.g)return `<div class="topline"><h1>My stats</h1></div><section class="pan"><p class="sub">No completed games found on Sleeper yet.</p></section>`;
   const m=scoped(m0),sc=statsScope(),chains=[...new Set(m0.seasons.map(s=>s.chain))];
   const g=m.scores.length||1,W=m.scores.filter(x=>x.won).length,Lr=m.scores.filter(x=>!x.won&&x.v!==x.opp).length,pf=m.scores.reduce((s,x)=>s+x.v,0),pa=m.scores.reduce((s,x)=>s+x.opp,0);
-  const titles=m.seasons.filter(s=>s.champ).length,po=m.seasons.filter(s=>s.po).length,done=m.seasons.filter(s=>!s.live).length;
+  const titles=m.seasons.filter(s=>s.champ).length,po=m.seasons.filter(s=>s.po).length,done=m.seasons.filter(rs238).length;
   const ex=m.scores.reduce((s,x)=>s+x.p,0),dog=m.scores.filter(x=>x.p<.4),hd=m.scores.filter(x=>x.p<.3),fav=m.scores.filter(x=>x.p>.7),close=m.scores.filter(x=>Math.abs(x.v-x.opp)<7);
   const rate=(a,f)=>a.length?a.filter(f).length/a.length:null;
   const k=m0.sk,skills=[["Lineups",k.lineup],["Waivers",k.waivers],["Trading",k.trading],["Drafting",k.drafting],["Clutch",k.clutch],["Scoring",k.scoring]].map(([n,v])=>({n,v}));
@@ -3956,7 +3956,7 @@ function skillDetail(focus){const C=skillCtx();if(!C)return;const {m,M,G}=C,d=m.
       [fpw?["Luckiest win","good",`${wk(fpw)}: won with just ${f1(fpw.v)} vs ${esc(on(fpw.op))}`]:null,mpl?["Unluckiest loss","bad",`${wk(mpl)}: lost with ${f1(mpl.v)} to ${esc(on(mpl.op))}`]:null]));}
   { cards.push(card("activity","Activity",[`<b>${f1(d.txPerS)}</b> transactions a season (${m.tx} total).`,"Activity isn’t a skill on its own; it shows how hands-on you are."],[]));}
   // playoffs
-  const ss=m.seasons.filter(s=>!s.gl),done=ss.filter(s=>!s.live),po=done.filter(s=>s.po),ti=done.filter(s=>s.champ),ru=done.filter(s=>s.ru),bestF=done.filter(s=>s.rank).sort((a,b)=>a.rank-b.rank)[0];
+  const ss=m.seasons.filter(s=>!s.gl),done=ss.filter(rs238),po=done.filter(s=>s.po),ti=done.filter(s=>s.champ),ru=done.filter(s=>s.ru),bestF=done.filter(s=>s.rank).sort((a,b)=>a.rank-b.rank)[0];
   const playoffs=`<section class="pan mt"><h2>Playoffs</h2><div class="hxk mt"><div><b class="num">${po.length}/${done.length}</b><span>Playoff trips</span><em>${done.length?pcx(po.length/done.length):"–"} of finished seasons</em></div><div><b class="num">${ti.length}</b><span>Titles</span><em>${ti.map(s=>s.s).join(", ")||"none yet"}</em></div><div><b class="num">${ru.length}</b><span>Runner-up</span></div><div><b class="num">${bestF?ordn(bestF.rank):"–"}</b><span>Best regular-season finish</span><em>${bestF?`${bestF.s} · ${esc(bestF.lg)}`:""}</em></div></div></section>`;
   // wild games
   let st=0,bw=0,bl=0,cur=0,lastLg=null;for(const x of S){if(x.lg!==lastLg){cur=0;lastLg=x.lg;}if(x.won){cur=cur>0?cur+1:1;}else if(x.v!==x.opp){cur=cur<0?cur-1:-1;}bw=Math.max(bw,cur);bl=Math.min(bl,cur);}
@@ -4308,7 +4308,7 @@ function stTiles(D){const {m,d,k,S:sc}=D,T=m.trades||[],A=m.adds||[],Dr=m.drafts
     const dog=sc.filter(x=>x.p<.4);out.push(stTile("clutch","Clutch",SKG(k.clutch),`${dog.filter(x=>x.won).length}-${dog.filter(x=>!x.won).length}`,"record as an underdog",""));
     const lw=m.w-d.allPlay*d.g;out.push(stTile("luck","Luck",SKG(k.luck),sgnN(lw),`wins vs your all-play record`,""));}
   if(H){const hs=Object.entries(m.h2h).map(([u,h])=>({u,...h})).filter(h=>h.g>=2);const nem=hs.sort((a,b)=>(a.w-a.l)-(b.w-b.l)||b.g-a.g)[0];out.push(stTile("rivals","Rivalries","",String(Object.keys(m.h2h).length),`managers faced${nem?` · nemesis ${esc(D.nm(nem.u))}`:""}`,""));}
-  const ss=m.seasons.filter(s=>!s.live);if(m.seasons.length){const wp=m.seasons.filter(s=>!s.gl&&s.g).sort((a,b)=>a.s-b.s).map(s=>s.w/Math.max(1,s.g)*100);out.push(stTile("seasons","Seasons & playoffs","",`${m.titles||0} title${m.titles===1?"":"s"}`,(ss.length?`${ss.filter(s=>s.po).length} of ${ss.length} seasons in the playoffs`:"First season in progress"),wp.length>1?spark(wp,120,28,"Win rate by season"):""));}
+  const ss=m.seasons.filter(rs238);if(m.seasons.length){const wp=m.seasons.filter(s=>!s.gl&&s.g).sort((a,b)=>a.s-b.s).map(s=>s.w/Math.max(1,s.g)*100);out.push(stTile("seasons","Seasons & playoffs","",`${m.titles||0} title${m.titles===1?"":"s"}`,(ss.length?`${ss.filter(s=>s.po).length} of ${ss.length} seasons in the playoffs`:"First season in progress"),wp.length>1?spark(wp,120,28,"Win rate by season"):""));}
   out.push(stTile("activity","Activity",SKG(k.activity),f1(d.txPerS),"moves a season",""));
   return `<div class="sttiles mt">${out.join("")}</div><p class="sub mt">Tap a tile for the full breakdown. Everything on this tab covers ${esc(D.lbl)}.</p>`;}
 vStats=(function(prev){return function(){const h=prev();if(HX.st!=="ready"||!HX.data)return h;const D=stData();if(!D)return h;
@@ -4402,7 +4402,7 @@ STB.rivals=D=>{const {m,S:sc}=D,H=Object.entries(m.h2h).map(([u,h])=>({u,...h}))
   const bw=u=>{const xs=sc.filter(x=>x.op===u);const w=xs.filter(x=>x.won).sort((a,b)=>(b.v-b.opp)-(a.v-a.opp))[0];return w?`+${f1(w.v-w.opp)} (${w.s})`:"–";};
   return sdHdr("",null,null,"",[[H.length,"Managers faced"],nem?[esc(D.nm(nem.u)),"Nemesis",`${nem.w}-${nem.l}`]:null,vic?[esc(D.nm(vic.u)),"Favorite opponent",`${vic.w}-${vic.l}`]:null])
    +sdSec("Head to head",sdTbl(["Manager","G","W-L","PF/g","PA/g","Best win"],H.map(h=>[esc(D.nm(h.u)),h.g,`<span class="${h.w>h.l?"good":h.w<h.l?"bad":""}">${h.w}-${h.l}</span>`,f1(h.pf/h.g),f1(h.pa/h.g),bw(h.u)])));};
-STB.seasons=D=>{const {m}=D,ss=m.seasons.slice().sort((a,b)=>b.s-a.s),done=ss.filter(s=>!s.live),po=done.filter(s=>s.po),pg=(m.poG||[]).slice().sort((a,b)=>b.s-a.s||b.r-a.r),pw=pg.filter(x=>x.won).length,best=done.filter(s=>s.rank).sort((a,b)=>a.rank-b.rank)[0];
+STB.seasons=D=>{const {m}=D,ss=m.seasons.slice().sort((a,b)=>b.s-a.s),done=ss.filter(rs238),po=done.filter(s=>s.po),pg=(m.poG||[]).slice().sort((a,b)=>b.s-a.s||b.r-a.r),pw=pg.filter(x=>x.won).length,best=done.filter(s=>s.rank).sort((a,b)=>a.rank-b.rank)[0];
   const res=s=>s.gl?(s.champ?"Champion":s.alive?"Alive":s.chopWk?`Chopped Wk ${s.chopWk}`:"–"):s.champ?"🏆 Champion":s.ru?"Runner-up":s.live?(s.st238||"In progress"):s.po?"Playoffs":"Missed";
   const h2=ss.filter(s=>!s.gl&&s.g).sort((a,b)=>a.s-b.s);
   return sdHdr("",null,null,"",[[m.titles||0,"Titles",ss.filter(s=>s.champ).map(s=>s.s).join(", ")],[m.runner||0,"Runner-up"],[`${po.length}/${done.length}`,"Playoff trips"],pg.length?[`${pw}-${pg.length-pw}`,"Playoff record"]:null,best?[ordn(best.rank),"Best regular-season finish",`${best.s}`]:null])
@@ -10511,6 +10511,9 @@ gl237Data=(function(prev){return function(x,L){const n=gl238Weeks(x.weeks);retur
 /* toilet bowl games below the final: name the real place at stake (10 teams: "7th place game", was "Toilet bowl · 3rd place") */
 loadLeague=(function(prev){return async function(...a){const L=await prev(...a);try{if(L&&L.br234)L.br234.N=L.size||L.teams.length;}catch(e){}return L;};})(loadLeague);
 br234Lab=(function(prev){return function(B,x){return x.side==="L"&&B.pt===0&&x.p>1&&B.N?ordn(B.N-x.p)+" place game":prev(B,x);};})(br234Lab);
+/* a season counts in "N playoff trips · N seasons" once its regular season is over (this year's trip was counted, the season was not:
+   "4 playoff trips · 3 seasons") */
+function rs238(s){return !s.live||!!s.po||!!s.st238;}
 /* final place of any team (br234Finish does it for yours) */
 function fin238(B,N,rid){const xs=[...B.W,...B.L].filter(g=>g.p&&g.done&&(g.t1===rid||g.t2===rid));if(!xs.length)return null;const g=xs.sort((a,b)=>b.r-a.r)[0],won=g.w===rid;if(g.side==="W")return won?g.p:g.p+1;if(B.pt===0)return N-(g.p-1)-(won?0:1);return B.pteams+(won?g.p:g.p+1);}
 function st238(B,N,rid){const f=fin238(B,N,rid);if(f)return {final:f,txt:"Finished "+ordn(f)};const g=[...B.W,...B.L].filter(g=>!g.done&&(g.t1===rid||g.t2===rid)).sort((a,b)=>a.r-b.r)[0];if(g){const l=br234Lab(B,g).replace("Toilet bowl · ","toilet bowl ").replace("Consolation · ","consolation ");return {txt:"In the "+l.charAt(0).toLowerCase()+l.slice(1)};}

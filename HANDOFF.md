@@ -16,7 +16,8 @@ Newest session at the top.
 - Locker: glSeason stops when the league is decided (gl238Weeks; Sleeper keeps leftover lineups), this season's bracket = BR234
   (results before Sleeper's bracket job), season row says "Finished 6th" / "In the championship" instead of "In progress"; a
   decided title counts at once. Games below the toilet bowl final show the real place ("7th place game").
-- Tests: scripts/qa/v238_test.js (9 shapes), v237_test, br234_unit, diag_w238.js (owner's 5 leagues, names masked).
+- Locker "4 playoff trips · 3 seasons" (live bug since Week 15): a season now counts once its regular season is over (rs238).
+- Tests: scripts/qa/v238_test.js (10 shapes incl. games in progress), v237_test, br234_unit, diag_w238.js (owner's 5 leagues, names masked).
 
 ## 2026-12-30 (day) - v237: playoff + season awards, "Last week" follows the bracket (merged 2026-12-30, owner approved)
 - Owner: Huddle awards stopped once the playoffs started. Cause: awWeek ends at the last regular week and "Last week" reads

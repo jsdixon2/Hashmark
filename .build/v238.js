@@ -12,6 +12,9 @@ gl237Data=(function(prev){return function(x,L){const n=gl238Weeks(x.weeks);retur
 /* toilet bowl games below the final: name the real place at stake (10 teams: "7th place game", was "Toilet bowl · 3rd place") */
 loadLeague=(function(prev){return async function(...a){const L=await prev(...a);try{if(L&&L.br234)L.br234.N=L.size||L.teams.length;}catch(e){}return L;};})(loadLeague);
 br234Lab=(function(prev){return function(B,x){return x.side==="L"&&B.pt===0&&x.p>1&&B.N?ordn(B.N-x.p)+" place game":prev(B,x);};})(br234Lab);
+/* a season counts in "N playoff trips · N seasons" once its regular season is over (this year's trip was counted, the season was not:
+   "4 playoff trips · 3 seasons") */
+function rs238(s){return !s.live||!!s.po||!!s.st238;}
 /* final place of any team (br234Finish does it for yours) */
 function fin238(B,N,rid){const xs=[...B.W,...B.L].filter(g=>g.p&&g.done&&(g.t1===rid||g.t2===rid));if(!xs.length)return null;const g=xs.sort((a,b)=>b.r-a.r)[0],won=g.w===rid;if(g.side==="W")return won?g.p:g.p+1;if(B.pt===0)return N-(g.p-1)-(won?0:1);return B.pteams+(won?g.p:g.p+1);}
 function st238(B,N,rid){const f=fin238(B,N,rid);if(f)return {final:f,txt:"Finished "+ordn(f)};const g=[...B.W,...B.L].filter(g=>!g.done&&(g.t1===rid||g.t2===rid)).sort((a,b)=>a.r-b.r)[0];if(g){const l=br234Lab(B,g).replace("Toilet bowl · ","toilet bowl ").replace("Consolation · ","consolation ");return {txt:"In the "+l.charAt(0).toLowerCase()+l.slice(1)};}
