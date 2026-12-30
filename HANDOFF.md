@@ -6,6 +6,26 @@ Newest session at the top.
 
 ---
 
+## 2026-12-30 - p233 + v234 + p235: playoff weeks (branch fix233, NOT merged: push to main was blocked by the safety check)
+- Owner: every league showed as Guillotine ("Chopping block") in championship / 3rd place / toilet bowl week; "playoff
+  bracket should be visible".
+- Cause (scripts/qa/diag_playoffs.js on his account, numbers only): Sleeper's playoff-week matchups have matchup_id null
+  until its bracket job runs (Week 17 on Tuesday: all null; winners_bracket rounds 2+ had no w/l although Week 16 was
+  final). loadLeague read "all matchup_ids null" as Guillotine and nothing could pair the teams.
+- p233: the Guillotine guess only runs before playoff_week_start; a league found Guillotine is remembered (LS hm_gl233).
+- v234 (.build/v234.js): br234Load fetches winners/losers brackets + playoff-week matchups for leagues in their playoffs,
+  settles finished rounds from the round's points (Sleeper's w/l when present; round weeks by playoff_round_type 0/1/2),
+  resolves t1_from/t2_from; an sj wrapper fills the missing matchup_id (900+m winners, 950+m losers) so loadLeague,
+  refreshLive and rw180 pair teams. Matchup page: stage pill ("Championship · Week 17"); Matchup + League pages:
+  Playoff bracket card (rounds, points, winners, you; losers side under Toilet bowl / Consolation).
+- p235: the game clock kept last week's finals (one entry per team, "a final never reverts"), so from Tuesday (v200 shows
+  next week) every starter read Final with 0.0 points, 0.0 projected, 50% win. gcParse entries carry ESPN's week; other
+  weeks are dropped before/during the merge; the v84 known-final shortcut checks the week. Affected every Tue-Thu.
+- Tested: preview fix233 demo (owner's dynasty league, anonymised, in its final): stage pill, bracket with Week 15/16
+  results settled from points, Week 17 championship + 3rd place; matchup 162.6 vs 118.7, 86%, real kickoff times;
+  diag_clock: KC/DAL/CAR/ATL/MIN/GB = pre, wk 17. diag_leagues on his account: only the type-3 Guillotine league gl.
+- Open: Huddle "Last week" / awards on the demo still say Week 14 (history lag, not checked).
+
 ## 2026-12-27 (night): "unslop" pass v231 on branch unslop (preview, NOT merged) + boom/bust test x58
 - Owner: make the app not read as AI-generated. Audit of 18 live screens: wording already plain (no AI phrasing); the AI look is
   visual: card-in-card tile grids, orange on everything (titles, h2 ticks, kickers), spaced-out capital labels, empty
