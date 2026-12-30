@@ -59,10 +59,14 @@ myMatchup=(function(prev){return function(L){const M=prev(L);try{if(!M||!L||!L.b
   let k=null;if(w>.002&&w<.998&&Math.abs(d)>=.5)k=Math.log(w/(1-w))/d;
   if(!(k>0)){const sd=Math.sqrt((nc216(M.A)*WP.k+WP.c)**2+(nc216(M.B)*WP.k+WP.c)**2)||1;k=1.7*WP.b/sd;}
   M.wpA=Math.max(.001,Math.min(.999,1/(1+Math.exp(-k*(d+c.lead)))));}catch(e){}return M;};})(myMatchup);
+lg175Wp=(function(prev){return function(M,dA,dB){const c=M&&M.carry234;if(!c)return prev(M,dA,dB);
+  try{const pa=nc216(M.A)+dA,pb=nc216(M.B)+dB,d=pa-pb+c.lead;let va=(pa*WP.k+WP.c)**2,vb=(pb*WP.k+WP.c)**2;
+    if(S.mode==="live"&&M.left){const [ra,rb]=M.left;va*=LV123.s*Math.pow(Math.max(0,ra),LV123.p);vb*=LV123.s*Math.pow(Math.max(0,rb),LV123.p);}
+    const sd=Math.sqrt(va+vb);return sd<.25?(d>0?1:d<0?0:.5):1/(1+Math.exp(-1.7*WP.b*d/sd));}catch(e){return null;}};})(lg175Wp);
 vMatchup=(function(prev){return function(li){let h=prev(li);try{const L=S.leagues[li];if(!L||L.gl||!L.br234)return h;const x=br234Mine(L);
   if(x){let extra="";const me=L.teams.find(t=>t.mine),op=me&&L.teams.find(t=>t.id===(x.t1===me.id?x.t2:x.t1));const c=me&&op&&br234Carry(L,me.id,op.id);
     if(c){const n=x.weeks.indexOf(L.br234.cur)+1,ld=c.lead;extra=` · week ${n} of ${x.weeks.length} · ${Math.abs(ld)<.05?"tied":(ld>0?"you lead by ":"you trail by ")+f1(Math.abs(ld))} after Week ${c.pw.join("–")}`;}
-    h=`<div class="br234st">${esc(br234Lab(L.br234,x))} · Week ${x.weeks.join("–")}${esc(extra)}</div>`+(c?`<p class="meta br234c">Two-week round: the combined score decides it. Win chances include the ${f1(c.pa)}–${f1(c.pb)} from Week ${c.pw.join("–")}.</p>`:"")+h;}else{const f=br234Finish(L);if(f)h=`<div class="br234st">Season over · you finished ${ordn(f)}</div>`+h;}
+    h=`<div class="br234st">${esc(br234Lab(L.br234,x))} · Week ${x.weeks.join("–")}${esc(extra)}</div>`+(c?`<p class="meta br234c">Two-week round: the combined score decides it. Win chances include the ${f1(c.pa)}–${f1(c.pb)} from Week ${c.pw.join("–")}.</p>`:x.weeks.length>1?`<p class="meta br234c">Two-week round: this win chance covers Week ${L.br234.cur} only. The combined score of Weeks ${x.weeks.join(" and ")} decides it.</p>`:"")+h;}else{const f=br234Finish(L);if(f)h=`<div class="br234st">Season over · you finished ${ordn(f)}</div>`+h;}
   h+=br234Card(L);}catch(e){}return h;};})(vMatchup);
 vLeague=(function(prev){return function(){let h=prev();try{const L=S.L;if(L&&!L.gl&&L.br234)h+=br234Card(L);}catch(e){}return h;};})(vLeague);
 (function(){const st=document.createElement("style");st.textContent=`

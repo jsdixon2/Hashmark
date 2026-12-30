@@ -4,8 +4,8 @@ global.API='A';global.S={leagues:[],week:17};global.document={createElement:()=>
 global.ordn=n=>n+(n===1?'st':n===2?'nd':n===3?'rd':'th');global.f1=x=>(+x).toFixed(1);global.esc=x=>String(x);global.WP={k:.16,c:5,b:.918};
 global.nc216=W=>W.proj;global.vMatchup=()=>'';global.vLeague=()=>'';global.loadLeague=async()=>({});
 let DATA={};global.sj=async u=>{const k=u.replace('A/league/X/','');if(!(k in DATA))throw new Error('no '+k);return JSON.parse(JSON.stringify(DATA[k]));};
-global.myMatchup=L=>L._M;
-eval(src.replace(/^const BR234/m,'global.BR234').replace(/(async )?function (br234\w+)/g,(m,a,n)=>'global.'+n+'='+(a||'')+'function '+n)+';global.sjW=sj;global.mmW=myMatchup;');
+global.myMatchup=L=>L._M;global.LV123={p:1.2,s:.909};global.lg175Wp=()=>'prev';
+eval(src.replace(/^const BR234/m,'global.BR234').replace(/(async )?function (br234\w+)/g,(m,a,n)=>'global.'+n+'='+(a||'')+'function '+n)+';global.sjW=sj;global.mmW=myMatchup;global.wpW=lg175Wp;');
 const fail=[];const ok=(c,m)=>{if(!c)fail.push(m);};
 async function run(name,set,week,bw,lb,pts){DATA={winners_bracket:bw,losers_bracket:lb};for(const w in pts)DATA['matchups/'+w]=Object.entries(pts[w]).map(([r,p])=>({roster_id:+r,points:p,matchup_id:null}));
   for(const k in BR234)delete BR234[k];await br234Load({league_id:'X',settings:set},week);return BR234.X;}
@@ -51,5 +51,15 @@ async function run(name,set,week,bw,lb,pts){DATA={winners_bracket:bw,losers_brac
   B=await run('F2',{playoff_week_start:15,playoff_round_type:0,playoff_type:0,playoff_teams:6},17,[{r:1,m:1,t1:3,t2:4}],[{r:2,m:3,p:1,t1:5,t2:10},{r:2,m:4,p:3,t1:7,t2:6}],{15:{3:1,4:2},16:{5:98.96,10:59.4,7:113.2,6:99}});
   ok(br234Finish(mk(B,10,10))===10,'toilet final lower scorer -> last (10th), got '+br234Finish(mk(B,10,10)));ok(br234Finish(mk(B,5,10))===9,'toilet final higher scorer -> 9th');
   ok(br234Finish(mk(B,6,10))===8,'toilet p3 lower -> 8th, got '+br234Finish(mk(B,6,10)));ok(br234Finish(mk(B,7,10))===7,'toilet p3 higher -> 7th');}
+ // live feed win chance: carries the lead; untouched without one
+ ok(wpW({A:{proj:100},B:{proj:100}},0,0)==='prev','no carry -> old formula');
+ {const M={A:{proj:100},B:{proj:100},carry234:{lead:9.94}};ok(wpW(M,0,0)>.55&&wpW(M,6,0)>wpW(M,0,0)&&wpW(M,0,30)<.5,'feed carry '+wpW(M,0,0));
+  S.mode='live';M.left=[0,0];ok(wpW(M,0,5)===1&&wpW(M,0,20)===0,'feed final combined');S.mode='';}
+ // code taken from index.html: live-feed week filter and guillotine memory
+ {const html=fs.readFileSync(require('path').join(__dirname,'../../index.html'),'utf8');const grab=n=>{const i=html.indexOf('function '+n+'(');let d=0,j=html.indexOf('{',i);const st=j;for(;j<html.length;j++){if(html[j]==='{')d++;if(html[j]==='}'&&--d===0)break;}return html.slice(i,j+1);};
+  const ls={};const localStorage={getItem:k=>ls[k]??null,setItem:(k,v)=>{ls[k]=v;}};
+  const gl=eval('('+grab('gl233')+')');ok(gl('a',false,false)===false,'gl none');ok(gl('a',true,false)===true&&gl('a',false,false)===true,'gl remembered');ok(gl('a',false,true)===false&&gl('a',false,false)===false,'gl forgotten once opponents exist');
+  const lg175Ab=x=>x;const parse=eval('('+grab('lg175Parse')+')');const ev=(w,a,h)=>({id:w,week:{number:w},competitions:[{status:{type:{state:w===16?'post':'pre'}},competitors:[{homeAway:'home',team:{abbreviation:h,id:1}},{homeAway:'away',team:{abbreviation:a,id:2}}]}]});
+  S.week=17;const o=parse({events:[ev(16,'SF','KC'),ev(17,'KC','LAC')]});ok(!o['SF-KC']&&o['KC-LAC'],'feed keeps week 17 only '+Object.keys(o));}
  console.log(fail.length?'FAIL\n'+fail.join('\n'):'ALL PASS');
 })();

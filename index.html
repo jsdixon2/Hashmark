@@ -1306,7 +1306,7 @@ async function loadLeague(l,week){
   const idx=id=>teams.findIndex(t=>t.id===id);
   const pairs=arr=>{const g={};for(const m of arr||[]){if(m.matchup_id==null)continue;(g[m.matchup_id]=g[m.matchup_id]||[]).push(m);}return Object.values(g).filter(x=>x.length===2);};
   const slots=(l.roster_positions||[]).filter(s=>ELIG[s]);const allSlots=(l.roster_positions||[]).filter(s=>!["BN","IR","TAXI"].includes(s));const sc=l.scoring_settings||{};
-  return {gl:/chop|guillotine/i.test(l.name||"")||Object.keys(l.settings||{}).some(k=>/chop|guillotin/i.test(k)&&(l.settings||{})[k])||gl233(l.league_id,week>0&&week<ps&&(mu||[]).length>2&&(mu||[]).every(m=>m.matchup_id==null)),glMu:(mu||[]).filter(m=>(m.starters||[]).some(x=>x&&x!=="0")||m.points).map(m=>({rid:m.roster_id,pts:m.points||0,st:m.starters||[],pp:m.players_points||{}})),tp:tp||[],rounds:(l.settings&&l.settings.draft_rounds)||4,divs:(l.settings&&l.settings.divisions)||0,dmeta:l.metadata||{},lset:l.settings||{},lst193:l.status||"",prev193:l.previous_league_id||null,ssn193:l.season||"",rpos:l.roster_positions||[],id:l.league_id,name:l.name,size:l.total_rosters,slots,allSlots,type:(l.settings&&l.settings.type)||0,qb:slots.includes("SUPER_FLEX")||slots.filter(s=>s==="QB").length>1?"sf":"1qb",scoring:sc,scoringLabel:sc.rec===1?"PPR":sc.rec===.5?"Half PPR":"Standard",ps,pteams:(l.settings&&l.settings.playoff_teams)||6,teams,
+  return {gl:/chop|guillotine/i.test(l.name||"")||Object.keys(l.settings||{}).some(k=>/chop|guillotin/i.test(k)&&(l.settings||{})[k])||gl233(l.league_id,l.status==="in_season"&&week>0&&week<ps&&(mu||[]).length>2&&(mu||[]).every(m=>m.matchup_id==null)&&(mu||[]).some(m=>m.points>0||(m.starters||[]).some(x=>x&&x!=="0")),(mu||[]).some(m=>m.matchup_id!=null)),glMu:(mu||[]).filter(m=>(m.starters||[]).some(x=>x&&x!=="0")||m.points).map(m=>({rid:m.roster_id,pts:m.points||0,st:m.starters||[],pp:m.players_points||{}})),tp:tp||[],rounds:(l.settings&&l.settings.draft_rounds)||4,divs:(l.settings&&l.settings.divisions)||0,dmeta:l.metadata||{},lset:l.settings||{},lst193:l.status||"",prev193:l.previous_league_id||null,ssn193:l.season||"",rpos:l.roster_positions||[],id:l.league_id,name:l.name,size:l.total_rosters,slots,allSlots,type:(l.settings&&l.settings.type)||0,qb:slots.includes("SUPER_FLEX")||slots.filter(s=>s==="QB").length>1?"sf":"1qb",scoring:sc,scoringLabel:sc.rec===1?"PPR":sc.rec===.5?"Half PPR":"Standard",ps,pteams:(l.settings&&l.settings.playoff_teams)||6,teams,
     matchups:pairs(mu).map(p=>p.map(m=>({i:idx(m.roster_id),pts:m.points||0,starters:m.starters||[],pp:m.players_points||{}}))),future:fut.map(a=>pairs(a).map(p=>[idx(p[0].roster_id),idx(p[1].roster_id)]).filter(x=>x[0]>=0&&x[1]>=0)).filter(x=>x.length),remWeeks:fw.length};}
 function rebuildLive(L){const sc=L.scoring;const meta=LIVE.players;const ids=new Set();
   for(const lg of S.leagues)for(const t of lg.teams)for(const id of t.players)ids.add(id);
@@ -8322,7 +8322,7 @@ const LG175_SB="https://site.api.espn.com/apis/site/v2/sports/football/nfl/score
 const LG175_SUM=id=>`https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=${id}`;
 function lg175Ab(a){try{return gcAb(a);}catch(e){return a;}}
 /* scoreboard: event list keyed "AWAY-HOME" */
-function lg175Parse(j){const out={};for(const ev of (j&&j.events)||[]){const c=(ev.competitions||[])[0];if(!c)continue;const cs=c.competitors||[];
+function lg175Parse(j){const out={};for(const ev of (j&&j.events)||[]){const c=(ev.competitions||[])[0];if(!c)continue;const wk235=+((ev.week&&ev.week.number)||(j.week&&j.week.number))||0;if(wk235&&+S.week&&wk235!==+S.week)continue;const cs=c.competitors||[];
   const H=cs.find(x=>x.homeAway==="home"),A=cs.find(x=>x.homeAway==="away");if(!H||!A)continue;const ab=x=>lg175Ab(x.team&&x.team.abbreviation);
   const st=(c.status||ev.status||{}),ty=st.type||{};
   out[ab(A)+"-"+ab(H)]={id:ev.id,a:ab(A),h:ab(H),aid:String(A.team&&A.team.id),hid:String(H.team&&H.team.id),as:A.score,hs:H.score,
@@ -8332,7 +8332,7 @@ function lg175Parse(j){const out={};for(const ev of (j&&j.events)||[]){const c=(
 async function lg175LoadSB(force){if(!force&&LG175.sb&&Date.now()-LG175.sbAt<25000)return LG175.sb;
   try{const urls=[LG175_SB,`${LG175_SB}?seasontype=2&week=${S.week||1}&dates=${S.season||new Date().getFullYear()}`];
     const rs=await Promise.allSettled(urls.map(u=>fetch(u,{cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject(r.status))));
-    const m=Object.assign({},LG175.sb||{});for(const r of rs)if(r.status==="fulfilled")Object.assign(m,lg175Parse(r.value));LG175.sb=m;LG175.sbAt=Date.now();}catch(e){}
+    const m=LG175.wk235===+S.week?Object.assign({},LG175.sb||{}):{};LG175.wk235=+S.week;for(const r of rs)if(r.status==="fulfilled")Object.assign(m,lg175Parse(r.value));LG175.sb=m;LG175.sbAt=Date.now();}catch(e){}
   return LG175.sb;}
 async function lg175LoadSum(id,force){if(!id)return null;const t=LG175.at[id]||0;if(!force&&LG175.sum[id]&&Date.now()-t<25000)return LG175.sum[id];
   if(LG175.inflight[id])return LG175.inflight[id];
@@ -10085,7 +10085,7 @@ selectLeague=(function(prev){return function(...a){const r=prev.apply(this,a);tr
    Guillotine when every matchup this week had no matchup_id; after the playoffs (week 18) Sleeper returns all
    matchups that way. The guess now runs only before playoff_week_start, and a league found to be Guillotine is
    remembered (LS hm_gl233) so real Guillotine leagues stay flagged late in the season. Name/settings checks unchanged. */
-function gl233(id,hit){try{const k="hm_gl233",m=JSON.parse(localStorage.getItem(k)||"{}");if(hit){if(!m[id]){m[id]=1;localStorage.setItem(k,JSON.stringify(m));}return true;}return !!m[id];}catch(e){return !!hit;}}
+function gl233(id,hit,real){try{const k="hm_gl233",m=JSON.parse(localStorage.getItem(k)||"{}");if(real){if(m[id]){delete m[id];localStorage.setItem(k,JSON.stringify(m));}return false;}if(hit){if(!m[id]){m[id]=1;localStorage.setItem(k,JSON.stringify(m));}return true;}return !!m[id];}catch(e){return !!hit;}}
 /* /p233 */
 /* ===== v234 (owner 2026-12-29: championship / 3rd place / toilet bowl week showed no matchup, "playoff bracket should be
    visible"). Sleeper's playoff-week matchups carry no matchup_id until its bracket job runs (Week 17 on Tuesday: every
@@ -10148,10 +10148,14 @@ myMatchup=(function(prev){return function(L){const M=prev(L);try{if(!M||!L||!L.b
   let k=null;if(w>.002&&w<.998&&Math.abs(d)>=.5)k=Math.log(w/(1-w))/d;
   if(!(k>0)){const sd=Math.sqrt((nc216(M.A)*WP.k+WP.c)**2+(nc216(M.B)*WP.k+WP.c)**2)||1;k=1.7*WP.b/sd;}
   M.wpA=Math.max(.001,Math.min(.999,1/(1+Math.exp(-k*(d+c.lead)))));}catch(e){}return M;};})(myMatchup);
+lg175Wp=(function(prev){return function(M,dA,dB){const c=M&&M.carry234;if(!c)return prev(M,dA,dB);
+  try{const pa=nc216(M.A)+dA,pb=nc216(M.B)+dB,d=pa-pb+c.lead;let va=(pa*WP.k+WP.c)**2,vb=(pb*WP.k+WP.c)**2;
+    if(S.mode==="live"&&M.left){const [ra,rb]=M.left;va*=LV123.s*Math.pow(Math.max(0,ra),LV123.p);vb*=LV123.s*Math.pow(Math.max(0,rb),LV123.p);}
+    const sd=Math.sqrt(va+vb);return sd<.25?(d>0?1:d<0?0:.5):1/(1+Math.exp(-1.7*WP.b*d/sd));}catch(e){return null;}};})(lg175Wp);
 vMatchup=(function(prev){return function(li){let h=prev(li);try{const L=S.leagues[li];if(!L||L.gl||!L.br234)return h;const x=br234Mine(L);
   if(x){let extra="";const me=L.teams.find(t=>t.mine),op=me&&L.teams.find(t=>t.id===(x.t1===me.id?x.t2:x.t1));const c=me&&op&&br234Carry(L,me.id,op.id);
     if(c){const n=x.weeks.indexOf(L.br234.cur)+1,ld=c.lead;extra=` · week ${n} of ${x.weeks.length} · ${Math.abs(ld)<.05?"tied":(ld>0?"you lead by ":"you trail by ")+f1(Math.abs(ld))} after Week ${c.pw.join("–")}`;}
-    h=`<div class="br234st">${esc(br234Lab(L.br234,x))} · Week ${x.weeks.join("–")}${esc(extra)}</div>`+(c?`<p class="meta br234c">Two-week round: the combined score decides it. Win chances include the ${f1(c.pa)}–${f1(c.pb)} from Week ${c.pw.join("–")}.</p>`:"")+h;}else{const f=br234Finish(L);if(f)h=`<div class="br234st">Season over · you finished ${ordn(f)}</div>`+h;}
+    h=`<div class="br234st">${esc(br234Lab(L.br234,x))} · Week ${x.weeks.join("–")}${esc(extra)}</div>`+(c?`<p class="meta br234c">Two-week round: the combined score decides it. Win chances include the ${f1(c.pa)}–${f1(c.pb)} from Week ${c.pw.join("–")}.</p>`:x.weeks.length>1?`<p class="meta br234c">Two-week round: this win chance covers Week ${L.br234.cur} only. The combined score of Weeks ${x.weeks.join(" and ")} decides it.</p>`:"")+h;}else{const f=br234Finish(L);if(f)h=`<div class="br234st">Season over · you finished ${ordn(f)}</div>`+h;}
   h+=br234Card(L);}catch(e){}return h;};})(vMatchup);
 vLeague=(function(prev){return function(){let h=prev();try{const L=S.L;if(L&&!L.gl&&L.br234)h+=br234Card(L);}catch(e){}return h;};})(vLeague);
 (function(){const st=document.createElement("style");st.textContent=`
