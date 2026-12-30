@@ -3,7 +3,7 @@
    week, so awards and "Last week" froze there. For a league with a bracket (BR234) and a finished playoff week:
    A.team = awards from that week's real bracket games (title games told apart from placement games by who has already
    lost), A.player = players in those games, A.szn = one regular-season award for every team out of the title race (all
-   teams once the champion is decided). Two-week rounds: winner awards only after the last week, else "Halfway Lead";
+   teams once the champion is decided). Two-week rounds: winner awards only after the last week, else "Halftime Lead";
    scores are the combined total. Toilet bowl: the LOWER score moves on toward last place. Guillotine leagues get season
    awards once fewer than half the teams are left. "Last week" follows the bracket the same way. Display only. ===== */
 function po237Paths(B){const inT=new Set(),lost={},title=new Set();for(const x of B.W){for(const t of [x.t1,x.t2])if(t!=null)inT.add(t);}
@@ -31,37 +31,37 @@ function sz237Stats(x,gl){const last=gl?x.weeks.length:Math.min(x.weeks.length,(
       for(const p of m.st||[]){const v=+((m.pp||{})[p])||0;t.pl[p]=(t.pl[p]||0)+v;if((got[p+"|"+m.rid]??99)<=w)t.pk+=v;}}}
   return Object.values(T).filter(t=>t.v.length>=3||gl&&t.v.length);}
 function sz237(x,rids){const T=sz237Stats(x),n=T.length;if(n<4)return [];const wks=Math.max(...T.map(t=>t.v.length)),avg=t=>t.pf/t.v.length,sd=t=>{const a=avg(t);return Math.sqrt(t.v.reduce((s,q)=>s+(q.p-a)**2,0)/t.v.length);},l4=t=>avgx(t.v.slice(-4).map(q=>q.p))-avg(t),bw=t=>t.v.slice().sort((a,b)=>b.p-a.p)[0],star=t=>Object.entries(t.pl).sort((a,b)=>b[1]-a[1])[0]||["",0];
-  const nth=(r,s)=>r===1?s:ordn(r)+"-"+s,lg=" in the league";
+  const wn=t=>`${t.w} win${t.w===1?"":"s"}`,h2="head to head",nth=(r,s)=>r===1?s:ordn(r)+"-"+s,lg=" in the league";
   const D=[["Points Machine",avg,t=>f1(avg(t)),(t,r)=>nth(r,"most points a game")+lg],
    ["Week of the Year",t=>bw(t).p,t=>f1(bw(t).p),(t,r)=>`${nth(r,"highest score")} of the season, Week ${bw(t).w}`],
-   ["Robbed by the Schedule",t=>t.ex-t.w,t=>`${t.w} wins`,t=>`their scores earned about ${f1(t.ex)}`,t=>t.g&&t.ex-t.w>=.8],
-   ["Horseshoe Award",t=>t.w-t.ex,t=>`${t.w} wins`,t=>`their scores earned about ${f1(t.ex)}`,t=>t.g&&t.w-t.ex>=.8],
+   ["Robbed by the Schedule",t=>t.ex-t.w,wn,t=>`${h2}, but their scores earned about ${f1(t.ex)}`,t=>t.g&&t.ex-t.w>=.8],
+   ["Horseshoe Award",t=>t.w-t.ex,wn,t=>`${h2}, but their scores only earned about ${f1(t.ex)}`,t=>t.g&&t.w-t.ex>=.8],
    ["Lineup Whisperer",t=>t.act/(t.opt||1),t=>Math.round(100*t.act/t.opt)+"%",(t,r)=>`of their best possible points started, ${nth(r,"best")}${lg}`,t=>t.opt>0],
    ["Dumpster Diver of the Year",t=>t.pk,t=>f1(t.pk),(t,r)=>`points started from pickups, ${nth(r,"most")}${lg}`,t=>t.pk>=40],
    ["Wheeler Dealer",t=>t.tr,t=>String(t.tr),(t,r)=>`trades, ${nth(r,"most")}${lg}`,t=>t.tr>=2],
    ["Hot Streak",t=>t.st,t=>`${t.st} straight`,(t,r)=>`${nth(r,"longest win streak")}${lg}`,t=>t.st>=3],
    ["Cardiac Kids",t=>t.close,t=>`${t.cw}–${t.close-t.cw}`,(t,r)=>`in games decided by under 7, ${nth(r,"most close games")}`,t=>t.close>=3],
-   ["Everyone's Best Game",t=>t.g?t.pa/t.g:0,t=>f1(t.pa/t.g),(t,r)=>`points a game against them, ${nth(r,"most")}${lg}`,t=>t.g],
-   ["Mr. Reliable",t=>-sd(t)/avg(t),t=>"±"+f1(sd(t)),(t,r)=>`points week to week, ${nth(r,"steadiest")}${lg}`],
-   ["Boom or Bust",t=>sd(t)/avg(t),t=>"±"+f1(sd(t)),(t,r)=>`points week to week, ${nth(r,"wildest swings")}${lg}`],
-   ["Late Bloomer",l4,t=>"+"+f1(l4(t)),t=>`points a game better over the last 4 weeks than their season average`,t=>l4(t)>=4&&t.v.length>=8],
-   ["Carried",t=>star(t)[1],t=>f1(star(t)[1]),(t,r)=>`points from ${`${hxPos(star(t)[0])||""} ${hxName(star(t)[0])}`.trim()}, ${nth(r,"most by one starter")}`,t=>star(t)[1]>0],
+   ["Punching Bag",t=>t.g?t.pa/t.g:0,t=>f1(t.pa/t.g),(t,r)=>`points a game against them, ${nth(r,"most")}${lg}`,t=>t.g],
+   ["Old Faithful",t=>-sd(t)/avg(t),t=>"±"+f1(sd(t)),(t,r)=>`points week to week, ${nth(r,"steadiest")}${lg}`],
+   ["Roller Coaster",t=>sd(t)/avg(t),t=>"±"+f1(sd(t)),(t,r)=>`points week to week, ${nth(r,"wildest swings")}${lg}`],
+   ["Peaked in December",l4,t=>"+"+f1(l4(t)),t=>`points a game over their season average in the last 4 weeks`,t=>l4(t)>=4&&t.v.length>=8],
+   ["One-Man Show",t=>star(t)[1],t=>f1(star(t)[1]),(t,r)=>`points from ${`${hxPos(star(t)[0])||""} ${hxName(star(t)[0])}`.trim()}, ${nth(r,"most by one starter")}`,t=>star(t)[1]>0],
    ["Best Bench in Town",t=>t.bench/t.v.length,t=>f1(t.bench/t.v.length),(t,r)=>`points a week left on the bench, ${nth(r,"most")}${lg}`,t=>t.opt>0]];
   const cap=Math.max(3,Math.floor(n/2)),rk=D.map(d=>{const ok=T.filter(t=>!d[4]||d[4](t));return new Map(ok.map(t=>[+t.rid,1+ok.filter(o=>d[1](o)>d[1](t)+1e-9).length]));});
   const who=T.filter(t=>rids.has(+t.rid)),cost=(t,i)=>{if(i<0)return (cap+1)**2;const r=rk[i].get(+t.rid);return r==null||r>cap?1e6:r*r+i*.01;};
   /* one different award each, best ranks overall: greedy start, then swap while it improves */
   const as=new Map(who.map(t=>[t,-1])),used=new Set();for(const c of who.flatMap(t=>D.map((_,i)=>({t,i,c:cost(t,i)}))).filter(c=>c.c<1e6).sort((a,b)=>a.c-b.c))if(as.get(c.t)<0&&!used.has(c.i)){as.set(c.t,c.i);used.add(c.i);}
   for(let k=0,go=true;go&&k<60;k++){go=false;for(const a of who){const ia=as.get(a);D.forEach((_,i)=>{const cur=as.get(a);if(i===cur)return;const o=who.find(t=>as.get(t)===i);if(cost(a,i)+(o?cost(o,cur):0)<cost(a,cur)+(o?cost(o,i):0)-1e-9){as.set(a,i);if(o)as.set(o,cur);go=true;}});}}
-  return who.map(t=>{const i=as.get(t);if(i<0){const b=bw(t);return {k:"Their Best Day",who:awTeamName(x,t.rid),val:f1(b.p),sub:`their top score, Week ${b.w}`,rid:t.rid,o:99};}const d=D[i],r=rk[i].get(+t.rid);return {k:d[0],who:awTeamName(x,t.rid),val:d[2](t),sub:d[3](t,r),rid:t.rid,o:r*20+i};}).sort((a,b)=>a.o-b.o);}
+  return who.map(t=>{const i=as.get(t);if(i<0){const b=bw(t);return {k:"Fifteen Minutes of Fame",who:awTeamName(x,t.rid),val:f1(b.p),sub:`their top score, Week ${b.w}`,rid:t.rid,o:99};}const d=D[i],r=rk[i].get(+t.rid);return {k:d[0],who:awTeamName(x,t.rid),val:d[2](t),sub:d[3](t,r),rid:t.rid,o:r*20+i};}).sort((a,b)=>a.o-b.o);}
 function po237Data(x,L){const B=L&&L.br234;if(!B)return null;const w=po237Week(B,x);if(!w)return null;const gs=po237Games(B,x,w);if(!gs.length)return null;
   const tn=r=>awTeamName(x,r),P=po237Paths(B),team=[],player=[],add=(arr,k,rid,val,sub,who)=>arr.push({k,who:who||tn(rid),val,sub,rid}),full=gs.filter(z=>z.full),W=full.filter(z=>z.g.side==="W"),tt=W.filter(z=>z.title),fin=tt.find(z=>z.g.p===1);
   const outBy=r=>P.lost[r]&&P.lost[r].weeks.slice(-1)[0]<=w,alive=r=>P.inT.has(r)&&!outBy(r);
   if(fin){add(team,"League Champion",fin.hi,f1(fin.hs),`beat ${tn(fin.lo)} by ${f1(fin.m)} for the title`);add(team,"One Game Short",fin.lo,f1(fin.ls),"runner-up");}
-  for(const z of tt)if(z!==fin)add(team,"Ticket Punched",z.hi,"+"+f1(z.m),`beat ${tn(z.lo)}, on to ${po237Next(B,z.g)}`);
-  for(const z of gs.filter(z=>!z.full&&z.g.side==="W"&&(z.title||z.g.p===3)))add(team,"Halfway Lead",z.hi,"+"+f1(z.m),`over ${tn(z.lo)} in the ${br234Lab(B,z.g).toLowerCase()}, week ${z.n} of ${z.g.weeks.length}`);
+  for(const z of tt)if(z!==fin)add(team,po237Next(B,z.g)==="the championship"?"Ticket Punched":"Survive and Advance",z.hi,"+"+f1(z.m),`beat ${tn(z.lo)}, on to ${po237Next(B,z.g)}`);
+  for(const z of gs.filter(z=>!z.full&&z.g.side==="W"&&(z.title||z.g.p===3)))add(team,"Halftime Lead",z.hi,"+"+f1(z.m),`over ${tn(z.lo)} in the ${br234Lab(B,z.g).toLowerCase()}, week ${z.n} of ${z.g.weeks.length}`);
   const sd=r=>po237Seed(L,r),cin=tt.map(z=>({z,a:sd(z.hi),b:sd(z.lo)})).filter(q=>q.a&&q.b&&q.a-q.b>=2).sort((p,q)=>(q.a-q.b)-(p.a-p.b))[0];
   if(cin)add(team,"Cinderella",cin.z.hi,ordn(cin.a),`in the regular season, knocked out the ${ordn(cin.b)}-place team`);
-  const hero=tt.map(z=>({z,a:sd(z.lo)})).filter(q=>q.a===1&&!(cin&&cin.z===q.z))[0];if(hero)add(team,"Regular Season Hero",hero.z.lo,"1st",`in the regular season, beaten in the ${br234Lab(B,hero.z.g).toLowerCase()}`);
+  const hero=tt.map(z=>({z,a:sd(z.lo)})).filter(q=>q.a===1&&!(cin&&cin.z===q.z))[0];if(hero)add(team,"Paper Champion",hero.z.lo,"1st",`in the regular season, beaten in the ${br234Lab(B,hero.z.g).toLowerCase()}`);
   const p3=W.find(z=>z.g.p===3);if(p3)add(team,"Bronze Medal",p3.hi,f1(p3.hs),`beat ${tn(p3.lo)} for 3rd place`);
   for(const z of W.filter(z=>z.g.p>3))add(team,"Best of the Rest",z.hi,f1(z.hs),`beat ${tn(z.lo)} for ${ordn(z.g.p)} place`);
   const cl=W.slice().sort((a,b)=>a.m-b.m)[0];if(cl&&cl.m<8)add(team,"Heartbreaker",cl.lo,"−"+f1(cl.m),`lost to ${tn(cl.hi)} in the ${br234Lab(B,cl.g).toLowerCase()}`);
@@ -70,9 +70,9 @@ function po237Data(x,L){const B=L&&L.br234;if(!B)return null;const w=po237Week(B
   const wi=W.filter(z=>z.g.weeks.length===1).map(z=>{const m=mu(z.lo),ids=Object.keys(m.pp||{}).filter(id=>!hxStash(x,m.rid,id,m.st));return {z,o:ids.length?optimal(ids,m.pp,slots):0};}).filter(q=>q.o>q.z.hs).sort((a,b)=>(b.o-b.z.hs)-(a.o-a.z.hs))[0];
   if(wi)add(team,"What Could Have Been",wi.z.lo,f1(wi.o),`with their best lineup, enough to beat ${tn(wi.z.hi)}'s ${f1(wi.z.hs)}`);
   const ts=wk.filter(m=>m.pts>0),top=ts.slice().sort((a,b)=>b.pts-a.pts)[0];if(top&&!alive(top.rid)&&!(tt.some(z=>z.lo===top.rid)))add(team,"Too Little, Too Late",top.rid,f1(top.pts),"the week's highest score, already out of the title race");
-  for(const z of full.filter(z=>z.g.side==="L")){if(B.pt===0){if(z.g.p===1){add(team,"Escaped Last Place",z.hi,f1(z.hs),"won the toilet bowl final");add(team,"Toilet Bowl",z.lo,f1(z.ls),"lost the final and finishes last");}else if(!z.g.p)add(team,"Flushed Free",z.hi,"+"+f1(z.m),`beat ${tn(z.lo)} and left the toilet bowl`);}
+  for(const z of full.filter(z=>z.g.side==="L")){if(B.pt===0){if(z.g.p===1){add(team,"Escaped Last Place",z.hi,f1(z.hs),"won the toilet bowl final");add(team,"The Porcelain Throne",z.lo,f1(z.ls),"lost the final and finishes last");}else if(!z.g.p)add(team,"Flushed Free",z.hi,"+"+f1(z.m),`beat ${tn(z.lo)} and left the toilet bowl`);}
     else if(z.g.p===1)add(team,"Consolation Crown",z.hi,f1(z.hs),`beat ${tn(z.lo)} for ${ordn(B.pteams+1)} place`);}
-  if(B.pt===0)for(const z of gs.filter(z=>!z.full&&z.g.side==="L"&&z.g.p===1))add(team,"Closest to Last",z.lo,"−"+f1(z.m),`behind ${tn(z.hi)} in the toilet bowl final, week ${z.n} of ${z.g.weeks.length}`);
+  if(B.pt===0)for(const z of gs.filter(z=>!z.full&&z.g.side==="L"&&z.g.p===1))add(team,"Circling the Drain",z.lo,"−"+f1(z.m),`behind ${tn(z.hi)} in the toilet bowl final, week ${z.n} of ${z.g.weeks.length}`);
   /* players: teams that played in the winners bracket this week */
   const av={};x.weeks.slice(0,w-1).forEach(k=>k.forEach(m=>{for(const p of m.st||[]){const v=+((m.pp||{})[p]);if(v>0)(av[p]=av[p]||[]).push(v);}}));const pav=p=>av[p]&&av[p].length>=3?avgx(av[p]):null;
   const pick=new Set();(x.tx||[]).forEach(t=>{if((t.type==="waiver"||t.type==="free_agent")&&t.wk<=w)Object.entries(t.adds||{}).forEach(([p,r])=>pick.add(p+"|"+r));});
@@ -81,7 +81,7 @@ function po237Data(x,L){const B=L&&L.br234;if(!B)return null;const w=po237Week(B
   const nm=o=>`${hxPos(o.p)||""} ${hxName(o.p)}`.trim(),by=(a,f)=>a.slice().sort((p,q)=>f(q)-f(p))[0];
   if(fin){const s={};for(const k of fin.g.weeks){const m=(x.weeks[k-1]||[]).find(m=>+m.rid===+fin.hi);for(const p of (m&&m.st)||[])s[p]=(s[p]||0)+(+((m.pp||{})[p])||0);}const b=Object.entries(s).sort((a,c)=>c[1]-a[1])[0];if(b)add(player,"Championship MVP",fin.hi,f1(b[1]),`led ${tn(fin.hi)} to the title`,nm({p:b[0]}));}
   else{const b=by(S2.filter(o=>tr.has(+o.r)),o=>o.v);if(b)add(player,"Playoff MVP",b.r,f1(b.v),`top starter in the title games, ${tn(b.r)}`,nm(b));}
-  const ns=S2.filter(o=>o.av!=null&&o.av>=10).sort((a,b)=>(a.v-a.av)-(b.v-b.av))[0];if(ns&&ns.v-ns.av<-6)add(player,"No-Show",ns.r,f1(ns.v-ns.av),`vs his ${f1(ns.av)} average, ${tn(ns.r)}`,nm(ns));
+  const ns=S2.filter(o=>o.av!=null&&o.av>=10&&o.v>0&&!(PL[o.p]&&PL[o.p].inj)).sort((a,b)=>(a.v-a.av)-(b.v-b.av))[0];if(ns&&ns.v-ns.av<-6)add(player,"No-Show",ns.r,f1(ns.v-ns.av),`vs his ${f1(ns.av)} average, ${tn(ns.r)}`,nm(ns));
   const sh=by(S2.filter(o=>o.pk),o=>o.v);if(sh&&sh.v>=12)add(player,"Off the Scrap Heap",sh.r,f1(sh.v),`picked up by ${tn(sh.r)}`,nm(sh));
   const bt=by(B2,o=>o.v);if(bt&&bt.v>=12)add(player,"Wasted Talent",bt.r,f1(bt.v),`on ${tn(bt.r)}'s bench`,nm(bt));
   const out=new Set(x.rosters.map(r=>+r.rid).filter(r=>fin||!alive(r))),szn=sz237(x,out);
@@ -95,7 +95,7 @@ function gl237Data(x0,L){const cnt=x0.weeks.map(w=>w.filter(m=>m.pts>0).length);
   const T=sz237Stats(x,true);if(T.length<4)return null;const last=t=>t.v[t.v.length-1].w,mx=Math.max(...T.map(last)),al=T.filter(t=>last(t)===mx);if(al.length>T.length/2)return null;
   const szn=[],add=(k,t,val,sub)=>szn.push({k,who:awTeamName(x,t.rid),val,sub,rid:t.rid}),by=f=>T.slice().sort((a,b)=>f(b)-f(a))[0],bw=t=>t.v.slice().sort((a,b)=>b.p-a.p)[0];
   if(al.length===1||x.complete){const own=((L&&L.teams)||[]).filter(t=>(t.players||[]).length),c=(own.length===1&&al.find(t=>+t.rid===+own[0].id))||al.sort((a,b)=>b.v[b.v.length-1].p-a.v[a.v.length-1].p)[0];add("Last One Standing",c,`${c.v.length} weeks`,"never got chopped");}
-  const f=T.slice().sort((a,b)=>last(a)-last(b)||a.v[a.v.length-1].p-b.v[b.v.length-1].p)[0];add("First on the Block",f,f1(f.v[f.v.length-1].p),`chopped in Week ${last(f)}`);
+  const f=T.slice().sort((a,b)=>last(a)-last(b)||a.v[a.v.length-1].p-b.v[b.v.length-1].p)[0];add("First on the Chopping Block",f,f1(f.v[f.v.length-1].p),`chopped in Week ${last(f)}`);
   const b=by(t=>bw(t).p);add("Week of the Year",b,f1(bw(b).p),`highest score of the season, Week ${bw(b).w}`);
   const a=T.filter(t=>t.v.length>=4).sort((p,q)=>q.pf/q.v.length-p.pf/p.v.length)[0];if(a)add("Points Machine",a,f1(a.pf/a.v.length),"most points a week (4+ weeks alive)");
   let ne=null;for(let w=1;w<=mx;w++){const s=(x.weeks[w-1]||[]).filter(m=>m.pts>0).sort((p,q)=>p.pts-q.pts);if(s.length<3)continue;const t=T.find(t=>+t.rid===+s[1].rid);if(t&&last(t)>w&&(!ne||s[1].pts-s[0].pts<ne.m))ne={t,w,m:s[1].pts-s[0].pts};}
@@ -140,4 +140,8 @@ pvLines=(function(prev){return function(){const G=HX.data;if(!G||!G.me)return pr
     try{const x=G.LS.find(z=>z.chain===c&&z.season===+S.season),L=x&&S.leagues.find(l=>l.id===x.id);n=x&&pv237(x,L);}catch(e){console.error(e);}if(n){n.lg=nm;out.push(n);}else if(o)out.push(o);}return out;};})(pvLines);
 pvCard=function(){const ls=pvLines();if(!ls.length)return "";const w=Math.max(...ls.map(l=>l.wk));return `<section class="pan pvcard"><div class="row sp"><h2>Last week</h2><span class="tag">Wk ${w}</span></div>${ls.map(l=>`<div class="pvl"><div class="pvlg">${esc(l.lg)}${l.wk!==w?` · week ${l.wk}`:""}</div><div>${l.text}${l.fx?` <span class="pvfx">${esc(l.fx)}</span>`:""}</div></div>`).join("")}</section>`;};
 document.head.insertAdjacentHTML("beforeend",`<style>.aw237b{gap:8px;margin-top:12px;flex-wrap:wrap}.aw237n{margin:2px 0 4px}</style>`);
+/* after Week 18 Sleeper's state may restart its week count ("post" weeks, then "off" with week 0) while the leagues are still
+   this season's: keep the app on Week 18 until the next season takes over, or brackets, awards and history would reset */
+function wk237(n){if(!n||n._wk237)return n;const t=n.season_type,ls=n.league_season||n.season,st=Date.parse(n.season_start_date||"");if(t==="post"||(t==="off"&&String(ls)===String(n.season)&&st&&Date.now()>st+100*864e5))return Object.assign({},n,{display_week:18,_wk237:1});return n;}
+wk200=(function(prev){return async function(){await prev();S.nfl=wk237(S.nfl);};})(wk200);
 /* /v237 */

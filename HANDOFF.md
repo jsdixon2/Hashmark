@@ -18,6 +18,9 @@ Newest session at the top.
 - Display only. Tests: scripts/qa/v237_test.js (8 bracket shapes), br234_unit.js, diag_aw237.js (real leagues, names masked).
 - Guillotine: Sleeper shows leftover lineups after the league is decided (12 teams: 2 in Week 11, 10 in Week 12+), so
   gl237Data stops where the scoring count rises. The Locker's glSeason still reads those weeks (finish may be wrong): open.
+- Labels reviewed (Ticket Punched / Survive and Advance, Paper Champion, The Porcelain Throne, Circling the Drain, Peaked in December ...);
+  No-Show never names an injured player; wk237 keeps the app on Week 18 if Sleeper restarts its week count after the season.
+- scripts/qa/aw237_verify.js recomputes every award number from raw Sleeper data (no app code).
 - Open: The Wire's "last week" stories still stop at the last regular week (same awWeek cause), not changed.
 
 ## 2026-12-30 (later still) - v236: sheet jitter, stat popups, readable charts (merged 2026-12-30, owner approved)

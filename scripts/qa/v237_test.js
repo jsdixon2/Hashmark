@@ -17,13 +17,13 @@ const SC=[['before playoffs finish a week',15,B6,L4,{playoff_type:0,playoff_team
     x.weeks.forEach((wk,i)=>{if(i+1>=x.pws)wk.forEach(m=>m.mid=null);});
     await br234Load({league_id:x.id,settings:{playoff_week_start:x.pws,...st}},cur);l.br234=BR234[x.id];const B=l.br234,A=awData(x),P=po237Paths(B),bad=[],ok=(c,m)=>{if(!c)bad.push(m);};
     const out={w:A.w,po:!!A.po,stage:A.stage,over:A.over,team:A.team.map(a=>a.k+' | '+a.who+' | '+a.val+' | '+a.sub),player:A.player.map(a=>a.k+' | '+a.who+' | '+a.val+' | '+a.sub),szn:(A.szn||[]).map(a=>a.k+' | '+a.who+' | '+a.val+' | '+a.sub),last:pvLines().map(l=>'wk '+l.wk+' '+l.text)};
-    const txt=JSON.stringify(out);ok(!/NaN|undefined|null|Infinity/.test(txt),'bad text');
+    const txt=JSON.stringify(out);ok(!/NaN|undefined|null|Infinity/.test(txt),'bad text');ok(!/\b1 (wins|trades|weeks)\b/.test(txt),'grammar');{const f=wk237({season_type:'post',week:1,display_week:1,season:'2026',league_season:'2026'}),g=wk237({season_type:'off',week:0,display_week:0,season:'2027',league_season:'2027',season_start_date:'2099-09-10'}),h=wk237({season_type:'regular',display_week:17});ok(f.display_week===18&&!g.display_week&&h.display_week===17,'week after the season');}
     if(cur===15&&x.pws===15)ok(!A.po&&A.w===14,'should still be week 14 awards');else{ok(A.po&&A.w===cur-1,'week '+A.w);const f=B.W.find(g=>g.p===1);
-      const names=(A.szn||[]).map(a=>a.k).filter(k=>k!=='Their Best Day');ok(new Set(names).size===names.length,'season award used twice');
+      const names=(A.szn||[]).map(a=>a.k).filter(k=>k!=='Fifteen Minutes of Fame');ok(new Set(names).size===names.length,'season award used twice');
       const lostN=new Set(Object.keys(P.lost).filter(r=>P.lost[r].weeks.slice(-1)[0]<=A.w)),exp=f.done?10:10-[...P.inT].filter(r=>!lostN.has(String(r))).length;ok(A.szn.length===exp,'season awards '+A.szn.length+' want '+exp);
       if(f.done){const c=A.team.find(a=>a.k==='League Champion');ok(c&&c.rid===f.w,'champion');}else ok(!A.team.some(a=>a.k==='League Champion'),'no champion yet');
-      for(const a of A.team.filter(a=>a.k==='Ticket Punched'))ok(!(a.rid in P.lost)||P.lost[a.rid].weeks.slice(-1)[0]>A.w,'ticket for a team already out '+a.rid);
-      const tb=B.L.find(g=>g.p===1);if(B.pt===0&&tb&&tb.done&&tb.weeks.slice(-1)[0]===A.w){const t=A.team.find(a=>a.k==='Toilet Bowl');ok(t&&t.rid===tb.w,'toilet bowl loser');}}
+      for(const a of A.team.filter(a=>/Ticket Punched|Survive/.test(a.k)))ok(!(a.rid in P.lost)||P.lost[a.rid].weeks.slice(-1)[0]>A.w,'ticket for a team already out '+a.rid);
+      const tb=B.L.find(g=>g.p===1);if(B.pt===0&&tb&&tb.done&&tb.weeks.slice(-1)[0]===A.w){const t=A.team.find(a=>a.k==='The Porcelain Throne');ok(t&&t.rid===tb.w,'toilet bowl loser');}}
     S.route&&0;const gt=document.querySelector('#gate');if(gt)gt.remove();document.querySelectorAll('.gate').forEach(e=>e.remove());location.hash='#home';render();await new Promise(r=>setTimeout(r,700));const c=document.querySelector('#view .awcard');out.card=c?c.innerText.replace(/\n+/g,' / '):'NO CARD';ok(c,'no card');
     out.over=c?[...c.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>innerWidth+1).length:0;ok(!out.over,'overflow');if(A.po){for(const k of ['league','season','me']){const bl=await awImage(k);if(k!=='me'||A.me)ok(bl&&bl.size>20000,'image '+k);if(bl)out['img_'+k]=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result.split(',')[1]);f.readAsDataURL(bl);});}}
     out.bad=bad;return out;},{cur,W,L,st}).catch(e=>({bad:['EVAL '+e.message]}));
