@@ -1459,6 +1459,9 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   toilet bowl (playoff_type 0) losers-bracket w = LOWER score; second week carries the lead (carry234); unit test
   scripts/qa/br234_unit.js; game-clock entries carry ESPN's week (last week's finals no longer mark next
   week final). QA: scripts/qa/diag_playoffs.js, diag_clock.js, shots_full.js.
+- v236 (owner 2026-12-30, branch charts236 until merged): charts = cxFig/cxBars/cxLine (.build/v236.js): every chart needs a title
+  with units, sub line, readout; colours --cx1/--cx2. Small tables open in pop236, not a stacked sheet. Sheet drag: one
+  touchmove handler (#psheet.drag236). College season explorer cfb236. QA scripts/qa/v236_test.js.
 - v229 (x55b, owner approved 2026-12-27): live player/team projections use LV229 lead/trail slopes; win chances keep v123
   via W.d229 removed in nc216. v230: game clock loads when live mode first selects a league (gc230, unforced calls: v130
   drops forced loadGameClock(true) outside LV130.run / user events). New QA: scripts/qa/v229_check.js, gc_diag.js.

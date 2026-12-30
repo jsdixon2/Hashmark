@@ -6,6 +6,22 @@ Newest session at the top.
 
 ---
 
+## 2026-12-30 (later still) - v236: sheet jitter, stat popups, readable charts (branch charts236, NOT merged; owner to check on his iPhone)
+- Owner's screen recording (prospect > Career table expand > drag): sheet header measured per frame = 116 direction flips.
+  Causes: JS transform + the CSS .32s transform transition restarting on every touchmove + iOS rubber-band of #psb. Also the
+  expand opened a near-empty full sheet stacked on the player, and dragging it closed everything.
+- A: one drag for every pull-up sheet (player/team/college/NFL): non-passive touchmove, transition off (#psheet.drag236),
+  `translate` once per frame, closes at 140px or a flick, springs back. B: pop236 (<dialog>) for tables with 7+ columns
+  ("See full table"), game log, DvP. C: cxFig/cxBars/cxLine behind chLine, chBars, chHist, chScatter, lineChart, e8Calib, lg175WP: title,
+  units, scale, labels, tap/slide/arrow readout above the chart (no layout shift); titles at the call sites; Locker sparks
+  captioned. D: college "Season stats" explorer (cfb236: stat chips, total/per game, median and percentile vs college starters
+  at the position this season, faded small samples); Profile rows name the season (Williams' 8.9 YPA = 103 passes in 2024;
+  2026: 7.5) and show the percentile; TDs-INTs shows the real count (the model's ratio is (TD+1)/(INT+1)).
+- No model or number changed. New charts: use cxBars/cxLine with title + sub; never an untitled chart.
+- Tests: scripts/qa/v236_test.js (drag, popup, readout, errors), label-overlap scan of 11 charts, light + desktop. Desktop
+  Chromium has no iOS rubber-band: the old build also looks smooth there, so the jitter itself needs the owner's iPhone.
+- Open: devy score still takes a QB's best season from 100+ passes (small samples); the ESPN win-probability chart needs a live game to check.
+
 ## 2026-12-30 (later) - p233 + v234 + p235 retested and MERGED to main (owner: "push fix233 to main if everything passes")
 - Corrected after checking real scores (scripts/qa/diag_brpts.js): playoff_round_type 2 = two weeks EVERY round, 1 = two-week
   final only (same mapping as the older history/title-odds code; type 1 has no real league to check here). Toilet bowl
