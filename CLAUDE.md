@@ -1464,7 +1464,10 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   touchmove handler (#psheet.drag236). College season explorer cfb236. QA scripts/qa/v236_test.js.
 - v237 (owner 2026-12-30): awData returns {po,stage,team,player,szn} for a finished playoff week
   (po237Data from BR234; po237Paths tells title games from placement games) or a guillotine league (gl237Data); pvLines
-  follows the bracket. awCardFull is now `let`. QA scripts/qa/v237_test.js, diag_aw237.js. The Wire still uses awWeek.
+  follows the bracket. awCardFull is now `let`. QA scripts/qa/v237_test.js, diag_aw237.js, aw237_verify.js (raw Sleeper).
+- v238 (owner 2026-12-30, branch wire238 until merged): playoff Wire = wx238Stories (WX238 makes awWeek return the playoff week while
+  the older stories run; H2H tags dropped), guillotine = wx238Gl; Locker: analyze wrapper swaps in the settled BR234 bracket and sets
+  season.st238 / final (st238, fin238); gl238Weeks = weeks before leftover lineups. QA scripts/qa/v238_test.js, diag_w238.js.
 - v229 (x55b, owner approved 2026-12-27): live player/team projections use LV229 lead/trail slopes; win chances keep v123
   via W.d229 removed in nc216. v230: game clock loads when live mode first selects a league (gc230, unforced calls: v130
   drops forced loadGameClock(true) outside LV130.run / user events). New QA: scripts/qa/v229_check.js, gc_diag.js.

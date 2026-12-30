@@ -27,7 +27,7 @@ const SC=[['before playoffs finish a week',15,B6,L4,{playoff_type:0,playoff_team
       else{const fp=br234Finish(l);if(fp)ok(me[0][0]==='Finished '+ordn(fp),'locker status '+me[0][0]);}}
     ok(!!v.querySelector('.wst'),'wire page');out.over=[...v.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>innerWidth+1&&!e.closest('.w150f')).length;ok(!out.over,'overflow');
     out.bad=bad;return out;},{cur,W,L,st}).catch(e=>({bad:['EVAL '+e.message]}));
-  if(OUT)await p.screenshot({path:`${OUT}/w_${name.replace(/\W+/g,'_')}.png`,fullPage:true});
-  if(OUT){await p.evaluate(()=>{location.hash='#stats';});await p.waitForTimeout(900);await p.screenshot({path:`${OUT}/l_${name.replace(/\W+/g,'_')}.png`,fullPage:false});}
+  await p.evaluate(()=>document.querySelectorAll('.gate,#gate').forEach(e=>e.remove()));if(OUT)await p.screenshot({path:`${OUT}/w_${name.replace(/\W+/g,'_')}.png`,fullPage:true});
+  if(OUT){await p.evaluate(()=>{location.hash='#stats';document.querySelectorAll('.gate,#gate').forEach(e=>e.remove());});await p.waitForTimeout(900);await p.screenshot({path:`${OUT}/l_${name.replace(/\W+/g,'_')}.png`,fullPage:true});}
   console.log('## '+name+' -> '+((r.bad||[]).length||errs.length?'FAIL '+r.bad.join('; ')+' '+errs.slice(0,3).join(' | '):'PASS'));if((r.bad||[]).length||errs.length)bad++;if(process.env.V)console.log((r.st||[]).join('\n')+'\nME '+JSON.stringify(r.me));await p.close();}
  console.log(bad?'FAILED '+bad:'ALL PASS');await b.close();process.exit(bad?1:0);})();

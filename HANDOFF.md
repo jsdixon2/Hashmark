@@ -6,6 +6,18 @@ Newest session at the top.
 
 ---
 
+## 2026-12-30 (afternoon) - v238: The Wire in the playoffs, Locker playoff status, guillotine finish (branch wire238, NOT merged; waiting for owner)
+- The Wire kept printing the last regular week (games, streaks, playoff race) and fake head-to-head stories in guillotine leagues.
+  Now, with a bracket and a finished playoff week: result story per title game + yours (combined scores for two-week rounds,
+  "at halftime" after week 1), one roundup for the other games, previews of this week's title / 3rd place / toilet bowl final and
+  your game (road here, regular-season meetings, win chance incl. the carried lead), who is where / final standings, injuries only for
+  teams that still play. New chip "Playoffs" first. Your own preview uses the Matchup page's win chance; others use best lineups
+  (owner rule, v151). Guillotine: one story with the full chop order.
+- Locker: glSeason stops when the league is decided (gl238Weeks; Sleeper keeps leftover lineups), this season's bracket = BR234
+  (results before Sleeper's bracket job), season row says "Finished 6th" / "In the championship" instead of "In progress"; a
+  decided title counts at once. Games below the toilet bowl final show the real place ("7th place game").
+- Tests: scripts/qa/v238_test.js (9 shapes), v237_test, br234_unit, diag_w238.js (owner's 5 leagues, names masked).
+
 ## 2026-12-30 (day) - v237: playoff + season awards, "Last week" follows the bracket (merged 2026-12-30, owner approved)
 - Owner: Huddle awards stopped once the playoffs started. Cause: awWeek ends at the last regular week and "Last week" reads
   regular-season scores only, so both froze on Week 14.
@@ -21,7 +33,7 @@ Newest session at the top.
 - Labels reviewed (Ticket Punched / Survive and Advance, Paper Champion, The Porcelain Throne, Circling the Drain, Peaked in December ...);
   No-Show never names an injured player; wk237 keeps the app on Week 18 if Sleeper restarts its week count after the season.
 - scripts/qa/aw237_verify.js recomputes every award number from raw Sleeper data (no app code).
-- Open: The Wire's "last week" stories still stop at the last regular week (same awWeek cause), not changed.
+- The Wire and Locker follow-ups: v238.
 
 ## 2026-12-30 (later still) - v236: sheet jitter, stat popups, readable charts (merged 2026-12-30, owner approved)
 - Owner's screen recording (prospect > Career table expand > drag): sheet header measured per frame = 116 direction flips.
