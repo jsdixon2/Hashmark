@@ -6,7 +6,7 @@ Newest session at the top.
 
 ---
 
-## 2026-12-30 (afternoon) - v238: The Wire in the playoffs, Locker playoff status, guillotine finish (branch wire238, NOT merged; waiting for owner)
+## 2026-12-30 (afternoon) - v238: The Wire in the playoffs, Locker playoff status, guillotine finish (merged 2026-12-30, owner approved)
 - The Wire kept printing the last regular week (games, streaks, playoff race) and fake head-to-head stories in guillotine leagues.
   Now, with a bracket and a finished playoff week: result story per title game + yours (combined scores for two-week rounds,
   "at halftime" after week 1), one roundup for the other games, previews of this week's title / 3rd place / toilet bowl final and

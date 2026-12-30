@@ -1465,7 +1465,7 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
 - v237 (owner 2026-12-30): awData returns {po,stage,team,player,szn} for a finished playoff week
   (po237Data from BR234; po237Paths tells title games from placement games) or a guillotine league (gl237Data); pvLines
   follows the bracket. awCardFull is now `let`. QA scripts/qa/v237_test.js, diag_aw237.js, aw237_verify.js (raw Sleeper).
-- v238 (owner 2026-12-30, branch wire238 until merged): playoff Wire = wx238Stories (WX238 makes awWeek return the playoff week while
+- v238 (owner 2026-12-30): playoff Wire = wx238Stories (WX238 makes awWeek return the playoff week while
   the older stories run; H2H tags dropped), guillotine = wx238Gl; Locker: analyze wrapper swaps in the settled BR234 bracket and sets
   season.st238 / final (st238, fin238); gl238Weeks = weeks before leftover lineups. QA scripts/qa/v238_test.js, diag_w238.js.
 - v229 (x55b, owner approved 2026-12-27): live player/team projections use LV229 lead/trail slopes; win chances keep v123
