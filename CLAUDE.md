@@ -1468,6 +1468,9 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
 - v238 (owner 2026-12-30): playoff Wire = wx238Stories (WX238 makes awWeek return the playoff week while
   the older stories run; H2H tags dropped), guillotine = wx238Gl; Locker: analyze wrapper swaps in the settled BR234 bracket and sets
   season.st238 / final (st238, fin238); gl238Weeks = weeks before leftover lineups. QA scripts/qa/v238_test.js, diag_w238.js.
+- v239 (branch devy239, waiting for owner approval): devy score = 100 x starter odds^.2 (prep239; old production score kept in p.prod as
+  the dvOdds input), board = odds x PW239 weights (x60), needs = need239 (long-term value vs league average), draft plan = plan239
+  (reach for a need only within 5% / 15% of the best player's value). Never read p.score as production. QA v239_test.js, diag_wr239.js.
 - v229 (x55b, owner approved 2026-12-27): live player/team projections use LV229 lead/trail slopes; win chances keep v123
   via W.d229 removed in nc216. v230: game clock loads when live mode first selects a league (gc230, unforced calls: v130
   drops forced loadGameClock(true) outside LV130.run / user events). New QA: scripts/qa/v229_check.js, gc_diag.js.

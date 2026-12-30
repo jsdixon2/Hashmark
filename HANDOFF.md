@@ -6,6 +6,20 @@ Newest session at the top.
 
 ---
 
+## 2026-12-30 (evening) - v239: devy score = tested starter odds, draft plan reads long-term needs (branch devy239, WAITING FOR OWNER APPROVAL)
+- Owner: are devy scores accurate, and why no RBs in his dynasty draft plan? Two causes: (1) board order = hand-set production score x
+  position weight, which under-ranked RBs (3.1 per top 12, real rookie drafts 4.8); (2) "need" used this season's rest-of-season
+  points (an RB room with a 29-year-old starter read as fine) and its 6% bump was worth less than one board spot.
+- x60 (backtest/x60_fit, x60_weights, x60_need, x60_elite; classes 2016-23, each graded by a model that never saw it): top-12 board
+  old 31 starters in 96 spots / 45% of the best possible rookie value -> starter odds x weights 44 / 69% (weights nested; better in
+  8 of 8 classes; 1 season earlier 27 -> 35, 2 earlier 12 -> 21 of 84; 1QB 24 -> 45).
+- v239: p.prod = old score (still the dvOdds input), p.score = 100 x odds^.2, dv225Key = odds x PW239; need239 = long-term value by
+  position vs league average; plan239 reaches for a need only within 5% (round 1) / 15% (later) of the best player's value.
+  The plan no longer offers the #1 player at pick 2.
+- Tested, not shipped: higher minimum attempts/carries (no gain); elite-recruit term (better log loss, slightly worse AUC).
+  Known: 98+ rated recruits did better than their odds (17 expected, 23 starters).
+- QA: scripts/qa/v239_test.js (demo), diag_wr239.js (owner's leagues, no league/team names).
+
 ## 2026-12-30 (afternoon) - v238: The Wire in the playoffs, Locker playoff status, guillotine finish (merged 2026-12-30, owner approved)
 - The Wire kept printing the last regular week (games, streaks, playoff race) and fake head-to-head stories in guillotine leagues.
   Now, with a bracket and a finished playoff week: result story per title game + yours (combined scores for two-week rounds,
