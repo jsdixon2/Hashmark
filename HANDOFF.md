@@ -6,7 +6,7 @@ Newest session at the top.
 
 ---
 
-## 2026-12-30 (later still) - v236: sheet jitter, stat popups, readable charts (branch charts236, NOT merged; owner to check on his iPhone)
+## 2026-12-30 (later still) - v236: sheet jitter, stat popups, readable charts (merged 2026-12-30, owner approved)
 - Owner's screen recording (prospect > Career table expand > drag): sheet header measured per frame = 116 direction flips.
   Causes: JS transform + the CSS .32s transform transition restarting on every touchmove + iOS rubber-band of #psb. Also the
   expand opened a near-empty full sheet stacked on the player, and dragging it closed everything.
