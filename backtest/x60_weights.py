@@ -4,7 +4,7 @@ import json, itertools, math, sys, io, contextlib, collections
 import numpy as np
 with contextlib.redirect_stdout(io.StringIO()):
     import x60_fit as T
-SF=T.SL; Q1=json.load(open("/tmp/x54_1qb.json"))["fit_all"]; Ds=list(range(2016,2024))
+SF=T.SL; Q1=json.load(open("x60_slot_1qb.json"))["fit_all"]; Ds=list(range(2016,2024))
 G=list(itertools.product((.4,.7,1,1.3,1.6,2,2.5),(.7,.85,1,1.2,1.4),(.3,.45,.6,.8,1)))
 def val(rows,p,k=(12,24)):
     out=[]
