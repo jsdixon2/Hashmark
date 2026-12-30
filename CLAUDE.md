@@ -1455,7 +1455,9 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
   (night) "Where everything stands".
 - p233/v234/p235 (2026-12-29/30, branch fix233): Guillotine guess only before playoff_week_start (LS hm_gl233);
   playoff weeks: BR234 brackets settle rounds from points and fill missing matchup_ids via an sj wrapper; stage pill +
-  Playoff bracket card (Matchup, League); game-clock entries carry ESPN's week (last week's finals no longer mark next
+  Playoff bracket card (Matchup, League); playoff_round_type 0 one week, 1 two-week final, 2 two weeks every round;
+  toilet bowl (playoff_type 0) losers-bracket w = LOWER score; second week carries the lead (carry234); unit test
+  scripts/qa/br234_unit.js; game-clock entries carry ESPN's week (last week's finals no longer mark next
   week final). QA: scripts/qa/diag_playoffs.js, diag_clock.js, shots_full.js.
 - v229 (x55b, owner approved 2026-12-27): live player/team projections use LV229 lead/trail slopes; win chances keep v123
   via W.d229 removed in nc216. v230: game clock loads when live mode first selects a league (gc230, unforced calls: v130

@@ -6,7 +6,22 @@ Newest session at the top.
 
 ---
 
-## 2026-12-30 - p233 + v234 + p235: playoff weeks (branch fix233, NOT merged: push to main was blocked by the safety check)
+## 2026-12-30 (later) - p233 + v234 + p235 retested and MERGED to main (owner: "push fix233 to main if everything passes")
+- Corrected after checking real scores (scripts/qa/diag_brpts.js): playoff_round_type 2 = two weeks EVERY round, 1 = two-week
+  final only (same mapping as the older history/title-odds code; type 1 has no real league to check here). Toilet bowl
+  (playoff_type 0): losers-bracket "w" is the LOWER score (moves on); consolation (1) advances the higher score.
+- Two-week rounds: second week adds the first week's lead to win chances (myMatchup carry234, lg175Wp live feed) and says so;
+  first week says the win chance covers that week only. Bracket totals sum both weeks. "Season over · you finished Nth".
+- p235 also filters the Live feed (lg175Parse) to this week's games. p233 memory needs status in_season and clears once
+  opponents exist.
+- Tests: node scripts/qa/br234_unit.js (all pass); diag_br.js on the owner's 5 leagues: 3rd place game; toilet bowl final
+  wk 16-17 with a 9.94 lead; finished 6th; finished 10th; Guillotine still flagged; 0 page errors; csp + appdata fine.
+  qa-gate: crawl 0 new; verdict "failure" from 4 repeated lines, checked with tx_dups.js: 268 of 268 transactions
+  unique (separate trades between the same teams) + two Packers WRs sharing a kickoff line.
+- Open: Huddle "Last week"/awards said Week 14 on the demo (not checked); win chance in week 1 of a two-week round is not
+  modelled for the combined score.
+
+## 2026-12-30 - p233 + v234 + p235: playoff weeks (first version; round types and toilet bowl corrected in the entry above)
 - Owner: every league showed as Guillotine ("Chopping block") in championship / 3rd place / toilet bowl week; "playoff
   bracket should be visible".
 - Cause (scripts/qa/diag_playoffs.js on his account, numbers only): Sleeper's playoff-week matchups have matchup_id null
