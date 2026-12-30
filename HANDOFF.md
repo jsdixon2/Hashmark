@@ -18,7 +18,9 @@ Newest session at the top.
   The plan no longer offers the #1 player at pick 2.
 - Tested, not shipped: higher minimum attempts/carries (no gain); elite-recruit term (better log loss, slightly worse AUC).
   Known: 98+ rated recruits did better than their odds (17 expected, 23 starters).
-- QA: scripts/qa/v239_test.js (demo), diag_wr239.js (owner's leagues, no league/team names).
+- Retest fixes: the plan respects a board the user reordered; empty startup rosters have no "need"; prep239 can run twice; phone
+  big-board rows show the full name (buttons under it) with position rank first.
+- QA: scripts/qa/v239_test.js + v239_edge.js (demo), diag_wr239.js (owner's leagues, no league/team names).
 
 ## 2026-12-30 (afternoon) - v238: The Wire in the playoffs, Locker playoff status, guillotine finish (merged 2026-12-30, owner approved)
 - The Wire kept printing the last regular week (games, streaks, playoff race) and fake head-to-head stories in guillotine leagues.
