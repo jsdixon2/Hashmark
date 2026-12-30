@@ -6,6 +6,18 @@ Newest session at the top.
 
 ---
 
+## 2026-12-30 (day) - v237: playoff + season awards, "Last week" follows the bracket (branch awards237, NOT merged; waiting for owner)
+- Owner: Huddle awards stopped once the playoffs started. Cause: awWeek ends at the last regular week and "Last week" reads
+  regular-season scores only, so both froze on Week 14.
+- Playoff week (BR234 bracket): awards come from that week's real bracket games: League Champion / One Game Short, Ticket Punched,
+  Cinderella, Bronze Medal, Heartbreaker, What Could Have Been, toilet bowl / consolation, plus player awards. Every team out of
+  the title race gets one different season award (regular season; best league rank, no repeats); once the champion is
+  decided every team gets one. Two-week rounds use combined scores and only name a winner after the last week. Guillotine leagues
+  get season awards when under half the teams are left. Share: playoff list, season list (grows with league size), my week.
+- br234Lab: in 8-team brackets a game between two first-round losers no longer reads "Semifinal" ("Placement game").
+- Display only. Tests: scripts/qa/v237_test.js (8 bracket shapes), br234_unit.js, diag_aw237.js (real leagues, names masked).
+- Open: The Wire's "last week" stories still stop at the last regular week (same awWeek cause), not changed.
+
 ## 2026-12-30 (later still) - v236: sheet jitter, stat popups, readable charts (merged 2026-12-30, owner approved)
 - Owner's screen recording (prospect > Career table expand > drag): sheet header measured per frame = 116 direction flips.
   Causes: JS transform + the CSS .32s transform transition restarting on every touchmove + iOS rubber-band of #psb. Also the

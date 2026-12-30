@@ -1,0 +1,33 @@
+// Playoff + season awards on the built-in demo with made-up brackets (6-team, 8-team, two-week rounds, toilet bowl, consolation).
+const {chromium}=require('playwright');const SITE=process.env.SITE||'http://localhost:8765/',OUT=process.env.OUT||'';
+const B6=[{r:1,m:1,t1:4,t2:5},{r:1,m:2,t1:3,t2:6},{r:2,m:3,t1:1,t2_from:{w:1}},{r:2,m:4,t1:2,t2_from:{w:2}},{r:2,m:5,p:5,t1_from:{l:1},t2_from:{l:2}},{r:3,m:6,p:1,t1_from:{w:3},t2_from:{w:4}},{r:3,m:7,p:3,t1_from:{l:3},t2_from:{l:4}}];
+const L4=[{r:1,m:1,t1:7,t2:10},{r:1,m:2,t1:8,t2:9},{r:2,m:3,p:1,t1_from:{w:1},t2_from:{w:2}},{r:2,m:4,p:3,t1_from:{l:1},t2_from:{l:2}}];
+const B8=[{r:1,m:1,t1:1,t2:8},{r:1,m:2,t1:4,t2:5},{r:1,m:3,t1:2,t2:7},{r:1,m:4,t1:3,t2:6},{r:2,m:5,t1_from:{w:1},t2_from:{w:2}},{r:2,m:6,t1_from:{w:3},t2_from:{w:4}},{r:2,m:7,t1_from:{l:1},t2_from:{l:2}},{r:2,m:8,t1_from:{l:3},t2_from:{l:4}},{r:3,m:9,p:1,t1_from:{w:5},t2_from:{w:6}},{r:3,m:10,p:3,t1_from:{l:5},t2_from:{l:6}},{r:3,m:11,p:5,t1_from:{w:7},t2_from:{w:8}},{r:3,m:12,p:7,t1_from:{l:7},t2_from:{l:8}}];
+const B4=[{r:1,m:1,t1:1,t2:4},{r:1,m:2,t1:2,t2:3},{r:2,m:3,p:1,t1_from:{w:1},t2_from:{w:2}},{r:2,m:4,p:3,t1_from:{l:1},t2_from:{l:2}}];
+const SC=[['before playoffs finish a week',15,B6,L4,{playoff_type:0,playoff_teams:6}],['6-team, round 1 done',16,B6,L4,{playoff_type:0,playoff_teams:6}],['6-team, semis done',17,B6,L4,{playoff_type:0,playoff_teams:6}],['6-team, champion',18,B6,L4,{playoff_type:0,playoff_teams:6}],
+ ['8-team, round 2 done (placement games)',17,B8,[],{playoff_type:1,playoff_teams:8}],['two-week rounds, halfway',15,B4,L4,{playoff_type:0,playoff_teams:4,playoff_round_type:2,ps:14}],['two-week rounds, round 1 done',16,B4,L4,{playoff_type:0,playoff_teams:4,playoff_round_type:2,ps:14}],['two-week rounds, champion',18,B4,L4,{playoff_type:1,playoff_teams:4,playoff_round_type:2,ps:14}]];
+(async()=>{const b=await chromium.launch();let bad=0;
+ for(const [name,cur,W,L,st] of SC){const p=await (await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,serviceWorkers:'block',bypassCSP:true})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error'&&/TypeError|ReferenceError/.test(m.text()))errs.push(m.text().slice(0,300));});
+  await p.route(u=>!/localhost|hashmark/.test(u.hostname),r=>r.abort());await p.goto(SITE);await p.waitForTimeout(1500);
+  const r=await p.evaluate(async({cur,W,L,st})=>{window.scrollTo(0,0);if(typeof startDemo==='function')startDemo();else{const d=[...document.querySelectorAll('button')].find(x=>/demo/i.test(x.textContent));if(d)d.click();}
+    for(let i=0;i<60&&!(S.leagues&&S.leagues.length);i++)await new Promise(r=>setTimeout(r,250));S.week=cur;await new Promise(r=>setTimeout(r,500));DEMOH=null;const mu={};
+    await hxLoad(true);for(let i=0;i<80&&HX.st!=='ready';i++)await new Promise(r=>setTimeout(r,250));const G=HX.data,x=G.LS.find(z=>z.season===+S.season);x.pws=st.ps||15;const l=S.leagues[0];
+    S.leagues=[l];S.L=l;l.id=x.id;l.name='Demo Dynasty';l.teams.forEach((t,i)=>{t.id=i+1;t.mine=i===0;});
+    x.weeks=x.weeks.slice(0,cur-1);const osj=sj;sj=async u=>{if(/winners_bracket/.test(u))return W;if(/losers_bracket/.test(u))return L;const m=/matchups\/(\d+)/.exec(u);if(m)return (x.weeks[+m[1]-1]||[]).map(q=>({roster_id:q.rid,points:q.pts,matchup_id:null}));return osj(u);};
+    x.weeks.forEach((wk,i)=>{if(i+1>=x.pws)wk.forEach(m=>m.mid=null);});
+    await br234Load({league_id:x.id,settings:{playoff_week_start:x.pws,...st}},cur);l.br234=BR234[x.id];const B=l.br234,A=awData(x),P=po237Paths(B),bad=[],ok=(c,m)=>{if(!c)bad.push(m);};
+    const out={w:A.w,po:!!A.po,stage:A.stage,over:A.over,team:A.team.map(a=>a.k+' | '+a.who+' | '+a.val+' | '+a.sub),player:A.player.map(a=>a.k+' | '+a.who+' | '+a.val+' | '+a.sub),szn:(A.szn||[]).map(a=>a.k+' | '+a.who+' | '+a.val+' | '+a.sub),last:pvLines().map(l=>'wk '+l.wk+' '+l.text)};
+    const txt=JSON.stringify(out);ok(!/NaN|undefined|null|Infinity/.test(txt),'bad text');
+    if(cur===15&&x.pws===15)ok(!A.po&&A.w===14,'should still be week 14 awards');else{ok(A.po&&A.w===cur-1,'week '+A.w);const f=B.W.find(g=>g.p===1);
+      const names=(A.szn||[]).map(a=>a.k).filter(k=>k!=='Their Best Day');ok(new Set(names).size===names.length,'season award used twice');
+      const lostN=new Set(Object.keys(P.lost).filter(r=>P.lost[r].weeks.slice(-1)[0]<=A.w)),exp=f.done?10:10-[...P.inT].filter(r=>!lostN.has(String(r))).length;ok(A.szn.length===exp,'season awards '+A.szn.length+' want '+exp);
+      if(f.done){const c=A.team.find(a=>a.k==='League Champion');ok(c&&c.rid===f.w,'champion');}else ok(!A.team.some(a=>a.k==='League Champion'),'no champion yet');
+      for(const a of A.team.filter(a=>a.k==='Ticket Punched'))ok(!(a.rid in P.lost)||P.lost[a.rid].weeks.slice(-1)[0]>A.w,'ticket for a team already out '+a.rid);
+      const tb=B.L.find(g=>g.p===1);if(B.pt===0&&tb&&tb.done&&tb.weeks.slice(-1)[0]===A.w){const t=A.team.find(a=>a.k==='Toilet Bowl');ok(t&&t.rid===tb.w,'toilet bowl loser');}}
+    S.route&&0;const gt=document.querySelector('#gate');if(gt)gt.remove();document.querySelectorAll('.gate').forEach(e=>e.remove());location.hash='#home';render();await new Promise(r=>setTimeout(r,700));const c=document.querySelector('#view .awcard');out.card=c?c.innerText.replace(/\n+/g,' / '):'NO CARD';ok(c,'no card');
+    out.over=c?[...c.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>innerWidth+1).length:0;ok(!out.over,'overflow');if(A.po){for(const k of ['league','season','me']){const bl=await awImage(k);if(k!=='me'||A.me)ok(bl&&bl.size>20000,'image '+k);if(bl)out['img_'+k]=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result.split(',')[1]);f.readAsDataURL(bl);});}}
+    out.bad=bad;return out;},{cur,W,L,st}).catch(e=>({bad:['EVAL '+e.message]}));
+  if(OUT&&r.po){const fs=require('fs'),n=name.replace(/\W+/g,'_');for(const k of ['league','season','me'])if(r['img_'+k])fs.writeFileSync(`${OUT}/${n}_${k}.png`,Buffer.from(r['img_'+k],'base64'));
+    await p.evaluate(()=>{const c=document.querySelector('#view .awcard');c.scrollIntoView({block:'center'});});await p.screenshot({path:`${OUT}/${n}_card.png`});await p.click('[data-awall]').catch(()=>{});await p.waitForTimeout(500);await p.screenshot({path:`${OUT}/${n}_sheet.png`});}
+  for(const k of ['league','season','me'])delete r['img_'+k];console.log('## '+name+' -> '+((r.bad||[]).length||errs.length?'FAIL '+r.bad.join('; ')+' '+errs.slice(0,3).join(' | '):'PASS'));if((r.bad||[]).length||errs.length)bad++;if(process.env.V)console.log(JSON.stringify(r,null,1));await p.close();}
+ console.log(bad?'FAILED '+bad:'ALL PASS');await b.close();process.exit(bad?1:0);})();
