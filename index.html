@@ -10441,18 +10441,21 @@ function po237Data(x,L){const B=L&&L.br234;if(!B)return null;const w=po237Week(B
   const me=mz?{rid:myRid,n:tn(myRid),pts:+mz.hi===+myRid?mz.hs:mz.ls,won:+mz.hi===+myRid,op:{rid:+mz.hi===+myRid?mz.lo:mz.hi,pts:+mz.hi===+myRid?mz.ls:mz.hs},m0:mu(myRid)}:null;
   return {po:true,over:!!fin,w,stage:po237Stage(B,gs,w),season:x.season,lg:x.name,team,player,szn,me,myRid};}
 /* guillotine leagues: season awards once fewer than half the teams are left */
-function gl237Data(x){const T=sz237Stats(x,true);if(T.length<4)return null;const last=t=>t.v[t.v.length-1].w,mx=Math.max(...T.map(last)),al=T.filter(t=>last(t)===mx);if(al.length>T.length/2)return null;
+/* Sleeper shows leftover lineups for chopped teams once the league is decided (checked: 2 teams in Week 11, 10 again in Week 12):
+   the season ends where the number of scoring teams goes back up */
+function gl237Data(x0,L){const cnt=x0.weeks.map(w=>w.filter(m=>m.pts>0).length);let cut=cnt.length;for(let i=1;i<cnt.length;i++)if(cnt[i]>cnt[i-1]){cut=i;break;}const x=Object.assign({},x0,{weeks:x0.weeks.slice(0,cut)});
+  const T=sz237Stats(x,true);if(T.length<4)return null;const last=t=>t.v[t.v.length-1].w,mx=Math.max(...T.map(last)),al=T.filter(t=>last(t)===mx);if(al.length>T.length/2)return null;
   const szn=[],add=(k,t,val,sub)=>szn.push({k,who:awTeamName(x,t.rid),val,sub,rid:t.rid}),by=f=>T.slice().sort((a,b)=>f(b)-f(a))[0],bw=t=>t.v.slice().sort((a,b)=>b.p-a.p)[0];
-  if(al.length===1||x.complete){const c=al.sort((a,b)=>b.v[b.v.length-1].p-a.v[a.v.length-1].p)[0];add("Last One Standing",c,`${c.v.length} weeks`,"never got chopped");}
+  if(al.length===1||x.complete){const own=((L&&L.teams)||[]).filter(t=>(t.players||[]).length),c=(own.length===1&&al.find(t=>+t.rid===+own[0].id))||al.sort((a,b)=>b.v[b.v.length-1].p-a.v[a.v.length-1].p)[0];add("Last One Standing",c,`${c.v.length} weeks`,"never got chopped");}
   const f=T.slice().sort((a,b)=>last(a)-last(b)||a.v[a.v.length-1].p-b.v[b.v.length-1].p)[0];add("First on the Block",f,f1(f.v[f.v.length-1].p),`chopped in Week ${last(f)}`);
   const b=by(t=>bw(t).p);add("Week of the Year",b,f1(bw(b).p),`highest score of the season, Week ${bw(b).w}`);
   const a=T.filter(t=>t.v.length>=4).sort((p,q)=>q.pf/q.v.length-p.pf/p.v.length)[0];if(a)add("Points Machine",a,f1(a.pf/a.v.length),"most points a week (4+ weeks alive)");
   let ne=null;for(let w=1;w<=mx;w++){const s=(x.weeks[w-1]||[]).filter(m=>m.pts>0).sort((p,q)=>p.pts-q.pts);if(s.length<3)continue;const t=T.find(t=>+t.rid===+s[1].rid);if(t&&last(t)>w&&(!ne||s[1].pts-s[0].pts<ne.m))ne={t,w,m:s[1].pts-s[0].pts};}
   if(ne)add("Narrow Escape",ne.t,"+"+f1(ne.m),`survived the chop in Week ${ne.w}`);
   const myRid=(x.rosters.find(q=>q.uid===HX.data.uid||(q.co||[]).includes(HX.data.uid))||{}).rid,mt=T.find(t=>+t.rid===+myRid);if(mt&&!szn.some(s=>+s.rid===+myRid))add("Survivor",mt,`${mt.v.length} weeks`,last(mt)===mx?"still standing":`${ordn(1+T.filter(t=>last(t)>last(mt)||last(t)===last(mt)&&t.v[t.v.length-1].p>mt.v[mt.v.length-1].p).length)} of ${T.length}`);
-  return {po:true,over:al.length===1,w:mx,stage:"Guillotine",season:x.season,lg:x.name,team:[],player:[],szn,me:null,myRid};}
+  return {po:true,over:al.length===1||x.complete,w:mx,stage:"Guillotine",season:x.season,lg:x.name,team:[],player:[],szn,me:null,myRid};}
 awData=(function(prev){return function(x){try{const L=S.leagues.find(l=>l.id===x.id);if(L){const key=[x.weeks.length,L.br234?L.br234.cur+":"+[...L.br234.W,...L.br234.L].map(g=>g.w??"-").join(""):"",S.week].join("|"),c=x._aw237;
-    if(c&&c.key===key&&c.g===HX.data&&c.B===L.br234)return c.A||prev(x);const A=x.gl||L.gl?gl237Data(x):po237Data(x,L);x._aw237={key,g:HX.data,B:L.br234,A};if(A)return A;}}catch(e){console.error(e);}return prev(x);};})(awData);
+    if(c&&c.key===key&&c.g===HX.data&&c.B===L.br234)return c.A||prev(x);const A=x.gl||L.gl?gl237Data(x,L):po237Data(x,L);x._aw237={key,g:HX.data,B:L.br234,A};if(A)return A;}}catch(e){console.error(e);}return prev(x);};})(awData);
 const aw237Row=(a,you)=>`<div class="awr${you?" mine":""}"><div><div class="awk">${esc(a.k)}</div><div class="aww">${esc(a.who)}</div><div class="aws">${esc(a.sub||"")}</div></div><b class="num">${esc(a.val)}</b></div>`;
 const aw237Mine=A=>A.team.concat(A.szn||[],A.player).filter(a=>+a.rid===+A.myRid);
 const aw237Szn=A=>A.stage==="Guillotine"||A.over?"Season awards":"Season awards: out of the title race";

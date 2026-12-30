@@ -16,6 +16,8 @@ Newest session at the top.
   get season awards when under half the teams are left. Share: playoff list, season list (grows with league size), my week.
 - br234Lab: in 8-team brackets a game between two first-round losers no longer reads "Semifinal" ("Placement game").
 - Display only. Tests: scripts/qa/v237_test.js (8 bracket shapes), br234_unit.js, diag_aw237.js (real leagues, names masked).
+- Guillotine: Sleeper shows leftover lineups after the league is decided (12 teams: 2 in Week 11, 10 in Week 12+), so
+  gl237Data stops where the scoring count rises. The Locker's glSeason still reads those weeks (finish may be wrong): open.
 - Open: The Wire's "last week" stories still stop at the last regular week (same awWeek cause), not changed.
 
 ## 2026-12-30 (later still) - v236: sheet jitter, stat popups, readable charts (merged 2026-12-30, owner approved)
