@@ -10087,6 +10087,63 @@ selectLeague=(function(prev){return function(...a){const r=prev.apply(this,a);tr
    remembered (LS hm_gl233) so real Guillotine leagues stay flagged late in the season. Name/settings checks unchanged. */
 function gl233(id,hit){try{const k="hm_gl233",m=JSON.parse(localStorage.getItem(k)||"{}");if(hit){if(!m[id]){m[id]=1;localStorage.setItem(k,JSON.stringify(m));}return true;}return !!m[id];}catch(e){return !!hit;}}
 /* /p233 */
+/* ===== v234 (owner 2026-12-29: championship / 3rd place / toilet bowl week showed no matchup, "playoff bracket should be
+   visible"). Sleeper's playoff-week matchups carry no matchup_id until its bracket job runs (Week 17 on Tuesday: every
+   matchup_id null, winners_bracket rounds 2+ with no w/l yet although Week 16 is final). v234 loads winners/losers
+   brackets for leagues in their playoffs, settles each finished round from the round's real points (bracket w/l when
+   Sleeper has them), and fills the missing matchup_id of the current week's matchups (sj wrapper: every caller that
+   pairs by matchup_id - loadLeague, refreshLive, roster Lineup weeks - gets the pairs). Matchup page: stage line
+   ("Championship · Week 17"); League + Matchup pages: Playoff bracket card (rounds, points, winner, you). Round weeks:
+   playoff_round_type 0 one week per round, 1 two weeks per round, 2 two-week final. ===== */
+const BR234={};
+function br234Weeks(B,r){const ps=B.ps,t=B.rt,R=B.R;if(t===1)return [ps+2*(r-1),ps+2*(r-1)+1];if(t===2&&r===R)return [ps+r-1,ps+r];return [ps+r-1];}
+async function br234Load(l,week){const s=l.settings||{},ps=+s.playoff_week_start||0;if(!ps||week<ps)return;
+  try{const id=l.league_id,[wb,lb]=await Promise.all(["winners_bracket","losers_bracket"].map(b=>sj(`${API}/league/${id}/${b}`).catch(()=>[])));
+    if(!(wb||[]).length)return;const R=Math.max(...wb.map(b=>b.r||1));
+    const B={id,ps,rt:+s.playoff_round_type||0,R,pt:+s.playoff_type||0,pteams:+s.playoff_teams||6,cur:week,pts:{},wk:{},W:[],L:[]};
+    const last=br234Weeks(B,R).slice(-1)[0];const wks=[];for(let w=ps;w<=Math.min(week,last);w++)wks.push(w);
+    const mus=await Promise.all(wks.map(w=>sj(`${API}/league/${id}/matchups/${w}`).catch(()=>[])));
+    wks.forEach((w,i)=>{const m={};for(const x of mus[i]||[])m[x.roster_id]=x.points||0;B.pts[w]=m;});
+    const settle=(arr,side)=>{const out=[],by={};for(const b of [...(arr||[])].sort((a,c)=>(a.r-c.r)||(a.m-c.m))){
+      const pick=(t,fr)=>{if(t!=null)return t;if(!fr)return null;const k=Object.keys(fr)[0],o=by[fr[k]];return o?(k==="w"?o.w:o.l):null;};
+      const x={side,r:b.r,m:b.m,p:b.p||null,t1:pick(b.t1,b.t1_from),t2:pick(b.t2,b.t2_from),w:b.w??null,l:b.l??null,weeks:br234Weeks(B,b.r)};
+      x.s1=x.t1!=null?x.weeks.reduce((a,w)=>a+((B.pts[w]||{})[x.t1]||0),0):null;x.s2=x.t2!=null?x.weeks.reduce((a,w)=>a+((B.pts[w]||{})[x.t2]||0),0):null;
+      x.done=x.w!=null||(x.weeks.every(w=>w<week)&&x.t1!=null&&x.t2!=null&&x.s1>0&&x.s2>0&&x.s1!==x.s2);
+      if(x.w==null&&x.done){x.w=x.s1>x.s2?x.t1:x.t2;x.l=x.w===x.t1?x.t2:x.t1;}
+      by[b.m]=x;out.push(x);}return out;};
+    B.W=settle(wb,"W");B.L=settle(lb,"L");
+    for(const x of [...B.W,...B.L])if(x.t1!=null&&x.t2!=null)for(const w of x.weeks){const mp=B.wk[w]=B.wk[w]||{},mid=(x.side==="W"?900:950)+x.m;mp[x.t1]=mid;mp[x.t2]=mid;}
+    BR234[id]=B;}catch(e){}}
+sj=(function(prev){return async function(url,...a){const r=await prev(url,...a);
+  try{const mm=/\/league\/([^/]+)\/matchups\/(\d+)$/.exec(String(url));const B=mm&&BR234[mm[1]],mp=B&&B.wk[+mm[2]];
+    if(mp&&Array.isArray(r)&&r.length&&r.every(m=>m.matchup_id==null))return r.map(m=>mp[m.roster_id]!=null?Object.assign({},m,{matchup_id:mp[m.roster_id]}):m);}catch(e){}
+  return r;};})(sj);
+loadLeague=(function(prev){return async function(l,week){await br234Load(l,week);const L=await prev(l,week);try{if(BR234[l.league_id])L.br234=BR234[l.league_id];}catch(e){}return L;};})(loadLeague);
+function br234Lab(B,x){if(x.side==="W"){if(x.p===1)return "Championship";if(x.p)return ordn(x.p)+" place game";const left=B.R-x.r;return left===1?"Semifinal":left===2?"Quarterfinal":"Round "+x.r;}
+  if(B.pt===0)return x.p===1?"Toilet bowl final":x.p?"Toilet bowl · "+ordn(x.p)+" place":"Toilet bowl · round "+x.r;
+  return x.p?ordn(B.pteams+x.p)+" place game":"Consolation · round "+x.r;}
+function br234Mine(L){const B=L&&L.br234,me=L&&L.teams.find(t=>t.mine);if(!B||!me)return null;return [...B.W,...B.L].find(x=>x.weeks.includes(B.cur)&&(x.t1===me.id||x.t2===me.id))||null;}
+function br234Card(L){const B=L&&L.br234;if(!B)return "";const nm=id=>{const t=L.teams.find(t=>t.id===id);return t?t.name:"To be decided";},me=(L.teams.find(t=>t.mine)||{}).id;
+  const live=(x,id)=>{if(!x.weeks.includes(B.cur))return null;const m=(L.matchups||[]).flat().find(z=>z&&L.teams[z.i]&&L.teams[z.i].id===id);return m?m.pts:null;};
+  const row=(x,id,s)=>{const v=live(x,id)??s,win=x.done&&x.w===id,lose=x.done&&x.l===id;
+    return `<div class="br234r${win?" w":""}${lose?" l":""}${id===me?" me":""}"><span class="ell">${esc(id==null?"To be decided":nm(id))}${id===me?' <em>you</em>':""}</span><b class="num">${v!=null&&(v>0||x.done)?f1(v):""}</b></div>`;};
+  const sec=(arr,title)=>{if(!arr.length)return "";const rs=[...new Set(arr.map(x=>x.r))];
+    return `<h3 class="br234h">${title}</h3>`+rs.map(r=>{const xs=arr.filter(x=>x.r===r),wk=xs[0].weeks;
+      return `<div class="br234rd"><div class="meta">Week ${wk.join("–")}${wk.includes(B.cur)?" · this week":""}</div>`+xs.map(x=>`<div class="br234m${(x.t1===me||x.t2===me)?" mine":""}"><div class="meta">${esc(br234Lab(B,x))}</div>${row(x,x.t1,x.s1)}${row(x,x.t2,x.s2)}</div>`).join("")+`</div>`;}).join("");};
+  return `<section class="pan mt br234"><h2>Playoff bracket</h2>${sec(B.W,"Playoffs")}${B.L.length?`<details${(B.L.some(x=>x.t1===me||x.t2===me)&&!B.W.some(x=>x.weeks.includes(B.cur)&&(x.t1===me||x.t2===me)))?" open":""}><summary>${B.pt===0?"Toilet bowl":"Consolation bracket"}</summary>${sec(B.L,B.pt===0?"Toilet bowl":"Consolation")}</details>`:""}</section>`;}
+vMatchup=(function(prev){return function(li){let h=prev(li);try{const L=S.leagues[li];if(!L||L.gl||!L.br234)return h;const x=br234Mine(L);
+  if(x)h=`<div class="br234st">${esc(br234Lab(L.br234,x))} · Week ${x.weeks.join("–")}</div>`+h;h+=br234Card(L);}catch(e){}return h;};})(vMatchup);
+vLeague=(function(prev){return function(){let h=prev();try{const L=S.L;if(L&&!L.gl&&L.br234)h+=br234Card(L);}catch(e){}return h;};})(vLeague);
+(function(){const st=document.createElement("style");st.textContent=`
+.br234st{display:inline-block;margin:2px 0 10px;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc);font:600 13px var(--fb)}
+:root[data-theme="light"] .br234st{color:#BF4706}
+.br234 h3.br234h{font-size:15px;margin:14px 0 6px}.br234 details summary{cursor:pointer;font-weight:600;margin-top:14px}
+.br234rd{margin:0 0 12px}.br234m{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-top:6px}
+.br234m.mine{border-color:color-mix(in srgb,var(--acc) 60%,transparent)}
+.br234r{display:flex;justify-content:space-between;gap:10px;padding:3px 0;color:var(--muted)}.br234r b{color:var(--ink)}
+.br234r.w{color:var(--ink);font-weight:600}.br234r.l{opacity:.7}.br234r.me span{color:var(--acc)}.br234r em{font-style:normal;font-size:11px;opacity:.8}`;document.head.appendChild(st);})();
+/* /v234 */
+
 /* ===== boot ===== */
 function boot(){Object.keys(AGE).forEach(k=>delete AGE[k]);Object.assign(AGE,JSON.parse(JSON.stringify(AGE0)));S.ageSrc="standard age-curve priors";S.mode="snapshot";S.week=8;S.season=2026;buildSnapshot();buildOpp();S.fmt={type:"dynasty",qb:"sf"};S.leagues=[buildDemo()];selectLeague("demo");}
 setInterval(()=>{if(route()!=="home"||!$("#newsH")||!$("#sheet").hidden||!$("#pal").hidden)return;S.newsI=(S.newsI+1)%NEWS.length;const n=NEWS[S.newsI];const h=$("#newsH");h.classList.remove("fadein");void h.offsetWidth;h.classList.add("fadein");h.textContent=n.h;$("#newsS").textContent=n.src;$("#newsD").textContent=n.d;$("#newsDots").innerHTML=NEWS.map((_,i)=>`<i class="${i===S.newsI?"on":""}"></i>`).join("");},6500);
