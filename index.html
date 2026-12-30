@@ -5779,7 +5779,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>
    result is never undone (finals don't expire; only a newer ESPN reading can change a team's state). */
 const GCLK_URL=()=>`https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?seasontype=2&week=${S.week||1}&dates=${S.season||new Date().getFullYear()}`;
 
-gameState=(function(prev){return function(team){const e=GCLK.m&&GCLK.m[team];if(S.mode==="live"&&e&&e.st==="post")return e;return prev(team);};})(gameState);
+gameState=(function(prev){return function(team){const e=GCLK.m&&GCLK.m[team];if(S.mode==="live"&&e&&e.st==="post"&&(!e.wk||e.wk===+S.week))return e;return prev(team);};})(gameState);
 
 /* ===== v85: game clock from two ESPN views, merged =====
    v84's week-specific scoreboard request may fail; a failed request left the last reading ("in progress") to go stale
@@ -5791,14 +5791,14 @@ function gcParse(j,now){const m={};for(const ev of (j&&j.events)||[]){const c=(e
     const rem=st==="pre"?1:st==="post"?0:half?.5:per>4?.04:Math.max(.03,1-((per-1)*900+(900-Math.min(900,clk)))/3600);
     const lbl=st!=="in"?"":half?"Half":per>4?(endP?"End of OT":"OT "+(s.displayClock||"")):endP?(per===4?"End of regulation":`End of Q${per}`):`Q${per} ${s.displayClock||""}`;
     const cs=c.competitors||[];for(const x of cs){const ab=gcAb(x.team&&x.team.abbreviation);if(!ab)continue;const o=cs.find(y=>y!==x),oab=o&&gcAb(o.team&&o.team.abbreviation);
-      m[ab]={st,rem,lbl,at:now,opp:oab||null,home:x.homeAway==="home",pf:x.score!=null&&x.score!==""?+x.score:null,pa:o&&o.score!=null&&o.score!==""?+o.score:null};}}
+      m[ab]={st,rem,lbl,at:now,wk:+((ev.week&&ev.week.number)||(j.week&&j.week.number))||null,opp:oab||null,home:x.homeAway==="home",pf:x.score!=null&&x.score!==""?+x.score:null,pa:o&&o.score!=null&&o.score!==""?+o.score:null};}}
   return m;}
 loadGameClock=async function(force){if(S.mode!=="live")return;const now=Date.now();if(!force&&now-GCLK.t<40000)return;GCLK.t=now;
   const base="https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard";
   const urls=[base,`${base}?seasontype=2&week=${S.week||1}&dates=${S.season||new Date().getFullYear()}`];
   const rs=await Promise.allSettled(urls.map(u=>fetch(u,{cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject(r.status))));
-  const m=Object.assign({},GCLK.m);let ok=0;
-  for(const r of rs){if(r.status!=="fulfilled")continue;ok++;for(const [k,v] of Object.entries(gcParse(r.value,now))){const o=m[k];if(o&&o.st==="post"&&v.st!=="post")continue;if(o&&o.at===now&&o.st==="post")continue;m[k]=v;}}
+  const m=Object.assign({},GCLK.m);let ok=0;const W235=+S.week||0;for(const k in m)if(m[k]&&m[k].wk&&W235&&m[k].wk!==W235)delete m[k];
+  for(const r of rs){if(r.status!=="fulfilled")continue;ok++;for(const [k,v] of Object.entries(gcParse(r.value,now))){if(v.wk&&W235&&v.wk!==W235)continue;const o=m[k];if(o&&o.st==="post"&&v.st!=="post")continue;if(o&&o.at===now&&o.st==="post")continue;m[k]=v;}}
   GCLK.m=m;GCLK.ok=ok;GCLK.okAt=ok?now:GCLK.okAt;};
 /* ESPN is answering but no longer lists this team's game and it kicked off 3.4+ hours ago: it's over */
 gameState=(function(prev){return function(team){const g=prev(team);try{if(g&&g.est&&g.st==="in"&&GCLK.okAt&&Date.now()-GCLK.okAt<5*60e3&&!(GCLK.m&&GCLK.m[team])){
@@ -10144,6 +10144,11 @@ vLeague=(function(prev){return function(){let h=prev();try{const L=S.L;if(L&&!L.
 .br234r.w{color:var(--ink);font-weight:600}.br234r.l{opacity:.7}.br234r.me span{color:var(--acc)}.br234r em{font-style:normal;font-size:11px;opacity:.8}`;document.head.appendChild(st);})();
 /* /v234 */
 
+/* ===== p235 (2026-12-30, found while testing v234): from Tuesday the app shows next week (v200), but the game clock kept
+   last week's finals (one entry per NFL team, "a final never reverts"), so every starter read "Final · W 20-9 vs SF",
+   0.0 points, 0.0 projected, 50% win chance. Entries now carry ESPN's week (gcParse wk); other weeks are dropped before
+   and during the merge and the v84 "known final" shortcut checks the week. ===== */
+/* /p235 */
 /* ===== boot ===== */
 function boot(){Object.keys(AGE).forEach(k=>delete AGE[k]);Object.assign(AGE,JSON.parse(JSON.stringify(AGE0)));S.ageSrc="standard age-curve priors";S.mode="snapshot";S.week=8;S.season=2026;buildSnapshot();buildOpp();S.fmt={type:"dynasty",qb:"sf"};S.leagues=[buildDemo()];selectLeague("demo");}
 setInterval(()=>{if(route()!=="home"||!$("#newsH")||!$("#sheet").hidden||!$("#pal").hidden)return;S.newsI=(S.newsI+1)%NEWS.length;const n=NEWS[S.newsI];const h=$("#newsH");h.classList.remove("fadein");void h.offsetWidth;h.classList.add("fadein");h.textContent=n.h;$("#newsS").textContent=n.src;$("#newsD").textContent=n.d;$("#newsDots").innerHTML=NEWS.map((_,i)=>`<i class="${i===S.newsI?"on":""}"></i>`).join("");},6500);
