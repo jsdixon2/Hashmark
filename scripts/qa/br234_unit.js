@@ -43,5 +43,13 @@ async function run(name,set,week,bw,lb,pts){DATA={winners_bracket:bw,losers_brac
  DATA['matchups/17']=[{roster_id:5,matchup_id:null},{roster_id:6,matchup_id:null}];
  let r=await sjW('A/league/X/matchups/17');ok(r[0].matchup_id===903||r[0].matchup_id!=null,'patched '+JSON.stringify(r));
  DATA['matchups/17']=[{roster_id:5,matchup_id:2},{roster_id:6,matchup_id:null}];r=await sjW('A/league/X/matchups/17');ok(r[0].matchup_id===2&&r[1].matchup_id==null,'no override when Sleeper has ids');
+ // finish places
+ {const mk=(B,me,N)=>({br234:B,size:N,teams:[{id:me,mine:1}]});
+  let B=await run('F1',{playoff_week_start:15,playoff_round_type:0,playoff_type:1,playoff_teams:6},17,[{r:1,m:1,t1:3,t2:4},{r:2,m:5,p:5,t1:9,t2:6}],[{r:1,m:1,t1:4,t2:8},{r:2,m:4,p:3,t1:8,t2:3}],{15:{3:1,4:2,8:80},16:{9:90,6:100,3:110,8:70}});
+  ok(br234Finish(mk(B,9,12))===6,'lost 5th place game -> 6th, got '+br234Finish(mk(B,9,12)));ok(br234Finish(mk(B,6,12))===5,'won 5th place game -> 5th');
+  ok(br234Finish(mk(B,8,12))===10,'consolation p3 lost -> 6+3+1=10th, got '+br234Finish(mk(B,8,12)));ok(br234Finish(mk(B,3,12))===9,'consolation p3 won -> 9th');
+  B=await run('F2',{playoff_week_start:15,playoff_round_type:0,playoff_type:0,playoff_teams:6},17,[{r:1,m:1,t1:3,t2:4}],[{r:2,m:3,p:1,t1:5,t2:10},{r:2,m:4,p:3,t1:7,t2:6}],{15:{3:1,4:2},16:{5:98.96,10:59.4,7:113.2,6:99}});
+  ok(br234Finish(mk(B,10,10))===10,'toilet final lower scorer -> last (10th), got '+br234Finish(mk(B,10,10)));ok(br234Finish(mk(B,5,10))===9,'toilet final higher scorer -> 9th');
+  ok(br234Finish(mk(B,6,10))===8,'toilet p3 lower -> 8th, got '+br234Finish(mk(B,6,10)));ok(br234Finish(mk(B,7,10))===7,'toilet p3 higher -> 7th');}
  console.log(fail.length?'FAIL\n'+fail.join('\n'):'ALL PASS');
 })();

@@ -10105,7 +10105,7 @@ async function br234Load(l,week){const s=l.settings||{},ps=+s.playoff_week_start
   try{const id=l.league_id,[wb,lb]=await Promise.all(["winners_bracket","losers_bracket"].map(b=>sj(`${API}/league/${id}/${b}`).catch(()=>[])));
     if(!(wb||[]).length)return;const R=Math.max(...wb.map(b=>b.r||1));
     const B={id,ps,rt:+s.playoff_round_type||0,R,pt:+s.playoff_type||0,pteams:+s.playoff_teams||6,cur:week,pts:{},wk:{},W:[],L:[]};
-    const last=br234Weeks(B,R).slice(-1)[0];const wks=[];for(let w=ps;w<=Math.min(week,last);w++)wks.push(w);
+    const last=Math.max(...[...wb,...(lb||[])].map(b=>br234Weeks(B,b.r||1).slice(-1)[0]));const wks=[];for(let w=ps;w<=Math.min(week,last);w++)wks.push(w);
     const mus=await Promise.all(wks.map(w=>sj(`${API}/league/${id}/matchups/${w}`).catch(()=>[])));
     wks.forEach((w,i)=>{const m={};for(const x of mus[i]||[])m[x.roster_id]=x.points||0;B.pts[w]=m;});
     const settle=(arr,side)=>{const out=[],by={};for(const b of [...(arr||[])].sort((a,c)=>(a.r-c.r)||(a.m-c.m))){
@@ -10135,6 +10135,11 @@ function br234Card(L){const B=L&&L.br234;if(!B)return "";const nm=id=>{const t=L
     return `<h3 class="br234h">${title}</h3>`+rs.map(r=>{const xs=arr.filter(x=>x.r===r),wk=xs[0].weeks;
       return `<div class="br234rd"><div class="meta">Week ${wk.join("–")}${wk.includes(B.cur)?" · this week":""}</div>`+xs.map(x=>`<div class="br234m${(x.t1===me||x.t2===me)?" mine":""}"><div class="meta">${esc(br234Lab(B,x))}</div>${row(x,x.t1,x.s1)}${row(x,x.t2,x.s2)}</div>`).join("")+`</div>`;}).join("");};
   return `<section class="pan mt br234"><h2>Playoff bracket</h2>${sec(B.W,"Playoffs")}${B.L.length?`${B.pt===0?"":""}<details${(B.L.some(x=>x.t1===me||x.t2===me)&&!B.W.some(x=>x.weeks.includes(B.cur)&&(x.t1===me||x.t2===me)))?" open":""}><summary>${B.pt===0?"Toilet bowl":"Consolation bracket"}</summary>${B.pt===0?'<p class="meta">In the toilet bowl the team that loses each game moves on. The loser of the final finishes last.</p>':""}${sec(B.L,B.pt===0?"Toilet bowl":"Consolation")}</details>`:""}</section>`;}
+/* final place once my last placement game is settled: winners p / p+1, consolation playoff_teams+p (+1), toilet bowl
+   from the bottom (its "winner" finishes lower) */
+function br234Finish(L){const B=L&&L.br234,me=L&&(L.teams.find(t=>t.mine)||{}).id;if(!B||me==null)return null;const N=L.size||L.teams.length;
+  const xs=[...B.W,...B.L].filter(x=>x.p&&x.done&&(x.t1===me||x.t2===me));if(!xs.length)return null;const x=xs.sort((a,b)=>b.r-a.r)[0],won=x.w===me;
+  if(x.side==="W")return won?x.p:x.p+1;if(B.pt===0)return N-(x.p-1)-(won?0:1);return B.pteams+(won?x.p:x.p+1);}
 function br234Carry(L,a,b){const B=L&&L.br234;if(!B||a==null||b==null)return null;const x=[...B.W,...B.L].find(x=>x.weeks.includes(B.cur)&&x.weeks[0]<B.cur&&((x.t1===a&&x.t2===b)||(x.t1===b&&x.t2===a)));
   if(!x)return null;const pw=x.weeks.filter(w=>w<B.cur),pa=pw.reduce((s,w)=>s+((B.pts[w]||{})[a]||0),0),pb=pw.reduce((s,w)=>s+((B.pts[w]||{})[b]||0),0);return {x,pa,pb,lead:pa-pb,pw};}
 myMatchup=(function(prev){return function(L){const M=prev(L);try{if(!M||!L||!L.br234)return M;const c=br234Carry(L,M.A.t.id,M.B.t.id);if(!c)return M;
@@ -10146,7 +10151,8 @@ myMatchup=(function(prev){return function(L){const M=prev(L);try{if(!M||!L||!L.b
 vMatchup=(function(prev){return function(li){let h=prev(li);try{const L=S.leagues[li];if(!L||L.gl||!L.br234)return h;const x=br234Mine(L);
   if(x){let extra="";const me=L.teams.find(t=>t.mine),op=me&&L.teams.find(t=>t.id===(x.t1===me.id?x.t2:x.t1));const c=me&&op&&br234Carry(L,me.id,op.id);
     if(c){const n=x.weeks.indexOf(L.br234.cur)+1,ld=c.lead;extra=` · week ${n} of ${x.weeks.length} · ${Math.abs(ld)<.05?"tied":(ld>0?"you lead by ":"you trail by ")+f1(Math.abs(ld))} after Week ${c.pw.join("–")}`;}
-    h=`<div class="br234st">${esc(br234Lab(L.br234,x))} · Week ${x.weeks.join("–")}${esc(extra)}</div>`+(c?`<p class="meta br234c">Two-week round: the combined score decides it. Win chances include the ${f1(c.pa)}–${f1(c.pb)} from Week ${c.pw.join("–")}.</p>`:"")+h;}h+=br234Card(L);}catch(e){}return h;};})(vMatchup);
+    h=`<div class="br234st">${esc(br234Lab(L.br234,x))} · Week ${x.weeks.join("–")}${esc(extra)}</div>`+(c?`<p class="meta br234c">Two-week round: the combined score decides it. Win chances include the ${f1(c.pa)}–${f1(c.pb)} from Week ${c.pw.join("–")}.</p>`:"")+h;}else{const f=br234Finish(L);if(f)h=`<div class="br234st">Season over · you finished ${ordn(f)}</div>`+h;}
+  h+=br234Card(L);}catch(e){}return h;};})(vMatchup);
 vLeague=(function(prev){return function(){let h=prev();try{const L=S.L;if(L&&!L.gl&&L.br234)h+=br234Card(L);}catch(e){}return h;};})(vLeague);
 (function(){const st=document.createElement("style");st.textContent=`
 .br234st{display:inline-block;margin:2px 0 10px;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc);font:600 13px var(--fb)}
