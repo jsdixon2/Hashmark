@@ -6,7 +6,7 @@ Newest session at the top.
 
 ---
 
-## 2026-12-30 (day) - v237: playoff + season awards, "Last week" follows the bracket (branch awards237, NOT merged; waiting for owner)
+## 2026-12-30 (day) - v237: playoff + season awards, "Last week" follows the bracket (merged 2026-12-30, owner approved)
 - Owner: Huddle awards stopped once the playoffs started. Cause: awWeek ends at the last regular week and "Last week" reads
   regular-season scores only, so both froze on Week 14.
 - Playoff week (BR234 bracket): awards come from that week's real bracket games: League Champion / One Game Short, Ticket Punched,

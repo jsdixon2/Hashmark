@@ -1462,7 +1462,7 @@ Data files in `data/` and backtest archives in `bt/` are rebuilt by GitHub Actio
 - v236 (owner 2026-12-30): charts = cxFig/cxBars/cxLine (.build/v236.js): every chart needs a title
   with units, sub line, readout; colours --cx1/--cx2. Small tables open in pop236, not a stacked sheet. Sheet drag: one
   touchmove handler (#psheet.drag236). College season explorer cfb236. QA scripts/qa/v236_test.js.
-- v237 (owner 2026-12-30, branch awards237 until merged): awData returns {po,stage,team,player,szn} for a finished playoff week
+- v237 (owner 2026-12-30): awData returns {po,stage,team,player,szn} for a finished playoff week
   (po237Data from BR234; po237Paths tells title games from placement games) or a guillotine league (gl237Data); pvLines
   follows the bracket. awCardFull is now `let`. QA scripts/qa/v237_test.js, diag_aw237.js. The Wire still uses awWeek.
 - v229 (x55b, owner approved 2026-12-27): live player/team projections use LV229 lead/trail slopes; win chances keep v123
