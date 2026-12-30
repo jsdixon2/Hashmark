@@ -204,7 +204,7 @@ def main():
             rows.append({"D": D, "id": aid, "n": p["n"], "pos": p["pos"], "score": p["score"], "pct": p["pct"], "m": p["m"], "bo": p["bo"], "cls": p["cls"],
                          "conf": p["conf"], "p5": p["conf"] in P5, "fbs": p["conf"] in FBS, "wt": p["wt"], "ht": p["ht"], "nseas": len(p["seasons"]),
                          "drafted": bool(d), "rd": int(d["round"]) if d else None, "pick": int(d["pick"]) if d else None, "age": f(d["age"]) if d else None,
-                         "forty": f(cb.get("forty")), "cwt": f(cb.get("wt")), "nfl": bool(gsis), "o3": win(3), "o4": win(4) if D <= 2022 else None,
+                         "forty": f(cb.get("forty")), "cwt": f(cb.get("wt")), "gsis": gsis, "first_school": (p["seasons"][0].get("team")), "nfl": bool(gsis), "o3": win(3), "o4": win(4) if D <= 2022 else None,
                          "pool_rank": None})
         # class-internal rank by the shipped score x positional value: the app's projected pick rule
         PV = {"QB": 1.0, "WR": .96, "RB": .86, "TE": .82}

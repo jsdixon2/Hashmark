@@ -2895,7 +2895,7 @@ function advPanel(id){const p=PL[id],a=advOf(p);if(!p||!a)return "";const M=ADVM
 vPlayer=(function(prev){return function(id){const h=prev(id),panel=advPanel(id);if(!panel)return h;const i=h.indexOf('<section class="pan mt"><div class="row sp"><h2>News</h2>');return i>=0?h.slice(0,i)+panel+h.slice(i):h+panel;};})(vPlayer);
 /* ===== v22: Devy Lab — college scouting from free play-level data ===== */
 let CFB=null,CFBst="idle";
-async function loadCfb(){if(CFBst!=="idle")return;CFBst="loading";try{const r=await fetch("data/cfb.json",{cache:"no-cache"});if(r.ok){CFB=await r.json();CFBst="ready";CFBP=null;}else CFBst="error";}catch(e){CFBst="error";}const rt=route();if(rt==="devy"||rt.startsWith("cfb-")||rt==="prep"||rt.startsWith("player-"))render();}
+async function loadCfb(){if(CFBst!=="idle")return;CFBst="loading";try{const r=await fetch("data/cfb.json",{cache:"no-cache"});if(r.ok){CFB=await r.json();try{prep239();}catch(e){console.error(e);}CFBst="ready";CFBP=null;}else CFBst="error";}catch(e){CFBst="error";}const rt=route();if(rt==="devy"||rt.startsWith("cfb-")||rt==="prep"||rt.startsWith("player-"))render();}
 const CLS=c=>c==null?"":["","Fr","So","Jr","Sr","5th"][Math.min(5,Math.round(c))]||"";
 const ftin=h=>h?`${Math.floor(h/12)}'${Math.round(h%12)}"`:"";
 let CFBP=null;
@@ -2920,7 +2920,7 @@ function vDevyLab(){if(!CFB){loadCfb();return `<div class="topline"><div class="
   ${risers.length&&tab!=="drafted"?`<section class="pan mt"><div class="row sp"><h2>Risers</h2><span class="tag">vs last season</span></div><div class="chips mt">${risers.map(p=>`<button class="chip" data-go="cfb-${p.id}">${esc(p.pos)} ${esc(p.n)} <span class="up">+${Math.round(p.trend*100)}%</span></button>`).join("")}</div></section>`:""}
   ${pn.length?`<section class="pan mt"><h2>Prospect news</h2>${pn.map(it=>nItem(it,0)).join("")}</section>`:""}
   <section class="pan mt">${xs.slice(0,150).map(row).join("")||`<p class="sub">No prospects match.</p>`}</section>
-  <p class="sub mt">Scores rank production within each position: market share, efficiency, explosive plays and how early a player broke out, adjusted for conference and size. Dynasty rookie rank orders each draft class by that score, weighted by position for your league (QBs up in Superflex, TEs down). NFL draft projections are paused until expert mock drafts are out.${CFB.recruiting?" Recruiting ratings from CollegeFootballData.":""} Data: cfbfastR-data (CollegeFootballData), nflverse draft and combine results. Updated ${esc((CFB.asof||"").slice(0,10))}.</p>`;}
+  <p class="sub mt">Devy score (0–100) stands for one thing: the chance a prospect has a top-24 RB/WR or top-12 QB/TE season in his first 3 NFL years. A 40% chance scores 83, 10% scores 63 and 2% scores 46. The chance comes from production share and efficiency, breakout age, conference, size, recruiting rating, usage and value per play. Dynasty rookie rank weighs that chance by position for your league. Tested on the 2016–23 draft classes, each graded without being seen: the top 12 held 44 future starters in 96 spots, against 31 for our old score. It still misses often, most of all on players 2 or more years from the draft. NFL draft projections are paused until expert mock drafts are out.${CFB.recruiting?" Recruiting ratings from CollegeFootballData.":""} Data: cfbfastR-data (CollegeFootballData), nflverse draft and combine results. Updated ${esc((CFB.asof||"").slice(0,10))}.</p>`;}
 const pos_=x=>typeof pos==="function"?pos(x):`<span class="tag">${x}</span>`;
 function vCollege(id){if(!CFB){loadCfb();return `<section class="pan"><p class="sub">Loading college data…</p></section>`;}const p=CFB.p[id];if(!p)return `<div class="empty">That prospect isn’t in the college file.</div>`;
   const L=p.seasons,M=p.m||{},ks={WR:[["dom","Dominator rating",pc],["yptpa","Yards per team pass att",f1],["ts","Target share",pc],["ypr","Yards per catch",f1],["x20","20+ yd catches / game",f1]],
@@ -4048,15 +4048,14 @@ function wrStance(L){const mi=mineIdx(L);let ts={st:"balanced",po:.5,rank:mi+1,n
 const STN={load:"Load up",balanced:"Balanced",rebuild:"Rebuild"};
 function wrPool(L,stance){const ny=+S.season+1,out=[],keeper=L.type===1;
   if(CFB){const ps=Object.entries(CFB.p).filter(([,p])=>!p.drafted&&p.dclass===ny&&["QB","RB","WR","TE"].includes(p.pos)).sort((a,b)=>dv225Cmp(a[1],b[1])).slice(0,72);
-    const PV=S.fmt.qb==="sf"?{QB:1.05,RB:1,WR:1,TE:.8}:{QB:.7,RB:1,WR:1,TE:.8};
-    const ranked=ps.map(([id,p])=>({id,p,s:(p.score||50)*PV[p.pos]})).sort((a,b)=>b.s-a.s);
-    ranked.forEach((x,i)=>out.push({id:"c:"+x.id,k:"rook",name:x.p.n,pos:x.p.pos,sub:`${x.p.school}${dv225(x.p)?` · ${x.p.pos}${dv225(x.p).pos} in the class`:""}`,go:"cfb-"+x.id,v:rv(i+1),age:21,young:true}));}
+    const ranked=ps.map(([id,p])=>({id,p}));/* v239: ps is already in dv225Cmp order */
+    ranked.forEach((x,i)=>out.push({id:"c:"+x.id,k:"rook",name:x.p.n,pos:x.p.pos,sub:`${dv225(x.p)?`${x.p.pos}${dv225(x.p).pos} · `:""}${x.p.school}`,go:"cfb-"+x.id,v:rv(i+1),age:21,young:true}));}
   let keepN=0;if(keeper){keepN=+(L.lset&&L.lset.max_keepers)||3;
     L.teams.forEach((t,ti)=>{const ps=t.players.map(id=>PL[id]).filter(p=>p&&POSI.hasOwnProperty(p.pos)).sort((a,b)=>b.val-a.val);ps.slice(keepN).filter(p=>p.val>=400&&!lostSeason(p)).forEach(p=>out.push({id:p.id,k:"drop",name:p.name,pos:p.pos,sub:`${p.team} · likely not kept by ${t.mine?"you":t.name}`,go:"player-"+p.id,v:p.val,age:p.age,ros:rosPPG(p)}));});
     freeAgents().filter(p=>p.val>=700).forEach(p=>out.push({id:p.id,k:"fa",name:p.name,pos:p.pos,sub:`${p.team} · free agent`,go:"player-"+p.id,v:p.val,age:p.age,ros:rosPPG(p)}));}
-  const C=leagueCtx(L),me=C[mineIdx(L)],need=new Set(Object.entries(me.nd||{}).filter(([,d])=>d<-.5).map(([p])=>p));
+  const need=new Set(need239(L,mineIdx(L)).filter(isNeed239).map(x=>x.pos));/* v239 */
   for(const x of out){let m=1;if(stance==="rebuild"){if(x.k==="rook"||(x.age||30)<=24)m*=1.15;else if((x.age||26)>=28)m*=.78;}else if(stance==="load"){if(x.k==="rook")m*=.85;else m*=1+Math.min(.25,(x.ros||0)/60);if((x.age||26)>=29)m*=.95;}
-    if(need.has(x.pos))m*=1.06;x.need=need.has(x.pos);x.bv=x.v*m;}
+    x.need=need.has(x.pos);x.bv=x.v*m;}
   out.sort((a,b)=>b.bv-a.bv);out.forEach((x,i)=>x.cr=i+1);const top=out[0]?out[0].bv:1;out.forEach(x=>{const r=x.bv/top;x.dt=r>=.8?1:r>=.6?2:r>=.42?3:r>=.28?4:5;});
   return {list:out,keepN,need};}
 function wrBoard(L,pool){const o=wrLoad(L),by=new Map(pool.list.map(x=>[x.id,x]));const off=new Set(o.off||[]);let order=(o.order||[]).filter(id=>by.has(id));
@@ -4080,8 +4079,8 @@ function vWarRoom(){const Ls=wrLeagues();if(!Ls.length)return `<section class="p
   let cap="";try{const pk=picksOf(L,mi);if(pk){const tot=ti=>{const q=picksOf(L,ti);return q?q.own.reduce((s,x)=>s+pickVal(L,x.y,x.r,(L.teams.find(t=>t.name===x.from)||L.teams[ti]).id),0):0;};const all=L.teams.map((_,ti)=>tot(ti)),mine=all[mi],rk=all.slice().sort((a,b)=>b-a).indexOf(mine)+1;
     cap=`<section class="pan mt"><div class="row sp"><h2>Draft capital</h2><span class="tag">#${rk} of ${N} ${info("mv")}</span></div><div class="capg mt">${pk.yrs.map(y=>`<div><span class="eyebrow">${y}</span>${pk.own.filter(x=>x.y===y).sort((a,b)=>a.r-b.r).map(x=>{const sl=y===ny?slots.find(s=>s.r===x.r&&(s.from||null)===(x.from||null)):null;return `<span class="pk${x.r==1?" r1":""}">${sl?slotLbl(x.r,sl.s):"R"+x.r}${x.from?"*":""}</span>`;}).join("")||'<span class="sub">none</span>'}</div>`).join("")}</div><p class="sub mt">${f0(Math.round(mine))} in pick value. ${ny} slots are projected from current lineup strength (weakest team picks first); * acquired by trade.</p></section>`;}}catch(e){}
   // plan
-  const taken=new Set();const plan=slots.map(s=>{const av=B.rows.filter(x=>!taken.has(x.id)&&x.cr>=s.o-1).slice(0,3);const t=av[0];if(t)taken.add(t.id);return {s,av,t};});
-  const planH=plan.length?plan.map(({s,av,t})=>`<div class="wrp"><div class="wrpk"><b>${slotLbl(s.r,s.s)}</b><span class="sub">#${s.o} overall</span></div><div style="min-width:0">${t?`<div>Target <b data-go="${t.go}">${esc(t.name)}</b> <span class="sub">${t.pos} · Tier ${t.t}${t.need?" · fills a need":""}</span></div><div class="sub ell">Also likely there: ${av.slice(1).map(x=>esc(x.name)).join(", ")||"–"}</div>`:`<div class="sub">Board is thin here; add players or trade the pick.</div>`}</div></div>`).join(""):`<p class="sub">You don’t own a ${ny} pick. ${SN.cur==="rebuild"?"A rebuild usually wants picks; see Trade partners.":""}</p>`;
+  const plan=plan239(L,mi,B,slots);/* v239 */
+  const planH=plan.length?plan.map(({s,av,t,why,need:nd239})=>`<div class="wrp"><div class="wrpk"><b>${slotLbl(s.r,s.s)}</b><span class="sub">#${s.o} overall</span></div><div style="min-width:0">${t?`<div>Target <b data-go="${t.go}">${esc(t.name)}</b> <span class="sub">${t.pos} · Tier ${t.t}${nd239?" · fills a need":""}</span></div>${why?`<div class="sub">${esc(why)}</div>`:""}<div class="sub ell">Also likely there: ${av.slice(1).map(x=>esc(x.name)).join(", ")||"–"}</div>`:`<div class="sub">Board is thin here; add players or trade the pick.</div>`}</div></div>`).join(""):`<p class="sub">You don’t own a ${ny} pick. ${SN.cur==="rebuild"?"A rebuild usually wants picks; see Trade partners.":""}</p>`;
   // trade up/down
   const pickName=o=>{const r=Math.ceil(o/N),s=o-(r-1)*N;return slotLbl(r,s);};const costAs=v=>{let o=1;while(o<N*6&&rv(o)>v)o++;return o;};
   const tr=[],used=new Set(),usedPk=new Set(),dest=new Set();for(const {s,t} of plan){if(!t||usedPk.has(s))continue;
@@ -4095,11 +4094,11 @@ function vWarRoom(){const Ls=wrLeagues();if(!Ls.length)return `<section class="p
   const wy216=new Set();/* p216: the same reason once, not under every pick */const trH=tr.length?tr.slice(0,5).map(x=>{const rep=wy216.has(x.why);wy216.add(x.why);return [x,rep];}).map(([x,rep])=>`<div class="wrt"><span class="pill wr-${x.k}">${x.tag}</span><div style="min-width:0"><div class="wrth1"><b>${x.h}</b>${x.who?` · <span data-go="${x.who.go}" class="wrlink">${esc(x.who.name)}</span> <span class="sub">${x.who.pos}, T${x.who.t}</span>`:""}</div>${rep?"":`<div class="sub">${esc(x.why)}</div>`}<div class="wrnum">${x.num}</div></div></div>`).join("")+`<button class="btn ghost sm mt" data-go="trade-finder" data-fdt0="picks">Find pick trades</button>`:`<p class="sub">No clear trade-up or trade-down spots on your board.</p>`;
   // board
   const pf=S.wrPos||"ALL";const rows=B.rows.filter(x=>pf==="ALL"||x.pos===pf);
-  const brow=x=>`<div class="wrr${x.star?" star":""}" data-wid="${esc(x.id)}"><span class="wrn num">${x.br}</span><button class="wtier t${x.t}" data-wtier="${esc(x.id)}" aria-label="Change tier">T${x.t}</button><div class="wrm" data-go="${x.go}" role="link">${pos(x.pos)}<span class="tsn"><b class="ell">${esc(x.name)}</b><span class="sub ell">${x.need?'<span class="ndot">need</span> ':""}${esc(x.sub)}</span></span></div><span class="wrv num">${f0(x.v)}</span><span class="wra"><button data-wmv="${esc(x.id)}:-1" aria-label="Move up">▲</button><button data-wmv="${esc(x.id)}:1" aria-label="Move down">▼</button><button data-wstar="${esc(x.id)}" aria-label="Star">${x.star?"★":"☆"}</button><button data-woff="${esc(x.id)}" aria-label="Remove from board">✕</button></span></div>`;
+  const brow=x=>`<div class="wrr${x.star?" star":""}" data-wid="${esc(x.id)}"><span class="wrn num">${x.br}</span><button class="wtier t${x.t}" data-wtier="${esc(x.id)}" aria-label="Change tier">T${x.t}</button><div class="wrm" data-go="${x.go}" role="link">${pos(x.pos)}<span class="tsn"><span class="wrnm"><b class="ell">${esc(x.name)}</b>${x.need?'<span class="ndot">need</span>':""}</span><span class="sub ell">${esc(x.sub)}</span></span></div><span class="wrv num">${f0(x.v)}</span><span class="wra"><button data-wmv="${esc(x.id)}:-1" aria-label="Move up">▲</button><button data-wmv="${esc(x.id)}:1" aria-label="Move down">▼</button><button data-wstar="${esc(x.id)}" aria-label="Star">${x.star?"★":"☆"}</button><button data-woff="${esc(x.id)}" aria-label="Remove from board">✕</button></span></div>`;
   let tierHead=0;const boardH=rows.slice(0,120).map(x=>{const h=x.t!==tierHead?`<div class="wrth">Tier ${x.t}</div>`:"";tierHead=x.t;return h+brow(x);}).join("");
   const kpH=keeper?(()=>{const t=L.teams[mi],ps=t.players.map(id=>PL[id]).filter(p=>p&&POSI.hasOwnProperty(p.pos)).sort((a,b)=>b.val-a.val);const k=pool.keepN;return `<section class="pan mt"><div class="row sp"><h2>Keeper decisions</h2><span class="tag">${k} keepers</span></div>${ps.slice(0,k+3).map((p,i)=>`<div class="lrow" data-go="player-${p.id}" role="link"><span>${i<k?'<span class="tt buy">Keep</span>':i<k+1?'<span class="tt">Bubble</span>':'<span class="tt sell">Release</span>'} ${pos(p.pos)} <b>${esc(p.name)}</b></span><span class="num">${f0(p.val)}</span></div>`).join("")}<p class="sub mt">Hashmark assumes every team keeps its top ${k} by keeper value; everyone else lands in the draft pool below.</p></section>`;})():"";
   return `${sel}${stance}${cap}${kpH}
-  <section class="pan mt"><div class="row sp"><h2>Draft plan</h2><span class="tag">${ny}</span></div>${planH}<p class="sub mt">Assumes other teams draft by Hashmark’s consensus ranks; targets come from your board.</p></section>
+  <section class="pan mt"><div class="row sp"><h2>Draft plan</h2><span class="tag">${ny}</span></div>${needH239(L,mi)}${planH}<p class="sub mt">Assumes other teams draft in Hashmark’s order. A position you need moves up only when that player is worth nearly as much as the best one left: within 5% in round 1, 15% later. On the 2016–23 draft classes that cost no measurable value.</p></section>
   <section class="pan mt"><h2>Trade up or down</h2>${trH}</section>
   <section class="pan mt wrbp"><div class="row sp"><h2>Big board</h2><span class="tag">${keeper?"Rookies + likely free agents":"Rookie class"}</span></div>
    <div class="seg sm mt">${["ALL","QB","RB","WR","TE"].map(x=>`<button data-wrpos="${x}" class="${pf===x?"on":""}">${x==="ALL"?"All":x}</button>`).join("")}</div>
@@ -5533,7 +5532,7 @@ const CONDENSE=[
   {re:/^Tested on 2024–25 seasons it never saw/,t:"How the track record works"},
   {re:/^Hashmark logs its buy, sell and waiver calls/,t:"How the track record works",short:()=>"Checked here once games are played."},
   {re:/^Breakout candidates first/,t:"How targets are picked"},
-  {re:/^Scores rank production within each position/,t:"How devy scores work"},
+  {re:/^Devy score \(0–100\) stands for/,t:"How devy scores work"},
   {re:/^BUY only appears on other teams/,t:"Buy and sell tags"},
   {re:/^Blends point differential/,t:"How power ranks work"}];
 const cxKey=t=>"cx_"+t.toLowerCase().replace(/[^a-z]+/g,"_");
@@ -7302,7 +7301,7 @@ function dvOdds(p){try{if(!p||!CFB||!DV124_IDEAL[p.pos]||p.score==null)return nu
   const bc=p.bo?Math.max(1,cn-(yr-p.bo.y)):null,bo=!p.bo?0:bc<=1?1:bc===2?.8:bc===3?.55:.3;
   const p5=DV124_P5.has(p.conf),fbs=DV124_FBS.has(p.conf),cm=p5?1:fbs?.9:.8,wt=p.wt,I=DV124_IDEAL[pos];
   const wm=pos!=="QB"&&wt?1-Math.min(.08,Math.abs(wt-I)/400):1,W=pos==="WR"||pos==="TE"?.8:.85;
-  const x={prod:(p.score/100/cm/wm-(1-W)*bo)/W,bo,yrs,p5:p5?1:0,g5:fbs&&!p5?1:0,wtd:Math.abs((wt||I)-I)/25};
+  const x={prod:((p.prod!=null?p.prod:p.score)/100/cm/wm-(1-W)*bo)/W,bo,yrs,p5:p5?1:0,g5:fbs&&!p5?1:0,wtd:Math.abs((wt||I)-I)/25};
   let M=DVM124.pw;if(p.drafted&&p.drafted.p){M=DVM124.cap;x.lpick=Math.log(p.drafted.p);}
   else if(DVM124.pwr){const rt=p.rec&&+p.rec.rating;M=DVM124.pwr;x.rec=rt>0?rt:0;x.unrated=rt>0?0:1;}
   let z=M.b[pos];for(const k in M.w)z+=M.w[k]*x[k];return 1/(1+Math.exp(-z));}catch(e){return null;}}
@@ -7936,7 +7935,7 @@ dvOdds=(function(prev){return function(p){try{
   const p5=DV124_P5.has(p.conf),fbs=DV124_FBS.has(p.conf),cm=p5?1:fbs?.9:.8,wt=p.wt,I=DV124_IDEAL[pos];
   const wm=pos!=="QB"&&wt?1-Math.min(.08,Math.abs(wt-I)/400):1,W=pos==="WR"||pos==="TE"?.8:.85;
   const rt=p.rec&&+p.rec.rating,u=dv153Use(p);
-  const x={prod:(p.score/100/cm/wm-(1-W)*bo)/W,bo,yrs,p5:p5?1:0,g5:fbs&&!p5?1:0,wtd:Math.abs((wt||I)-I)/25,rec:rt>0?rt:0,unrated:rt>0?0:1,
+  const x={prod:((p.prod!=null?p.prod:p.score)/100/cm/wm-(1-W)*bo)/W,bo,yrs,p5:p5?1:0,g5:fbs&&!p5?1:0,wtd:Math.abs((wt||I)-I)/25,rec:rt>0?rt:0,unrated:rt>0?0:1,
     u_uo:u?u.uo:0,u_pa:u?u.pa:0,u_pt:u?u.pt:0,u_none:u?0:1};
   const M=DVM124.pwu;let z=M.b[pos];for(const k in M.w)z+=M.w[k]*x[k];return 1/(1+Math.exp(-z));}catch(e){return prev(p);}};})(dvOdds);
 vDevyLab=(function(prev){return function(){let h=prev();if(!h)return h;
@@ -10584,6 +10583,47 @@ wireStories=(function(prev){const H2H=/^(Upset|Blowout|Photo finish|Week in revi
     try{if(L.gl||x.gl){const n=gl238Weeks(x.weeks);if(n<1)return prev();const k=[x.id,n,S.week].join("|");WX238={id:x.id,w:n};try{const C=wxCtx();const g=wx238Gl(C,L);return g[0]&&g[0].when==="Final"?g:[...prev().filter(s=>!H2H.test(s.tag)),...g].sort((a,b)=>b.pr-a.pr);}finally{WX238=null;}}
       const B=L.br234,w=B&&po237Week(B,x);if(!w)return prev();const key=[x.id,w,S.week,GEN196,Math.floor(Date.now()/6e4)].join("|"),c=x._w238;if(c&&c.key===key&&c.g===G&&c.B===B)return c.v;WX238={id:x.id,w};try{const C=wxCtx(),v=[...prev().filter(s=>!H2H.test(s.tag)),...wx238Stories(C,B,w)].sort((a,b)=>b.pr-a.pr);x._w238={key,g:G,B,v};return v;}finally{WX238=null;}}catch(e){console.error(e);WX238=null;return prev();}};})(wireStories);
 /* /v238 */
+/* ===== v239 (owner 2026-12-30: "are devy scores accurate?" / "no RBs in my draft plan"): x60 (backtest/x60_*.py, draft classes 2016-23, each
+   graded by a model that never saw it). Old score x position weight: 31 fantasy starters in 96 top-12 spots, 45% of the best possible
+   rookie value, 3.1 RBs per top 12 (real rookie drafts 4.8). Starter odds x fitted position weight: 44 of 96 and 69%.
+   - prep239: p.prod = the old production score (still an input of dvOdds), p.score = 100 x odds^.2 (display scale only).
+   - dv225Key = starter odds x weight (SF QB 1.3 RB 1.4 WR 1 TE .8; 1QB QB .7 RB 1.2 WR 1 TE .8).
+   - need239: long-term value of the players who would fill the lineup spots at each position vs the league average (dynasty: whole
+     roster, keeper: likely keepers). The old "need" was this season's rest-of-season points, times a 6% bump worth less than one spot.
+   - plan239: takes a needed position only when that player is worth at least 95% of the best one left in round 1, 85% later (x60_elite:
+     no measurable loss in real rookie value; 90% in round 1 already cost ~100 a pick). ===== */
+const PW239={sf:{QB:1.3,RB:1.4,WR:1,TE:.8},q1:{QB:.7,RB:1.2,WR:1,TE:.8}};
+function prep239(){if(!CFB||CFB._p239)return;CFB._p239=1;
+  for(const p of Object.values(CFB.p)){if(p.score==null)continue;if(p.prod==null)p.prod=p.score;const o=dvOdds(p);if(o!=null&&isFinite(o)){p.o239=o;}}
+  for(const p of Object.values(CFB.p))if(p.o239!=null)p.score=Math.max(1,Math.round(100*Math.pow(p.o239,.2)));
+  DV225.c=null;}
+dv225Key=function(p){const w=(dv225SF()?PW239.sf:PW239.q1)[p.pos]||.8;return (p.o239!=null?p.o239:Math.pow((p.score||0)/100,5))*w;};
+function n239(L){const s=L.slots||[],c=x=>s.filter(y=>y===x).length,fx=s.filter(y=>/FLEX/.test(y)&&y!=="SUPER_FLEX"&&y!=="IDP_FLEX").length;
+  return {QB:c("QB")+c("SUPER_FLEX"),RB:c("RB")+Math.ceil(fx/2),WR:c("WR")+Math.ceil(fx/2),TE:c("TE")};}
+function need239(L,mi,add){const n=n239(L),keep=L.type===1?(+(L.lset&&L.lset.max_keepers)||3):null,P=["QB","RB","WR","TE"].filter(q=>n[q]>0);
+  const per=L.teams.map((t,ti)=>{let ps=(t.players||[]).map(id=>PL[id]).filter(p=>p&&P.includes(p.pos)).sort((a,b)=>(b.val||0)-(a.val||0));if(keep)ps=ps.slice(0,keep);
+    const o={};for(const q of P){const v=ps.filter(p=>p.pos===q).map(p=>p.val||0);if(ti===mi&&add&&add[q])v.push(...add[q]);v.sort((a,b)=>b-a);o[q]=v.slice(0,n[q]).reduce((s,x)=>s+x,0);}return o;});
+  return P.map(q=>{const xs=per.map(o=>o[q]),avg=xs.reduce((s,x)=>s+x,0)/xs.length,me=xs[mi];return {pos:q,me,gap:avg>0?me/avg-1:0,rank:xs.filter(x=>x>me).length+1,n:xs.length};}).sort((a,b)=>a.gap-b.gap);}
+const isNeed239=x=>x.gap<=-.1;
+function plan239(L,mi,B,slots){const taken=new Set(),add={},N=L.teams.length;
+  /* value of a board spot, in the model's order: a player you moved counts for the spot you gave him */
+  const key=x=>x.k==="rook"&&L.type!==1&&CFB?dv225Key(CFB.p[x.id.slice(2)]):x.bv,K=B.rows.slice().sort((a,b)=>a.cr-b.cr).map(key),wv=x=>K[x.br-1];
+  return slots.map(s=>{const free=B.rows.filter(x=>!taken.has(x.id)&&x.cr>=s.o)/* was s.o-1: at 1.02 it offered the #1 player */,cnt=q=>(add[q]||[]).length,need=need239(L,mi,add).filter(isNeed239).sort((a,b)=>cnt(a.pos)-cnt(b.pos)||a.gap-b.gap),/* positions the plan has not covered come first */bpa=free[0];let t=bpa,why="";
+    const floor=s.o>N?.85:.95;
+    if(bpa){const i=need.findIndex(z=>z.pos===bpa.pos);
+      for(const z of need.filter((z,k)=>i<0||(k<i&&cnt(z.pos)<=cnt(bpa.pos)))){const j=free.findIndex(x=>x.pos===z.pos);if(j>0&&j<=12&&wv(free[j])>=floor*wv(bpa)){t=free[j];break;}}
+      const z=need.find(z=>z.pos===t.pos);
+      if(z)why=`Your ${z.pos}s rank ${ordn(z.rank)} of ${z.n} teams in value.`;
+      if(t!==bpa)why+=` Best overall there: ${bpa.name} (${bpa.pos}).`;
+      if(need.length&&need[0].pos!==t.pos&&!cnt(need[0].pos)){const w=need[0],j=free.findIndex(x=>x.pos===w.pos);if(j>0)why=`Your biggest need left is ${w.pos}. The best one there is ${free[j].name}, ${j} spot${j===1?"":"s"} lower on your board.`;}
+      taken.add(t.id);(add[t.pos]=add[t.pos]||[]).push(t.v);}
+    const av=t?[t].concat(free.filter(x=>x!==t).slice(0,2)):[];return {s,av,t,why:why.trim(),need:!!(t&&need.some(z=>z.pos===t.pos))};});}
+function needH239(L,mi){try{const xs=need239(L,mi);if(!xs.length)return "";const o=["QB","RB","WR","TE"];
+  return `<div class="nd239">${xs.slice().sort((a,b)=>o.indexOf(a.pos)-o.indexOf(b.pos)).map(x=>`<div class="${isNeed239(x)?"need":""}"><b>${x.pos}</b><span class="num">${ordn(x.rank)}</span><em>${isNeed239(x)?"need":x.gap>=.1?"strong":"average"}</em></div>`).join("")}</div><p class="sub mt">Where your ${L.type===1?"likely keepers rank":"roster ranks"} among ${L.teams.length} teams, by the long-term value of the players who’d fill your lineup spots.</p>`;}catch(e){console.error(e);return "";}}
+document.head.insertAdjacentHTML("beforeend",`<style>.nd239{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:8px;margin-top:8px}.nd239>div{background:var(--panel2);border-radius:12px;padding:8px 10px;display:grid;gap:1px}.nd239 b{font-size:12px;color:var(--muted)}.nd239 .num{font-size:18px;font-weight:700}.nd239 em{font-style:normal;font-size:12px;color:var(--muted)}.nd239 .need .num,.nd239 .need em{color:var(--acc)}html[data-theme="light"] .nd239 .need .num,html[data-theme="light"] .nd239 .need em{color:#BF4706}.wrnm{display:flex;gap:6px;align-items:baseline;min-width:0}@media(max-width:520px){.wrr .wrm{grid-column:3/5;grid-row:1;align-items:flex-start}.wrr .wrm .tsn{flex:1;min-width:0}.wrr .wrm .tsn>.sub{display:block;max-width:calc(100% - 134px);margin-top:4px}.wrr .wra{grid-column:4;grid-row:1;align-self:end;margin-top:18px;margin-bottom:-4px;gap:0}.wrr .wra button{width:34px;height:34px;padding:0;line-height:1;display:grid;place-items:center}}</style>`);
+vCollege=(function(prev){return function(id){const h=prev(id),p=CFB&&CFB.p[id];if(!p||p.prod==null||p.o239==null)return h;
+  return h.replace(/(of the time \(2016–23 draft classes\)\.)<\/p>/,(m,a)=>`${a} His college production alone rates ${p.prod} of 100 among ${esc(p.pos)}s; the devy score also weighs breakout age, conference, size, recruiting rating and value per play.</p>`);};})(vCollege);
+/* /v239 */
 /* ===== boot ===== */
 function boot(){Object.keys(AGE).forEach(k=>delete AGE[k]);Object.assign(AGE,JSON.parse(JSON.stringify(AGE0)));S.ageSrc="standard age-curve priors";S.mode="snapshot";S.week=8;S.season=2026;buildSnapshot();buildOpp();S.fmt={type:"dynasty",qb:"sf"};S.leagues=[buildDemo()];selectLeague("demo");}
 setInterval(()=>{if(route()!=="home"||!$("#newsH")||!$("#sheet").hidden||!$("#pal").hidden)return;S.newsI=(S.newsI+1)%NEWS.length;const n=NEWS[S.newsI];const h=$("#newsH");h.classList.remove("fadein");void h.offsetWidth;h.classList.add("fadein");h.textContent=n.h;$("#newsS").textContent=n.src;$("#newsD").textContent=n.d;$("#newsDots").innerHTML=NEWS.map((_,i)=>`<i class="${i===S.newsI?"on":""}"></i>`).join("");},6500);
