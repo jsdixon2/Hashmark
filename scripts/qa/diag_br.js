@@ -6,7 +6,7 @@ const {chromium}=require('playwright');const SITE=process.env.SITE||'https://has
  await p.waitForTimeout(15000);
  const o=await p.evaluate(()=>({week:S.week,lg:S.leagues.map((L,i)=>{const B=L.br234,r={i,type:L.type,gl:!!L.gl,rip:!!L.rip,mu:(L.matchups||[]).length};
    if(B){r.rt=B.rt;r.pt=B.pt;r.W=B.W.map(x=>`r${x.r}m${x.m}[${x.weeks}]${x.done?'done':''}${x.p?'p'+x.p:''}`).join(' ');r.L=B.L.map(x=>`r${x.r}m${x.m}[${x.weeks}]${x.done?'done':''}${x.p?'p'+x.p:''}`).join(' ');
-     const x=br234Mine(L);r.mine=x?br234Lab(B,x)+' wk '+x.weeks:null;}
+     const x=br234Mine(L);r.mine=x?br234Lab(B,x)+' wk '+x.weeks:null;r.finish=br234Finish(L);const me=(L.teams.find(t=>t.mine)||{}).id;r.myGames=[...B.W,...B.L].filter(y=>y.t1===me||y.t2===me).map(y=>y.side+'r'+y.r+(y.p?'p'+y.p:'')+':'+(y.t1===me?y.s1:y.s2)+'-'+(y.t1===me?y.s2:y.s1)+(y.done?(y.w===me?' W':' L'):''));}
    try{const M=withLeague(L,()=>myMatchup(L));r.mx=M?{a:+(M.A.proj||0).toFixed(1),b:+(M.B.proj||0).toFixed(1),wp:+(M.wpA||0).toFixed(3),carry:M.carry234?+M.carry234.lead.toFixed(2):null}:null;}catch(e){r.mx='ERR '+e.message;}
    try{S.L=L;r.html=/Playoff bracket/.test(vLeague())?'bracket shown':'no bracket';}catch(e){r.html='ERR '+e.message;}
    return r;})}));
